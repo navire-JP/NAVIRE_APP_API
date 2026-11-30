@@ -112,9 +112,24 @@
 #nv-hm .hm-side { min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
 /* Écran moyen : colonnes plus étroites, tuiles sous le texte du bandeau */
 #nv-hm.is-mid .hm-body { grid-template-columns: 210px minmax(0, 1fr) 260px; }
-#nv-hm.is-mid .hm-hero { flex-direction: column; }
-#nv-hm.is-mid .hm-hero-txt { flex: 0 0 auto; min-width: 0; }
-#nv-hm.is-mid .hm-tiles { flex: 1 1 auto; min-height: 130px; }
+#nv-hm.is-mid .hm-hero-txt { flex: 1 1 200px; min-width: 190px; }
+#nv-hm.is-mid .hm-hero h1 { font-size: 21px; }
+#nv-hm.is-mid .hm-tiles { flex: 0 1 440px; gap: 8px; }
+#nv-hm.is-mid .hm-tile { padding: 10px; }
+#nv-hm.is-mid .hm-tile b { font-size: 12px; }
+#nv-hm.is-mid .hm-tile-n span:not(.hm-tile-art) { display: none; }
+/* Écran peu haut (portable, zoom) : tout se resserre */
+#nv-hm.is-short .hm-main { grid-template-rows: minmax(180px, 1fr) minmax(190px, 1fr); }
+#nv-hm.is-short .hm-me-banner { height: 34px; }
+#nv-hm.is-short .hm-me-in { padding-bottom: 10px; margin-top: -20px; }
+#nv-hm.is-short .hm-pp { width: 42px; height: 42px; }
+#nv-hm.is-short .hm-stats { margin-top: 8px; }
+#nv-hm.is-short .hm-tier { margin-top: 8px; }
+#nv-hm.is-short .hm-day { height: 21px; }
+#nv-hm.is-short .hm-pc-medal { width: 38px; height: 38px; margin-bottom: 6px; }
+#nv-hm.is-short .hm-pc ul { display: none; }
+#nv-hm.is-short .hm-train-art { width: 32px; height: 32px; }
+#nv-hm.is-short .hm-hero h1 { font-size: 21px; }
 
 /* Tablette / téléphone : grille de deux colonnes, la page défile.
    Bandeau, profil, prochain cours, devoirs, Discord, agenda, fichiers sur
@@ -555,7 +570,7 @@
     PREPA_URL:      SITE + '/prepa',      // espace Prépa : devoirs, emploi du temps, copies
     SUBSCRIBE_URL:  SITE + '/subscribe',  // inscription Prép'AdJuris
     AI_URL:         SITE + '/navire-ai',  // page NAVIRE AI (embeds/navire_ai.html) ; ?q= pose la question
-    DISCORD_REQUIRED: true,               // false : coupe l'écran de liaison obligatoire
+    DISCORD_REQUIRED: false,              // true : écran de liaison Discord obligatoire par-dessus l'accueil
     ANNONCE_DELAI: 6500,                  // ms entre deux annonces
     FIT_MIN_WIDTH: 980                    // en dessous : encarts empilés, la page défile
   };
@@ -596,7 +611,18 @@
   var lastH = 0;
   function fit() {
     var h;
-    if (isFit() || root.classList.contains('is-locked')) { h = screenHeight(); root.style.height = h + 'px'; }
+    if (isFit() || root.classList.contains('is-locked')) {
+      var sh = screenHeight();
+      root.classList.toggle('is-short', sh < 780);
+      if (root.classList.contains('is-locked')) h = sh;
+      else {
+        // Prend la hauteur de l'écran ; si le contenu ne tient pas (petit
+        // écran, zoom du navigateur), l'accueil s'allonge au lieu de couper.
+        root.style.height = 'auto';
+        h = Math.max(sh, Math.ceil(root.scrollHeight));
+      }
+      root.style.height = h + 'px';
+    }
     else { root.style.height = ''; h = Math.ceil(root.scrollHeight); }
     if (Math.abs(h - lastH) < 2) return;
     lastH = h;
