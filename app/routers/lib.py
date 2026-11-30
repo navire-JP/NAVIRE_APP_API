@@ -51,6 +51,8 @@ Admin (header X-Admin-Code) :
   PATCH  /lib/admin/documents/{id}
   DELETE /lib/admin/documents/{id}
   POST   /lib/admin/documents/{id}/fichier          (nouvelle version du fichier)
+  POST   /lib/admin/documents/{id}/image            (image de l'encart, Cloudinary)
+  DELETE /lib/admin/documents/{id}/image
   POST   /lib/admin/documents/{id}/detecter         (replace les points de passage)
   GET    /lib/admin/documents/{id}/source           (fichier d'origine)
   POST   /lib/admin/documents/{id}/checkpoints      (point de passage manuel)
@@ -246,6 +248,7 @@ def _summary(doc: LibDocument, prog: dict[int, LibProgress] | None = None, elo: 
         "kicker": doc.kicker,
         "maj": doc.maj,
         "description": doc.description,
+        "image_url": doc.image_url or None,
         "plus": doc.is_plus,
         "perso": doc.owner_id is not None,
         "prepa": doc.prepa_ressource_id is not None,
@@ -1029,6 +1032,38 @@ def admin_patch(doc_id: int, payload: DocPatch, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(doc)
     _reindex_lib(doc.id)   # publication, dépublication, titre, Lib+…
+    return _admin_doc(db, doc)
+
+
+@router.post("/admin/documents/{doc_id}/image", dependencies=[Depends(verify_admin_code)])
+async def admin_image(doc_id: int, file: UploadFile = FastAPIFile(...), db: Session = Depends(get_db)):
+    """Image de l'encart dans la bibliothèque : envoyée sur Cloudinary, l'adresse est gardée sur le document."""
+    from app.core.cloudinary_client import MAX_AVATAR_BYTES, is_allowed_image, upload_lib_image
+
+    doc = _admin_get(db, doc_id)
+    if not is_allowed_image(file.content_type):
+        raise HTTPException(400, detail="Image JPG, PNG ou WebP uniquement.")
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, detail="Fichier vide.")
+    if len(data) > MAX_AVATAR_BYTES:
+        raise HTTPException(413, detail="Image trop lourde (8 Mo au plus).")
+    try:
+        doc.image_url = upload_lib_image(data, doc.id, uuid4().hex[:10])
+    except Exception:
+        logger.exception("Lib : envoi de l'image du document %s impossible", doc_id)
+        raise HTTPException(502, detail="Envoi de l'image impossible. Réessaie.")
+    db.commit()
+    db.refresh(doc)
+    return _admin_doc(db, doc)
+
+
+@router.delete("/admin/documents/{doc_id}/image", dependencies=[Depends(verify_admin_code)])
+def admin_image_delete(doc_id: int, db: Session = Depends(get_db)):
+    doc = _admin_get(db, doc_id)
+    doc.image_url = ""
+    db.commit()
+    db.refresh(doc)
     return _admin_doc(db, doc)
 
 

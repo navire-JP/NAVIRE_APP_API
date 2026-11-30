@@ -522,3 +522,45 @@ def test_import_pdf(client):
 def test_embed_servi(client):
     r = client.get("/lib/embed")
     assert r.status_code == 200 and 'API: ""' in r.text
+
+
+def test_image_encart(client, monkeypatch):
+    """Image de l'encart : envoi (Cloudinary simulé), visible dans la bibliothèque, retrait."""
+    import app.core.cloudinary_client as cc
+
+    envois = []
+    def faux_upload(data, doc_id, key):
+        envois.append((len(data), doc_id))
+        return f"https://res.cloudinary.com/demo/image/upload/navire/lib/lib_{doc_id}_{key}.jpg"
+    monkeypatch.setattr(cc, "upload_lib_image", faux_upload)
+
+    doc = client.post(
+        "/lib/admin/documents", headers=ADMIN,
+        files={"file": ("Image.docx", _cours_docx(), "application/octet-stream")},
+        data={"publier": "true"},
+    ).json()
+    assert doc["image_url"] is None
+
+    # Refusé : pas une image, ou sans le code admin
+    bad = client.post(f"/lib/admin/documents/{doc['id']}/image", headers=ADMIN,
+                      files={"file": ("x.pdf", b"%PDF-1.4", "application/pdf")})
+    assert bad.status_code == 400
+    assert client.post(f"/lib/admin/documents/{doc['id']}/image",
+                       files={"file": ("a.png", b"\x89PNG....", "image/png")}).status_code in (401, 403)
+
+    r = client.post(f"/lib/admin/documents/{doc['id']}/image", headers=ADMIN,
+                    files={"file": ("a.png", b"\x89PNG....", "image/png")})
+    assert r.status_code == 200, r.text
+    url = r.json()["image_url"]
+    assert url.startswith("https://res.cloudinary.com/") and envois == [(8, doc["id"])]
+
+    # La bibliothèque des élèves renvoie l'image avec le document
+    _, h = _user("lecteur_image")
+    items = client.get("/lib/catalogue", headers=h).json()["items"]
+    assert next(d for d in items if d["id"] == doc["id"])["image_url"] == url
+
+    # Retrait
+    assert client.delete(f"/lib/admin/documents/{doc['id']}/image", headers=ADMIN).json()["image_url"] is None
+    items = client.get("/lib/catalogue", headers=h).json()["items"]
+    assert next(d for d in items if d["id"] == doc["id"])["image_url"] is None
+    client.delete(f"/lib/admin/documents/{doc['id']}", headers=ADMIN)

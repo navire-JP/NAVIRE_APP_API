@@ -147,6 +147,7 @@ interface Doc {
     kicker: string
     maj: string
     description: string
+    image_url: string | null
     elo_requis: number
     is_published: boolean
     is_plus: boolean
@@ -1083,6 +1084,131 @@ function AddCheckpoint({ doc, onDone }: { doc: Doc; onDone: () => void }) {
 // Document
 // ══════════════════════════════════════════════════════════
 
+// ── Image de l'encart dans la bibliothèque ──
+// Posée à gauche de l'encart avec un fondu vers la droite, le texte passe à
+// droite (embeds/lib.html). Envoyée sur Cloudinary par l'API.
+function ImageEncart({ doc, onChanged }: { doc: Doc; onChanged: () => void }) {
+    const [busy, setBusy] = React.useState(false)
+    const [msg, setMsg] = React.useState("")
+    const ref = React.useRef<HTMLInputElement>(null)
+
+    async function envoyer(f: File | null) {
+        if (!f) return
+        if (!/^image\/(jpe?g|png|webp)$/.test(f.type)) return setMsg("ERR: image JPG, PNG ou WebP uniquement")
+        if (f.size > 8 * 1024 * 1024) return setMsg("ERR: image trop lourde (8 Mo au plus)")
+        setBusy(true)
+        setMsg("")
+        try {
+            const fd = new FormData()
+            fd.append("file", f)
+            await api(`/lib/admin/documents/${doc.id}/image`, "POST", fd)
+            setMsg("✓ Image enregistrée")
+            onChanged()
+        } catch (e: any) {
+            setMsg(`ERR: ${e.message}`)
+        } finally {
+            setBusy(false)
+            if (ref.current) ref.current.value = ""
+        }
+    }
+    async function retirer() {
+        setBusy(true)
+        setMsg("")
+        try {
+            await api(`/lib/admin/documents/${doc.id}/image`, "DELETE")
+            setMsg("✓ Image retirée")
+            onChanged()
+        } catch (e: any) {
+            setMsg(`ERR: ${e.message}`)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const fondu = "linear-gradient(90deg, #000 30%, rgba(0,0,0,0.55) 62%, transparent 100%)"
+    return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <FL>Image de l'encart (bibliothèque)</FL>
+            {/* Aperçu : l'encart tel qu'il apparaît dans NAVIRE Lib */}
+            <div
+                style={{
+                    position: "relative",
+                    width: "100%",
+                    maxWidth: 360,
+                    height: 150,
+                    borderRadius: 14,
+                    overflow: "hidden",
+                    background: "#10131f",
+                    border: `1px solid ${b0}`,
+                }}
+            >
+                {doc.image_url ? (
+                    <div
+                        style={{
+                            position: "absolute",
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: "52%",
+                            background: `center/cover no-repeat url("${doc.image_url}")`,
+                            WebkitMaskImage: fondu,
+                            maskImage: fondu,
+                        }}
+                    />
+                ) : (
+                    <div
+                        style={{
+                            position: "absolute",
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: "42%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: 10,
+                            fontFamily: code,
+                            color: "rgba(255,255,255,0.3)",
+                        }}
+                    >
+                        pas d'image
+                    </div>
+                )}
+                <div style={{ position: "absolute", left: "42%", right: 12, top: 12, bottom: 12, display: "flex", flexDirection: "column", gap: 4 }}>
+                    <span style={{ alignSelf: "flex-start", fontSize: 9, fontFamily: code, fontWeight: 600, color: "#B5CDFF", background: "rgba(122,167,255,0.12)", padding: "1px 7px", borderRadius: 99 }}>
+                        {kindLabel(doc.kind)}
+                    </span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "#fff", lineHeight: 1.25, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" as const }}>
+                        {doc.titre}
+                    </span>
+                    <span style={{ fontSize: 10.5, color: "rgba(255,255,255,0.45)", overflow: "hidden", whiteSpace: "nowrap" as const, textOverflow: "ellipsis" }}>
+                        {doc.description || doc.sous_titre || doc.matiere}
+                    </span>
+                </div>
+            </div>
+            <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" as const }}>
+                <Btn onClick={() => ref.current?.click()} disabled={busy} style={{ fontSize: 10 }}>
+                    {busy ? "Envoi…" : doc.image_url ? "Changer l'image" : "Choisir une image"}
+                </Btn>
+                {doc.image_url && (
+                    <Btn danger onClick={retirer} disabled={busy} style={{ fontSize: 10 }}>
+                        Retirer
+                    </Btn>
+                )}
+                <span style={{ fontSize: 9.5, fontFamily: mono, color: t2 }}>JPG, PNG ou WebP · 8 Mo max · paysage conseillé</span>
+                <input
+                    ref={ref}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => envoyer(e.target.files?.[0] || null)}
+                    style={{ display: "none" }}
+                />
+            </div>
+            <Msg text={msg} />
+        </div>
+    )
+}
+
 function DocDetail({
     id,
     onChanged,
@@ -1260,6 +1386,7 @@ function DocDetail({
 
             {onglet === "infos" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <ImageEncart doc={doc} onChanged={() => { load(); onChanged() }} />
                     <div>
                         <FL>Titre</FL>
                         <TI value={form.titre} onChange={set("titre")} />
@@ -1380,6 +1507,17 @@ function DocRow({
                     minWidth: 0,
                 }}
             >
+                {d.image_url && (
+                    <span
+                        style={{
+                            width: 34,
+                            height: 24,
+                            borderRadius: 6,
+                            flexShrink: 0,
+                            background: `center/cover no-repeat url("${d.image_url}")`,
+                        }}
+                    />
+                )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <div
                         style={{

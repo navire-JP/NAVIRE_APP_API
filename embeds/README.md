@@ -32,7 +32,7 @@
 | `framer/Navire_AdminConsole.tsx` | `/console` | Console admin complète, avec l'onglet « Amb. » |
 | `framer/Navire_Ambassadeurs.tsx` | `/console` | Section « Ambassadeurs » importée par la console |
 | `framer/Navire_Parrainage.tsx` | `/console` | Section « Parrainage » importée par la console (onglet « Parr. ») : parrains, récompenses, « Créditer maintenant » |
-| `framer/Navire_Lib.tsx` | `/console` | Section « Lib » importée par la console (import des cours) |
+| `framer/Navire_Lib.tsx` | `/console` | Section « Lib » importée par la console (import des cours). Fiche d'un document → **Infos → Image de l'encart** : aperçu, choisir / changer / retirer une image (JPG, PNG ou WebP, 8 Mo), pour les nouveaux comme pour les documents déjà publiés ; dans `lib.html`, l'image est posée à gauche de l'encart avec un fondu, le texte passe à droite. Routes `POST|DELETE /lib/admin/documents/{id}/image` (Cloudinary, dossier `navire/lib`) ; `image_url` dans `/lib/catalogue` |
 | `framer/Navire_Professeurs.tsx` | `/console` | Section « Prof. » importée par la console (professeurs, groupes avec salon vocal, cours et présences, fiches publiques, rémunération) |
 | `framer/Navire_Mails.tsx` | `/console` | Section « Mails » importée par la console : rédaction, destinataires par catégorie, PJ, aperçu signé, test, envoi Brevo |
 | `framer/Navire_Categories.tsx` | `/console` | Section « Catég. » importée par la console : universités et niveaux d'études de l'inscription, niveaux « à vérifier » (badge Doctorant), file des demandes de statut |

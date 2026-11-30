@@ -2110,6 +2110,9 @@ class LibDocument(Base):
     kicker: Mapped[str] = mapped_column(String(120), default="", nullable=False)
     maj: Mapped[str] = mapped_column(String(120), default="", nullable=False)  # « À jour au … »
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    # Image de l'encart dans la bibliothèque (Cloudinary), posée à gauche avec
+    # un fondu vers le texte. Vide : encart sans image.
+    image_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
 
     content: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
 
