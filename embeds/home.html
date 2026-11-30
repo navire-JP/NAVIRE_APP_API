@@ -6,18 +6,21 @@
   Chargé en un seul appel (GET /home/dashboard). Pas de menu latéral : les
   liens sont déjà dans le header du site.
 
-    ┌ barre : date · « Demander à NAVIRE AI » ──────────────────┬──────────────┐
-    │ bandeau : bonjour + résumé + bouton (fixe, blanc)         │ compte + pp  │
-    │           + 3 tuiles : actu du jour (ou top 3 du          ├──────────────┤
-    │             classement), dernier cours, dernier article   │ agenda       │
-    ├───────────────────┬──────────────────┬────────────────────┤ (fond blanc, │
-    │ devoirs (Prépa)   │ mes fichiers     │ annonces           │ aperçus en   │
-    │ ou QCM+Flashcards │                  │ (format vertical)  │ verre)       │
-    └───────────────────┴──────────────────┴────────────────────┴──────────────┘
+    ┌ barre : date · « Demander à NAVIRE AI » ────────────────────────────┬────────────┐
+    ├────────────┬──────────────────────────────────────────────────────┤ compte     │
+    │ Prép'AdJu- │ bandeau : bonjour + résumé + bouton (fixe)            ├────────────┤
+    │ ris ou     │   + 3 tuiles : actu (ou top 3), dernier cours, article│ Discord    │
+    │ prochain   ├──────────────────┬──────────────────┬────────────────┤────────────┤
+    │ cours      │ devoirs (Prépa,  │ mes fichiers     │ annonces       │ agenda     │
+    ├────────────┤ s'il y en a)     │                  │ (vertical)     │ (blanc)    │
+    │ QCM        │                  │                  │                │            │
+    │ Flashcards │                  │                  │                │            │
+    └────────────┴──────────────────┴──────────────────┴────────────────┴────────────┘
+  Téléphone : pas de carte profil ; l'annonce au format vertical à gauche,
+  QCM et Flashcards à sa droite.
 
   Annonces : console, onglet « Accueil » (titre, image de fond, sous-titre,
-  bouton), dans l'encart vertical ; plusieurs : elles défilent. Aucune : l'offre
-  Prép'AdJuris (non inscrit) ou NAVIRE AI.
+  bouton), dans l'encart vertical ; plusieurs : elles défilent. Aucune : NAVIRE AI.
   Agenda : séances Prép'AdJuris, épreuves, événements de la console, en points
   sur le mois. Un jour avec des cours ou événements : survol ou clic → petit
   aperçu en verre.
@@ -100,23 +103,40 @@
 /* ================= STRUCTURE ================= */
 #nv-hm .hm-page { height: 100%; display: flex; flex-direction: column; gap: var(--gap); max-width: 1440px; margin: 0 auto; transition: filter .4s var(--ease); }
 #nv-hm .hm-top { display: flex; align-items: center; gap: 12px; flex-shrink: 0; height: 34px; }
-#nv-hm .hm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--gap); }
+#nv-hm .hm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: var(--gap); }
+#nv-hm .hm-left { min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+#nv-hm .hm-left .hm-train { flex: 1 1 0; }
 #nv-hm .hm-main { min-height: 0; display: grid; grid-template-rows: minmax(210px, 1fr) minmax(220px, 1.05fr); gap: var(--gap); }
-#nv-hm .hm-bottom { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--gap); }
+#nv-hm .hm-bottom { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap); }
+#nv-hm .hm-bottom.has-devoir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
 #nv-hm .hm-side { min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
-#nv-hm.is-mid .hm-body { grid-template-columns: minmax(0, 1fr) 264px; }
+/* Écran moyen : colonnes plus étroites, tuiles sous le texte du bandeau */
+#nv-hm.is-mid .hm-body { grid-template-columns: 210px minmax(0, 1fr) 260px; }
+#nv-hm.is-mid .hm-hero { flex-direction: column; }
+#nv-hm.is-mid .hm-hero-txt { flex: 0 0 auto; min-width: 0; }
+#nv-hm.is-mid .hm-tiles { flex: 1 1 auto; min-height: 130px; }
 
-/* Tablette / téléphone : on empile, la page défile */
+/* Tablette / téléphone : grille de deux colonnes, la page défile.
+   Bandeau, profil, prochain cours, devoirs, Discord, agenda, fichiers sur
+   toute la largeur ; l'annonce au format vertical à gauche, QCM et
+   Flashcards empilés à sa droite. */
 #nv-hm.is-flow .hm-page { height: auto; }
-#nv-hm.is-flow .hm-body { display: flex; flex-direction: column; }
-#nv-hm.is-flow .hm-main, #nv-hm.is-flow .hm-bottom, #nv-hm.is-flow .hm-side { display: contents; }
+#nv-hm.is-flow .hm-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+#nv-hm.is-flow .hm-left, #nv-hm.is-flow .hm-main, #nv-hm.is-flow .hm-bottom, #nv-hm.is-flow .hm-side { display: contents; }
+#nv-hm.is-flow .hm-hero, #nv-hm.is-flow .hm-me, #nv-hm.is-flow .hm-pc, #nv-hm.is-flow .hm-card.c-devoir,
+#nv-hm.is-flow .hm-dc, #nv-hm.is-flow .hm-agenda, #nv-hm.is-flow .c-files { grid-column: 1 / -1; }
 #nv-hm.is-flow .hm-hero { order: 1; min-height: 230px; }
 #nv-hm.is-flow .hm-me { order: 2; }
-#nv-hm.is-flow .c-devoir { order: 3; }
-#nv-hm.is-flow .hm-story { order: 4; }
-#nv-hm.is-flow .hm-agenda { order: 5; }
-#nv-hm.is-flow .c-files { order: 6; }
+#nv-hm.is-flow .hm-pc { order: 3; }
+#nv-hm.is-flow .c-devoir { order: 4; }
+#nv-hm.is-flow .hm-story { order: 5; grid-column: 1; grid-row: span 2; width: auto; height: auto; margin: 0; min-width: 0; aspect-ratio: 3 / 4; }
+#nv-hm.is-flow .hm-train { order: 6; grid-column: 2; min-height: 0; }
+#nv-hm.is-flow .hm-dc { order: 7; }
+#nv-hm.is-flow .hm-agenda { order: 8; }
+#nv-hm.is-flow .c-files { order: 9; }
 #nv-hm.is-sm { padding: 10px 12px 14px; }
+#nv-hm.is-sm .hm-me { display: none; }   /* téléphone : pas de carte profil */
+#nv-hm.is-sm .hm-story { aspect-ratio: 9 / 16; }   /* annonce au format téléphone */
 #nv-hm.is-sm .hm-hero { flex-direction: column; }
 #nv-hm.is-sm .hm-tiles { height: 168px; flex: none; }
 #nv-hm.is-sm .hm-top { height: auto; flex-wrap: wrap; }
@@ -214,7 +234,6 @@
 #nv-hm .hm-card-foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
 /* Aucun devoir : QCM et Flashcards */
-#nv-hm .hm-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); min-height: 0; min-width: 0; }
 #nv-hm .hm-train { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 0; padding: 14px; border-radius: var(--r); background: var(--panel); transition: background .2s, transform .2s var(--ease); animation: hm-rise .45s var(--ease) both; }
 #nv-hm .hm-train:hover { background: var(--panel-2); transform: translateY(-2px); }
 #nv-hm .hm-train::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.16), transparent 70%); pointer-events: none; }
@@ -224,37 +243,23 @@
 #nv-hm .hm-train b svg { width: 12px; height: 12px; color: var(--text-4); transition: transform .2s var(--ease), color .2s; }
 #nv-hm .hm-train:hover b svg { transform: translate(2px, -2px); color: var(--blue); }
 #nv-hm .hm-train small { display: block; margin-top: 3px; font-size: 11px; color: var(--text-3); line-height: 1.4; }
-#nv-hm.is-flow .hm-duo .hm-train { min-height: 150px; }
 
 /* ================= ANNONCES : ENCART VERTICAL ================= */
 #nv-hm .hm-story { height: 100%; aspect-ratio: 9 / 16; min-width: 150px; padding: 0; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
-#nv-hm.is-flow .hm-story { height: auto; width: min(100%, 340px); margin: 0 auto; }
 #nv-hm.is-sm .hm-tile-n span:not(.hm-tile-art) { display: none; }
 #nv-hm.is-sm .hm-podium em { display: none; }
 #nv-hm.is-sm .hm-podium span.pp { width: 16px; height: 16px; }
 #nv-hm.is-sm .hm-podium i { width: 10px; }
-/* Téléphone : les petits encarts en carrés, deux par ligne
-   (QCM | Flashcards, puis Annonce | Discord) ; les grands sur toute la largeur. */
-#nv-hm.is-sm .hm-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-#nv-hm.is-sm .hm-hero, #nv-hm.is-sm .hm-me, #nv-hm.is-sm .hm-agenda, #nv-hm.is-sm .c-files, #nv-hm.is-sm .hm-card.c-devoir { grid-column: 1 / -1; }
-#nv-hm.is-sm .hm-duo { display: contents; }
-#nv-hm.is-sm.is-flow .hm-train { order: 3; aspect-ratio: 1; min-height: 0 !important; padding: 12px; }
+/* Téléphone : QCM / Flashcards et annonce plus compacts */
+#nv-hm.is-sm .hm-train { padding: 12px; }
 #nv-hm.is-sm .hm-train-art { width: 34px; height: 34px; }
 #nv-hm.is-sm .hm-train b { font-size: 14px; }
-#nv-hm.is-sm .hm-train small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm.is-sm.is-flow .hm-story { order: 4; width: auto; height: auto; margin: 0; min-width: 0; aspect-ratio: 1; }
+#nv-hm.is-sm .hm-train small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #nv-hm.is-sm .hm-st { padding: 12px; }
-#nv-hm.is-sm .hm-st h3 { font-size: 13.5px; -webkit-line-clamp: 3; }
-#nv-hm.is-sm .hm-st p, #nv-hm.is-sm .hm-st ul { display: none; }
-#nv-hm.is-sm .hm-st .hm-chip { margin-bottom: 6px; }
-#nv-hm.is-sm .hm-st .hm-btn { margin-top: 8px; height: 28px; }
-#nv-hm.is-sm .hm-st-medal { width: 38px; height: 38px; margin-top: 4px; }
-#nv-hm.is-sm .hm-st-bars { top: 8px; left: 10px; right: 10px; }
-#nv-hm.is-sm.is-flow .hm-dc { order: 4; aspect-ratio: 1; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 12px; }
-#nv-hm.is-sm .hm-dc-txt { flex: 0 1 auto; width: 100%; }
-#nv-hm.is-sm .hm-dc-txt b { font-size: 14px; white-space: normal; }
-#nv-hm.is-sm .hm-dc-txt small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-#nv-hm.is-sm .hm-dc-go { margin-top: auto; align-self: stretch; justify-content: center; height: 28px; }
+#nv-hm.is-sm .hm-st h3 { font-size: 14px; }
+#nv-hm.is-sm .hm-st ul { display: none; }
+#nv-hm.is-sm .hm-st .hm-btn { height: 28px; }
+#nv-hm.is-sm .hm-st-medal { width: 40px; height: 40px; }
 #nv-hm .hm-st { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; overflow: hidden; background: center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
 #nv-hm .hm-st.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
 #nv-hm .hm-st::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0) 30%, rgba(5,7,13,0.55) 62%, rgba(5,7,13,0.9)); }
@@ -295,6 +300,28 @@
 #nv-hm .hm-bar i { position: relative; display: block; height: 100%; width: 0; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
 #nv-hm .hm-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent); animation: hm-sweep 2.2s ease-in-out infinite; }
 
+/* ================= PRÉP'ADJURIS / PROCHAIN COURS (haut de la colonne de gauche) ================= */
+#nv-hm .hm-pc { flex-shrink: 0; gap: 0; }
+#nv-hm .hm-pc::after { content: ''; position: absolute; right: -50px; top: -50px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.16), transparent 70%); pointer-events: none; }
+#nv-hm .hm-pc > * { position: relative; z-index: 1; }
+#nv-hm .hm-pc.is-promo { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
+#nv-hm .hm-pc-medal { width: 50px; height: 50px; background: center/contain no-repeat; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.3)); margin-bottom: 10px; }
+#nv-hm .hm-pc .hm-chip { align-self: flex-start; margin-bottom: 7px; }
+#nv-hm .hm-pc h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; }
+#nv-hm .hm-pc ul { margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+#nv-hm .hm-pc li { display: flex; gap: 6px; font-size: 11px; color: var(--text-2); line-height: 1.4; }
+#nv-hm .hm-pc li svg { width: 11px; height: 11px; margin-top: 2px; color: var(--blue); }
+#nv-hm .hm-pc .hm-btn { align-self: stretch; margin-top: 12px; }
+#nv-hm .hm-pc-lbl { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 650; color: var(--text-3); margin-bottom: 10px; }
+#nv-hm .hm-pc-lbl span { width: 20px; height: 20px; background: center/contain no-repeat; }
+#nv-hm .hm-pc-when { display: flex; align-items: center; gap: 10px; }
+#nv-hm .hm-pc-day { width: 46px; flex-shrink: 0; padding: 5px 0 6px; border-radius: 12px; background: #fff; color: var(--ink); text-align: center; line-height: 1.05; }
+#nv-hm .hm-pc-day b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+#nv-hm .hm-pc-day small { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--ink-3); }
+#nv-hm .hm-pc-when div:last-child { min-width: 0; }
+#nv-hm .hm-pc-when b.t { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-pc-when small.s { display: block; margin-top: 2px; font-size: 11px; color: var(--text-3); }
+
 /* ================= DISCORD ================= */
 #nv-hm .hm-dc { flex-shrink: 0; flex-direction: row; align-items: center; gap: 11px; padding: 11px 12px; transition: background .2s; }
 #nv-hm a.hm-dc:hover, #nv-hm button.hm-dc:hover { background: var(--panel-2); }
@@ -308,7 +335,6 @@
 #nv-hm .hm-dc-go svg { width: 11px; height: 11px; }
 #nv-hm .hm-dc:hover .hm-dc-go { background: #fff; color: var(--ink); }
 #nv-hm .hm-dc.is-todo .hm-dc-go { background: var(--discord); color: #fff; }
-#nv-hm.is-flow .hm-dc { order: 2; }
 
 /* ================= AGENDA (fond blanc, aperçus en verre) ================= */
 #nv-hm .hm-agenda { flex: 1; background: #fff; color: var(--ink); overflow: visible; }
@@ -584,7 +610,7 @@
   function layout() {
     var w = root.clientWidth;
     root.classList.toggle('is-flow', w < CONFIG.FIT_MIN_WIDTH);
-    root.classList.toggle('is-mid', w >= CONFIG.FIT_MIN_WIDTH && w < 1200);
+    root.classList.toggle('is-mid', w >= CONFIG.FIT_MIN_WIDTH && w < 1360);
     root.classList.toggle('is-sm', w < 640);
   }
   layout();
@@ -678,7 +704,8 @@
   function renderSkeleton() {
     el('page').innerHTML =
       '<div class="hm-top"><div class="hm-sk" style="width:130px;height:12px;border-radius:6px"></div><div class="hm-sk hm-ai" style="border-radius:99px"></div></div>' +
-      '<div class="hm-body"><div class="hm-main"><div class="hm-sk"></div><div class="hm-bottom"><div class="hm-sk"></div><div class="hm-sk"></div><div class="hm-sk" style="width:150px"></div></div></div>' +
+      '<div class="hm-body"><div class="hm-left"><div class="hm-sk" style="height:220px;flex-shrink:0"></div><div class="hm-sk" style="flex:1"></div><div class="hm-sk" style="flex:1"></div></div>' +
+      '<div class="hm-main"><div class="hm-sk"></div><div class="hm-bottom"><div class="hm-sk"></div><div class="hm-sk" style="width:150px"></div></div></div>' +
       '<div class="hm-side"><div class="hm-sk" style="height:170px;flex-shrink:0"></div><div class="hm-sk" style="flex:1"></div></div></div>';
     fit();
   }
@@ -694,9 +721,10 @@
           '<button type="submit" aria-label="Envoyer">' + I.send + '</button></form>' +
       '</div>' +
       '<div class="hm-body">' +
+        '<div class="hm-left">' + renderPrepaCard(d) + renderTrain() + '</div>' +
         '<div class="hm-main">' +
           renderHero(d) +
-          '<div class="hm-bottom">' + renderDevoir(d) + renderFichiers(d.fichiers) + renderStory(d) + '</div>' +
+          (function () { var dv = renderDevoir(d); return '<div class="hm-bottom' + (dv ? ' has-devoir' : '') + '">' + dv + renderFichiers(d.fichiers) + renderStory(d) + '</div>'; })() +
         '</div>' +
         '<div class="hm-side">' + renderCompte(d) + renderDiscord(d) + '<div class="hm-card hm-agenda" data-el="cal"></div></div>' +
       '</div>';
@@ -782,20 +810,50 @@
     });
   }
 
-  // ---------- Devoirs (Prépa) ou QCM + Flashcards ----------
+  // ---------- Haut de la colonne de gauche : rejoindre la Prép'AdJuris, ou le prochain cours ----------
+  function renderPrepaCard(d) {
+    if (!(d.prepa && d.prepa.inscrit)) {
+      return '<div class="hm-card hm-pc is-promo">' +
+        '<span class="hm-pc-medal" style="' + asset('certification.png') + '"></span>' +
+        '<span class="hm-chip">Prép\'AdJuris</span>' +
+        '<h3>Fais-toi encadrer toute l\'année</h3>' +
+        '<ul><li>' + I.check + 'Un cours en direct par semaine</li><li>' + I.check + 'Devoirs corrigés par des chargés de TD</li><li>' + I.check + 'Lib+ et espace Prépa inclus</li></ul>' +
+        '<a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre la Prép\'AdJuris ' + I.arrow + '</a>' +
+      '</div>';
+    }
+    var now = Date.now();
+    var e = events().filter(function (x) { return x.type === 'cours' && !x.annule && new Date(x.date).getTime() + (x.duree_minutes || 0) * 60000 >= now; })[0];
+    var lbl = '<div class="hm-pc-lbl"><span style="' + asset('home-agenda.png') + '"></span>Prochain cours</div>';
+    if (!e) {
+      return '<div class="hm-card hm-pc">' + lbl + '<h3>Aucun cours prévu pour l\'instant</h3>' +
+        '<a class="hm-btn ghost" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Emploi du temps ' + I.arrow + '</a></div>';
+    }
+    var live = isLive(e), lien = safeUrl(e.lien);
+    var fin = new Date(new Date(e.date).getTime() + (e.duree_minutes || 0) * 60000).toISOString();
+    var when = dayLabel(dayKey(new Date(e.date)));
+    return '<div class="hm-card hm-pc">' + lbl +
+      '<div class="hm-pc-when"><div class="hm-pc-day"><b>' + esc(fmt(e.date, { day: 'numeric' })) + '</b><small>' + esc(fmt(e.date, { month: 'short' }).replace('.', '')) + '</small></div>' +
+        '<div><b class="t">' + esc(e.titre) + '</b><small class="s">' + esc(when + ' · ' + heure(e.date) + (e.duree_minutes ? '–' + heure(fin) : '')) + (e.sous_titre ? ' · ' + esc(e.sous_titre) : '') + '</small></div></div>' +
+      (live ? '<span class="hm-chip blue live" style="margin-top:10px"><i></i>En cours</span>' : '') +
+      (live && lien
+        ? '<a class="hm-btn" href="' + esc(lien) + '" ' + target(lien) + '>Rejoindre la séance ' + I.arrow + '</a>'
+        : '<a class="hm-btn ghost" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa ' + I.arrow + '</a>') +
+    '</div>';
+  }
+  function renderTrain() {
+    return '<a class="hm-train" href="' + esc(CONFIG.QCM_URL) + '" target="_top">' +
+        '<span class="hm-train-art" style="' + asset('profil-qcm.png') + '"></span>' +
+        '<b>QCM' + I.arrow + '</b><small>Entraîne-toi sur tes cours et tes PDF, gagne de l\'elo.</small></a>' +
+      '<a class="hm-train" href="' + esc(CONFIG.FLASHCARDS_URL) + '" target="_top" style="animation-delay:.05s">' +
+        '<span class="hm-train-art" style="' + asset('files-diamant.png') + '"></span>' +
+        '<b>Flashcards' + I.arrow + '</b><small>Révise tes notions clés en quelques minutes.</small></a>';
+  }
+
+  // ---------- Devoirs (Prépa) : rien s'il n'y en a pas ----------
   function renderDevoir(d) {
     var dv = d.devoir || {};
     var aFaire = dv.mode === 'prepa' ? (dv.a_faire || []) : [];
-    if (!aFaire.length) {
-      return '<div class="hm-duo c-devoir">' +
-        '<a class="hm-train" href="' + esc(CONFIG.QCM_URL) + '" target="_top">' +
-          '<span class="hm-train-art" style="' + asset('profil-qcm.png') + '"></span>' +
-          '<b>QCM' + I.arrow + '</b><small>Entraîne-toi sur tes cours et tes PDF, gagne de l\'elo.</small></a>' +
-        '<a class="hm-train" href="' + esc(CONFIG.FLASHCARDS_URL) + '" target="_top" style="animation-delay:.05s">' +
-          '<span class="hm-train-art" style="' + asset('files-diamant.png') + '"></span>' +
-          '<b>Flashcards' + I.arrow + '</b><small>Révise tes notions clés en quelques minutes.</small></a>' +
-      '</div>';
-    }
+    if (!aFaire.length) return '';
     var head = '<div class="hm-head">' + I.penHead + '<h2>Devoirs</h2>' +
       '<span class="hm-chip">' + aFaire.length + ' à faire</span>' +
       '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa ' + I.right + '</a></div>';
@@ -846,15 +904,10 @@
       '</div>';
     });
     if (!list.length) {
-      // Aucune annonce : l'offre Prép'AdJuris, ou NAVIRE AI pour les inscrits
-      list.push(d.prepa && d.prepa.inscrit
-        ? '<div class="hm-st is-plain"><span class="hm-st-medal" style="' + asset('logo-navire-app.png') + ';width:44px;height:44px;border-radius:12px"></span>' +
-            '<span class="hm-chip">NAVIRE AI</span><h3>Une question de cours ?</h3><p>NAVIRE AI répond à partir de la Lib, des actus et de tes PDF.</p>' +
-            '<a class="hm-btn" href="' + esc(CONFIG.AI_URL) + '" target="_top">Demander ' + I.arrow + '</a></div>'
-        : '<div class="hm-st is-plain"><span class="hm-st-medal" style="' + asset('certification.png') + '"></span>' +
-            '<span class="hm-chip">Prép\'AdJuris</span><h3>Fais-toi encadrer toute l\'année</h3>' +
-            '<ul><li>' + I.check + 'Un cours en direct par semaine</li><li>' + I.check + 'Devoirs corrigés par des chargés de TD</li><li>' + I.check + 'Lib+ et espace Prépa inclus</li></ul>' +
-            '<a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre ' + I.arrow + '</a></div>');
+      // Aucune annonce : NAVIRE AI (l'offre Prép'AdJuris est en haut de la colonne de gauche)
+      list.push('<div class="hm-st is-plain"><span class="hm-st-medal" style="' + asset('logo-navire-app.png') + ';width:44px;height:44px;border-radius:12px"></span>' +
+        '<span class="hm-chip">NAVIRE AI</span><h3>Une question de cours ?</h3><p>NAVIRE AI répond à partir de la Lib, des actus et de tes PDF.</p>' +
+        '<a class="hm-btn" href="' + esc(CONFIG.AI_URL) + '" target="_top">Demander ' + I.arrow + '</a></div>');
     }
     state.nSlides = list.length;
     list[0] = list[0].replace('class="hm-st', 'class="hm-st is-on');
