@@ -1,12 +1,12 @@
 <!--
   NAVIRE Home : l'accueil de l'élève, épuré, centré comme NAVIRE AI
   =========================================================================
-  Un seul appel (GET /home/dashboard). Beaucoup d'air, la page défile.
+  Un seul appel (GET /home/dashboard). Beaucoup d'air.
 
-    - Haut de page, centré, à la hauteur de l'écran : la date, « Bonjour
-      <pseudo> », une phrase sur la semaine (devoirs, prochain cours), la
-      barre « Pose ta question à NAVIRE AI » (ouvre CONFIG.AI_URL?q=…) et les
-      trois encarts Veilles / Cours / Fichiers de l'embed NAVIRE AI.
+    Sur ordinateur, tout tient dans l'écran sous le header, centré
+    verticalement (si ça ne tient pas, l'accueil s'allonge au lieu de couper).
+    - En haut : la date et les trois encarts Veilles / Cours / Fichiers de
+      l'embed NAVIRE AI.
     - « Pour toi » : le prochain cours (inscrit Prép'AdJuris : date, horaire,
       groupe, « Rejoindre la séance » pendant le cours, devoirs à faire) ou
       l'offre Prép'AdJuris, et les annonces de la console (onglet
@@ -48,7 +48,7 @@
 
   position: relative;
   width: 100%;
-  padding: 0 20px 56px;
+  padding: 0 20px;
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   color: var(--text);
@@ -69,7 +69,7 @@
 @keyframes hm-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
 @keyframes hm-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
-#nv-hm .hm-page { max-width: 880px; margin: 0 auto; transition: filter .4s var(--ease); }
+#nv-hm .hm-page { max-width: 900px; min-height: var(--fit-h, 0px); margin: 0 auto; padding: 28px 0; display: flex; flex-direction: column; justify-content: center; gap: 30px; transition: filter .4s var(--ease); }
 #nv-hm .hm-sk { border-radius: var(--r); background: linear-gradient(90deg, rgba(255,255,255,0.03) 20%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 80%); background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
 #nv-hm .hm-chip { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 9px; border-radius: 99px; background: var(--panel-2); font-size: 10.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 #nv-hm .hm-chip.blue { background: var(--blue-soft); color: var(--blue-hi); }
@@ -85,9 +85,9 @@
 #nv-hm .hm-btn .hm-spin { width: 12px; height: 12px; border: 2px solid rgba(0,0,0,0.2); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
 
 /* ================= HAUT DE PAGE : CENTRÉ ================= */
-#nv-hm .hm-hero { position: relative; min-height: var(--hero-min, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 56px 0 40px; }
+#nv-hm .hm-hero { position: relative; display: flex; flex-direction: column; align-items: stretch; text-align: left; }
 #nv-hm .hm-hero::before { content: ''; position: absolute; left: 50%; top: 42%; width: 760px; height: 460px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(79,125,255,0.18), rgba(79,125,255,0.05) 55%, transparent); pointer-events: none; z-index: 0; }
-#nv-hm .hm-hero > * { position: relative; z-index: 1; width: 100%; max-width: 720px; }
+#nv-hm .hm-hero > * { position: relative; z-index: 1; width: 100%; }
 #nv-hm .hm-logo { width: 56px !important; height: 56px; border-radius: 14px; background: center/contain no-repeat; margin-bottom: 18px; box-shadow: 0 20px 60px rgba(120,150,255,0.18); animation: hm-float 6s ease-in-out infinite, hm-rise .5s var(--ease) both; }
 #nv-hm .hm-date { font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-4); animation: hm-rise .5s var(--ease) .02s both; }
 #nv-hm .hm-hero h1 { margin: 10px 0 0; font-size: 36px; font-weight: 750; letter-spacing: -1px; line-height: 1.15; animation: hm-rise .5s var(--ease) .05s both; }
@@ -103,7 +103,7 @@
 #nv-hm .hm-ai button svg { width: 17px; height: 17px; }
 
 /* Les trois accès : les encarts de NAVIRE AI */
-#nv-hm .hm-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; text-align: left; }
+#nv-hm .hm-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; text-align: left; }
 #nv-hm .hm-shortcut { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 128px; padding: 16px; border-radius: 16px; background: var(--panel); transition: background .2s, transform .2s var(--ease); animation: hm-rise .5s var(--ease) both; }
 #nv-hm .hm-shortcut::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.16), transparent 70%); pointer-events: none; transition: transform .4s var(--ease); }
 #nv-hm .hm-shortcut:nth-child(1) { animation-delay: .18s; }
@@ -123,10 +123,13 @@
 #nv-hm .hm-sc-text small { display: block; margin-top: 3px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ================= POUR TOI ================= */
-#nv-hm .hm-sec { margin-top: 8px; animation: hm-rise .5s var(--ease) .3s both; }
-#nv-hm .hm-sec-title { display: flex; align-items: center; gap: 10px; margin: 0 4px 14px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-4); }
-#nv-hm .hm-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: stretch; }
-#nv-hm .hm-duo.is-solo { grid-template-columns: minmax(0, 560px); justify-content: center; }
+#nv-hm .hm-sec { animation: hm-rise .5s var(--ease) .3s both; }
+#nv-hm .hm-sec-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-4); }
+/* Même grille que les trois encarts du haut : le prochain cours sous le
+   premier, l'annonce sous les deux autres ; bords alignés. */
+#nv-hm .hm-duo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+#nv-hm .hm-duo > .hm-ann { grid-column: span 2; }
+#nv-hm .hm-duo.is-solo > .hm-card { grid-column: 1 / -1; }
 #nv-hm .hm-card { position: relative; overflow: hidden; min-width: 0; display: flex; flex-direction: column; padding: 22px; border-radius: var(--r); background: var(--panel); }
 #nv-hm .hm-card::after { content: ''; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.14), transparent 70%); pointer-events: none; }
 #nv-hm .hm-card > * { position: relative; z-index: 1; }
@@ -166,7 +169,7 @@
 #nv-hm .hm-dots button.is-on { width: 20px; background: #fff; }
 
 /* ================= LIENS DU BAS ================= */
-#nv-hm .hm-more { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 40px; animation: hm-rise .5s var(--ease) .36s both; }
+#nv-hm .hm-more { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; animation: hm-rise .5s var(--ease) .36s both; }
 #nv-hm .hm-link { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 10px; border-radius: 99px; background: var(--panel); border: 0; font: inherit; font-size: 13px; font-weight: 550; color: var(--text-2); transition: background .15s, color .15s; }
 #nv-hm .hm-link:hover { background: var(--panel-2); color: #fff; }
 #nv-hm .hm-link span { width: 20px; height: 20px; background: center/contain no-repeat; flex-shrink: 0; }
@@ -180,25 +183,21 @@
 #nv-hm .hm-guest .hm-acts { justify-content: center; padding-top: 22px; }
 
 /* ================= TÉLÉPHONE ================= */
-#nv-hm.is-sm { padding: 0 14px 40px; }
-#nv-hm.is-sm .hm-hero { padding: 34px 0 26px; }
+#nv-hm.is-sm { padding: 0 14px; }
+#nv-hm.is-sm .hm-page { padding: 18px 0 30px; gap: 22px; }
 #nv-hm.is-sm .hm-hero::before { width: 420px; height: 320px; }
-#nv-hm.is-sm .hm-logo { width: 48px !important; height: 48px; margin-bottom: 14px; }
-#nv-hm.is-sm .hm-hero h1 { font-size: 27px; letter-spacing: -.7px; }
-#nv-hm.is-sm .hm-ai { height: 54px; border-radius: 20px; padding-left: 16px; }
-#nv-hm.is-sm .hm-ai input { font-size: 16px; }
 #nv-hm.is-sm .hm-shortcuts { gap: 8px; }
 #nv-hm.is-sm .hm-shortcut { min-height: 0; align-items: center; gap: 8px; padding: 14px 6px; text-align: center; }
 #nv-hm.is-sm .hm-sc-top { margin: 0; justify-content: center; }
 #nv-hm.is-sm .hm-sc-tag, #nv-hm.is-sm .hm-sc-text small, #nv-hm.is-sm .hm-sc-text b svg { display: none; }
 #nv-hm.is-sm .hm-sc-text b { justify-content: center; font-size: 14px; }
 #nv-hm.is-sm .hm-sc-art { width: 36px; height: 36px; }
-#nv-hm.is-sm .hm-duo, #nv-hm.is-sm .hm-duo.is-solo { grid-template-columns: minmax(0, 1fr); }
+#nv-hm.is-sm .hm-duo { grid-template-columns: minmax(0, 1fr); }
+#nv-hm.is-sm .hm-duo > .hm-ann, #nv-hm.is-sm .hm-duo.is-solo > .hm-card { grid-column: auto; }
 #nv-hm.is-sm .hm-card { padding: 18px; }
 #nv-hm.is-sm .hm-ann { padding: 0; }
 #nv-hm.is-sm .hm-slide-txt { padding: 18px; }
 #nv-hm.is-sm .hm-when { font-size: 23px; }
-#nv-hm.is-sm .hm-more { margin-top: 28px; }
 
 /* ================= LIAISON DISCORD OBLIGATOIRE ================= */
 #nv-hm.is-locked .hm-page { filter: blur(9px) saturate(.8); pointer-events: none; user-select: none; }
@@ -409,7 +408,9 @@
     // Hauteur du haut de page : l'écran sous le header (épuré, centré) ;
     // la suite (« Pour toi ») vient en défilant.
     var sh = screenHeight();
-    root.style.setProperty('--hero-min', Math.round(root.clientWidth >= 760 ? sh * 0.78 : 0) + 'px');
+    // Ordinateur : tout tient dans l'écran (sous le header), centré ; si le
+    // contenu ne tient pas (petit écran, zoom), l'accueil s'allonge.
+    root.style.setProperty('--fit-h', (root.clientWidth >= 760 ? sh : 0) + 'px');
     var h;
     if (root.classList.contains('is-locked')) { h = Math.max(sh, Math.ceil(root.scrollHeight)); root.style.height = h + 'px'; }
     else { root.style.height = ''; h = Math.ceil(root.scrollHeight); }
@@ -516,8 +517,6 @@
   function renderSkeleton() {
     el('page').innerHTML =
       '<section class="hm-hero"><div class="hm-sk" style="width:180px;height:12px;margin:0 auto"></div>' +
-        '<div class="hm-sk" style="width:340px;height:40px;margin:14px auto 0"></div>' +
-        '<div class="hm-sk" style="height:62px;margin-top:28px;border-radius:22px"></div>' +
         '<div class="hm-shortcuts"><div class="hm-sk" style="height:128px"></div><div class="hm-sk" style="height:128px"></div><div class="hm-sk" style="height:128px"></div></div></section>';
     fit();
   }
@@ -544,25 +543,10 @@
     return cap(fmt(iso, { weekday: 'long', day: 'numeric', month: 'long' }));
   }
 
-  // ---------- Haut de page ----------
+  // ---------- Haut de page : la date et les trois encarts ----------
   function renderHero(d) {
-    var hour = parseInt(fmt(new Date().toISOString(), { hour: '2-digit', hour12: false }), 10);
-    if (isNaN(hour)) hour = new Date().getHours();
-    var hello = hour >= 18 || hour < 5 ? 'Bonsoir' : 'Bonjour';
-    var bits = [], dv = d.devoir || {};
-    if (dv.mode === 'prepa' && dv.nb_a_faire) bits.push('<b>' + plural(dv.nb_a_faire, 'devoir') + ' à faire</b>');
-    var c = prochainCours();
-    if (c) bits.push('prochain cours <b>' + esc(dayLabel(c.date).toLowerCase()) + ' à ' + esc(heure(c.date)) + '</b>');
-    var sum = bits.length ? cap(bits.join(' · ')) + '.' : 'Qu\'est-ce qu\'on travaille aujourd\'hui ?';
     return '<section class="hm-hero">' +
-      '<div class="hm-logo" style="' + asset('logo-navire-app.png') + '"></div>' +
       '<div class="hm-date">' + esc(fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
-      '<h1>' + hello + ' <span class="hm-grad">' + esc(d.user.username) + '</span></h1>' +
-      '<p class="hm-sum">' + sum + '</p>' +
-      '<form class="hm-ai" data-el="ai" autocomplete="off">' +
-        '<input name="q" type="text" placeholder="Pose ta question à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI">' +
-        '<button type="submit" aria-label="Envoyer">' + I.send + '</button>' +
-      '</form>' +
       renderShortcuts(d) +
     '</section>';
   }
