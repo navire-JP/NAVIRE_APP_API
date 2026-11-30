@@ -1,32 +1,32 @@
 <!--
-  NAVIRE Home : l'accueil de l'élève, centré sur son compte
+  NAVIRE Home : l'accueil de l'élève (V1 « épurée »)
   =========================================================================
-  Un tableau de bord, chargé en un seul appel (GET /home/dashboard) :
-    - un bonjour, la date, et une petite barre « Demander à NAVIRE AI » qui
-      ouvre la page NAVIRE AI avec la question (CONFIG.AI_URL?q=…) ;
-    - son compte : photo de profil, bannière, offre, elo, rang, série,
-      progression vers le grade suivant, lien vers le profil ;
-    - les annonces (console, onglet « Accueil ») : titre posé sur une image de
-      fond, sous-titre, bouton ; carrousel s'il y en a plusieurs ;
-    - la dernière actu (« Actu du jour » si elle date d'aujourd'hui), le
-      dernier cours NAVIRE Lib publié, le dernier article ;
-    - un calendrier (mois, points par jour) et la liste des prochains cours
-      et événements : séances Prép'AdJuris, épreuves, événements de la console ;
-    - inscrit Prép'AdJuris : le devoir à faire (épreuve ouverte ou à venir),
-      sinon la dernière copie corrigée ; pas inscrit : l'offre Prép'AdJuris
-      avec un bouton vers /subscribe ;
-    - quelques-uns de ses fichiers.
+  Même DA que NAVIRE Lib, la Prépa et l'embed NAVIRE AI : bleu et blanc sur
+  fond sombre, panneaux translucides, halos, aucun trait.
+
+    - Hero en parallaxe : halos bleus et visuels NAVIRE (assets home-veilles,
+      home-cours, home-fichiers, files-diamant) qui glissent chacun à leur
+      profondeur au défilement de la page et suivent un peu la souris.
+      Bonjour, résumé du jour, barre « Pose ta question à NAVIRE AI » (ouvre
+      CONFIG.AI_URL?q=…).
+    - Les trois accès Veilles / Cours / Fichiers : exactement les encarts de
+      l'embed NAVIRE AI (visuel, pastille, titre, sous-titre, halo).
+    - Les actus au format téléphone : un iPhone avec la veille (À la une,
+      rubriques Civil / Pénal / Public / Affaires / Articles, non lues,
+      auteur), défilement dans l'écran ; sur ordinateur il accompagne le
+      défilement de la page avec un léger retard (GET /veille/actus).
+    - Annonces (console, onglet « Accueil »), compte (elo, rang, série,
+      grade), devoir Prép'AdJuris ou offre, calendrier des cours et
+      événements (GET /home/dashboard).
 
   Discord pas lié : un écran par-dessus l'accueil, qu'on ne peut pas fermer,
-  avec toute la liaison intégrée : 1. rejoindre le serveur, 2. générer le
-  code (POST /users/me/discord-code), 3. le saisir dans le salon de liaison
-  avec l'identifiant et l'email (boutons Copier). L'embed regarde /auth/me
-  toutes les 4 s et libère l'accueil dès que le bot a lié le compte.
+  avec toute la liaison intégrée (rejoindre le serveur, générer le code,
+  le saisir dans le salon). L'embed regarde /auth/me toutes les 4 s et
+  libère l'accueil dès que le bot a lié le compte.
 
-  DA de NAVIRE (bleu et blanc sur fond sombre, cartes à halo, aucun trait).
   Hauteur : l'embed ajuste son iframe à son contenu (et envoie
   NAVIRE_EMBED_HEIGHT à la page). Réglages : bloc CONFIG du script.
-  Routes : /home/dashboard, /users/me/discord-code, /auth/me
+  Routes : /home/dashboard, /veille/actus, /users/me/discord-code, /auth/me
 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -75,43 +75,140 @@
 @keyframes hm-spin { to { transform: rotate(360deg); } }
 @keyframes hm-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
 
-/* ---------- En-tête ---------- */
-#nv-hm .hm-head { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 18px; animation: hm-rise .45s var(--ease) both; }
-#nv-hm .hm-hello { flex: 1; min-width: 0; }
-#nv-hm .hm-date { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-4); }
-#nv-hm .hm-hello h1 { margin: 6px 0 0; font-size: 28px; font-weight: 750; letter-spacing: -.7px; line-height: 1.15; }
+/* ---------- Hero (parallaxe) ---------- */
+#nv-hm .hm-hero { position: relative; padding: 46px 0 8px; text-align: center; }
+#nv-hm .hm-sky { position: absolute; left: -20px; right: -20px; top: -18px; height: 560px; pointer-events: none; z-index: 0; }
+#nv-hm .hm-px { position: absolute; will-change: transform; transition: opacity .6s var(--ease); }
+#nv-hm .hm-orb { border-radius: 50%; filter: blur(10px); }
+#nv-hm .hm-orb.o1 { left: 50%; top: -60px; width: 620px; height: 420px; margin-left: -310px; background: radial-gradient(closest-side, rgba(79,125,255,0.30), rgba(79,125,255,0.08) 55%, transparent); }
+#nv-hm .hm-orb.o2 { left: 4%; top: 170px; width: 300px; height: 300px; background: radial-gradient(closest-side, rgba(122,167,255,0.16), transparent); }
+#nv-hm .hm-orb.o3 { right: 2%; top: 60px; width: 340px; height: 340px; background: radial-gradient(closest-side, rgba(181,205,255,0.12), transparent); }
+#nv-hm .hm-float { width: 96px; height: 96px; background: center/contain no-repeat; filter: drop-shadow(0 18px 40px rgba(79,125,255,0.35)); opacity: .9; }
+#nv-hm .hm-float.f1 { left: 6%; top: 70px; width: 104px; height: 104px; }
+#nv-hm .hm-float.f2 { right: 7%; top: 40px; width: 88px; height: 88px; }
+#nv-hm .hm-float.f3 { right: 13%; top: 250px; width: 64px; height: 64px; opacity: .7; }
+#nv-hm .hm-float.f4 { left: 13%; top: 300px; width: 58px; height: 58px; opacity: .55; }
+#nv-hm .hm-float > i { display: block; width: 100%; height: 100%; background: inherit; animation: hm-bob 7s ease-in-out infinite; }
+#nv-hm .hm-float.f2 > i { animation-delay: -2s; }
+#nv-hm .hm-float.f3 > i { animation-delay: -4s; }
+#nv-hm .hm-float.f4 > i { animation-delay: -5.5s; }
+@keyframes hm-bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+#nv-hm .hm-hero-in { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+#nv-hm .hm-date { font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-4); animation: hm-rise .5s var(--ease) both; }
+#nv-hm .hm-hero h1 { margin: 10px 0 0; font-size: 40px; font-weight: 750; letter-spacing: -1.2px; line-height: 1.1; animation: hm-rise .5s var(--ease) .04s both; }
 #nv-hm .hm-grad { background: linear-gradient(90deg, #fff, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#nv-hm .hm-sum { margin: 6px 0 0; font-size: 13.5px; color: var(--text-3); line-height: 1.5; }
+#nv-hm .hm-sum { margin: 10px auto 0; max-width: 520px; font-size: 14px; color: var(--text-3); line-height: 1.55; animation: hm-rise .5s var(--ease) .08s both; }
 #nv-hm .hm-sum b { color: var(--text-2); font-weight: 600; }
-#nv-hm .hm-ai { width: min(380px, 42%); display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px 0 14px; border-radius: 99px; background: var(--panel-2); transition: background .2s, box-shadow .2s; }
-#nv-hm .hm-ai:focus-within { background: var(--panel-3); box-shadow: 0 0 0 4px rgba(122,167,255,0.08); }
-#nv-hm .hm-ai-logo { width: 20px; height: 20px; border-radius: 6px; background: center/contain no-repeat; }
-#nv-hm .hm-ai input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 13.5px; }
+/* Barre NAVIRE AI : même verre fumé que la barre de saisie de l'embed NAVIRE AI */
+#nv-hm .hm-ai { display: flex; align-items: center; gap: 10px; height: 60px; margin: 26px auto 0; padding: 0 8px 0 18px; border-radius: 22px; background: rgba(14,14,22,0.72); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 24px 70px rgba(0,0,0,0.35), 0 0 80px rgba(122,167,255,0.06); transition: box-shadow .2s; animation: hm-rise .5s var(--ease) .12s both; }
+#nv-hm .hm-ai:focus-within { box-shadow: 0 0 0 4px rgba(122,167,255,0.08), 0 24px 70px rgba(0,0,0,0.35); }
+#nv-hm .hm-ai-logo { width: 24px; height: 24px; border-radius: 7px; background: center/contain no-repeat; flex-shrink: 0; }
+#nv-hm .hm-ai input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 15px; }
 #nv-hm .hm-ai input::placeholder { color: var(--text-4); }
-#nv-hm .hm-ai button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #0a0a12; display: inline-flex; align-items: center; justify-content: center; transition: transform .2s var(--ease), opacity .2s; }
+#nv-hm .hm-ai button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; color: #0a0a12; display: inline-flex; align-items: center; justify-content: center; transition: transform .2s var(--ease); }
 #nv-hm .hm-ai button:hover { transform: scale(1.06); }
-#nv-hm .hm-ai button svg { width: 16px; height: 16px; }
+#nv-hm .hm-ai button svg { width: 17px; height: 17px; }
 
-/* ---------- Grille ---------- */
-#nv-hm .hm-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
-#nv-hm .c-compte  { grid-column: span 4; }
-#nv-hm .c-annonce { grid-column: span 8; }
-#nv-hm .c-actu, #nv-hm .c-cours, #nv-hm .c-article { grid-column: span 4; }
-#nv-hm .c-cal     { grid-column: span 8; grid-row: span 2; }
-#nv-hm .c-devoir, #nv-hm .c-fichiers { grid-column: span 4; }
+/* Les trois accès : mêmes encarts que l'embed NAVIRE AI */
+#nv-hm .hm-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; text-align: left; }
+#nv-hm .hm-shortcut { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 128px; padding: 16px; border-radius: 16px; background: var(--panel); transition: background .2s, transform .2s var(--ease); animation: hm-rise .5s var(--ease) both; }
+#nv-hm .hm-shortcut::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.16), transparent 70%); pointer-events: none; transition: transform .4s var(--ease); }
+#nv-hm .hm-shortcut:nth-child(1) { animation-delay: .18s; }
+#nv-hm .hm-shortcut:nth-child(2) { animation-delay: .22s; }
+#nv-hm .hm-shortcut:nth-child(3) { animation-delay: .26s; }
+#nv-hm .hm-shortcut:hover { background: var(--panel-2); transform: translateY(-2px); }
+#nv-hm .hm-shortcut:hover::after { transform: scale(1.25); }
+#nv-hm .hm-shortcut:active { transform: scale(.98); }
+#nv-hm .hm-sc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#nv-hm .hm-sc-art { width: 38px; height: 38px; flex-shrink: 0; background: center/contain no-repeat; filter: drop-shadow(0 5px 12px rgba(79,125,255,0.22)); transition: transform .35s var(--ease); }
+#nv-hm .hm-shortcut:hover .hm-sc-art { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
+#nv-hm .hm-sc-tag { position: relative; z-index: 1; font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; color: var(--blue); background: var(--blue-soft); }
+#nv-hm .hm-sc-tag:empty { display: none; }
+#nv-hm .hm-sc-text { margin-top: auto; min-width: 0; }
+#nv-hm .hm-sc-text b { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; letter-spacing: -.3px; }
+#nv-hm .hm-sc-text small { display: block; margin-top: 3px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-sc-text svg { width: 14px; height: 14px; color: var(--text-4); transition: transform .2s var(--ease), color .2s; }
+#nv-hm .hm-shortcut:hover .hm-sc-text svg { transform: translateX(3px); color: var(--blue); }
+
+/* ---------- Corps : cartes + téléphone ---------- */
+#nv-hm .hm-main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; margin-top: 44px; }
+#nv-hm .hm-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; }
+#nv-hm .c-annonce, #nv-hm .c-cal { grid-column: 1 / -1; }
 #nv-hm.no-annonce .c-annonce { display: none; }
-#nv-hm.no-annonce .c-compte { grid-column: span 12; }
-#nv-hm.is-md .hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#nv-hm.is-md .hm-grid > * { grid-column: span 1; grid-row: auto; }
-#nv-hm.is-md .c-cal, #nv-hm.is-md .c-fichiers, #nv-hm.is-md.no-annonce .c-compte { grid-column: span 2; }
-/* Tablette et téléphone : le devoir passe avant le calendrier et les fichiers */
-#nv-hm.is-md .c-cal, #nv-hm.is-md .c-fichiers, #nv-hm.is-sm .c-cal, #nv-hm.is-sm .c-fichiers { order: 1; }
+#nv-hm .hm-side { position: relative; min-width: 0; }
+#nv-hm .hm-follow { will-change: transform; }
+#nv-hm.is-md .hm-main { grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+#nv-hm.is-md .hm-col { grid-template-columns: minmax(0, 1fr); }
+#nv-hm.is-md .hm-hero h1 { font-size: 34px; }
+#nv-hm.is-md .hm-float.f3, #nv-hm.is-md .hm-float.f4 { display: none; }
 #nv-hm.is-sm { padding: 14px 16px 24px; }
-#nv-hm.is-sm .hm-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-#nv-hm.is-sm .hm-grid > * { grid-column: span 1 !important; }
-#nv-hm.is-sm .hm-head { flex-direction: column; align-items: stretch; gap: 14px; }
-#nv-hm.is-sm .hm-ai { width: 100%; }
-#nv-hm.is-sm .hm-hello h1 { font-size: 23px; }
+#nv-hm.is-sm .hm-hero { padding-top: 26px; }
+#nv-hm.is-sm .hm-hero h1 { font-size: 28px; letter-spacing: -.8px; }
+#nv-hm.is-sm .hm-ai { height: 54px; border-radius: 20px; }
+#nv-hm.is-sm .hm-ai input { font-size: 16px; }
+#nv-hm.is-sm .hm-main { grid-template-columns: minmax(0, 1fr); margin-top: 26px; gap: 14px; }
+#nv-hm.is-sm .hm-col { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#nv-hm.is-sm .hm-side { order: -1; }
+#nv-hm.is-sm .hm-float.f1 { left: -14px; top: 4px; width: 70px; height: 70px; opacity: .5; }
+#nv-hm.is-sm .hm-float.f2 { right: -10px; top: 0; width: 60px; height: 60px; opacity: .5; }
+#nv-hm.is-sm .hm-float.f3, #nv-hm.is-sm .hm-float.f4 { display: none; }
+/* Téléphone : trois tuiles côte à côte, icône au-dessus */
+#nv-hm.is-sm .hm-shortcuts { gap: 8px; }
+#nv-hm.is-sm .hm-shortcut { min-height: 0; align-items: center; gap: 8px; padding: 14px 6px; text-align: center; }
+#nv-hm.is-sm .hm-sc-top { margin: 0; justify-content: center; }
+#nv-hm.is-sm .hm-sc-tag, #nv-hm.is-sm .hm-sc-text small, #nv-hm.is-sm .hm-sc-text svg { display: none; }
+#nv-hm.is-sm .hm-sc-text b { justify-content: center; font-size: 14px; }
+#nv-hm.is-sm .hm-sc-art { width: 36px; height: 36px; }
+
+/* ---------- Actus au format téléphone ---------- */
+#nv-hm .hm-phone { position: relative; width: 100%; max-width: 340px; margin: 0 auto; padding: 9px; border-radius: 48px; background: linear-gradient(160deg, #23273a, #0c0e18 60%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09), inset 0 1px 0 rgba(255,255,255,0.12), 0 40px 100px rgba(0,0,0,0.55), 0 0 140px rgba(79,125,255,0.14); animation: hm-rise .6s var(--ease) .2s both; }
+#nv-hm .hm-phone::before { content: ''; position: absolute; right: -3px; top: 130px; width: 3px; height: 64px; border-radius: 0 3px 3px 0; background: #1b1e2c; }
+#nv-hm .hm-screen { position: relative; height: 660px; border-radius: 40px; overflow: hidden; background: #090b14; display: flex; flex-direction: column; }
+#nv-hm .hm-screen::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(transparent, #090b14 75%); pointer-events: none; z-index: 2; }
+#nv-hm .hm-status { position: relative; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 26px 0 30px; font-size: 13px; font-weight: 650; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+#nv-hm .hm-island { position: absolute; left: 50%; top: 10px; width: 96px; height: 27px; margin-left: -48px; border-radius: 99px; background: #000; }
+#nv-hm .hm-status-ico { display: inline-flex; gap: 5px; align-items: center; }
+#nv-hm .hm-status-ico i { display: block; border-radius: 2px; background: #fff; }
+#nv-hm .hm-ph-head { display: flex; align-items: center; gap: 10px; padding: 8px 18px 10px; flex-shrink: 0; }
+#nv-hm .hm-ph-head .hm-sc-art { width: 30px; height: 30px; }
+#nv-hm .hm-ph-head b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; }
+#nv-hm .hm-ph-head small { display: block; font-size: 11px; color: var(--text-3); margin-top: 1px; }
+#nv-hm .hm-ph-head a { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--panel-2); display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); transition: background .2s, color .2s; }
+#nv-hm .hm-ph-head a:hover { background: #fff; color: #0a0a12; }
+#nv-hm .hm-ph-head a svg { width: 14px; height: 14px; }
+#nv-hm .hm-ph-chips { display: flex; gap: 6px; padding: 0 18px 10px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+#nv-hm .hm-ph-chips::-webkit-scrollbar { display: none; }
+#nv-hm .hm-ph-chips button { height: 28px; padding: 0 11px; border: 0; border-radius: 99px; background: var(--panel-2); font-size: 11.5px; font-weight: 600; color: var(--text-3); white-space: nowrap; transition: background .15s, color .15s; }
+#nv-hm .hm-ph-chips button.is-on { background: #fff; color: #0a0a12; }
+#nv-hm .hm-feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 12px 70px; display: flex; flex-direction: column; gap: 8px; }
+#nv-hm .hm-feed::-webkit-scrollbar { display: none; }
+#nv-hm .hm-post { position: relative; overflow: hidden; display: block; flex-shrink: 0; padding: 14px; border-radius: 18px; background: var(--panel); transition: background .15s, transform .2s var(--ease); animation: hm-rise .4s var(--ease) both; }
+#nv-hm .hm-post:hover { background: var(--panel-2); }
+#nv-hm .hm-post:active { transform: scale(.985); }
+#nv-hm .hm-post.is-une { padding: 16px; background: linear-gradient(160deg, rgba(79,125,255,0.28), rgba(122,167,255,0.06) 65%), var(--panel); }
+#nv-hm .hm-post.is-une::after { content: ''; position: absolute; right: -40px; top: -40px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, rgba(181,205,255,0.22), transparent 70%); pointer-events: none; }
+#nv-hm .hm-post-top { position: relative; display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--blue); }
+#nv-hm .hm-post-top .hm-unread { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); margin-left: auto; box-shadow: 0 0 0 3px rgba(122,167,255,0.15); }
+#nv-hm .hm-post-top time { color: var(--text-4); letter-spacing: .2px; text-transform: none; font-family: inherit; }
+#nv-hm .hm-post.is-article .hm-post-top { color: #B89BFF; }
+#nv-hm .hm-post h4 { position: relative; margin: 7px 0 0; font-size: 14px; font-weight: 700; letter-spacing: -.2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-post.is-une h4 { font-size: 17px; letter-spacing: -.4px; }
+#nv-hm .hm-post p { position: relative; margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-post.is-une p { -webkit-line-clamp: 3; color: var(--text-2); }
+#nv-hm .hm-post-by { position: relative; display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 11px; color: var(--text-4); }
+#nv-hm .hm-post-by span:first-child { width: 18px; height: 18px; border-radius: 50%; background: #1a2133 center/cover no-repeat; flex-shrink: 0; }
+#nv-hm .hm-post-by b { color: var(--text-2); font-weight: 600; }
+#nv-hm .hm-post-art { position: absolute; right: 12px; bottom: 10px; width: 26px; height: 26px; background: center/contain no-repeat; opacity: .9; }
+#nv-hm .hm-feed .hm-empty { text-align: center; padding: 30px 10px; }
+#nv-hm .hm-home-bar { position: absolute; left: 50%; bottom: 8px; width: 120px; height: 5px; margin-left: -60px; border-radius: 99px; background: rgba(255,255,255,0.55); z-index: 3; }
+#nv-hm .hm-ph-cta { display: flex; justify-content: center; margin-top: 14px; }
+#nv-hm.is-md .hm-screen { height: 600px; }
+#nv-hm.is-sm .hm-phone { max-width: 360px; border-radius: 42px; }
+#nv-hm.is-sm .hm-screen { height: 560px; border-radius: 34px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #nv-hm *, #nv-hm *::before, #nv-hm *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 
 /* ---------- Cartes ---------- */
 #nv-hm .hm-card {
@@ -125,14 +222,14 @@
 #nv-hm a.hm-card { transition: background .2s, transform .2s var(--ease); }
 #nv-hm a.hm-card:hover { background: var(--panel-2); transform: translateY(-2px); }
 #nv-hm a.hm-card:hover::after { transform: scale(1.25); }
-#nv-hm .hm-grid > :nth-child(1) { animation-delay: .04s; }
-#nv-hm .hm-grid > :nth-child(2) { animation-delay: .08s; }
-#nv-hm .hm-grid > :nth-child(3) { animation-delay: .12s; }
-#nv-hm .hm-grid > :nth-child(4) { animation-delay: .16s; }
-#nv-hm .hm-grid > :nth-child(5) { animation-delay: .2s; }
-#nv-hm .hm-grid > :nth-child(6) { animation-delay: .24s; }
-#nv-hm .hm-grid > :nth-child(7) { animation-delay: .28s; }
-#nv-hm .hm-grid > :nth-child(8) { animation-delay: .32s; }
+#nv-hm .hm-col > :nth-child(1) { animation-delay: .04s; }
+#nv-hm .hm-col > :nth-child(2) { animation-delay: .08s; }
+#nv-hm .hm-col > :nth-child(3) { animation-delay: .12s; }
+#nv-hm .hm-col > :nth-child(4) { animation-delay: .16s; }
+#nv-hm .hm-col > :nth-child(5) { animation-delay: .2s; }
+#nv-hm .hm-col > :nth-child(6) { animation-delay: .24s; }
+#nv-hm .hm-col > :nth-child(7) { animation-delay: .28s; }
+#nv-hm .hm-col > :nth-child(8) { animation-delay: .32s; }
 #nv-hm .hm-label { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-size: 11px; font-weight: 650; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-3); }
 #nv-hm .hm-label .hm-art { width: 26px; height: 26px; background: center/contain no-repeat; filter: drop-shadow(0 4px 10px rgba(79,125,255,0.25)); }
 #nv-hm .hm-label .hm-more { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-3); transition: color .15s; }
@@ -185,14 +282,6 @@
 #nv-hm .hm-bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
 #nv-hm .hm-me-actions { display: flex; gap: 8px; margin-top: 16px; }
 #nv-hm .hm-me-actions .hm-btn { flex: 1; height: 38px; }
-/* Sans annonce : la carte compte s'étale sur toute la largeur */
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-me { flex-direction: row; align-items: center; gap: 20px; flex-wrap: wrap; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-me-id { flex: 1; min-width: 220px; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-stats, #nv-hm.no-annonce:not(.is-sm) .c-compte .hm-tier { margin-top: 0; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-stats { width: 300px; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-tier { width: 280px; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-me-actions { margin-top: 0; }
-
 /* ---------- Annonces ---------- */
 #nv-hm .c-annonce { padding: 0; min-height: 300px; background: #0e1424; }
 #nv-hm .hm-slides { position: absolute; inset: 0; }
@@ -601,16 +690,11 @@
 
   // ================= SQUELETTE =================
   function renderSkeleton() {
-    var sk = function (h) { return '<div class="hm-sk" style="height:' + h + 'px"></div>'; };
+    var sk = function (h, w) { return '<div class="hm-sk" style="height:' + h + 'px' + (w ? ';width:' + w + ';margin:0 auto' : '') + '"></div>'; };
     el('page').innerHTML =
-      '<div class="hm-head"><div class="hm-hello">' + sk(12).replace('height', 'width:120px;height') + '<div style="height:10px"></div>' + sk(30).replace('height', 'width:280px;height') + '</div></div>' +
-      '<div class="hm-grid">' +
-        '<div class="hm-card c-compte" style="padding:18px">' + sk(250) + '</div>' +
-        '<div class="hm-card c-annonce" style="padding:18px">' + sk(264) + '</div>' +
-        '<div class="hm-card c-actu">' + sk(150) + '</div>' +
-        '<div class="hm-card c-cours">' + sk(150) + '</div>' +
-        '<div class="hm-card c-article">' + sk(150) + '</div>' +
-      '</div>';
+      '<div class="hm-hero"><div class="hm-hero-in">' + sk(12, '140px') + '<div style="height:14px"></div>' + sk(40, '320px') + '<div style="height:26px"></div>' + sk(60) +
+        '<div class="hm-shortcuts">' + sk(128) + sk(128) + sk(128) + '</div></div></div>' +
+      '<div class="hm-main"><div class="hm-col"><div class="hm-card c-annonce">' + sk(300) + '</div></div><div class="hm-side">' + sk(560) + '</div></div>';
     fit();
   }
 
@@ -622,31 +706,33 @@
     root.classList.toggle('no-annonce', !annonces.length);
 
     el('page').innerHTML =
-      renderHead(d) +
-      '<div class="hm-grid">' +
-        renderCompte(d) +
-        '<div class="hm-card c-annonce" data-el="annonce"></div>' +
-        renderActu(d.actu, 'actu') +
-        renderCours(d.cours) +
-        renderActu(d.article, 'article') +
-        '<div class="hm-card c-cal" data-el="cal"></div>' +
-        renderDevoir(d) +
-        renderFichiers(d.fichiers) +
+      renderHero(d) +
+      '<div class="hm-main" data-el="main">' +
+        '<div class="hm-col" data-el="col">' +
+          '<div class="hm-card c-annonce" data-el="annonce"></div>' +
+          renderCompte(d) +
+          renderDevoir(d) +
+          '<div class="hm-card c-cal" data-el="cal"></div>' +
+        '</div>' +
+        '<aside class="hm-side"><div class="hm-follow" data-el="follow">' + renderPhone() + '</div></aside>' +
       '</div>';
 
     var logo = root.querySelector('.hm-ai-logo');
     if (logo) logo.style.backgroundImage = 'url("' + API + '/assets/logo-navire-app.png")';
     renderAnnonces(annonces);
     initCal();
+    renderFeed();
+    loadActus();
     requestAnimationFrame(function () {
       var bar = root.querySelector('[data-el="tier-bar"]');
       if (bar) bar.style.width = Math.round((u.progress || 0) * 100) + '%';
     });
+    px.reset();
     fit();
     setTimeout(fit, 400);
   }
 
-  function renderHead(d) {
+  function renderHero(d) {
     var hour = parseInt(fmt(new Date().toISOString(), { hour: '2-digit', hour12: false }), 10);
     if (isNaN(hour)) hour = new Date().getHours();
     var hello = hour >= 18 || hour < 5 ? 'Bonsoir' : 'Bonjour';
@@ -656,19 +742,53 @@
     var next = nextEvents(1)[0];
     if (next) bits.push((next.type === 'cours' ? 'prochain cours ' : 'prochain rendez-vous ') + '<b>' + fmt(next.date, { weekday: 'long' }) + ' à ' + heure(next.date).replace(/ $/, '') + '</b>');
     if (d.actu && d.actu.today) bits.push('une nouvelle actu du jour');
-    var sum = bits.length ? cap(bits.join(' · ')) + '.' : 'Bonne séance de travail.';
-    return '<div class="hm-head">' +
-      '<div class="hm-hello">' +
+    var sum = bits.length ? cap(bits.join(' · ')) + '.' : 'Qu\'est-ce qu\'on travaille aujourd\'hui ?';
+    // Décor en parallaxe : halos et visuels NAVIRE, chacun à sa profondeur
+    var sky = '<div class="hm-sky" aria-hidden="true">' +
+      '<div class="hm-px hm-orb o1" data-depth="0.12"></div>' +
+      '<div class="hm-px hm-orb o2" data-depth="0.3"></div>' +
+      '<div class="hm-px hm-orb o3" data-depth="0.22"></div>' +
+      '<div class="hm-px hm-float f1" data-depth="0.55" style="' + asset('home-veilles.png') + '"><i></i></div>' +
+      '<div class="hm-px hm-float f2" data-depth="0.4" style="' + asset('home-cours.png') + '"><i></i></div>' +
+      '<div class="hm-px hm-float f3" data-depth="0.7" style="' + asset('home-fichiers.png') + '"><i></i></div>' +
+      '<div class="hm-px hm-float f4" data-depth="0.85" style="' + asset('files-diamant.png') + '"><i></i></div>' +
+    '</div>';
+    return '<section class="hm-hero" data-el="hero">' + sky +
+      '<div class="hm-hero-in">' +
         '<div class="hm-date">' + esc(fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
         '<h1>' + hello + ' <span class="hm-grad">' + esc(d.user.username) + '</span></h1>' +
         '<p class="hm-sum">' + sum + '</p>' +
+        '<form class="hm-ai" data-el="ai" autocomplete="off">' +
+          '<span class="hm-ai-logo" aria-hidden="true"></span>' +
+          '<input name="q" type="text" placeholder="Pose ta question à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI">' +
+          '<button type="submit" aria-label="Envoyer">' + I.send + '</button>' +
+        '</form>' +
+        renderShortcuts(d) +
       '</div>' +
-      '<form class="hm-ai" data-el="ai" autocomplete="off">' +
-        '<span class="hm-ai-logo" aria-hidden="true"></span>' +
-        '<input name="q" type="text" placeholder="Demander à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI">' +
-        '<button type="submit" aria-label="Envoyer">' + I.send + '</button>' +
-      '</form>' +
-    '</div>';
+    '</section>';
+  }
+
+  // Les trois accès : mêmes encarts que l'embed NAVIRE AI (visuel, pastille, titre, sous-titre)
+  function renderShortcuts(d) {
+    var f = d.fichiers || { total: 0 };
+    var cours = d.cours;
+    var list = [
+      { k: 'veilles', label: 'Veilles', url: CONFIG.ACTUS_URL, art: 'home-veilles.png',
+        sub: d.actu ? d.actu.title : 'Les actus juridiques du jour',
+        tag: d.actu && d.actu.today ? 'actu du jour' : '' },
+      { k: 'cours', label: 'Cours', url: cours ? CONFIG.LIB_URL + '?doc=' + cours.id : CONFIG.LIB_URL, art: 'home-cours.png',
+        sub: cours ? 'Nouveau : ' + cours.titre : 'NAVIRE Lib : cours et fiches',
+        tag: cours ? (KINDS[cours.kind] || 'Cours').toLowerCase() : '' },
+      { k: 'fichiers', label: 'Fichiers', url: CONFIG.FILES_URL, art: 'home-fichiers.png',
+        sub: f.items && f.items.length ? f.items[0].name : 'Tes documents et tes PDF',
+        tag: f.total ? plural(f.total, 'fichier') : '' }
+    ];
+    return '<nav class="hm-shortcuts">' + list.map(function (x) {
+      return '<a class="hm-shortcut" href="' + esc(x.url) + '" target="_top" data-sc="' + x.k + '">' +
+        '<span class="hm-sc-top"><span class="hm-sc-art" style="' + asset(x.art) + '" aria-hidden="true"></span><span class="hm-sc-tag" data-tag="' + x.k + '">' + esc(x.tag) + '</span></span>' +
+        '<span class="hm-sc-text"><b>' + esc(x.label) + I.arrow + '</b><small>' + esc(x.sub) + '</small></span>' +
+      '</a>';
+    }).join('') + '</nav>';
   }
 
   function renderCompte(d) {
@@ -703,37 +823,7 @@
     if (it.url) return it.url;
     return CONFIG.ACTUS_URL + '?actu=' + (it.kind === 'article' ? 'NA' : '') + it.id;
   }
-  function renderActu(it, kind) {
-    var isArt = kind === 'article';
-    var label = isArt ? 'Dernier article' : (it && it.today ? 'Actu du jour' : 'Dernière actu');
-    var art = isArt ? 'NAVIRE_Articles_icon.png' : 'home-veilles.png';
-    var cls = 'hm-card is-halo ' + (isArt ? 'c-article' : 'c-actu');
-    var head = '<div class="hm-label"><span class="hm-art" style="' + asset(art) + '"></span>' + label +
-      (it && it.today && !isArt ? '<span class="hm-chip blue live" style="margin-left:auto"><i></i>Aujourd\'hui</span>' : '') + '</div>';
-    if (!it) return '<div class="' + cls + '">' + head + '<p class="hm-empty">' + (isArt ? 'Les premiers articles arrivent bientôt.' : 'Pas encore d\'actu.') + '</p></div>';
-    return '<a class="' + cls + '" href="' + esc(actuUrl(it)) + '" target="_top">' + head +
-      '<h3 class="hm-title">' + esc(it.title) + '</h3>' +
-      (it.essentiel ? '<p class="hm-text">' + esc(it.essentiel) + '</p>' : '') +
-      '<div class="hm-meta">' + (it.category_label ? '<span class="hm-chip">' + esc(it.category_label) + '</span>' : '') +
-        '<span>' + esc(relTime(it.published_at)) + '</span><span class="hm-go">' + I.arrow + '</span></div>' +
-    '</a>';
-  }
-
   var KINDS = { cours: 'Cours', fiche: 'Fiche', fiche_arret: "Fiche d'arrêt", commentaire: 'Commentaire', dissertation: 'Dissertation', cas_pratique: 'Cas pratique' };
-  function renderCours(c) {
-    var head = '<div class="hm-label"><span class="hm-art" style="' + asset('home-cours.png') + '"></span>Dernier cours publié</div>';
-    if (!c) return '<div class="hm-card is-halo c-cours">' + head + '<p class="hm-empty">Les cours NAVIRE Lib arrivent bientôt.</p></div>';
-    var sub = [c.matiere, c.niveau].filter(Boolean).join(' · ');
-    return '<a class="hm-card is-halo c-cours" href="' + esc(CONFIG.LIB_URL + '?doc=' + c.id) + '" target="_top">' + head +
-      '<h3 class="hm-title">' + esc(c.titre) + '</h3>' +
-      (c.sous_titre || sub ? '<p class="hm-text">' + esc(c.sous_titre || sub) + '</p>' : '') +
-      '<div class="hm-meta"><span class="hm-chip blue">' + esc(KINDS[c.kind] || 'Cours') + '</span>' +
-        (c.plus ? '<span class="hm-chip">Lib+</span>' : '') +
-        (c.minutes ? '<span>' + esc(c.minutes) + ' min</span>' : '') +
-        '<span class="hm-go">' + I.arrow + '</span></div>' +
-    '</a>';
-  }
-
   function renderDevoir(d) {
     var dv = d.devoir || {};
     if (dv.mode !== 'prepa') {
@@ -776,22 +866,113 @@
     '</div>';
   }
 
-  function renderFichiers(f) {
-    f = f || { total: 0, items: [] };
-    var head = '<div class="hm-label"><span class="hm-art" style="' + asset('home-fichiers.png') + '"></span>Mes fichiers' +
-      (f.total ? '<a class="hm-more" href="' + esc(CONFIG.FILES_URL) + '" target="_top">' + plural(f.total, 'fichier') + ' ' + I.arrow + '</a>' : '') + '</div>';
-    if (!f.items.length) {
-      return '<div class="hm-card is-halo c-fichiers">' + head +
-        '<p class="hm-empty">Importe tes cours et tes fiches en PDF : tu les retrouves ici et dans NAVIRE Lib.</p>' +
-        '<div class="hm-devoir-actions"><a class="hm-btn ghost" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Importer un PDF</a></div></div>';
-    }
-    return '<div class="hm-card is-halo c-fichiers">' + head + '<div class="hm-files">' +
-      f.items.map(function (x) {
-        return '<a class="hm-file" href="' + esc(CONFIG.FILES_URL) + '" target="_top">' +
-          '<span class="hm-file-ico" style="' + asset('files-cristal.png') + '"></span>' +
-          '<span class="hm-file-txt"><b>' + esc(x.name) + '</b><small>' + esc(fmtSize(x.size_bytes || 0)) + ' · ' + esc(relTime(x.created_at)) + '</small></span></a>';
-      }).join('') + '</div></div>';
+  // ---------- Actus au format téléphone ----------
+  var FEED_CHIPS = [
+    { id: 'tout', label: 'Tout' }, { id: 'civil', label: 'Civil' }, { id: 'penal', label: 'Pénal' },
+    { id: 'public', label: 'Public' }, { id: 'affaires', label: 'Affaires' }, { id: 'article', label: 'Articles' }
+  ];
+  var feed = { items: null, filter: 'tout' };
+  function renderPhone() {
+    var now = fmt(new Date().toISOString(), { hour: '2-digit', minute: '2-digit' });
+    return '<div class="hm-phone">' +
+      '<div class="hm-screen">' +
+        '<div class="hm-status"><span data-el="ph-time">' + esc(now) + '</span><span class="hm-island"></span>' +
+          '<span class="hm-status-ico"><i style="width:3px;height:6px"></i><i style="width:3px;height:8px"></i><i style="width:3px;height:10px"></i><i style="width:20px;height:10px;border-radius:3px;margin-left:4px;opacity:.9"></i></span></div>' +
+        '<div class="hm-ph-head"><span class="hm-sc-art" style="' + asset('home-veilles.png') + '"></span><div><b>Veille</b><small data-el="ph-sub">Les actus juridiques</small></div>' +
+          '<a href="' + esc(CONFIG.ACTUS_URL) + '" target="_top" aria-label="Ouvrir la veille">' + I.arrow + '</a></div>' +
+        '<div class="hm-ph-chips">' + FEED_CHIPS.map(function (c) { return '<button type="button" data-feed="' + c.id + '" class="' + (c.id === feed.filter ? 'is-on' : '') + '">' + c.label + '</button>'; }).join('') + '</div>' +
+        '<div class="hm-feed" data-el="feed"></div>' +
+        '<span class="hm-home-bar"></span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="hm-ph-cta"><a class="hm-btn ghost" href="' + esc(CONFIG.ACTUS_URL) + '" target="_top">Toute la veille ' + I.arrow + '</a></div>';
   }
+  function loadActus() {
+    api('/veille/actus?limit=20').then(function (r) {
+      feed.items = (r && r.items) || [];
+      renderFeed();
+      var unread = feed.items.filter(function (x) { return !x.is_read; }).length;
+      var sub = el('ph-sub'); if (sub) sub.textContent = unread ? plural(unread, 'actu') + ' à lire' : 'Tu es à jour';
+      var tag = root.querySelector('[data-tag="veilles"]');
+      if (tag && !tag.textContent && unread) tag.textContent = unread + ' à lire';
+    }).catch(function () { feed.items = feed.items || []; renderFeed(); });
+  }
+  function renderFeed() {
+    var box = el('feed'); if (!box) return;
+    if (!feed.items) {
+      box.innerHTML = '<div class="hm-sk" style="height:180px;border-radius:18px"></div><div class="hm-sk" style="height:120px;border-radius:18px"></div><div class="hm-sk" style="height:120px;border-radius:18px"></div>';
+      return;
+    }
+    var list = feed.items.filter(function (x) {
+      if (feed.filter === 'tout') return true;
+      if (feed.filter === 'article') return x.kind === 'article';
+      return x.category === feed.filter && x.kind !== 'article';
+    });
+    if (!list.length) { box.innerHTML = '<p class="hm-empty">Rien dans cette rubrique pour l\'instant.</p>'; return; }
+    var todayK = dayKey(new Date());
+    box.innerHTML = list.map(function (x, i) {
+      var isArt = x.kind === 'article';
+      var une = i === 0 && feed.filter === 'tout';
+      var when = x.published_at ? (dayKey(new Date(x.published_at)) === todayK ? 'Aujourd\'hui' : relTime(x.published_at)) : '';
+      var a = x.author || {};
+      return '<a class="hm-post' + (une ? ' is-une' : '') + (isArt ? ' is-article' : '') + '" href="' + esc(actuUrl(x)) + '" target="_top" style="animation-delay:' + Math.min(i, 8) * 0.04 + 's">' +
+        '<div class="hm-post-top"><span>' + esc(une ? 'À la une · ' : '') + esc(isArt ? 'Article' : (x.category_label || 'Actu')) + '</span><time>' + esc(when) + '</time>' + (x.is_read ? '' : '<i class="hm-unread" title="Pas encore lue"></i>') + '</div>' +
+        '<h4>' + esc(x.title) + '</h4>' +
+        (x.essentiel ? '<p>' + esc(x.essentiel) + '</p>' : '') +
+        '<div class="hm-post-by"><span style="' + bg(a.avatar_url) + '"></span><span><b>' + esc(a.name || 'NAVIRE') + '</b>' + (a.role ? ' · ' + esc(a.role) : '') + (x.reading_minutes ? ' · ' + esc(x.reading_minutes) + ' min' : '') + '</span></div>' +
+        (isArt ? '<span class="hm-post-art" style="' + asset('NAVIRE_Articles_icon.png') + '"></span>' : '') +
+      '</a>';
+    }).join('');
+  }
+
+  // ---------- Parallaxe ----------
+  // Le décor du hero glisse à sa propre vitesse au défilement de la page et
+  // suit légèrement la souris ; le téléphone accompagne le défilement avec
+  // un léger retard, sans dépasser la colonne des cartes.
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var px = {
+    mx: 0, my: 0, tx: 0, ty: 0, follow: 0, raf: 0,
+    reset: function () { px.follow = 0; px.kick(); },
+    kick: function () { if (!px.raf && !REDUCED) px.raf = requestAnimationFrame(px.frame); },
+    frame: function () {
+      px.raf = 0;
+      var win = HOST || window, vh = win.innerHeight || 800;
+      var top = rootTop();
+      var scrolled = Math.max(0, -top);
+      px.tx += (px.mx - px.tx) * 0.08;
+      px.ty += (px.my - px.ty) * 0.08;
+      root.querySelectorAll('.hm-px').forEach(function (n) {
+        var dpt = parseFloat(n.getAttribute('data-depth')) || 0;
+        n.style.transform = 'translate3d(' + (px.tx * dpt * 26).toFixed(1) + 'px,' + (scrolled * dpt * 0.45 + px.ty * dpt * 18).toFixed(1) + 'px,0)';
+      });
+      var hero = el('hero');
+      if (hero) hero.querySelector('.hm-hero-in').style.opacity = String(Math.max(0.15, 1 - scrolled / 700));
+      var moving = Math.abs(px.mx - px.tx) > 0.002 || Math.abs(px.my - px.ty) > 0.002;
+      var f = el('follow'), col = el('col'), main = el('main');
+      if (f && col && main && !root.classList.contains('is-sm')) {
+        var mainTop = top + main.offsetTop;
+        var room = Math.max(0, col.offsetHeight - f.offsetHeight);
+        var target = Math.min(room, Math.max(0, 24 - mainTop));
+        if (HOST || !FRAMED) {
+          px.follow += (target - px.follow) * 0.12;
+          if (Math.abs(target - px.follow) > 0.5) moving = true; else px.follow = target;
+        }
+        f.style.transform = 'translate3d(0,' + px.follow.toFixed(1) + 'px,0)';
+      } else if (f) f.style.transform = '';
+      if (moving) px.kick();
+    }
+  };
+  function rootTop() { return (frameEl ? frameEl.getBoundingClientRect().top : 0) + root.getBoundingClientRect().top; }
+  (HOST || window).addEventListener('scroll', function () { px.kick(); }, { passive: true });
+  (HOST || window).addEventListener('resize', function () { px.kick(); });
+  root.addEventListener('mousemove', function (e) {
+    var r = root.getBoundingClientRect();
+    px.mx = (e.clientX - r.left) / r.width - 0.5;
+    px.my = (e.clientY - r.top) / Math.min(r.height, 700) - 0.5;
+    px.kick();
+  });
+  root.addEventListener('mouseleave', function () { px.mx = 0; px.my = 0; px.kick(); });
+  setInterval(function () { var t = el('ph-time'); if (t) t.textContent = fmt(new Date().toISOString(), { hour: '2-digit', minute: '2-digit' }); }, 30000);
 
   // ---------- Annonces ----------
   function renderAnnonces(list) {
@@ -1000,6 +1181,14 @@
       state.calSel = key === state.calSel ? null : key;
       if (state.calSel) { var s = key.split('-'); state.calY = +s[0]; state.calM = +s[1] - 1; }
       renderCal();
+      return;
+    }
+    var chip = e.target.closest('[data-feed]');
+    if (chip) {
+      feed.filter = chip.getAttribute('data-feed');
+      root.querySelectorAll('[data-feed]').forEach(function (b) { b.classList.toggle('is-on', b === chip); });
+      renderFeed();
+      var fb = el('feed'); if (fb) fb.scrollTop = 0;
       return;
     }
     var dot = e.target.closest('[data-slide]');
