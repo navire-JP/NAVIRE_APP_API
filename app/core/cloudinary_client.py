@@ -210,6 +210,24 @@ def upload_annonce_image(file_bytes: bytes, key: str) -> str:
     return result["secure_url"]
 
 
+LIB_FOLDER = "navire/lib"
+
+
+def upload_lib_image(file_bytes: bytes, doc_id: int, key: str) -> str:
+    """Image de l'encart d'un document NAVIRE Lib : 1600 px de large au plus."""
+    result = cloudinary.uploader.upload(
+        file_bytes,
+        folder=LIB_FOLDER,
+        public_id=f"lib_{doc_id}_{key}",
+        resource_type="image",
+        transformation=[
+            {"width": 1600, "height": 1200, "crop": "limit"},
+            {"quality": "auto", "fetch_format": "auto"},
+        ],
+    )
+    return result["secure_url"]
+
+
 def upload_post_doc(file_bytes: bytes, user_id: int, key: str, ext: str) -> str:
     """
     Document d'un post (devoir partagé : PDF ou Word), stocké tel quel

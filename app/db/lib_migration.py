@@ -16,6 +16,8 @@ _COLONNES = {
     ("lib_documents", "owner_id"): "INTEGER REFERENCES users(id) ON DELETE CASCADE",
     ("lib_documents", "source_file_id"): "INTEGER REFERENCES files(id) ON DELETE CASCADE",
     ("lib_documents", "prepa_ressource_id"): "INTEGER REFERENCES prepa_adjuris_ressources(id) ON DELETE CASCADE",
+    # Image de l'encart dans la bibliothèque (console, onglet Lib → Infos)
+    ("lib_documents", "image_url"): "VARCHAR(500) NOT NULL DEFAULT ''",
     # Classement (leaderboard.py) : stats visibles par les autres, oui par défaut
     ("users", "stats_public"): "BOOLEAN NOT NULL DEFAULT TRUE",
     # Page profil : bannière, bio, LinkedIn
