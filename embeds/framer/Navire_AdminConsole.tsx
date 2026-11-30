@@ -365,19 +365,19 @@ const MATIERES_FLAT: { key: string; label: string }[] = Object.entries(
 // Inter. IBM Plex Mono (`code`) est réservée aux petits libellés et tags.
 const mono = "'Inter', system-ui, sans-serif"
 const code = "'IBM Plex Mono', monospace"
-const b0 = "rgba(255,255,255,0.07)"
-const b1 = "rgba(255,255,255,0.14)"
-const b2 = "rgba(255,255,255,0.22)"
-const t0 = "#ffffff"
-const t1 = "rgba(255,255,255,0.55)"
-const t2 = "rgba(255,255,255,0.32)"
-const s0 = "rgba(255,255,255,0.035)"
-const sH = "rgba(255,255,255,0.06)"
-const sA = "rgba(255,255,255,0.10)"
-const OK = "#5BE3A3"
-const WARN = "#FFD166"
-const BAD = "#FF6B6B"
-const FIELD = "#101018"
+const b0 = "var(--nv-b0, rgba(var(--nv-ink, 255, 255, 255), 0.07))"
+const b1 = "var(--nv-b1, rgba(var(--nv-ink, 255, 255, 255), 0.14))"
+const b2 = "var(--nv-b2, rgba(var(--nv-ink, 255, 255, 255), 0.22))"
+const t0 = "var(--nv-t0, #ffffff)"
+const t1 = "var(--nv-t1, rgba(var(--nv-ink, 255, 255, 255), 0.55))"
+const t2 = "var(--nv-t2, rgba(var(--nv-ink, 255, 255, 255), 0.32))"
+const s0 = "var(--nv-s0, rgba(var(--nv-ink, 255, 255, 255), 0.035))"
+const sH = "var(--nv-sh, rgba(var(--nv-ink, 255, 255, 255), 0.06))"
+const sA = "var(--nv-sa, rgba(var(--nv-ink, 255, 255, 255), 0.10))"
+const OK = "var(--nv-ok, #5BE3A3)"
+const WARN = "var(--nv-warn, #FFD166)"
+const BAD = "var(--nv-bad, #FF6B6B)"
+const FIELD = "var(--nv-field, #101018)"
 
 // ── Helpers pour diffuser la sélection ──
 function broadcastSelectedUser(user: User | null) {
@@ -438,7 +438,7 @@ function PlanBadge({
         border = b0
     if (t === "prepa") {
         label = "PREPA"
-        color = "#9B6FFF"
+        color = "var(--nv-violet, #9B6FFF)"
         border = "rgba(155,111,255,0.4)"
     } else if (t === "membre+" || t === "membre_plus") {
         label = manual ? "M+ ·M" : "M+"
@@ -551,10 +551,10 @@ function Btn({ onClick, disabled, danger, primary, children, style }: any) {
         clr = t0,
         bdr = b1
     if (primary) {
-        bg = "#fff"
-        bgH = "#e8e8ee"
-        clr = "#0a0a12"
-        bdr = "#fff"
+        bg = "rgb(var(--nv-ink, 255, 255, 255))"
+        bgH = "var(--nv-ink-hover, #e8e8ee)"
+        clr = "var(--nv-on-ink, #0a0a12)"
+        bdr = "rgb(var(--nv-ink, 255, 255, 255))"
     } else if (danger) {
         bg = "rgba(255,107,107,0.08)"
         bgH = "rgba(255,107,107,0.14)"
@@ -773,10 +773,10 @@ function AuthGate({ onSuccess }: { onSuccess: () => void }) {
                 style={{
                     width: 240,
                     height: 38,
-                    background: "#fff",
-                    border: "1px solid #fff",
+                    background: "rgb(var(--nv-ink, 255, 255, 255))",
+                    border: "1px solid rgb(var(--nv-ink, 255, 255, 255))",
                     borderRadius: 99,
-                    color: "#0a0a12",
+                    color: "var(--nv-on-ink, #0a0a12)",
                     fontSize: 13,
                     fontFamily: mono,
                     fontWeight: 600,
@@ -812,7 +812,7 @@ function UserRow({
                 alignItems: "center",
                 gap: 10,
                 padding: "9px 14px",
-                borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                 borderLeft: `2px solid ${selected ? b2 : "transparent"}`,
                 background: selected ? sA : hov ? sH : "transparent",
                 cursor: "pointer",
@@ -875,7 +875,7 @@ function UserRow({
     )
 }
 
-function UsersSection({
+export function UsersSection({
     selectedUser,
     onSelectUser,
 }: {
@@ -982,7 +982,7 @@ function UsersSection({
                     alignItems: "center",
                     gap: 10,
                     padding: "6px 14px",
-                    background: "rgba(255,255,255,0.015)",
+                    background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)",
                     borderBottom: `1px solid ${b0}`,
                     flexShrink: 0,
                 }}
@@ -1053,7 +1053,7 @@ function UsersSection({
                             height: 32,
                             pointerEvents: "none",
                             background:
-                                "linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 100%)",
+                                "linear-gradient(to top, rgba(var(--nv-fade, 0, 0, 0), 0.4) 0%, transparent 100%)",
                         }}
                     />
                 </div>
@@ -1064,7 +1064,7 @@ function UsersSection({
 
 // ── Promos ──
 
-function PromosSection() {
+export function PromosSection() {
     const [promos, setPromos] = React.useState<any[]>([])
     const [loading, setLoading] = React.useState(true)
     const [showForm, setShowForm] = React.useState(false)
@@ -1265,7 +1265,7 @@ function PromosSection() {
                             alignItems: "center",
                             gap: 10,
                             padding: "10px 14px",
-                            borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                            borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                             opacity: p.is_active ? 1 : 0.4,
                             minWidth: 0,
                         }}
@@ -1358,7 +1358,7 @@ function PromosSection() {
 
 const CATS = ["civil", "penal", "public", "affaires", "general"]
 
-function ActusSection() {
+export function ActusSection() {
     const [actus, setActus] = React.useState<any[]>([])
     const [loading, setLoading] = React.useState(true)
     const [selected, setSelected] = React.useState<any>(null)
@@ -1576,7 +1576,7 @@ function ActusSection() {
                                 alignItems: "flex-start",
                                 gap: 10,
                                 padding: "10px 14px",
-                                borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                                borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                                 cursor: "pointer",
                                 background:
                                     selected?.id === a.id ? sA : "transparent",
@@ -1646,7 +1646,7 @@ function ActusSection() {
                                 style={{
                                     padding: "12px 16px 16px",
                                     borderBottom: `1px solid ${b0}`,
-                                    background: "rgba(255,255,255,0.015)",
+                                    background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)",
                                 }}
                             >
                                 <div style={{ marginBottom: 10 }}>
@@ -1948,7 +1948,7 @@ async function runCmd(cmd: string): Promise<string> {
     throw new Error("Commande inconnue. /help")
 }
 
-function TerminalSection() {
+export function TerminalSection() {
     const [logs, setLogs] = React.useState<LogLine[]>([
         {
             id: uid(),
@@ -2282,7 +2282,7 @@ function PrepaDossier({
     }
 
     return (
-        <div style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+        <div style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
             <div
                 style={{
                     display: "flex",
@@ -2366,7 +2366,7 @@ function PrepaDossier({
                 <div
                     style={{
                         padding: "10px 14px 14px",
-                        background: "rgba(255,255,255,0.015)",
+                        background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)",
                         display: "flex",
                         flexDirection: "column",
                         gap: 8,
@@ -2400,7 +2400,7 @@ function PrepaDossier({
                                         padding: "7px 10px",
                                         borderBottom:
                                             i < files.length - 1
-                                                ? `1px solid rgba(255,255,255,0.04)`
+                                                ? `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`
                                                 : "none",
                                     }}
                                 >
@@ -2847,7 +2847,7 @@ function PrepaExoRow({
     const published = !!exercise?.is_published
 
     return (
-        <div style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+        <div style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
             <div
                 style={{
                     display: "flex",
@@ -2942,7 +2942,7 @@ function PrepaExoRow({
                 <div
                     style={{
                         padding: "10px 14px 14px",
-                        background: "rgba(255,255,255,0.015)",
+                        background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)",
                         display: "flex",
                         flexDirection: "column",
                         gap: 8,
@@ -3161,7 +3161,7 @@ function PrepaExoRow({
     )
 }
 
-function PrepaSection() {
+export function PrepaSection() {
     const [mode, setMode] = React.useState<"dossiers" | "exercices">("dossiers")
     const [annee, setAnnee] = React.useState<"L1" | "L2" | "L3">("L1")
     const [courses, setCourses] = React.useState<any[]>([])
@@ -3416,7 +3416,7 @@ function EtudiantRow({ e }: { e: Etudiant }) {
     const nom = [e.prenom, e.nom].filter(Boolean).join(" ") || e.username || "—"
 
     return (
-        <div style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+        <div style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
             <div
                 onClick={() => setOpen((v) => !v)}
                 onMouseEnter={() => setHov(true)}
@@ -3499,7 +3499,7 @@ function EtudiantRow({ e }: { e: Etudiant }) {
                 <div
                     style={{
                         padding: "10px 14px 14px",
-                        background: "rgba(255,255,255,0.015)",
+                        background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)",
                         display: "flex",
                         flexDirection: "column",
                         gap: 8,
@@ -3577,7 +3577,7 @@ function EtudiantRow({ e }: { e: Etudiant }) {
                                     padding: "7px 10px",
                                     borderBottom:
                                         i < e.matieres.length - 1
-                                            ? `1px solid rgba(255,255,255,0.04)`
+                                            ? `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`
                                             : "none",
                                 }}
                             >
@@ -3623,7 +3623,7 @@ function InscriptionRow({ i }: { i: Inscription }) {
                 alignItems: "center",
                 gap: 10,
                 padding: "9px 14px",
-                borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                 minWidth: 0,
             }}
         >
@@ -3837,13 +3837,13 @@ function RessourcesPanel({ niveau }: { niveau: Niveau }) {
                             alignItems: "center",
                             gap: 8,
                             padding: "9px 14px",
-                            borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                            borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                             opacity: r.is_published ? 1 : 0.45,
                             minWidth: 0,
                         }}
                     >
                         <Tag
-                            color={r.matiere_key ? t1 : "#FFD166"}
+                            color={r.matiere_key ? t1 : "var(--nv-warn, #FFD166)"}
                             border={
                                 r.matiere_key ? b0 : "rgba(255,209,102,0.35)"
                             }
@@ -4137,7 +4137,7 @@ function Overlay({
             style={{
                 position: "absolute" as const,
                 inset: 0,
-                background: "rgba(0,0,0,0.78)",
+                background: "var(--nv-backdrop, rgba(0,0,0,0.78))",
                 display: "flex",
                 alignItems: "flex-start",
                 justifyContent: "center",
@@ -4150,7 +4150,7 @@ function Overlay({
                 style={{
                     width: "100%",
                     maxWidth: 500,
-                    background: "#0f0f16",
+                    background: "var(--nv-panel, #0f0f16)",
                     border: `1px solid ${b1}`,
                     borderRadius: 14,
                     padding: 14,
@@ -4285,7 +4285,7 @@ function ImpactListe({ ecriture }: { ecriture: Ecriture }) {
                             padding: "6px 9px",
                             borderBottom:
                                 n < impacts.length - 1
-                                    ? `1px solid rgba(255,255,255,0.04)`
+                                    ? `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`
                                     : "none",
                         }}
                     >
@@ -4305,7 +4305,7 @@ function ImpactListe({ ecriture }: { ecriture: Ecriture }) {
                             style={{
                                 fontSize: 10,
                                 fontFamily: mono,
-                                color: i.type === "credit" ? "#FFD166" : t1,
+                                color: i.type === "credit" ? "var(--nv-warn, #FFD166)" : t1,
                             }}
                         >
                             {ligneImpact(i)}
@@ -4475,7 +4475,7 @@ export function AgendaPanel({ niveau }: { niveau: "tous" | Niveau }) {
                         survol === cle
                             ? "rgba(91,227,163,0.12)"
                             : estAujourdhui
-                              ? "rgba(255,255,255,0.04)"
+                              ? "rgba(var(--nv-ink, 255, 255, 255), 0.04)"
                               : "transparent",
                     opacity: horsMois ? 0.35 : 1,
                     cursor: "cell",
@@ -4644,7 +4644,7 @@ export function AgendaPanel({ niveau }: { niveau: "tous" | Niveau }) {
                                 alignItems: "center",
                                 gap: 8,
                                 padding: "7px 10px",
-                                borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                                borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                                 cursor: "pointer",
                                 opacity: annulee ? 0.5 : 1,
                             }}
@@ -5758,7 +5758,7 @@ function EcheancierTag({ f }: { f: Facturation }) {
         )
     if (f.echeancier_statut === "a_resynchroniser")
         return (
-            <Tag color="#FFD166" border="rgba(255,209,102,0.35)">
+            <Tag color="var(--nv-warn, #FFD166)" border="rgba(255,209,102,0.35)">
                 À SYNCHRO
             </Tag>
         )
@@ -5799,7 +5799,7 @@ function FacturationRow({
     }
 
     return (
-        <div style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+        <div style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
             <div
                 onClick={() => setOpen((v) => !v)}
                 style={{
@@ -5862,7 +5862,7 @@ function FacturationRow({
                 <div
                     style={{
                         padding: "8px 14px 12px",
-                        background: "rgba(255,255,255,0.015)",
+                        background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)",
                         display: "flex",
                         flexDirection: "column",
                         gap: 8,
@@ -5953,7 +5953,7 @@ function FacturationRow({
                                         color: m.preleve ? t1 : t0,
                                         borderBottom:
                                             i < f.mois.length - 1
-                                                ? `1px solid rgba(255,255,255,0.04)`
+                                                ? `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`
                                                 : "none",
                                     }}
                                 >
@@ -5965,7 +5965,7 @@ function FacturationRow({
                                             color: m.statut === "impaye"
                                                 ? BAD
                                                 : m.credits
-                                                ? "#FFD166"
+                                                ? "var(--nv-warn, #FFD166)"
                                                 : m.preleve
                                                   ? OK
                                                   : t1,
@@ -6479,7 +6479,7 @@ export function FacturationPanel({
             a.matiere_key.startsWith(niveau)
     )
     const couleurAlerte = (n: string) =>
-        n === "erreur" ? BAD : n === "alerte" ? "#FFD166" : t1
+        n === "erreur" ? BAD : n === "alerte" ? "var(--nv-warn, #FFD166)" : t1
 
     return (
         <div style={{ flex: 1, overflowY: "auto" }}>
@@ -6509,7 +6509,7 @@ export function FacturationPanel({
                                 color: t0,
                                 padding: "4px 8px",
                                 borderLeft: `2px solid ${couleurAlerte(a.niveau)}`,
-                                background: "rgba(255,255,255,0.02)",
+                                background: "rgba(var(--nv-ink, 255, 255, 255), 0.02)",
                             }}
                         >
                             {a.message}
@@ -6841,7 +6841,7 @@ function AdjurisPromoPanel() {
                             alignItems: "center",
                             gap: 10,
                             padding: "10px 14px",
-                            borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                            borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                             opacity: p.is_active ? 1 : 0.4,
                             minWidth: 0,
                         }}
@@ -7108,7 +7108,7 @@ export function AdjurisSection() {
                             background: discordSeul
                                 ? "rgba(88,101,242,0.18)"
                                 : "transparent",
-                            color: discordSeul ? "#aab4ff" : t1,
+                            color: discordSeul ? "var(--nv-indigo, #aab4ff)" : t1,
                             cursor: "pointer",
                             fontWeight: discordSeul ? 700 : 400,
                         }}
@@ -7501,7 +7501,7 @@ function NavireCreditsBlock({ userId }: { userId: number }) {
     )
 }
 
-function UserPanelUI() {
+export function UserPanelUI() {
     const [user, setUser] = React.useState<User | null>(readSelectedUser)
     const [stats, setStats] = React.useState<UserStats | null>(null)
     const [statsLoading, setStatsLoading] = React.useState(false)
@@ -7782,12 +7782,12 @@ function UserPanelUI() {
                                 cx="6.5"
                                 cy="4.5"
                                 r="2.5"
-                                stroke={t2}
+                                style={{ stroke: t2 }}
                                 strokeWidth="1.2"
                             />
                             <path
                                 d="M1.5 11.5c0-2.761 2.239-5 5-5s5 2.239 5 5"
-                                stroke={t2}
+                                style={{ stroke: t2 }}
                                 strokeWidth="1.2"
                                 strokeLinecap="round"
                             />
@@ -8094,7 +8094,7 @@ function UserPanelUI() {
                         style={{
                             fontSize: 9,
                             fontFamily: mono,
-                            color: prepaActive ? "#9B6FFF" : t2,
+                            color: prepaActive ? "var(--nv-violet, #9B6FFF)" : t2,
                             marginBottom: 4,
                         }}
                     >
@@ -8552,7 +8552,7 @@ function UserPanelUI() {
                                     borderBottom:
                                         i <
                                         Math.min(2, stats.qcm_files.length - 1)
-                                            ? `1px solid rgba(255,255,255,0.04)`
+                                            ? `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`
                                             : "none",
                                 }}
                             >
@@ -8703,7 +8703,7 @@ function UserPanelUI() {
                                 padding: "6px 8px",
                                 borderBottom:
                                     i < slice.length - 1
-                                        ? `1px solid rgba(255,255,255,0.04)`
+                                        ? `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`
                                         : "none",
                             }}
                         >

@@ -55,15 +55,15 @@ async function api(path: string, method = "GET", body?: any) {
 // ── Design tokens (identiques à la console, charte NAVIRE AI) ──
 const mono = "'Inter', system-ui, sans-serif"
 const code = "'IBM Plex Mono', monospace"
-const b0 = "rgba(255,255,255,0.07)"
-const b1 = "rgba(255,255,255,0.14)"
-const b2 = "rgba(255,255,255,0.22)"
-const t0 = "#ffffff"
-const t1 = "rgba(255,255,255,0.55)"
-const t2 = "rgba(255,255,255,0.32)"
-const s0 = "rgba(255,255,255,0.035)"
-const sH = "rgba(255,255,255,0.06)"
-const sA = "rgba(255,255,255,0.10)"
+const b0 = "var(--nv-b0, rgba(var(--nv-ink, 255, 255, 255), 0.07))"
+const b1 = "var(--nv-b1, rgba(var(--nv-ink, 255, 255, 255), 0.14))"
+const b2 = "var(--nv-b2, rgba(var(--nv-ink, 255, 255, 255), 0.22))"
+const t0 = "var(--nv-t0, #ffffff)"
+const t1 = "var(--nv-t1, rgba(var(--nv-ink, 255, 255, 255), 0.55))"
+const t2 = "var(--nv-t2, rgba(var(--nv-ink, 255, 255, 255), 0.32))"
+const s0 = "var(--nv-s0, rgba(var(--nv-ink, 255, 255, 255), 0.035))"
+const sH = "var(--nv-sh, rgba(var(--nv-ink, 255, 255, 255), 0.06))"
+const sA = "var(--nv-sa, rgba(var(--nv-ink, 255, 255, 255), 0.10))"
 
 const MATIERE_LABELS: Record<string, string> = {
     L1_droit_constit: "L1 Constit.",
@@ -164,14 +164,14 @@ function Btn({ onClick, disabled, danger, primary, children, style }: any) {
         clr = t0,
         bdr = b1
     if (primary) {
-        bg = "#fff"
-        bgH = "#e8e8ee"
-        clr = "#0a0a12"
-        bdr = "#fff"
+        bg = "rgb(var(--nv-ink, 255, 255, 255))"
+        bgH = "var(--nv-ink-hover, #e8e8ee)"
+        clr = "var(--nv-on-ink, #0a0a12)"
+        bdr = "rgb(var(--nv-ink, 255, 255, 255))"
     } else if (danger) {
         bg = "rgba(255,107,107,0.08)"
         bgH = "rgba(255,107,107,0.14)"
-        clr = "#FF6B6B"
+        clr = "var(--nv-bad, #FF6B6B)"
         bdr = "rgba(255,107,107,0.3)"
     }
     return (
@@ -243,9 +243,9 @@ function Tag({ children, color, border }: any) {
     )
 }
 
-const VERT = { color: "#5BE3A3", border: "rgba(91,227,163,0.4)" }
-const JAUNE = { color: "#FFD166", border: "rgba(255,209,102,0.35)" }
-const ROUGE = { color: "#FF6B6B", border: "rgba(255,107,107,0.4)" }
+const VERT = { color: "var(--nv-ok, #5BE3A3)", border: "rgba(91,227,163,0.4)" }
+const JAUNE = { color: "var(--nv-warn, #FFD166)", border: "rgba(255,209,102,0.35)" }
+const ROUGE = { color: "var(--nv-bad, #FF6B6B)", border: "rgba(255,107,107,0.4)" }
 const GRIS = { color: t1, border: b0 }
 
 function StatutTag({ s }: { s: Statut | EtatRecompense }) {
@@ -273,7 +273,7 @@ function Msg({ text }: { text: string }) {
             style={{
                 fontSize: 10,
                 fontFamily: mono,
-                color: err ? "#FF6B6B" : "#5BE3A3",
+                color: err ? "var(--nv-bad, #FF6B6B)" : "var(--nv-ok, #5BE3A3)",
                 padding: "6px 14px",
                 borderBottom: `1px solid ${b0}`,
             }}
@@ -604,12 +604,12 @@ function RecompensesPanel({ setMsg }: { setMsg: (m: string) => void }) {
                                             </Btn>
                                         )}
                                         {r.filleul_reduction.last_error && r.filleul_reduction.status === "pending" && (
-                                            <span style={{ color: "#FF6B6B" }}> · {r.filleul_reduction.last_error}</span>
+                                            <span style={{ color: "var(--nv-bad, #FF6B6B)" }}> · {r.filleul_reduction.last_error}</span>
                                         )}
                                     </div>
                                 )}
                                 {r.last_error && r.status !== "credited" && (
-                                    <div style={{ fontSize: 10, fontFamily: mono, color: "#FF6B6B", marginTop: 2 }}>
+                                    <div style={{ fontSize: 10, fontFamily: mono, color: "var(--nv-bad, #FF6B6B)", marginTop: 2 }}>
                                         {r.last_error}
                                     </div>
                                 )}
@@ -717,7 +717,7 @@ export function ParrainageSection() {
                 <span>{resume?.parrains?.active ?? "…"} parrain(s)</span>
                 <span>{resume?.referrals ?? "…"} filleul(s)</span>
                 <span>14 j : {euros(r.pending_cents || 0)}</span>
-                <span style={{ color: (r.available_cents || 0) > 0 ? "#FFD166" : t1 }}>
+                <span style={{ color: (r.available_cents || 0) > 0 ? "var(--nv-warn, #FFD166)" : t1 }}>
                     à créditer {euros(r.available_cents || 0)}
                 </span>
                 <span>crédité {euros(r.credited_cents || 0)}</span>

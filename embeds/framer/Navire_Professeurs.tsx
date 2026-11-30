@@ -68,20 +68,20 @@ async function api(path: string, method = "GET", body?: any) {
 // ── Design tokens (identiques à la console, charte NAVIRE AI) ──
 const mono = "'Inter', system-ui, sans-serif"
 const code = "'IBM Plex Mono', monospace"
-const b0 = "rgba(255,255,255,0.07)"
-const b1 = "rgba(255,255,255,0.14)"
-const b2 = "rgba(255,255,255,0.22)"
-const t0 = "#ffffff"
-const t1 = "rgba(255,255,255,0.55)"
-const t2 = "rgba(255,255,255,0.32)"
-const s0 = "rgba(255,255,255,0.035)"
-const sH = "rgba(255,255,255,0.06)"
-const sA = "rgba(255,255,255,0.10)"
-const OK = "#5BE3A3"
-const WARN = "#FFD166"
-const BAD = "#FF6B6B"
-const BLUE = "#7AA7FF"
-const FIELD = "#101018"
+const b0 = "var(--nv-b0, rgba(var(--nv-ink, 255, 255, 255), 0.07))"
+const b1 = "var(--nv-b1, rgba(var(--nv-ink, 255, 255, 255), 0.14))"
+const b2 = "var(--nv-b2, rgba(var(--nv-ink, 255, 255, 255), 0.22))"
+const t0 = "var(--nv-t0, #ffffff)"
+const t1 = "var(--nv-t1, rgba(var(--nv-ink, 255, 255, 255), 0.55))"
+const t2 = "var(--nv-t2, rgba(var(--nv-ink, 255, 255, 255), 0.32))"
+const s0 = "var(--nv-s0, rgba(var(--nv-ink, 255, 255, 255), 0.035))"
+const sH = "var(--nv-sh, rgba(var(--nv-ink, 255, 255, 255), 0.06))"
+const sA = "var(--nv-sa, rgba(var(--nv-ink, 255, 255, 255), 0.10))"
+const OK = "var(--nv-ok, #5BE3A3)"
+const WARN = "var(--nv-warn, #FFD166)"
+const BAD = "var(--nv-bad, #FF6B6B)"
+const BLUE = "var(--nv-blue, #7AA7FF)"
+const FIELD = "var(--nv-field, #101018)"
 
 const MATIERE_LABELS: Record<string, string> = {
     L1_droit_constit: "L1 Constit.",
@@ -213,10 +213,10 @@ function Btn({ onClick, disabled, danger, primary, children, style, title }: any
         clr = t0,
         bdr = b1
     if (primary) {
-        bg = "#fff"
-        bgH = "#e8e8ee"
-        clr = "#0a0a12"
-        bdr = "#fff"
+        bg = "rgb(var(--nv-ink, 255, 255, 255))"
+        bgH = "var(--nv-ink-hover, #e8e8ee)"
+        clr = "var(--nv-on-ink, #0a0a12)"
+        bdr = "rgb(var(--nv-ink, 255, 255, 255))"
     } else if (danger) {
         bg = "rgba(255,107,107,0.08)"
         bgH = "rgba(255,107,107,0.14)"
@@ -393,7 +393,7 @@ const SOUS_TITRE: React.CSSProperties = {
 }
 const DEPLIE: React.CSSProperties = {
     padding: "10px 14px 14px",
-    background: "rgba(255,255,255,0.015)",
+    background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)",
     display: "flex",
     flexDirection: "column",
     gap: 10,
@@ -759,7 +759,7 @@ function ProfesseurRow({
     const nbEtudiants = p.affectations.reduce((t, a) => t + a.nb_etudiants, 0)
 
     return (
-        <div style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+        <div style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
             <Ligne open={open} onToggle={() => setOpen((v) => !v)}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={TITRE}>{affiche}</div>
@@ -1023,7 +1023,7 @@ function GroupeRow({ g, onChanged }: { g: Groupe; onChanged: () => void }) {
     const profs = (g.professeurs || []).map((p) => p.nom).join(", ")
 
     return (
-        <div style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+        <div style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
             <Ligne open={open} onToggle={() => setOpen((v) => !v)} faded={!g.is_active}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={TITRE}>{g.nom}</div>
@@ -1180,7 +1180,7 @@ function GroupeRow({ g, onChanged }: { g: Groupe; onChanged: () => void }) {
                                             gap: 8,
                                             padding: "7px 10px",
                                             borderBottom:
-                                                i < etudiants.length - 1 ? `1px solid rgba(255,255,255,0.04)` : "none",
+                                                i < etudiants.length - 1 ? `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` : "none",
                                         }}
                                     >
                                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -1193,7 +1193,7 @@ function GroupeRow({ g, onChanged }: { g: Groupe; onChanged: () => void }) {
                                             </Tag>
                                         )}
                                         {e.discord_lie && (
-                                            <Tag color="#aab4ff" border="rgba(88,101,242,0.6)">
+                                            <Tag color="var(--nv-indigo, #aab4ff)" border="rgba(88,101,242,0.6)">
                                                 DISCORD
                                             </Tag>
                                         )}
@@ -1319,7 +1319,7 @@ function LigneRemuRow({
         <div
             style={{
                 padding: "10px 14px",
-                borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                 display: "flex",
                 flexDirection: "column",
                 gap: 8,
@@ -1559,7 +1559,7 @@ function DetailRemu({ l }: { l: LigneRemu }) {
                     const payants = s.eleves.filter((e) => e.payant).length
                     const alerte = s.encaissement.impaye > 0 ? BAD : s.encaissement.estime > 0 ? WARN : t0
                     return (
-                        <div key={i} style={{ borderTop: i ? `1px solid rgba(255,255,255,0.04)` : "none" }}>
+                        <div key={i} style={{ borderTop: i ? `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` : "none" }}>
                             <div
                                 onClick={() => setOuverte(open ? null : i)}
                                 style={{
@@ -2061,7 +2061,7 @@ function CoursPanel({ tick, groupes, profs }: { tick: number; groupes: Groupe[];
             ) : (
                 <div style={{ flex: 1, overflowY: "auto" }}>
                     {items.map((c) => (
-                        <div key={c.id} style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+                        <div key={c.id} style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
                             <Ligne open={open === c.id} onToggle={() => setOpen(open === c.id ? null : c.id)}>
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                     <div style={TITRE}>
@@ -2177,7 +2177,7 @@ function FicheRow({ f, onChanged }: { f: Fiche; onChanged: () => void }) {
     const nom = `${f.prenom} ${f.nom}`.trim() || f.email || `Professeur ${f.professeur_id}`
 
     return (
-        <div style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+        <div style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
             <Ligne open={open} onToggle={() => setOpen((v) => !v)} faded={f.professeur_status !== "active"}>
                 <img src={f.photo_url} alt="" style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover" as const, flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>

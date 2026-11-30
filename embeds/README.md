@@ -148,7 +148,30 @@ blanche de balises, aucun attribut).
 
 ## `/console`
 
-Deux Code Files Framer, à coller tels quels :
+**Tableau de bord (fond blanc, plein écran)** : `framer/Navire_ConsoleDashboard.tsx`
+→ Code File nommé `Navire_ConsoleDashboard`, composant par défaut. Une seule
+instance sous le header du site, largeur Fill, hauteur = écran moins le
+header (ou réglage « Plein écran » = 100vh). Remplace le cadre
+`withAdminConsoleFrame` et le panneau `withAdminUserPanel`.
+
+- Barre latérale sans logo ni séparateurs : Vue d'ensemble · Clients
+  (Utilisateurs, Prép'AdJuris, Prépa, Parrainage, Ambassadeurs) · Contenu
+  (Accueil, Actus, Lib, Avis) · Équipe (Professeurs) · Outils (Mails, Promos,
+  Catégories, Terminal). Repliable, tiroir sur téléphone, pastilles (alertes
+  de facturation, vérifications, candidatures).
+- Vue d'ensemble : comptes (+7 jours), abonnés payants, élèves Prép'AdJuris,
+  paiements à surveiller, parrainage, ambassadeurs, inscriptions sur 30 jours,
+  offres, élèves par niveau, prochaines séances, alertes de facturation,
+  « À traiter », derniers inscrits (clic → fiche élève).
+- Utilisateurs : liste et fiche élève côte à côte.
+- Les sections existantes s'affichent en clair : leurs couleurs passent par
+  des variables `--nv-*` (repli = couleurs sombres d'origine, donc l'ancienne
+  console ne change pas). Coller aussi les versions à jour de
+  `Navire_AdminConsole`, `Navire_Accueil`, `Navire_Ambassadeurs`,
+  `Navire_Parrainage`, `Navire_Lib`, `Navire_Professeurs`, `Navire_Mails`,
+  `Navire_Categories`, `Navire_Avis`.
+
+Ancienne console (fond sombre), deux Code Files Framer, à coller tels quels :
 
 1. `framer/Navire_Ambassadeurs.tsx` → Code File nommé `Navire_Ambassadeurs`
    (section « Ambassadeurs »), et `framer/Navire_Parrainage.tsx` → Code File
