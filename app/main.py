@@ -59,6 +59,7 @@ from app.routers.presences import router as presences_router
 from app.routers.mailing import router as mailing_router
 from app.routers.landing import router as landing_router
 from app.routers.social import router as social_router
+from app.routers.home import router as home_router
 # ============================================================
 # MEOLES — import isolé
 # ============================================================
@@ -433,6 +434,7 @@ app.include_router(professeurs_router)
 app.include_router(mailing_router)
 app.include_router(landing_router)
 app.include_router(social_router)
+app.include_router(home_router)
 
 # ============================================================
 # MEOLES — Routers

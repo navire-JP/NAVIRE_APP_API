@@ -41,6 +41,9 @@
 //
 // Avis : onglet « Avis » (avis de la page d'accueil, reliés à de vrais
 // comptes NAVIRE). Le code de la section est dans Navire_Avis.tsx.
+//
+// Accueil : onglet « Accueil » (annonces et événements de l'accueil des
+// élèves, embeds/home.html). Le code de la section est dans Navire_Accueil.tsx.
 
 import type { Override } from "framer"
 import * as React from "react"
@@ -51,6 +54,7 @@ import { ProfesseursSection } from "./Navire_Professeurs.tsx"
 import { MailsSection } from "./Navire_Mails.tsx"
 import { CategoriesSection } from "./Navire_Categories.tsx"
 import { AvisSection } from "./Navire_Avis.tsx"
+import { AccueilSection } from "./Navire_Accueil.tsx"
 
 // ── Hide all scrollbars globally ──
 if (typeof document !== "undefined") {
@@ -192,6 +196,7 @@ type Section =
     | "mails"
     | "categories"
     | "avis"
+    | "accueil"
 
 type Onglet =
     | "etudiants"
@@ -7236,6 +7241,7 @@ const SECTIONS: { id: Section; label: string }[] = [
     { id: "mails", label: "Mails" },
     { id: "categories", label: "Catég." },
     { id: "avis", label: "Avis" },
+    { id: "accueil", label: "Accueil" },
     { id: "terminal", label: "Terminal" },
 ]
 
@@ -7358,6 +7364,7 @@ function ConsoleUI() {
                 {section === "mails" && <MailsSection />}
                 {section === "categories" && <CategoriesSection />}
                 {section === "avis" && <AvisSection />}
+                {section === "accueil" && <AccueilSection />}
             </div>
         </div>
     )
