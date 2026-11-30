@@ -157,8 +157,15 @@ header (ou réglage « Plein écran » = 100vh). Remplace le cadre
 - Barre latérale sans logo ni séparateurs : Vue d'ensemble · Clients
   (Utilisateurs, Prép'AdJuris, Prépa, Parrainage, Ambassadeurs) · Contenu
   (Accueil, Actus, Lib, Avis) · Équipe (Professeurs) · Outils (Mails, Promos,
-  Catégories, Terminal). Repliable, tiroir sur téléphone, pastilles (alertes
-  de facturation, vérifications, candidatures).
+  Catégories, Terminal). Repliable sur ordinateur, pastilles (alertes
+  de facturation, vérifications, candidatures). Sur téléphone (< 760 px),
+  le bouton ≡ ouvre un overlay glass plein écran, le même verre clair que le
+  menu du header (flou 28 px, fond crème translucide, rubriques en cascade,
+  Échap ou ✕ pour fermer).
+- Header du site sur `/console` : toujours en ton clair, téléphone compris
+  (`forcedLight()` dans le Code File Framer `Navire_Header`, qui neutralise
+  aussi le dégradé sombre posé par `Navire_auth`). Sur la page, l'ancien
+  embed HTML « console version téléphone » (cadre `Wrapper`) est masqué.
 - Vue d'ensemble : comptes (+7 jours), abonnés payants, élèves Prép'AdJuris,
   paiements à surveiller, parrainage, ambassadeurs, inscriptions sur 30 jours,
   offres, élèves par niveau, prochaines séances, alertes de facturation,
