@@ -28,6 +28,9 @@ BRAND_FILES: dict[str, str] = {
     "home-veilles.png": "home-veilles.png",
     "home-cours.png": "home-cours.png",
     "home-fichiers.png": "home-fichiers.png",
+    # Visuel de l'agenda de l'accueil (embeds/home.html), recadré en 256 px
+    # depuis « NAVIRE_Agenda_embed asset.png ».
+    "home-agenda.png": "home-agenda.png",
     # Visuels des éléments de l'onglet Fichiers (embeds/fichiers.html) :
     # PDF et copies (cristal), actus enregistrées (diamant), recadrés en 256 px
     # depuis « NAVIRE_<Cristal|Diamant>_embed asset.png ». Dossiers et cours

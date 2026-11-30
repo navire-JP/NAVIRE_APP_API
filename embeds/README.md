@@ -2,8 +2,8 @@
 
 | Fichier | Où | Rôle |
 |---|---|---|
-| `home.html` | page d'accueil (`/home`) | Accueil de l'élève, centré sur son compte, en un appel (`GET /home/dashboard`) : bonjour + barre « Demander à NAVIRE AI » (ouvre `/ai?q=…`), carte compte (photo, bannière, offre, elo, rang, série, progression de grade), **annonces** (console, onglet « Accueil » : titre sur image de fond, sous-titre, bouton, public, dates, ordre), dernière actu (« Actu du jour » si elle date d'aujourd'hui), dernier cours Lib publié, dernier article, calendrier (mois + prochains cours / événements : séances Prép'AdJuris, épreuves, événements de la console), devoir à faire pour les inscrits Prép'AdJuris (sinon offre Prép'AdJuris → `/subscribe`), quelques fichiers. **Discord pas lié : écran par-dessus l'accueil, impossible à fermer**, avec la liaison complète (rejoindre le serveur, générer le code, le saisir dans #connecter-mon-compte-navire avec identifiant et email) ; débloqué tout seul dès que le bot lie le compte (`/auth/me` toutes les 4 s). `CONFIG.DISCORD_REQUIRED = false` le coupe. Liens du site : bloc CONFIG. Aussi servi par `GET /home/embed` |
-| `navire_ai.html` | page NAVIRE AI (`/ai`) | L'ancien accueil : barre de recherche au centre qui démarre NAVIRE AI sur place, historique, sources, PDF. `/ai?q=…` pose directement une question (lien de la barre de l'accueil) |
+| `home.html` | page d'accueil (`/home`) | Tableau de bord qui tient dans l'écran sur ordinateur (rien ne défile), empilé sur tablette et téléphone ; un seul appel `GET /home/dashboard`. Barre « Demander à NAVIRE AI » (ouvre `/navire-ai?q=…`). Bandeau : bonjour, résumé de la semaine et bouton fixe (blanc au survol), trois tuiles avec petit visuel en haut : actu du jour (**pas d'actu : top 3 du classement**, `GET /leaderboard/classement?limit=3`), dernier cours Lib (type : fiche d'arrêt, commentaire…), dernier article (texte violet). Rangée du bas : devoirs Prép'AdJuris (**aucun devoir : encarts QCM et Flashcards**), mes fichiers (visuels sans rond), **annonces dans un encart vertical 9:16** (console, onglet « Accueil » ; aucune : offre Prép'AdJuris ou NAVIRE AI). Colonne de droite : compte (pastilles neutres, elo / rang / série à plat, barre de grade avec reflet animé) et **agenda sur fond blanc** (visuel `home-agenda.png`, mois avec des points par jour ; survol ou clic sur un jour → aperçu en verre des cours et événements). **Discord pas lié : écran par-dessus l'accueil, impossible à fermer**, liaison complète ; débloqué dès que le bot lie le compte (`/auth/me` toutes les 4 s). `CONFIG.DISCORD_REQUIRED = false` le coupe. Liens du site : bloc CONFIG. Aussi servi par `GET /home/embed` |
+| `navire_ai.html` | page NAVIRE AI (`/navire-ai`) | L'ancien accueil : barre de recherche au centre qui démarre NAVIRE AI sur place, historique, sources, PDF. `/navire-ai?q=…` pose directement une question (lien de la barre de l'accueil) |
 | _NAVIRE AI : sources_ | `navire_ai.html` | NAVIRE AI cherche dans les cours NAVIRE Lib publiés (découpés par titres ; les cours Lib+ seulement pour les comptes Lib+), les articles, les actus et les PDF de l'élève, par le sens et par références exactes (article 1240, n° de pourvoi). Indexation automatique à la publication / modification / suppression, rattrapage au démarrage. Sources cliquables sous la réponse. Console : `GET /navire/admin/index-status`, `POST /navire/admin/ingest/missing`, `POST /navire/admin/ingest/lib` (en-tête `X-Admin-Code`) |
 | _NAVIRE AI : modèles_ | `navire_ai.html` | Sélecteur dans la barre de saisie : ⚡ Rapide (gratuit, quota du jour), 🧠 Avancé (1 crédit), 🎓 Expert (4 crédits). Crédits mensuels selon l'offre (10 / 100 / 300, Prépa 300), rechargés le 1er du mois, débités seulement après une réponse. Modèles réglés sur Render : `OPENAI_MODEL_NAVIRE` (défaut `gpt-4o-mini`), `OPENAI_MODEL_NAVIRE_AVANCE` (défaut `gpt-5-mini`), `OPENAI_MODEL_NAVIRE_EXPERT` (défaut `gpt-5`) ; si un modèle est retiré par OpenAI, NAVIRE passe tout seul au suivant de la liste du niveau (`app/core/navire_models.py`, journal Render « modèle … indisponible »). Crédits offerts depuis la console (panneau de l'élève) |
 | `veille.html` | page `/actus` | Veille juridique : même DA que Lib et l'accueil (bleu et blanc, sans traits, menu à gauche replié par défaut). À la une, rubriques, recherche, non lues, à relire, sources officielles, références cliquables, « Réviser dans la Lib ». Chaque actu affiche qui l'a postée (`author` de l'API : photo, pseudo, rôle) ; lien direct `?actu=ID` |
@@ -148,7 +148,30 @@ blanche de balises, aucun attribut).
 
 ## `/console`
 
-Deux Code Files Framer, à coller tels quels :
+**Tableau de bord (fond blanc, plein écran)** : `framer/Navire_ConsoleDashboard.tsx`
+→ Code File nommé `Navire_ConsoleDashboard`, composant par défaut. Une seule
+instance sous le header du site, largeur Fill, hauteur = écran moins le
+header (ou réglage « Plein écran » = 100vh). Remplace le cadre
+`withAdminConsoleFrame` et le panneau `withAdminUserPanel`.
+
+- Barre latérale sans logo ni séparateurs : Vue d'ensemble · Clients
+  (Utilisateurs, Prép'AdJuris, Prépa, Parrainage, Ambassadeurs) · Contenu
+  (Accueil, Actus, Lib, Avis) · Équipe (Professeurs) · Outils (Mails, Promos,
+  Catégories, Terminal). Repliable, tiroir sur téléphone, pastilles (alertes
+  de facturation, vérifications, candidatures).
+- Vue d'ensemble : comptes (+7 jours), abonnés payants, élèves Prép'AdJuris,
+  paiements à surveiller, parrainage, ambassadeurs, inscriptions sur 30 jours,
+  offres, élèves par niveau, prochaines séances, alertes de facturation,
+  « À traiter », derniers inscrits (clic → fiche élève).
+- Utilisateurs : liste et fiche élève côte à côte.
+- Les sections existantes s'affichent en clair : leurs couleurs passent par
+  des variables `--nv-*` (repli = couleurs sombres d'origine, donc l'ancienne
+  console ne change pas). Coller aussi les versions à jour de
+  `Navire_AdminConsole`, `Navire_Accueil`, `Navire_Ambassadeurs`,
+  `Navire_Parrainage`, `Navire_Lib`, `Navire_Professeurs`, `Navire_Mails`,
+  `Navire_Categories`, `Navire_Avis`.
+
+Ancienne console (fond sombre), deux Code Files Framer, à coller tels quels :
 
 1. `framer/Navire_Ambassadeurs.tsx` → Code File nommé `Navire_Ambassadeurs`
    (section « Ambassadeurs »), et `framer/Navire_Parrainage.tsx` → Code File

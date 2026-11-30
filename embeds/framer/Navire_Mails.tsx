@@ -58,20 +58,20 @@ async function api(path: string, method = "GET", body?: any) {
 // ── Design tokens (identiques à la console, charte NAVIRE AI) ──
 const mono = "'Inter', system-ui, sans-serif"
 const code = "'IBM Plex Mono', monospace"
-const b0 = "rgba(255,255,255,0.07)"
-const b1 = "rgba(255,255,255,0.14)"
-const b2 = "rgba(255,255,255,0.22)"
-const t0 = "#ffffff"
-const t1 = "rgba(255,255,255,0.55)"
-const t2 = "rgba(255,255,255,0.32)"
-const s0 = "rgba(255,255,255,0.035)"
-const sH = "rgba(255,255,255,0.06)"
-const sA = "rgba(255,255,255,0.10)"
-const OK = "#5BE3A3"
-const WARN = "#FFD166"
-const BAD = "#FF6B6B"
-const BLUE = "#7AA7FF"
-const FIELD = "#101018"
+const b0 = "var(--nv-b0, rgba(var(--nv-ink, 255, 255, 255), 0.07))"
+const b1 = "var(--nv-b1, rgba(var(--nv-ink, 255, 255, 255), 0.14))"
+const b2 = "var(--nv-b2, rgba(var(--nv-ink, 255, 255, 255), 0.22))"
+const t0 = "var(--nv-t0, #ffffff)"
+const t1 = "var(--nv-t1, rgba(var(--nv-ink, 255, 255, 255), 0.55))"
+const t2 = "var(--nv-t2, rgba(var(--nv-ink, 255, 255, 255), 0.32))"
+const s0 = "var(--nv-s0, rgba(var(--nv-ink, 255, 255, 255), 0.035))"
+const sH = "var(--nv-sh, rgba(var(--nv-ink, 255, 255, 255), 0.06))"
+const sA = "var(--nv-sa, rgba(var(--nv-ink, 255, 255, 255), 0.10))"
+const OK = "var(--nv-ok, #5BE3A3)"
+const WARN = "var(--nv-warn, #FFD166)"
+const BAD = "var(--nv-bad, #FF6B6B)"
+const BLUE = "var(--nv-blue, #7AA7FF)"
+const FIELD = "var(--nv-field, #101018)"
 
 // ── Primitives (copies de la console) ──
 
@@ -130,10 +130,10 @@ function Btn({ onClick, disabled, danger, primary, children, style, title }: any
         clr = t0,
         bdr = b1
     if (primary) {
-        bg = "#fff"
-        bgH = "#e8e8ee"
-        clr = "#0a0a12"
-        bdr = "#fff"
+        bg = "rgb(var(--nv-ink, 255, 255, 255))"
+        bgH = "var(--nv-ink-hover, #e8e8ee)"
+        clr = "var(--nv-on-ink, #0a0a12)"
+        bdr = "rgb(var(--nv-ink, 255, 255, 255))"
     } else if (danger) {
         bg = "rgba(255,107,107,0.08)"
         bgH = "rgba(255,107,107,0.14)"
@@ -730,7 +730,7 @@ function Editeur({
                             title="Aperçu du mail"
                             srcDoc={apercu.html}
                             sandbox=""
-                            style={{ width: "100%", height: 520, border: "none", background: "#0a0a0a", display: "block" }}
+                            style={{ width: "100%", height: 520, border: "none", background: "var(--nv-on-ink, #0a0a0a)", display: "block" }}
                         />
                     </div>
                 )}
@@ -747,7 +747,7 @@ function Editeur({
                     position: "sticky" as const,
                     bottom: -14,
                     padding: "10px 0 14px",
-                    background: "linear-gradient(transparent, rgba(10,10,18,0.92) 30%)",
+                    background: "linear-gradient(transparent, rgba(var(--nv-paper, 10, 10, 18), 0.92) 30%)",
                 }}
             >
                 <Btn onClick={onClose}>← Retour</Btn>
@@ -815,7 +815,7 @@ function Envoye({
                     title="Mail envoyé"
                     srcDoc={apercu}
                     sandbox=""
-                    style={{ width: "100%", height: 480, border: `1px solid ${b0}`, borderRadius: 12, background: "#0a0a0a" }}
+                    style={{ width: "100%", height: 480, border: `1px solid ${b0}`, borderRadius: 12, background: "var(--nv-on-ink, #0a0a0a)" }}
                 />
             )}
             <div style={{ display: "flex", gap: 8 }}>

@@ -1,21 +1,27 @@
 <!--
   NAVIRE Home : l'accueil de l'élève, centré sur son compte
   =========================================================================
-  Un tableau de bord, chargé en un seul appel (GET /home/dashboard) :
-    - un bonjour, la date, et une petite barre « Demander à NAVIRE AI » qui
-      ouvre la page NAVIRE AI avec la question (CONFIG.AI_URL?q=…) ;
-    - son compte : photo de profil, bannière, offre, elo, rang, série,
-      progression vers le grade suivant, lien vers le profil ;
-    - les annonces (console, onglet « Accueil ») : titre posé sur une image de
-      fond, sous-titre, bouton ; carrousel s'il y en a plusieurs ;
-    - la dernière actu (« Actu du jour » si elle date d'aujourd'hui), le
-      dernier cours NAVIRE Lib publié, le dernier article ;
-    - un calendrier (mois, points par jour) et la liste des prochains cours
-      et événements : séances Prép'AdJuris, épreuves, événements de la console ;
-    - inscrit Prép'AdJuris : le devoir à faire (épreuve ouverte ou à venir),
-      sinon la dernière copie corrigée ; pas inscrit : l'offre Prép'AdJuris
-      avec un bouton vers /subscribe ;
-    - quelques-uns de ses fichiers.
+  Un tableau de bord qui tient dans l'écran (ordinateur, >= 980 px) : l'embed
+  prend la hauteur de l'écran sous le header du site et rien ne défile.
+  Chargé en un seul appel (GET /home/dashboard). Pas de menu latéral : les
+  liens sont déjà dans le header du site.
+
+    ┌ barre : date · « Demander à NAVIRE AI » ──────────────────┬──────────────┐
+    │ bandeau : bonjour + résumé + bouton (fixe, blanc)         │ compte + pp  │
+    │           + 3 tuiles : actu du jour (ou top 3 du          ├──────────────┤
+    │             classement), dernier cours, dernier article   │ agenda       │
+    ├───────────────────┬──────────────────┬────────────────────┤ (fond blanc, │
+    │ devoirs (Prépa)   │ mes fichiers     │ annonces           │ aperçus en   │
+    │ ou QCM+Flashcards │                  │ (format vertical)  │ verre)       │
+    └───────────────────┴──────────────────┴────────────────────┴──────────────┘
+
+  Annonces : console, onglet « Accueil » (titre, image de fond, sous-titre,
+  bouton), dans l'encart vertical ; plusieurs : elles défilent. Aucune : l'offre
+  Prép'AdJuris (non inscrit) ou NAVIRE AI.
+  Agenda : séances Prép'AdJuris, épreuves, événements de la console, en points
+  sur le mois. Un jour avec des cours ou événements : survol ou clic → petit
+  aperçu en verre.
+  Pas d'actu : la tuile 01 affiche le top 3 du classement (GET /leaderboard/classement).
 
   Discord pas lié : un écran par-dessus l'accueil, qu'on ne peut pas fermer,
   avec toute la liaison intégrée : 1. rejoindre le serveur, 2. générer le
@@ -23,12 +29,12 @@
   avec l'identifiant et l'email (boutons Copier). L'embed regarde /auth/me
   toutes les 4 s et libère l'accueil dès que le bot a lié le compte.
 
-  DA de NAVIRE (bleu et blanc sur fond sombre, cartes à halo, aucun trait).
-  Hauteur : l'embed ajuste son iframe à son contenu (et envoie
-  NAVIRE_EMBED_HEIGHT à la page). Réglages : bloc CONFIG du script.
-  Routes : /home/dashboard, /users/me/discord-code, /auth/me
+  Tablette et téléphone (< 980 px) : les encarts s'empilent et la page défile.
+  DA de NAVIRE (bleu et blanc sur fond sombre, aucun trait).
+  Réglages : bloc CONFIG du script. Routes : /home/dashboard,
+  /leaderboard/classement, /users/me/discord-code, /auth/me
 -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 #nv-hm {
   --panel: rgba(255,255,255,0.035);
@@ -42,26 +48,32 @@
   --blue-hi: #B5CDFF;
   --blue-deep: #4F7DFF;
   --blue-soft: rgba(122,167,255,0.12);
-  --k-cours: #7AA7FF;
-  --k-devoir: #FFD166;
-  --k-event: #B89BFF;
+  --violet: #6A4CE2;
+  --ink: #0A0E1F;
+  --ink-2: rgba(10,14,31,0.62);
+  --ink-3: rgba(10,14,31,0.42);
+  --paper: #F3F6FF;
+  --k-cours: #4F7DFF;
+  --k-devoir: #E0A100;
+  --k-event: #8B6CF0;
   --discord: #5865F2;
   --ok: #5BE3A3;
   --danger: #FF6B6B;
   --mono: 'IBM Plex Mono', monospace;
-  --radius: 18px;
+  --r: 16px;
+  --gap: 12px;
   --ease: cubic-bezier(.2,.8,.2,1);
 
   position: relative;
   width: 100%;
-  min-height: 420px;
-  padding: 18px 20px 28px;
+  padding: 12px 16px 14px;
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   color: var(--text);
   background: transparent;
   box-sizing: border-box;
-  font-size: 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
   overflow: hidden;
 }
 #nv-hm *, #nv-hm *::before, #nv-hm *::after { box-sizing: border-box; }
@@ -69,287 +81,305 @@
 #nv-hm a { color: inherit; text-decoration: none; }
 #nv-hm ::selection { background: rgba(122,167,255,0.3); }
 #nv-hm svg { flex-shrink: 0; }
-#nv-hm .hm-page { max-width: 1240px; margin: 0 auto; transition: filter .4s var(--ease); }
-@keyframes hm-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+#nv-hm .hm-scroll { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+#nv-hm .hm-scroll::-webkit-scrollbar { display: none; }
+@keyframes hm-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes hm-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes hm-sweep { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 @keyframes hm-spin { to { transform: rotate(360deg); } }
 @keyframes hm-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+@keyframes hm-pop { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
 
-/* ---------- En-tête ---------- */
-#nv-hm .hm-head { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 18px; animation: hm-rise .45s var(--ease) both; }
-#nv-hm .hm-hello { flex: 1; min-width: 0; }
-#nv-hm .hm-date { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-4); }
-#nv-hm .hm-hello h1 { margin: 6px 0 0; font-size: 28px; font-weight: 750; letter-spacing: -.7px; line-height: 1.15; }
-#nv-hm .hm-grad { background: linear-gradient(90deg, #fff, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#nv-hm .hm-sum { margin: 6px 0 0; font-size: 13.5px; color: var(--text-3); line-height: 1.5; }
-#nv-hm .hm-sum b { color: var(--text-2); font-weight: 600; }
-#nv-hm .hm-ai { width: min(380px, 42%); display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px 0 14px; border-radius: 99px; background: var(--panel-2); transition: background .2s, box-shadow .2s; }
-#nv-hm .hm-ai:focus-within { background: var(--panel-3); box-shadow: 0 0 0 4px rgba(122,167,255,0.08); }
-#nv-hm .hm-ai-logo { width: 20px; height: 20px; border-radius: 6px; background: center/contain no-repeat; }
-#nv-hm .hm-ai input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 13.5px; }
-#nv-hm .hm-ai input::placeholder { color: var(--text-4); }
-#nv-hm .hm-ai button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #0a0a12; display: inline-flex; align-items: center; justify-content: center; transition: transform .2s var(--ease), opacity .2s; }
-#nv-hm .hm-ai button:hover { transform: scale(1.06); }
-#nv-hm .hm-ai button svg { width: 16px; height: 16px; }
+/* ================= STRUCTURE ================= */
+#nv-hm .hm-page { height: 100%; display: flex; flex-direction: column; gap: var(--gap); max-width: 1440px; margin: 0 auto; transition: filter .4s var(--ease); }
+#nv-hm .hm-top { display: flex; align-items: center; gap: 12px; flex-shrink: 0; height: 34px; }
+#nv-hm .hm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--gap); }
+#nv-hm .hm-main { min-height: 0; display: grid; grid-template-rows: minmax(210px, 1fr) minmax(220px, 1.05fr); gap: var(--gap); }
+#nv-hm .hm-bottom { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--gap); }
+#nv-hm .hm-side { min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+#nv-hm.is-mid .hm-body { grid-template-columns: minmax(0, 1fr) 264px; }
 
-/* ---------- Grille ---------- */
-#nv-hm .hm-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
-#nv-hm .c-compte  { grid-column: span 4; }
-#nv-hm .c-annonce { grid-column: span 8; }
-#nv-hm .c-actu, #nv-hm .c-cours, #nv-hm .c-article { grid-column: span 4; }
-#nv-hm .c-cal     { grid-column: span 8; grid-row: span 2; }
-#nv-hm .c-devoir, #nv-hm .c-fichiers { grid-column: span 4; }
-#nv-hm.no-annonce .c-annonce { display: none; }
-#nv-hm.no-annonce .c-compte { grid-column: span 12; }
-#nv-hm.is-md .hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#nv-hm.is-md .hm-grid > * { grid-column: span 1; grid-row: auto; }
-#nv-hm.is-md .c-cal, #nv-hm.is-md .c-fichiers, #nv-hm.is-md.no-annonce .c-compte { grid-column: span 2; }
-/* Tablette et téléphone : le devoir passe avant le calendrier et les fichiers */
-#nv-hm.is-md .c-cal, #nv-hm.is-md .c-fichiers, #nv-hm.is-sm .c-cal, #nv-hm.is-sm .c-fichiers { order: 1; }
-#nv-hm.is-sm { padding: 14px 16px 24px; }
-#nv-hm.is-sm .hm-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-#nv-hm.is-sm .hm-grid > * { grid-column: span 1 !important; }
-#nv-hm.is-sm .hm-head { flex-direction: column; align-items: stretch; gap: 14px; }
-#nv-hm.is-sm .hm-ai { width: 100%; }
-#nv-hm.is-sm .hm-hello h1 { font-size: 23px; }
+/* Tablette / téléphone : on empile, la page défile */
+#nv-hm.is-flow .hm-page { height: auto; }
+#nv-hm.is-flow .hm-body { display: flex; flex-direction: column; }
+#nv-hm.is-flow .hm-main, #nv-hm.is-flow .hm-bottom, #nv-hm.is-flow .hm-side { display: contents; }
+#nv-hm.is-flow .hm-hero { order: 1; min-height: 230px; }
+#nv-hm.is-flow .hm-me { order: 2; }
+#nv-hm.is-flow .c-devoir { order: 3; }
+#nv-hm.is-flow .hm-story { order: 4; }
+#nv-hm.is-flow .hm-agenda { order: 5; }
+#nv-hm.is-flow .c-files { order: 6; }
+#nv-hm.is-sm { padding: 10px 12px 14px; }
+#nv-hm.is-sm .hm-hero { flex-direction: column; }
+#nv-hm.is-sm .hm-tiles { height: 168px; flex: none; }
+#nv-hm.is-sm .hm-top { height: auto; flex-wrap: wrap; }
+#nv-hm.is-sm .hm-ai { width: 100%; order: 2; }
 
-/* ---------- Cartes ---------- */
-#nv-hm .hm-card {
-  position: relative; overflow: hidden; min-width: 0;
-  display: flex; flex-direction: column;
-  padding: 18px; border-radius: var(--radius);
-  background: var(--panel);
-  animation: hm-rise .5s var(--ease) both;
-}
-#nv-hm .hm-card.is-halo::after { content: ''; position: absolute; right: -50px; top: -50px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.14), transparent 70%); pointer-events: none; transition: transform .4s var(--ease); }
-#nv-hm a.hm-card { transition: background .2s, transform .2s var(--ease); }
-#nv-hm a.hm-card:hover { background: var(--panel-2); transform: translateY(-2px); }
-#nv-hm a.hm-card:hover::after { transform: scale(1.25); }
-#nv-hm .hm-grid > :nth-child(1) { animation-delay: .04s; }
-#nv-hm .hm-grid > :nth-child(2) { animation-delay: .08s; }
-#nv-hm .hm-grid > :nth-child(3) { animation-delay: .12s; }
-#nv-hm .hm-grid > :nth-child(4) { animation-delay: .16s; }
-#nv-hm .hm-grid > :nth-child(5) { animation-delay: .2s; }
-#nv-hm .hm-grid > :nth-child(6) { animation-delay: .24s; }
-#nv-hm .hm-grid > :nth-child(7) { animation-delay: .28s; }
-#nv-hm .hm-grid > :nth-child(8) { animation-delay: .32s; }
-#nv-hm .hm-label { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-size: 11px; font-weight: 650; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-3); }
-#nv-hm .hm-label .hm-art { width: 26px; height: 26px; background: center/contain no-repeat; filter: drop-shadow(0 4px 10px rgba(79,125,255,0.25)); }
-#nv-hm .hm-label .hm-more { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-3); transition: color .15s; }
-#nv-hm .hm-label .hm-more:hover { color: #fff; }
-#nv-hm .hm-label .hm-more svg { width: 13px; height: 13px; }
-#nv-hm .hm-chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--panel-2); font-size: 10.5px; font-weight: 650; letter-spacing: .2px; color: var(--text-2); white-space: nowrap; }
+/* ================= ÉLÉMENTS COMMUNS ================= */
+#nv-hm .hm-card { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 14px; border-radius: var(--r); background: var(--panel); overflow: hidden; animation: hm-rise .45s var(--ease) both; }
+#nv-hm .hm-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
+#nv-hm .hm-head h2 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: -.1px; }
+#nv-hm .hm-head .hm-art { width: 20px; height: 20px; background: center/contain no-repeat; }
+#nv-hm .hm-head svg.hm-ico { width: 16px; height: 16px; color: var(--blue); }
+#nv-hm .hm-link { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 550; color: var(--text-3); transition: color .15s; white-space: nowrap; }
+#nv-hm .hm-link:hover { color: #fff; }
+#nv-hm .hm-link svg { width: 11px; height: 11px; }
+#nv-hm .hm-chip { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 99px; background: var(--panel-2); font-size: 10px; font-weight: 600; color: var(--text-2); white-space: nowrap; flex-shrink: 0; }
 #nv-hm .hm-chip.blue { background: var(--blue-soft); color: var(--blue-hi); }
-#nv-hm .hm-chip.live i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: hm-pulse 1.6s ease-in-out infinite; }
-#nv-hm .hm-chip.warn { background: rgba(255,209,102,0.12); color: var(--k-devoir); }
+#nv-hm .hm-chip.warn { background: rgba(255,209,102,0.13); color: #FFD166; }
 #nv-hm .hm-chip.ok { background: rgba(91,227,163,0.12); color: var(--ok); }
-#nv-hm .hm-title { position: relative; z-index: 1; margin: 0; font-size: 16.5px; font-weight: 700; letter-spacing: -.3px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-text { position: relative; z-index: 1; margin: 8px 0 0; font-size: 13px; color: var(--text-3); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-meta { position: relative; z-index: 1; margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-4); }
-#nv-hm .hm-meta .hm-go { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; background: var(--panel-2); display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); transition: background .2s, color .2s, transform .2s var(--ease); }
-#nv-hm a.hm-card:hover .hm-go { background: #fff; color: #0a0a12; transform: translateX(2px); }
-#nv-hm .hm-go svg { width: 14px; height: 14px; }
-#nv-hm .hm-empty { position: relative; z-index: 1; font-size: 13px; color: var(--text-4); line-height: 1.55; }
-#nv-hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 99px; border: 0; background: #fff; color: #0a0a12 !important; font-size: 13px; font-weight: 650; white-space: nowrap; transition: transform .2s var(--ease), opacity .2s, background .2s; }
+#nv-hm .hm-chip.live i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: hm-pulse 1.6s ease-in-out infinite; }
+#nv-hm .hm-chip svg { width: 10px; height: 10px; }
+#nv-hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 99px; border: 0; background: #fff; color: var(--ink) !important; font-size: 11.5px; font-weight: 650; white-space: nowrap; transition: transform .2s var(--ease), background .2s, opacity .2s; }
 #nv-hm .hm-btn:hover { transform: translateY(-1px); }
 #nv-hm .hm-btn:active { transform: scale(.97); }
-#nv-hm .hm-btn svg { width: 16px; height: 16px; }
+#nv-hm .hm-btn svg { width: 12px; height: 12px; }
 #nv-hm .hm-btn.ghost { background: var(--panel-2); color: #fff !important; }
 #nv-hm .hm-btn.ghost:hover { background: var(--panel-3); }
 #nv-hm .hm-btn.discord { background: var(--discord); color: #fff !important; }
 #nv-hm .hm-btn[disabled] { opacity: .5; pointer-events: none; }
-#nv-hm .hm-btn .hm-spin { width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.2); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
+#nv-hm .hm-btn .hm-spin { width: 11px; height: 11px; border: 2px solid rgba(0,0,0,0.2); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
+#nv-hm .hm-empty { font-size: 12px; color: var(--text-4); line-height: 1.5; }
+#nv-hm .hm-sk { border-radius: var(--r); background: linear-gradient(90deg, rgba(255,255,255,0.03) 20%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 80%); background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
 
-/* Chargement */
-#nv-hm .hm-sk { border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,0.04) 20%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 80%); background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
+/* ================= BARRE DU HAUT ================= */
+#nv-hm .hm-date { font-size: 10.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-4); white-space: nowrap; }
+#nv-hm .hm-ai { margin-left: auto; width: 340px; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; border-radius: 99px; background: var(--panel); transition: background .2s, box-shadow .2s; }
+#nv-hm .hm-ai:focus-within { background: var(--panel-2); box-shadow: 0 0 0 3px rgba(122,167,255,0.1); }
+#nv-hm .hm-ai svg.hm-search { width: 14px; height: 14px; color: var(--text-4); }
+#nv-hm .hm-ai input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; }
+#nv-hm .hm-ai input::placeholder { color: var(--text-4); }
+#nv-hm .hm-ai button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+#nv-hm .hm-ai button svg { width: 12px; height: 12px; }
 
-/* ---------- Compte ---------- */
-#nv-hm .c-compte { padding: 0; }
-#nv-hm .hm-banner { height: 84px; background: linear-gradient(120deg, #1b2a55, #2b3f86 45%, #4F7DFF) center/cover no-repeat; position: relative; }
-#nv-hm .hm-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(8,10,18,0.55)); }
-#nv-hm .hm-me { padding: 0 18px 18px; margin-top: -38px; position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; }
-#nv-hm .hm-me-top { display: flex; align-items: flex-end; gap: 12px; }
-#nv-hm .hm-pp { width: 76px; height: 76px; border-radius: 50%; background: #1a2133 center/cover no-repeat; box-shadow: 0 0 0 4px #0b0e18, 0 12px 30px rgba(0,0,0,0.4); flex-shrink: 0; }
-#nv-hm .hm-me-top .hm-chips { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 6px; margin-left: auto; justify-content: flex-end; }
-#nv-hm .hm-name { margin: 12px 0 0; font-size: 19px; font-weight: 750; letter-spacing: -.4px; display: flex; align-items: center; gap: 8px; min-width: 0; }
-#nv-hm .hm-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-where { margin-top: 3px; font-size: 12.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
-#nv-hm .hm-stat { padding: 10px 12px; border-radius: 12px; background: var(--panel); }
-#nv-hm .hm-stat b { display: block; font-size: 17px; font-weight: 750; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
-#nv-hm .hm-stat small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--text-4); }
-#nv-hm .hm-tier { margin-top: 14px; }
-#nv-hm .hm-tier-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text-3); }
-#nv-hm .hm-tier-row b { color: #fff; font-weight: 650; text-transform: capitalize; }
-#nv-hm .hm-bar { height: 6px; border-radius: 9px; background: var(--panel-2); margin-top: 8px; overflow: hidden; }
-#nv-hm .hm-bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
-#nv-hm .hm-me-actions { display: flex; gap: 8px; margin-top: 16px; }
-#nv-hm .hm-me-actions .hm-btn { flex: 1; height: 38px; }
-/* Sans annonce : la carte compte s'étale sur toute la largeur */
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-me { flex-direction: row; align-items: center; gap: 20px; flex-wrap: wrap; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-me-id { flex: 1; min-width: 220px; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-stats, #nv-hm.no-annonce:not(.is-sm) .c-compte .hm-tier { margin-top: 0; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-stats { width: 300px; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-tier { width: 280px; }
-#nv-hm.no-annonce:not(.is-sm) .c-compte .hm-me-actions { margin-top: 0; }
+/* ================= BANDEAU ================= */
+#nv-hm .hm-hero { flex-direction: row; gap: 14px; padding: 16px; background: linear-gradient(120deg, #142252 0%, #1d3486 55%, #2a4fc4 100%); }
+#nv-hm .hm-hero::after { content: ''; position: absolute; left: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.25), transparent 70%); pointer-events: none; }
+#nv-hm .hm-hero > * { position: relative; z-index: 1; }
+#nv-hm .hm-hero-txt { flex: 1 1 280px; min-width: 250px; display: flex; flex-direction: column; justify-content: center; }
+#nv-hm.is-sm .hm-hero-txt { min-width: 0; min-height: 150px; }
+#nv-hm .hm-hello { font-size: 12px; color: var(--text-2); }
+#nv-hm .hm-hello b { color: #fff; font-weight: 650; }
+#nv-hm .hm-hero h1 { margin: 8px 0 0; max-width: 460px; font-size: clamp(19px, 2.1vw, 27px); font-weight: 750; letter-spacing: -.6px; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-hero p { margin: 7px 0 0; max-width: 420px; font-size: 12px; color: rgba(255,255,255,0.75); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Bouton fixe : il ne bouge pas, il passe juste en blanc au survol */
+#nv-hm .hm-hero .hm-cta { align-self: flex-start; margin-top: 14px; background: rgba(255,255,255,0.14); color: #fff !important; transform: none !important; transition: background .2s, color .2s; }
+#nv-hm .hm-hero .hm-cta:hover { background: #fff; color: var(--ink) !important; }
 
-/* ---------- Annonces ---------- */
-#nv-hm .c-annonce { padding: 0; min-height: 300px; background: #0e1424; }
-#nv-hm .hm-slides { position: absolute; inset: 0; }
-#nv-hm .hm-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 26px; background: linear-gradient(135deg, #18234a, #2c4bb0) center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
-#nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
-#nv-hm .hm-slide::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0) 20%, rgba(5,7,13,0.55) 60%, rgba(5,7,13,0.88)); }
-#nv-hm .hm-slide > * { position: relative; }
-#nv-hm .hm-slide .hm-chip { align-self: flex-start; margin-bottom: 12px; background: rgba(255,255,255,0.14); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-#nv-hm .hm-slide h2 { margin: 0; max-width: 620px; font-size: 30px; font-weight: 800; letter-spacing: -.8px; line-height: 1.12; text-wrap: balance; }
-#nv-hm .hm-slide p { margin: 10px 0 0; max-width: 560px; font-size: 14px; line-height: 1.55; color: rgba(255,255,255,0.8); }
-#nv-hm .hm-slide .hm-btn { align-self: flex-start; margin-top: 18px; }
-#nv-hm.is-sm .hm-slide { padding: 20px; }
-#nv-hm.is-sm .hm-slide h2 { font-size: 23px; }
-#nv-hm.is-sm .c-annonce { min-height: 260px; }
-#nv-hm .hm-dots { position: absolute; right: 22px; bottom: 22px; display: flex; gap: 6px; z-index: 2; }
-#nv-hm .hm-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,0.35); transition: width .3s var(--ease), background .3s; }
-#nv-hm .hm-dots button.is-on { width: 22px; background: #fff; }
-#nv-hm.is-sm .hm-dots { right: 20px; top: 20px; bottom: auto; }
+/* Tuiles 01 / 02 / 03 : petit visuel en haut */
+#nv-hm .hm-tiles { display: flex; gap: 10px; flex: 0 1 540px; min-width: 0; }
+#nv-hm .hm-tile { position: relative; flex: 1 1 0; min-width: 0; max-width: 176px; display: flex; flex-direction: column; padding: 11px 12px; border-radius: 13px; background: var(--paper); color: var(--ink); overflow: hidden; transition: transform .25s var(--ease), box-shadow .25s; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+#nv-hm a.hm-tile:hover { transform: translateY(-3px) rotate(-.6deg); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+#nv-hm .hm-tile.is-blue { background: var(--blue-deep); color: #fff; }
+#nv-hm .hm-tile-n { display: flex; align-items: center; gap: 7px; min-width: 0; font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--blue-deep); }
+#nv-hm .hm-tile.is-blue .hm-tile-n { color: rgba(255,255,255,0.85); }
+#nv-hm .hm-tile-art { width: 22px; height: 22px; flex-shrink: 0; background: center/contain no-repeat; transition: transform .35s var(--ease); }
+#nv-hm a.hm-tile:hover .hm-tile-art { transform: scale(1.12) rotate(-6deg); }
+#nv-hm .hm-tile-n span { margin-left: auto; font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-tile b { flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: -.2px; line-height: 1.25; }
+#nv-hm .hm-tile-desc { flex: 1; min-height: 0; overflow: hidden; margin-top: 6px; font-size: 11px; line-height: 1.45; opacity: .62; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+#nv-hm .hm-tile small { display: block; margin-top: auto; padding-top: 6px; font-size: 10.5px; opacity: .6; }
+#nv-hm .hm-tile.is-empty { opacity: .6; }
+/* Articles : texte violet */
+#nv-hm .hm-tile.is-article, #nv-hm .hm-tile.is-article .hm-tile-n { color: var(--violet); }
+/* Pas d'actu : top 3 du classement */
+#nv-hm .hm-podium { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; min-height: 0; }
+#nv-hm .hm-podium div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#nv-hm .hm-podium i { width: 15px; font-style: normal; font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--blue-deep); flex-shrink: 0; }
+#nv-hm .hm-podium span.pp { width: 20px; height: 20px; border-radius: 50%; background: #c9d3ee center/cover no-repeat; flex-shrink: 0; }
+#nv-hm .hm-podium b { margin: 0; flex: 1; min-width: 0; font-size: 11.5px; -webkit-line-clamp: 1; }
+#nv-hm .hm-podium em { font-style: normal; font-size: 10.5px; font-weight: 600; opacity: .55; font-variant-numeric: tabular-nums; }
 
-/* ---------- Calendrier ---------- */
-#nv-hm .c-cal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-content: start; }
-#nv-hm .c-cal > .hm-label { grid-column: 1 / -1; margin-bottom: 0; }
-#nv-hm.is-sm .c-cal { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-#nv-hm .hm-month { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-#nv-hm .hm-month b { flex: 1; font-size: 15px; font-weight: 700; letter-spacing: -.2px; text-transform: capitalize; }
-#nv-hm .hm-nav { width: 30px; height: 30px; border-radius: 9px; border: 0; background: var(--panel-2); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; transition: background .15s; }
-#nv-hm .hm-nav:hover { background: var(--panel-3); color: #fff; }
+/* ================= DEVOIRS ================= */
+#nv-hm .hm-rows { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+#nv-hm .hm-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 11px; transition: background .15s; min-width: 0; }
+#nv-hm a.hm-row:hover { background: var(--panel-2); }
+#nv-hm .hm-row-ico { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--panel-2); }
+#nv-hm .hm-row-ico svg { width: 14px; height: 14px; }
+#nv-hm .hm-row-ico.warn { background: rgba(255,209,102,0.13); color: #FFD166; }
+#nv-hm .hm-row-ico.ok { background: rgba(91,227,163,0.12); color: var(--ok); }
+/* Visuel seul, sans rond autour (fichiers) */
+#nv-hm .hm-row-art { width: 28px; height: 28px; flex-shrink: 0; background: center/contain no-repeat; filter: drop-shadow(0 4px 10px rgba(79,125,255,0.25)); }
+#nv-hm .hm-row-txt { flex: 1; min-width: 0; }
+#nv-hm .hm-row-txt b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-row-txt small { display: block; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-row-end { text-align: right; flex-shrink: 0; font-size: 10.5px; color: var(--text-3); }
+#nv-hm .hm-card-foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* Aucun devoir : QCM et Flashcards */
+#nv-hm .hm-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); min-height: 0; min-width: 0; }
+#nv-hm .hm-train { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 0; padding: 14px; border-radius: var(--r); background: var(--panel); transition: background .2s, transform .2s var(--ease); animation: hm-rise .45s var(--ease) both; }
+#nv-hm .hm-train:hover { background: var(--panel-2); transform: translateY(-2px); }
+#nv-hm .hm-train::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.16), transparent 70%); pointer-events: none; }
+#nv-hm .hm-train-art { width: 40px; height: 40px; background: center/contain no-repeat; filter: drop-shadow(0 6px 14px rgba(79,125,255,0.28)); transition: transform .35s var(--ease); }
+#nv-hm .hm-train:hover .hm-train-art { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
+#nv-hm .hm-train b { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
+#nv-hm .hm-train b svg { width: 12px; height: 12px; color: var(--text-4); transition: transform .2s var(--ease), color .2s; }
+#nv-hm .hm-train:hover b svg { transform: translate(2px, -2px); color: var(--blue); }
+#nv-hm .hm-train small { display: block; margin-top: 3px; font-size: 11px; color: var(--text-3); line-height: 1.4; }
+#nv-hm.is-flow .hm-duo .hm-train { min-height: 150px; }
+
+/* ================= ANNONCES : ENCART VERTICAL ================= */
+#nv-hm .hm-story { height: 100%; aspect-ratio: 9 / 16; min-width: 150px; padding: 0; background: linear-gradient(160deg, #3d63e6 0%, #2541a8 55%, #18286b 100%); }
+#nv-hm.is-flow .hm-story { height: auto; width: min(100%, 340px); margin: 0 auto; }
+#nv-hm.is-sm .hm-story { aspect-ratio: 3 / 4; }
+#nv-hm.is-sm .hm-tile-n span:not(.hm-tile-art) { display: none; }
+#nv-hm .hm-st { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; background: center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
+#nv-hm .hm-st.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
+#nv-hm .hm-st::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0) 30%, rgba(5,7,13,0.55) 62%, rgba(5,7,13,0.9)); }
+#nv-hm .hm-st.is-plain::before { background: radial-gradient(circle at 80% 10%, rgba(255,255,255,0.18), transparent 55%); }
+#nv-hm .hm-st > * { position: relative; }
+#nv-hm .hm-st .hm-chip { align-self: flex-start; margin-bottom: 8px; background: rgba(255,255,255,0.16); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#nv-hm .hm-st h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.4px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-st p { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: rgba(255,255,255,0.78); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-st .hm-btn { align-self: stretch; margin-top: 12px; }
+#nv-hm .hm-st-medal { position: absolute !important; left: 14px; top: 18px; width: 56px; height: 56px; background: center/contain no-repeat; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.3)); }
+#nv-hm .hm-st ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+#nv-hm .hm-st li { display: flex; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.85); line-height: 1.35; }
+#nv-hm .hm-st li svg { width: 11px; height: 11px; margin-top: 2px; }
+#nv-hm .hm-st-bars { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; gap: 4px; z-index: 2; }
+#nv-hm .hm-st-bars button { flex: 1; height: 3px; padding: 0; border: 0; border-radius: 9px; background: rgba(255,255,255,0.3); transition: background .3s; }
+#nv-hm .hm-st-bars button.is-on { background: #fff; }
+
+/* ================= COMPTE ================= */
+#nv-hm .hm-me { flex-shrink: 0; padding: 0; }
+#nv-hm .hm-me-banner { height: 46px; background: linear-gradient(120deg, #1b2a55, #2b3f86 50%, #4F7DFF) center/cover no-repeat; }
+#nv-hm .hm-me-in { padding: 0 14px 13px; margin-top: -22px; position: relative; }
+#nv-hm .hm-me-top { display: flex; align-items: flex-end; gap: 10px; }
+#nv-hm .hm-pp { width: 48px; height: 48px; border-radius: 50%; background: #1a2133 center/cover no-repeat; box-shadow: 0 0 0 3px #0c0f19; flex-shrink: 0; }
+#nv-hm .hm-me-id { flex: 1; min-width: 0; padding-top: 24px; }
+#nv-hm .hm-me-id b { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-me-id small { display: block; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-me-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 9px; }
+/* Chiffres posés à plat, sans encart */
+#nv-hm .hm-stats { display: flex; align-items: baseline; margin-top: 12px; }
+#nv-hm .hm-stat { flex: 1; min-width: 0; transition: opacity .15s; }
+#nv-hm a.hm-stat:hover { opacity: .75; }
+#nv-hm .hm-stat b { display: block; font-size: 17px; font-weight: 750; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+#nv-hm .hm-stat small { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--text-4); }
+#nv-hm .hm-tier { margin-top: 12px; }
+#nv-hm .hm-tier-row { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--text-3); }
+#nv-hm .hm-tier-row b { color: #fff; font-weight: 600; text-transform: capitalize; }
+#nv-hm .hm-bar { height: 5px; border-radius: 9px; background: var(--panel-2); margin-top: 6px; overflow: hidden; }
+#nv-hm .hm-bar i { position: relative; display: block; height: 100%; width: 0; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
+#nv-hm .hm-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent); animation: hm-sweep 2.2s ease-in-out infinite; }
+
+/* ================= AGENDA (fond blanc, aperçus en verre) ================= */
+#nv-hm .hm-agenda { flex: 1; background: #fff; color: var(--ink); overflow: visible; }
+#nv-hm .hm-agenda .hm-head svg.hm-ico { color: var(--blue-deep); }
+#nv-hm .hm-agenda .hm-link { color: var(--ink-3); }
+#nv-hm .hm-agenda .hm-link:hover { color: var(--ink); }
+#nv-hm .hm-month { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; flex-shrink: 0; }
+#nv-hm .hm-month b { flex: 1; font-size: 12px; font-weight: 650; text-transform: capitalize; }
+#nv-hm .hm-nav { width: 22px; height: 22px; border-radius: 7px; border: 0; background: rgba(10,14,31,0.05); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; }
+#nv-hm .hm-nav:hover { background: rgba(10,14,31,0.09); color: var(--ink); }
 #nv-hm .hm-nav[disabled] { opacity: .3; pointer-events: none; }
-#nv-hm .hm-nav svg { width: 15px; height: 15px; }
-#nv-hm .hm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-#nv-hm .hm-dow { text-align: center; font-size: 10px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; color: var(--text-4); padding: 4px 0 6px; }
-#nv-hm .hm-day { position: relative; aspect-ratio: 1 / 1; max-height: 46px; border: 0; border-radius: 10px; background: transparent; font-size: 12.5px; font-weight: 550; color: var(--text-2); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transition: background .15s, color .15s; }
-#nv-hm .hm-day:hover { background: var(--panel-2); color: #fff; }
-#nv-hm .hm-day.is-out { color: var(--text-4); opacity: .45; }
-#nv-hm .hm-day.is-past { color: var(--text-4); }
-#nv-hm .hm-day.is-today { background: var(--blue-soft); color: #fff; font-weight: 750; }
-#nv-hm .hm-day.is-sel { background: #fff; color: #0a0a12; }
-#nv-hm .hm-day .hm-pts { display: flex; gap: 3px; height: 5px; }
-#nv-hm .hm-day .hm-pts i { width: 5px; height: 5px; border-radius: 50%; }
+#nv-hm .hm-nav svg { width: 12px; height: 12px; }
+#nv-hm .hm-cal { position: relative; flex-shrink: 0; }
+#nv-hm .hm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+#nv-hm .hm-dow { text-align: center; font-size: 9px; font-weight: 650; text-transform: uppercase; color: var(--ink-3); padding: 2px 0; }
+#nv-hm .hm-day { position: relative; height: 26px; border: 0; border-radius: 8px; background: transparent; font-size: 11px; font-weight: 550; color: var(--ink-2); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; transition: background .15s, color .15s; }
+#nv-hm .hm-day.has-evt { color: var(--ink); font-weight: 650; }
+#nv-hm .hm-day:hover { background: rgba(10,14,31,0.05); }
+#nv-hm .hm-day.is-out { opacity: .3; }
+#nv-hm .hm-day.is-past { color: var(--ink-3); }
+#nv-hm .hm-day.is-today { background: var(--ink); color: #fff; font-weight: 750; }
+#nv-hm .hm-day.is-sel { box-shadow: inset 0 0 0 1.5px var(--blue-deep); }
+#nv-hm .hm-pts { display: flex; gap: 2px; height: 3px; }
+#nv-hm .hm-pts i { width: 3px; height: 3px; border-radius: 50%; }
+#nv-hm .hm-day.is-today .hm-pts i { background: #fff !important; }
 #nv-hm .hm-k-cours { background: var(--k-cours); }
 #nv-hm .hm-k-devoir { background: var(--k-devoir); }
 #nv-hm .hm-k-evenement { background: var(--k-event); }
-#nv-hm .hm-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 11.5px; color: var(--text-3); }
-#nv-hm .hm-legend span { display: inline-flex; align-items: center; gap: 6px; }
-#nv-hm .hm-legend i { width: 7px; height: 7px; border-radius: 50%; }
-#nv-hm .hm-agenda-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; min-height: 30px; }
-#nv-hm .hm-agenda-head b { font-size: 14px; font-weight: 700; }
-#nv-hm .hm-agenda-head button { border: 0; background: transparent; font-size: 12px; color: var(--text-3); padding: 4px 6px; border-radius: 8px; }
-#nv-hm .hm-agenda-head button:hover { color: #fff; background: var(--panel-2); }
-#nv-hm .hm-evts { display: flex; flex-direction: column; gap: 6px; }
-#nv-hm .hm-evt { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 12px; background: var(--panel); transition: background .15s; }
-#nv-hm a.hm-evt:hover { background: var(--panel-2); }
-#nv-hm .hm-evt-date { width: 44px; flex-shrink: 0; text-align: center; padding: 5px 0; border-radius: 9px; background: var(--panel-2); }
-#nv-hm .hm-evt-date b { display: block; font-size: 16px; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
-#nv-hm .hm-evt-date small { display: block; font-size: 9.5px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; color: var(--text-3); }
-#nv-hm .hm-evt-bar { width: 3px; align-self: stretch; border-radius: 9px; flex-shrink: 0; }
-#nv-hm .hm-evt-txt { flex: 1; min-width: 0; }
-#nv-hm .hm-evt-txt b { display: block; font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-evt-txt small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-evt.is-cancel .hm-evt-txt b { text-decoration: line-through; color: var(--text-3); }
-#nv-hm .hm-evt .hm-chip { flex-shrink: 0; }
+/* Aperçu en verre d'une journée */
+#nv-hm .hm-pop { position: absolute; z-index: 20; left: -4px; right: -4px; padding: 10px; border-radius: 14px; background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); box-shadow: 0 18px 50px rgba(10,14,31,0.22), inset 0 0 0 1px rgba(255,255,255,0.8); animation: hm-pop .2s var(--ease) both; }
+#nv-hm .hm-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 11px; font-weight: 700; color: var(--ink); }
+#nv-hm .hm-pop-head button { width: 20px; height: 20px; border: 0; border-radius: 6px; background: rgba(10,14,31,0.06); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; }
+#nv-hm .hm-pop-head button svg { width: 10px; height: 10px; }
+#nv-hm .hm-pop-list { display: flex; flex-direction: column; gap: 4px; }
+#nv-hm .hm-pev { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; background: rgba(255,255,255,0.55); transition: background .15s; }
+#nv-hm a.hm-pev:hover { background: #fff; }
+#nv-hm .hm-pev i { width: 3px; align-self: stretch; border-radius: 9px; flex-shrink: 0; }
+#nv-hm .hm-pev span { flex: 1; min-width: 0; }
+#nv-hm .hm-pev b { display: block; font-size: 11.5px; font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-pev small { display: block; font-size: 10px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-pev.is-cancel b { text-decoration: line-through; color: var(--ink-3); }
+#nv-hm .hm-agenda .hm-empty { color: var(--ink-3); }
+#nv-hm .hm-live { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; color: var(--blue-deep); }
+#nv-hm .hm-live::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: hm-pulse 1.6s ease-in-out infinite; }
 
-/* ---------- Devoir / Prép'AdJuris ---------- */
-#nv-hm .hm-devoir-main { position: relative; z-index: 1; padding: 14px; border-radius: 14px; background: var(--panel); }
-#nv-hm .hm-devoir-main + .hm-devoir-main { margin-top: 8px; }
-#nv-hm .hm-devoir-main h3 { margin: 8px 0 0; font-size: 15.5px; font-weight: 700; letter-spacing: -.2px; line-height: 1.35; }
-#nv-hm .hm-devoir-main p { margin: 4px 0 0; font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
-#nv-hm .hm-devoir-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; }
-#nv-hm .hm-devoir-actions small { font-size: 12px; color: var(--text-3); }
-#nv-hm .c-devoir.is-promo { background: linear-gradient(160deg, rgba(79,125,255,0.22), rgba(122,167,255,0.05) 60%), var(--panel); }
-#nv-hm .hm-promo-medal { position: absolute; right: 12px; top: 12px; width: 74px; height: 74px; background: center/contain no-repeat; filter: drop-shadow(0 10px 24px rgba(79,125,255,0.35)); opacity: .95; }
-#nv-hm .hm-promo h3 { position: relative; margin: 0; padding-right: 80px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; }
-#nv-hm .hm-promo ul { position: relative; margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
-#nv-hm .hm-promo li { display: flex; gap: 8px; font-size: 12.5px; color: var(--text-2); line-height: 1.45; }
-#nv-hm .hm-promo li svg { width: 15px; height: 15px; color: var(--blue); margin-top: 1px; }
+/* ================= VISITEUR ================= */
+#nv-hm .hm-guest { margin: auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .45s var(--ease) both; padding: 40px 0; }
+#nv-hm .hm-guest-logo { width: 48px; height: 48px; border-radius: 12px; background: center/contain no-repeat; }
+#nv-hm .hm-guest h1 { margin: 14px 0 0; font-size: 21px; font-weight: 750; letter-spacing: -.5px; }
+#nv-hm .hm-guest p { margin: 6px 0 0; font-size: 12.5px; color: var(--text-3); }
+#nv-hm .hm-guest .hm-acts { display: flex; gap: 8px; margin-top: 16px; }
 
-/* ---------- Fichiers ---------- */
-#nv-hm .hm-files { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; }
-#nv-hm .hm-file { display: flex; align-items: center; gap: 11px; padding: 8px 10px 8px 8px; border-radius: 12px; transition: background .15s; }
-#nv-hm .hm-file:hover { background: var(--panel-2); }
-#nv-hm .hm-file-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--blue-soft) center/22px no-repeat; flex-shrink: 0; }
-#nv-hm .hm-file-txt { flex: 1; min-width: 0; }
-#nv-hm .hm-file-txt b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-file-txt small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--text-4); }
-
-/* ---------- Visiteur (pas connecté) ---------- */
-#nv-hm .hm-guest { max-width: 520px; margin: 60px auto; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .5s var(--ease) both; }
-#nv-hm .hm-guest-logo { width: 64px; height: 64px; border-radius: 16px; background: center/contain no-repeat; box-shadow: 0 20px 60px rgba(120,150,255,0.18); }
-#nv-hm .hm-guest h1 { margin: 20px 0 0; font-size: 28px; font-weight: 750; letter-spacing: -.7px; }
-#nv-hm .hm-guest p { margin: 8px 0 0; font-size: 14px; color: var(--text-3); line-height: 1.55; }
-#nv-hm .hm-guest .hm-row { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
-
-/* ---------- Liaison Discord obligatoire ---------- */
-#nv-hm.is-locked .hm-page { filter: blur(10px) saturate(.8); pointer-events: none; user-select: none; }
-#nv-hm .hm-lock { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(5,7,13,0.66); }
+/* ================= LIAISON DISCORD OBLIGATOIRE ================= */
+#nv-hm.is-locked .hm-page { filter: blur(9px) saturate(.8); pointer-events: none; user-select: none; }
+#nv-hm .hm-lock { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(5,7,13,0.62); }
 #nv-hm.is-locked .hm-lock { display: flex; }
-#nv-hm .hm-lock-card { position: relative; width: 100%; max-width: 580px; max-height: 100%; overflow-y: auto; scrollbar-width: none; padding: 28px; border-radius: 24px; background: #0d1120; box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(88,101,242,0.25); animation: hm-rise .5s var(--ease) both; }
-#nv-hm .hm-lock-card::-webkit-scrollbar { display: none; }
-#nv-hm .hm-lock-card::before { content: ''; position: absolute; left: 50%; top: -120px; width: 360px; height: 240px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(88,101,242,0.35), transparent); pointer-events: none; }
-#nv-hm .hm-lock-head { position: relative; display: flex; align-items: center; gap: 14px; }
-#nv-hm .hm-lock-ico { width: 52px; height: 52px; border-radius: 16px; background: var(--discord); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(88,101,242,0.45); flex-shrink: 0; }
-#nv-hm .hm-lock-ico svg { width: 28px; height: 28px; color: #fff; }
-#nv-hm .hm-lock-head h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; }
-#nv-hm .hm-lock-head p { margin: 4px 0 0; font-size: 13px; color: var(--text-3); line-height: 1.5; }
-#nv-hm .hm-why { position: relative; display: flex; gap: 6px; flex-wrap: wrap; margin: 18px 0 4px; }
-#nv-hm .hm-steps { position: relative; display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-#nv-hm .hm-step { display: flex; gap: 14px; padding: 16px; border-radius: 16px; background: var(--panel); transition: background .3s, opacity .3s; }
+#nv-hm .hm-lock-card { position: relative; width: 100%; max-width: 500px; max-height: 100%; padding: 20px; border-radius: 20px; background: #0d1120; box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(88,101,242,0.25); animation: hm-rise .45s var(--ease) both; }
+#nv-hm .hm-lock-card::before { content: ''; position: absolute; left: 50%; top: -90px; width: 300px; height: 180px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(88,101,242,0.32), transparent); pointer-events: none; }
+#nv-hm .hm-lock-head { position: relative; display: flex; align-items: center; gap: 12px; }
+#nv-hm .hm-lock-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--discord); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(88,101,242,0.4); flex-shrink: 0; }
+#nv-hm .hm-lock-ico svg { width: 22px; height: 22px; color: #fff; }
+#nv-hm .hm-lock-head h2 { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.3px; line-height: 1.25; }
+#nv-hm .hm-lock-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+#nv-hm .hm-steps { position: relative; display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
+#nv-hm .hm-step { display: flex; gap: 11px; padding: 11px 12px; border-radius: 13px; background: var(--panel); transition: background .3s, opacity .3s; }
 #nv-hm .hm-step.is-todo { opacity: .5; }
 #nv-hm .hm-step.is-cur { background: var(--panel-2); box-shadow: inset 0 0 0 1px rgba(88,101,242,0.45); }
-#nv-hm .hm-step-n { width: 28px; height: 28px; border-radius: 50%; background: var(--panel-3); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 750; flex-shrink: 0; transition: background .3s, color .3s; }
+#nv-hm .hm-step-n { width: 22px; height: 22px; border-radius: 50%; background: var(--panel-3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 750; flex-shrink: 0; }
 #nv-hm .hm-step.is-cur .hm-step-n { background: var(--discord); }
 #nv-hm .hm-step.is-done .hm-step-n { background: var(--ok); color: #06210f; }
 #nv-hm .hm-step.is-done .hm-step-n span { display: none; }
 #nv-hm .hm-step:not(.is-done) .hm-step-n svg { display: none; }
-#nv-hm .hm-step-n svg { width: 14px; height: 14px; }
+#nv-hm .hm-step-n svg { width: 11px; height: 11px; }
 #nv-hm .hm-step-body { flex: 1; min-width: 0; }
-#nv-hm .hm-step-body b { display: block; font-size: 14px; font-weight: 700; }
-#nv-hm .hm-step-body > p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
-#nv-hm .hm-step-body .hm-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-#nv-hm .hm-step-body .hm-btn { height: 38px; font-size: 12.5px; }
-#nv-hm .hm-code { margin-top: 12px; display: none; }
+#nv-hm .hm-step-body > b { display: block; font-size: 12.5px; font-weight: 650; line-height: 22px; }
+#nv-hm .hm-step-body > p { margin: 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+#nv-hm .hm-step-body .hm-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+#nv-hm .hm-code { margin-top: 8px; display: none; }
 #nv-hm .hm-code.is-on { display: block; }
-#nv-hm .hm-code-big { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,0.3); }
-#nv-hm .hm-code-big b { flex: 1; font-family: var(--mono); font-size: 24px; font-weight: 600; letter-spacing: 3px; }
-#nv-hm .hm-code-big small { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+#nv-hm .hm-code-big { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 11px; border-radius: 10px; background: rgba(0,0,0,0.3); }
+#nv-hm .hm-code-big b { flex: 1; font-family: var(--mono); font-size: 17px; font-weight: 600; letter-spacing: 2px; }
+#nv-hm .hm-code-big small { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 #nv-hm .hm-code-big small.is-urgent { color: var(--danger); }
-#nv-hm .hm-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 8px; margin-top: 8px; }
+#nv-hm .hm-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 6px; margin-top: 6px; }
 #nv-hm.is-sm .hm-fields { grid-template-columns: minmax(0, 1fr); }
-#nv-hm .hm-field { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 12px; background: rgba(0,0,0,0.22); min-width: 0; }
+#nv-hm .hm-field { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px; border-radius: 10px; background: rgba(0,0,0,0.22); min-width: 0; }
 #nv-hm .hm-field span { flex: 1; min-width: 0; }
-#nv-hm .hm-field small { display: block; font-size: 10px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; color: var(--text-4); }
-#nv-hm .hm-field b { display: block; font-family: var(--mono); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-copy { height: 30px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--panel-2); font-size: 11.5px; font-weight: 600; color: var(--text-2); display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; transition: background .15s, color .15s; }
+#nv-hm .hm-field small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 9px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--text-4); }
+#nv-hm .hm-field b { display: block; font-family: var(--mono); font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-copy { height: 24px; padding: 0 8px; border: 0; border-radius: 7px; background: var(--panel-2); font-size: 10.5px; font-weight: 600; color: var(--text-2); display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
 #nv-hm .hm-copy:hover { background: var(--panel-3); color: #fff; }
 #nv-hm .hm-copy.is-done { color: var(--ok); }
-#nv-hm .hm-copy svg { width: 13px; height: 13px; }
-#nv-hm .hm-howto { margin: 10px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text-2); line-height: 1.65; }
-#nv-hm .hm-howto b { display: inline; font-size: inherit; color: #fff; }
-#nv-hm .hm-wait { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; font-size: 12.5px; color: var(--text-3); }
-#nv-hm .hm-wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--discord); animation: hm-pulse 1.4s ease-in-out infinite; }
-#nv-hm .hm-lock-foot { position: relative; margin-top: 12px; text-align: center; font-size: 12px; color: var(--text-4); }
+#nv-hm .hm-copy svg { width: 11px; height: 11px; }
+#nv-hm .hm-howto { margin: 2px 0 0; padding-left: 16px; font-size: 11.5px; color: var(--text-2); line-height: 1.6; }
+#nv-hm .hm-howto b { color: #fff; font-weight: 650; }
+#nv-hm .hm-wait { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 11.5px; color: var(--text-3); }
+#nv-hm .hm-wait i { width: 6px; height: 6px; border-radius: 50%; background: var(--discord); animation: hm-pulse 1.4s ease-in-out infinite; }
+#nv-hm .hm-lock-foot { position: relative; margin-top: 6px; text-align: center; font-size: 10.5px; color: var(--text-4); }
 #nv-hm .hm-lock-foot a { color: var(--text-3); text-decoration: underline; text-underline-offset: 2px; }
-#nv-hm .hm-lock-err { margin-top: 8px; font-size: 12px; color: var(--danger); }
+#nv-hm .hm-lock-err { margin-top: 6px; font-size: 11px; color: var(--danger); }
 #nv-hm .hm-lock-err:empty { display: none; }
-#nv-hm .hm-success { display: none; position: relative; text-align: center; padding: 30px 10px 14px; }
+#nv-hm .hm-success { display: none; position: relative; text-align: center; padding: 22px 8px 10px; }
 #nv-hm .hm-lock.is-success .hm-success { display: block; }
 #nv-hm .hm-lock.is-success .hm-lock-flow { display: none; }
-#nv-hm .hm-success-ico { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; background: var(--ok); color: #06210f; display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 40px rgba(91,227,163,0.35); animation: hm-rise .5s var(--ease) both; }
-#nv-hm .hm-success-ico svg { width: 34px; height: 34px; }
-#nv-hm .hm-success h2 { margin: 18px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -.5px; }
-#nv-hm .hm-success p { margin: 6px 0 0; font-size: 13.5px; color: var(--text-3); }
-#nv-hm.is-sm .hm-lock { padding: 12px; align-items: flex-start; }
-#nv-hm.is-sm .hm-lock-card { padding: 20px; }
+#nv-hm .hm-success-ico { width: 54px; height: 54px; margin: 0 auto; border-radius: 50%; background: var(--ok); color: #06210f; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(91,227,163,0.35); animation: hm-rise .45s var(--ease) both; }
+#nv-hm .hm-success-ico svg { width: 26px; height: 26px; }
+#nv-hm .hm-success h2 { margin: 14px 0 0; font-size: 17px; font-weight: 750; }
+#nv-hm .hm-success p { margin: 4px 0 0; font-size: 12px; color: var(--text-3); }
+#nv-hm.is-sm .hm-lock { align-items: flex-start; padding: 10px; }
+#nv-hm.is-sm .hm-lock-card { padding: 16px; }
 
-/* Messages */
-#nv-hm .hm-toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; padding: 10px 16px; border-radius: 12px; background: #fff; color: #0a0a12; font-size: 13px; font-weight: 600; box-shadow: 0 16px 40px rgba(0,0,0,0.4); animation: hm-rise .3s var(--ease) both; }
+#nv-hm .hm-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; padding: 8px 14px; border-radius: 10px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.4); animation: hm-rise .3s var(--ease) both; }
 #nv-hm .hm-toast.is-error { background: var(--danger); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  #nv-hm *, #nv-hm *::before, #nv-hm *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 </style>
 
 <div id="nv-hm">
@@ -363,23 +393,17 @@
           <div class="hm-lock-ico" data-ico="discord"></div>
           <div>
             <h2 id="hm-lock-title">Dernière étape : lie ton compte Discord</h2>
-            <p>Ton espace NAVIRE s'ouvre dès que ton compte Discord est relié. Ça prend une minute.</p>
+            <p>Ton espace s'ouvre dès que Discord est relié : entraide, cours en direct, rôles selon ton offre.</p>
           </div>
-        </div>
-        <div class="hm-why">
-          <span class="hm-chip blue">Entraide et salons par matière</span>
-          <span class="hm-chip blue">Cours en direct</span>
-          <span class="hm-chip blue">Rôles selon ton offre</span>
-          <span class="hm-chip blue">Deep work et elo</span>
         </div>
 
         <div class="hm-steps">
           <div class="hm-step is-cur" data-step="1">
-            <div class="hm-step-n"><span>1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="hm-step-n"><span>1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
             <div class="hm-step-body">
               <b>Rejoins le serveur NAVIRE</b>
-              <p>Ouvre l'invitation et accepte-la. Pas encore de compte Discord ? Tu peux le créer au passage.</p>
-              <div class="hm-row">
+              <p>Accepte l'invitation (tu peux créer ton compte Discord au passage).</p>
+              <div class="hm-acts">
                 <a class="hm-btn discord" data-el="dc-invite" href="#" target="_blank" rel="noopener" data-act="dc-joined">Rejoindre le serveur</a>
                 <button class="hm-btn ghost" type="button" data-act="dc-joined">J'y suis déjà</button>
               </div>
@@ -387,11 +411,10 @@
           </div>
 
           <div class="hm-step is-todo" data-step="2">
-            <div class="hm-step-n"><span>2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="hm-step-n"><span>2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
             <div class="hm-step-body">
               <b>Génère ton code de liaison</b>
-              <p>Un code à usage unique, valable quelques minutes, avec ton identifiant et ton email.</p>
-              <div class="hm-row" data-el="dc-gen-row">
+              <div class="hm-acts" data-el="dc-gen-row">
                 <button class="hm-btn" type="button" data-act="dc-code" data-el="dc-gen">Générer mon code</button>
               </div>
               <div class="hm-code" data-el="dc-code">
@@ -410,23 +433,22 @@
           </div>
 
           <div class="hm-step is-todo" data-step="3">
-            <div class="hm-step-n"><span>3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="hm-step-n"><span>3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
             <div class="hm-step-body">
               <b>Valide sur Discord</b>
               <ol class="hm-howto">
-                <li>Ouvre le salon <b>#connecter-mon-compte-navire</b>.</li>
-                <li>Clique sur le bouton bleu <b>Lier mes comptes</b>.</li>
+                <li>Ouvre <b>#connecter-mon-compte-navire</b>, clique sur <b>Lier mes comptes</b>.</li>
                 <li>Colle ton <b>code</b>, ton <b>identifiant</b> et ton <b>email</b>, puis valide.</li>
               </ol>
-              <div class="hm-row">
+              <div class="hm-acts">
                 <a class="hm-btn discord" data-el="dc-channel" href="#" target="_blank" rel="noopener">Ouvrir le salon de liaison</a>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="hm-wait"><i></i><span>En attente de la liaison… cette page se débloque toute seule.</span></div>
-        <div class="hm-lock-foot">Un souci ? <a href="#" data-el="dc-help" target="_blank" rel="noopener">Écris-nous sur Discord</a> ou demande un nouveau code.</div>
+        <div class="hm-wait"><i></i><span>En attente de la liaison… la page se débloque toute seule.</span></div>
+        <div class="hm-lock-foot">Un souci ? <a href="#" data-el="dc-help" target="_blank" rel="noopener">Écris-nous sur Discord</a> ou génère un nouveau code.</div>
       </div>
 
       <div class="hm-success">
@@ -444,36 +466,39 @@
   var API = 'https://navire-app-api.onrender.com';
   var SITE = 'https://navire-ai.com';
   var CONFIG = {
-    LOGIN_URL:     SITE + '/login',
-    REGISTER_URL:  SITE + '/register',
-    PROFIL_URL:    SITE + '/profil',
-    ACTUS_URL:     SITE + '/actus',      // ?actu=ID ouvre une actu, ?actu=NA<ID> un article
-    LIB_URL:       SITE + '/lib',        // ?doc=ID ouvre un cours
-    FILES_URL:     SITE + '/files',
-    PREPA_URL:     SITE + '/prepa',      // espace Prépa : devoirs, emploi du temps, copies
-    SUBSCRIBE_URL: SITE + '/subscribe',  // inscription Prép'AdJuris
-    AI_URL:        SITE + '/ai',         // page NAVIRE AI (embeds/navire_ai.html) ; ?q= pose la question
+    LOGIN_URL:      SITE + '/login',
+    REGISTER_URL:   SITE + '/register',
+    PROFIL_URL:     SITE + '/profil',
     CLASSEMENT_URL: SITE + '/classement',
-    // Liaison Discord obligatoire : false pour la couper (ex. pendant une panne du bot)
-    DISCORD_REQUIRED: true,
-    DISCORD_REGISTER_URL: 'https://discord.com/register',
-    ANNONCE_DELAI: 6500                  // ms entre deux annonces du carrousel
+    ACTUS_URL:      SITE + '/actus',      // ?actu=ID ouvre une actu, ?actu=NA<ID> un article
+    LIB_URL:        SITE + '/lib',        // ?doc=ID ouvre un cours
+    FILES_URL:      SITE + '/files',
+    QCM_URL:        SITE + '/qcm',
+    FLASHCARDS_URL: SITE + '/flashcards',
+    PREPA_URL:      SITE + '/prepa',      // espace Prépa : devoirs, emploi du temps, copies
+    SUBSCRIBE_URL:  SITE + '/subscribe',  // inscription Prép'AdJuris
+    AI_URL:         SITE + '/navire-ai',  // page NAVIRE AI (embeds/navire_ai.html) ; ?q= pose la question
+    DISCORD_REQUIRED: true,               // false : coupe l'écran de liaison obligatoire
+    ANNONCE_DELAI: 6500,                  // ms entre deux annonces
+    FIT_MIN_WIDTH: 980                    // en dessous : encarts empilés, la page défile
   };
   var TZ = 'Europe/Paris';
 
-  // ================= ÉTAT =================
   var root = document.getElementById('nv-hm');
   function el(n) { return root.querySelector('[data-el="' + n + '"]'); }
   var token = '';
   try { token = localStorage.getItem('navire_token') || ''; } catch (e) {}
-  var state = { data: null, calY: 0, calM: 0, calSel: null, slide: 0, slideTimer: null };
+  var state = { data: null, calY: 0, calM: 0, pop: null, slide: 0, nSlides: 0, slideTimer: null, podium: null };
 
-  // ================= HAUTEUR (iframe Framer) =================
+  // ================= HAUTEUR =================
+  // Ordinateur : l'embed prend la hauteur de l'écran sous sa position (le
+  // header du site est au-dessus) et rien ne défile. Plus étroit : il prend
+  // la hauteur de son contenu. L'iframe Framer et ses blocs parents suivent.
   var FRAMED = window.self !== window.top;
   var HOST = null;
   if (FRAMED) {
     var st = document.createElement('style');
-    st.textContent = 'html,body{margin:0;background:transparent;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}';
+    st.textContent = 'html,body{margin:0;background:transparent;scrollbar-width:none;overflow:hidden}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}';
     document.head.appendChild(st);
     try { if (window.frameElement && window.parent.document) HOST = window.parent; } catch (e) {}
   }
@@ -481,19 +506,20 @@
   var wrappers = [];
   if (frameEl) for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
 
-  // Liaison Discord : l'embed prend la hauteur de l'écran (sous le header du site)
-  function lockHeight() {
+  function screenHeight() {
     if (HOST || !FRAMED) {
       var win = HOST || window, anchor = frameEl || root;
       var top = anchor.getBoundingClientRect().top + (win.scrollY || win.pageYOffset || 0);
-      return Math.max(620, Math.round(win.innerHeight - Math.min(top, 140) - 12));
+      return Math.max(600, Math.round(win.innerHeight - Math.min(top, 160) - 8));
     }
-    return Math.max(640, Math.min(900, ((window.screen && screen.availHeight) || 860) - 140));
+    // Iframe d'un autre site : on ne voit pas l'écran, on prend une hauteur sûre.
+    return Math.max(640, Math.min(900, ((window.screen && screen.availHeight) || 860) - 150));
   }
+  function isFit() { return root.clientWidth >= CONFIG.FIT_MIN_WIDTH; }
   var lastH = 0;
   function fit() {
     var h;
-    if (root.classList.contains('is-locked')) { h = lockHeight(); root.style.height = h + 'px'; }
+    if (isFit() || root.classList.contains('is-locked')) { h = screenHeight(); root.style.height = h + 'px'; }
     else { root.style.height = ''; h = Math.ceil(root.scrollHeight); }
     if (Math.abs(h - lastH) < 2) return;
     lastH = h;
@@ -504,16 +530,16 @@
     }
     if (FRAMED) { try { window.parent.postMessage({ type: 'NAVIRE_EMBED_HEIGHT', height: h }, '*'); } catch (e) {} }
   }
-  if (window.ResizeObserver) new ResizeObserver(function () { layout(); fit(); }).observe(root);
-  (HOST || window).addEventListener('resize', function () { layout(); fit(); });
-  window.addEventListener('load', fit);
-
   function layout() {
     var w = root.clientWidth;
-    root.classList.toggle('is-md', w < 980 && w >= 620);
-    root.classList.toggle('is-sm', w < 620);
+    root.classList.toggle('is-flow', w < CONFIG.FIT_MIN_WIDTH);
+    root.classList.toggle('is-mid', w >= CONFIG.FIT_MIN_WIDTH && w < 1200);
+    root.classList.toggle('is-sm', w < 640);
   }
   layout();
+  if (window.ResizeObserver) new ResizeObserver(function () { layout(); fit(); }).observe(root);
+  (HOST || window).addEventListener('resize', function () { layout(); lastH = 0; fit(); });
+  window.addEventListener('load', fit);
 
   // ================= OUTILS =================
   function api(path, opts) {
@@ -533,7 +559,6 @@
   function safeUrl(u) { u = String(u || '').trim(); return /^(https?:\/\/|\/)/i.test(u) ? u : ''; }
   function bg(u) { u = safeUrl(u); return u ? 'background-image:url(&quot;' + esc(u.replace(/"/g, '%22')) + '&quot;)' : ''; }
   function asset(name) { return 'background-image:url(&quot;' + API + '/assets/' + name + '&quot;)'; }
-  // Lien du site : même onglet (sortie de l'iframe) ; autre site : nouvel onglet
   function target(u) { return u.indexOf(SITE) === 0 || u.charAt(0) === '/' ? 'target="_top"' : 'target="_blank" rel="noopener"'; }
   function toast(msg, isErr) {
     var t = document.createElement('div');
@@ -545,8 +570,8 @@
   function fmt(iso, o) { return new Date(iso).toLocaleString('fr-FR', Object.assign({ timeZone: TZ }, o)); }
   var KEYF = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
   function dayKey(d) { return KEYF.format(d); }
-  function heure(iso) { return fmt(iso, { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '); }
-  function duree(m) { if (!m) return ''; var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + (r < 10 ? '0' : '') + r : '') : r + ' min'; }
+  function heure(iso) { return fmt(iso, { hour: '2-digit', minute: '2-digit' }); }
+  function duree(m) { if (!m) return ''; var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? (r < 10 ? '0' : '') + r : '') : r + ' min'; }
   function relTime(iso) {
     if (!iso) return '';
     var t = new Date(iso).getTime(); if (isNaN(t)) return '';
@@ -571,336 +596,353 @@
   }
 
   var I = {
-    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
-    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
-    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;color:var(--blue)"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;color:var(--k-devoir)"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    search: '<svg class="hm-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    cal: '<svg class="hm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    penHead: '<svg class="hm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     discord: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.7ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
   };
   root.querySelector('[data-ico="discord"]').innerHTML = I.discord;
   root.querySelectorAll('.hm-copy').forEach(function (b) { b.innerHTML = I.copy + 'Copier'; });
 
-  // ================= VISITEUR =================
+  // ================= VISITEUR / CHARGEMENT =================
   function renderGuest() {
     el('page').innerHTML =
       '<div class="hm-guest">' +
         '<div class="hm-guest-logo" style="' + asset('logo-navire-app.png') + '"></div>' +
-        '<h1>Ton espace <span class="hm-grad">NAVIRE</span></h1>' +
-        '<p>Connecte-toi pour retrouver tes cours, tes fichiers, ton calendrier et tes devoirs.</p>' +
-        '<div class="hm-row">' +
-          '<a class="hm-btn" href="' + esc(CONFIG.LOGIN_URL) + '" target="_top">Se connecter</a>' +
-          '<a class="hm-btn ghost" href="' + esc(CONFIG.REGISTER_URL) + '" target="_top">Créer un compte</a>' +
-        '</div>' +
+        '<h1>Ton espace NAVIRE</h1>' +
+        '<p>Connecte-toi pour retrouver tes cours, tes fichiers, ton agenda et tes devoirs.</p>' +
+        '<div class="hm-acts"><a class="hm-btn" href="' + esc(CONFIG.LOGIN_URL) + '" target="_top">Se connecter</a>' +
+        '<a class="hm-btn ghost" href="' + esc(CONFIG.REGISTER_URL) + '" target="_top">Créer un compte</a></div>' +
       '</div>';
     fit();
   }
-
-  // ================= SQUELETTE =================
   function renderSkeleton() {
-    var sk = function (h) { return '<div class="hm-sk" style="height:' + h + 'px"></div>'; };
     el('page').innerHTML =
-      '<div class="hm-head"><div class="hm-hello">' + sk(12).replace('height', 'width:120px;height') + '<div style="height:10px"></div>' + sk(30).replace('height', 'width:280px;height') + '</div></div>' +
-      '<div class="hm-grid">' +
-        '<div class="hm-card c-compte" style="padding:18px">' + sk(250) + '</div>' +
-        '<div class="hm-card c-annonce" style="padding:18px">' + sk(264) + '</div>' +
-        '<div class="hm-card c-actu">' + sk(150) + '</div>' +
-        '<div class="hm-card c-cours">' + sk(150) + '</div>' +
-        '<div class="hm-card c-article">' + sk(150) + '</div>' +
-      '</div>';
+      '<div class="hm-top"><div class="hm-sk" style="width:130px;height:12px;border-radius:6px"></div><div class="hm-sk hm-ai" style="border-radius:99px"></div></div>' +
+      '<div class="hm-body"><div class="hm-main"><div class="hm-sk"></div><div class="hm-bottom"><div class="hm-sk"></div><div class="hm-sk"></div><div class="hm-sk" style="width:150px"></div></div></div>' +
+      '<div class="hm-side"><div class="hm-sk" style="height:170px;flex-shrink:0"></div><div class="hm-sk" style="flex:1"></div></div></div>';
     fit();
   }
 
   // ================= TABLEAU DE BORD =================
   function render(d) {
     state.data = d;
-    var u = d.user;
-    var annonces = d.annonces || [];
-    root.classList.toggle('no-annonce', !annonces.length);
-
     el('page').innerHTML =
-      renderHead(d) +
-      '<div class="hm-grid">' +
-        renderCompte(d) +
-        '<div class="hm-card c-annonce" data-el="annonce"></div>' +
-        renderActu(d.actu, 'actu') +
-        renderCours(d.cours) +
-        renderActu(d.article, 'article') +
-        '<div class="hm-card c-cal" data-el="cal"></div>' +
-        renderDevoir(d) +
-        renderFichiers(d.fichiers) +
+      '<div class="hm-top">' +
+        '<div class="hm-date">' + esc(fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
+        '<form class="hm-ai" data-el="ai" autocomplete="off">' + I.search +
+          '<input name="q" type="text" placeholder="Demander à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI">' +
+          '<button type="submit" aria-label="Envoyer">' + I.send + '</button></form>' +
+      '</div>' +
+      '<div class="hm-body">' +
+        '<div class="hm-main">' +
+          renderHero(d) +
+          '<div class="hm-bottom">' + renderDevoir(d) + renderFichiers(d.fichiers) + renderStory(d) + '</div>' +
+        '</div>' +
+        '<div class="hm-side">' + renderCompte(d) + '<div class="hm-card hm-agenda" data-el="cal"></div></div>' +
       '</div>';
-
-    var logo = root.querySelector('.hm-ai-logo');
-    if (logo) logo.style.backgroundImage = 'url("' + API + '/assets/logo-navire-app.png")';
-    renderAnnonces(annonces);
+    startSlides();
     initCal();
+    if (!d.actu) loadPodium();
     requestAnimationFrame(function () {
-      var bar = root.querySelector('[data-el="tier-bar"]');
-      if (bar) bar.style.width = Math.round((u.progress || 0) * 100) + '%';
+      var bar = el('tier-bar');
+      if (bar) bar.style.width = Math.round((d.user.progress || 0) * 100) + '%';
     });
     fit();
-    setTimeout(fit, 400);
   }
 
-  function renderHead(d) {
-    var hour = parseInt(fmt(new Date().toISOString(), { hour: '2-digit', hour12: false }), 10);
-    if (isNaN(hour)) hour = new Date().getHours();
-    var hello = hour >= 18 || hour < 5 ? 'Bonsoir' : 'Bonjour';
-    var bits = [];
+  // ---------- Bandeau : bonjour + résumé + 3 tuiles ----------
+  function resume(d) {
     var dv = d.devoir || {};
-    if (dv.mode === 'prepa' && dv.nb_a_faire) bits.push('<b>' + plural(dv.nb_a_faire, 'devoir') + ' à faire</b>');
     var next = nextEvents(1)[0];
-    if (next) bits.push((next.type === 'cours' ? 'prochain cours ' : 'prochain rendez-vous ') + '<b>' + fmt(next.date, { weekday: 'long' }) + ' à ' + heure(next.date).replace(/ $/, '') + '</b>');
-    if (d.actu && d.actu.today) bits.push('une nouvelle actu du jour');
-    var sum = bits.length ? cap(bits.join(' · ')) + '.' : 'Bonne séance de travail.';
-    return '<div class="hm-head">' +
-      '<div class="hm-hello">' +
-        '<div class="hm-date">' + esc(fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
-        '<h1>' + hello + ' <span class="hm-grad">' + esc(d.user.username) + '</span></h1>' +
-        '<p class="hm-sum">' + sum + '</p>' +
+    if (dv.mode === 'prepa' && dv.nb_a_faire) {
+      return { titre: plural(dv.nb_a_faire, 'devoir') + ' à rendre cette semaine', sous: 'Ton prochain devoir est ouvert dans ton espace Prépa.', label: 'Voir mes devoirs', url: CONFIG.PREPA_URL };
+    }
+    if (next) {
+      return { titre: (next.type === 'cours' ? 'Prochain cours ' : 'Prochain rendez-vous ') + fmt(next.date, { weekday: 'long' }) + ' à ' + heure(next.date), sous: next.titre, label: 'Voir l\'agenda', url: d.prepa && d.prepa.inscrit ? CONFIG.PREPA_URL : (safeUrl(next.lien) || CONFIG.PREPA_URL) };
+    }
+    if (d.actu && d.actu.today) return { titre: 'Une nouvelle actu t\'attend aujourd\'hui', sous: d.actu.title, label: 'Lire l\'actu', url: actuUrl(d.actu) };
+    return { titre: 'Bonne séance de travail', sous: 'Reprends ton dernier cours dans NAVIRE Lib.', label: 'Ouvrir NAVIRE Lib', url: CONFIG.LIB_URL };
+  }
+  function renderHero(d) {
+    var hour = parseInt(fmt(new Date().toISOString(), { hour: '2-digit', hour12: false }), 10);
+    var hello = (hour >= 18 || hour < 5 ? 'Bonsoir' : 'Salut') + ', <b>' + esc(d.user.username) + '</b> !';
+    var r = resume(d);
+    return '<div class="hm-card hm-hero">' +
+      '<div class="hm-hero-txt">' +
+        '<div class="hm-hello">' + hello + '</div>' +
+        '<h1>' + esc(r.titre) + '</h1>' +
+        (r.sous ? '<p>' + esc(r.sous) + '</p>' : '') +
+        (r.url ? '<a class="hm-btn hm-cta" href="' + esc(r.url) + '" ' + target(r.url) + '>' + esc(r.label) + ' ' + I.arrow + '</a>' : '') +
       '</div>' +
-      '<form class="hm-ai" data-el="ai" autocomplete="off">' +
-        '<span class="hm-ai-logo" aria-hidden="true"></span>' +
-        '<input name="q" type="text" placeholder="Demander à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI">' +
-        '<button type="submit" aria-label="Envoyer">' + I.send + '</button>' +
-      '</form>' +
+      '<div class="hm-tiles">' + (d.actu ? tileActu(d.actu, '01', false) : tilePodium()) + tileCours(d.cours) + tileActu(d.article, '03', true) + '</div>' +
+    '</div>';
+  }
+  function actuUrl(it) { return it.url || (CONFIG.ACTUS_URL + '?actu=' + (it.kind === 'article' ? 'NA' : '') + it.id); }
+  function tileHead(num, art, label) {
+    return '<div class="hm-tile-n"><span class="hm-tile-art" style="' + asset(art) + '"></span>' + num + '<span>' + esc(label) + '</span></div>';
+  }
+  function tileActu(it, num, isArt) {
+    var label = isArt ? 'Article' : (it && it.today ? 'Actu du jour' : 'Dernière actu');
+    var art = isArt ? 'NAVIRE_Articles_icon.png' : 'home-veilles.png';
+    var cls = 'hm-tile' + (isArt ? ' is-article' : '');
+    if (!it) return '<div class="' + cls + ' is-empty">' + tileHead(num, art, label) + '<b>' + (isArt ? 'Bientôt les premiers articles' : 'Pas encore d\'actu') + '</b></div>';
+    return '<a class="' + cls + '" href="' + esc(actuUrl(it)) + '" target="_top" title="' + esc(it.title) + '">' +
+      tileHead(num, art, label) +
+      '<b>' + esc(it.title) + '</b>' +
+      (it.essentiel ? '<span class="hm-tile-desc">' + esc(it.essentiel) + '</span>' : '') +
+      '<small>' + esc(relTime(it.published_at)) + '</small></a>';
+  }
+  var KINDS = { cours: 'Dernier cours', fiche: 'Fiche', fiche_arret: "Fiche d'arrêt", commentaire: 'Commentaire', dissertation: 'Dissertation', cas_pratique: 'Cas pratique' };
+  function tileCours(c) {
+    if (!c) return '<div class="hm-tile is-blue is-empty">' + tileHead('02', 'home-cours.png', 'Dernier cours') + '<b>Bientôt dans NAVIRE Lib</b></div>';
+    return '<a class="hm-tile is-blue" href="' + esc(CONFIG.LIB_URL + '?doc=' + c.id) + '" target="_top" title="' + esc(c.titre) + '">' +
+      tileHead('02', 'home-cours.png', KINDS[c.kind] || 'Dernier cours') +
+      '<b>' + esc(c.titre) + '</b>' +
+      (c.sous_titre ? '<span class="hm-tile-desc">' + esc(c.sous_titre) + '</span>' : '') +
+      '<small>' + esc([c.matiere || c.niveau, c.minutes ? c.minutes + ' min' : ''].filter(Boolean).join(' · ')) + '</small></a>';
+  }
+  // Pas d'actu : le top 3 du classement à la place de la tuile 01
+  function tilePodium() {
+    var list = state.podium;
+    var rows = list ? list.slice(0, 3).map(function (p) {
+      return '<div><i>' + esc(p.rank) + '</i><span class="pp" style="' + bg(p.avatar_url) + '"></span><b>' + esc(p.username) + '</b><em>' + esc(p.elo) + '</em></div>';
+    }).join('') : '<div style="opacity:.5">Chargement…</div>';
+    return '<a class="hm-tile" data-el="podium" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top">' +
+      tileHead('01', 'profil-rang.png', 'Classement') +
+      '<div class="hm-podium">' + rows + '</div>' +
+      '<small>Top 3 général</small></a>';
+  }
+  function loadPodium() {
+    api('/leaderboard/classement?limit=3').then(function (r) {
+      state.podium = (r && r.items) || [];
+      var t = el('podium');
+      if (t) t.outerHTML = tilePodium();
+    }).catch(function () {
+      var t = el('podium'); if (t) t.querySelector('.hm-podium').innerHTML = '<div style="opacity:.6">Classement indisponible</div>';
+    });
+  }
+
+  // ---------- Devoirs (Prépa) ou QCM + Flashcards ----------
+  function renderDevoir(d) {
+    var dv = d.devoir || {};
+    var aFaire = dv.mode === 'prepa' ? (dv.a_faire || []) : [];
+    if (!aFaire.length) {
+      return '<div class="hm-duo c-devoir">' +
+        '<a class="hm-train" href="' + esc(CONFIG.QCM_URL) + '" target="_top">' +
+          '<span class="hm-train-art" style="' + asset('profil-qcm.png') + '"></span>' +
+          '<b>QCM' + I.arrow + '</b><small>Entraîne-toi sur tes cours et tes PDF, gagne de l\'elo.</small></a>' +
+        '<a class="hm-train" href="' + esc(CONFIG.FLASHCARDS_URL) + '" target="_top" style="animation-delay:.05s">' +
+          '<span class="hm-train-art" style="' + asset('files-diamant.png') + '"></span>' +
+          '<b>Flashcards' + I.arrow + '</b><small>Révise tes notions clés en quelques minutes.</small></a>' +
+      '</div>';
+    }
+    var head = '<div class="hm-head">' + I.penHead + '<h2>Devoirs</h2>' +
+      '<span class="hm-chip">' + aFaire.length + ' à faire</span>' +
+      '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa ' + I.right + '</a></div>';
+    var rows = aFaire.map(function (e) {
+      var ouverte = e.etat === 'ouverte';
+      var quand = ouverte ? 'jusqu\'au ' + fmt(e.ferme_le, { day: 'numeric', month: 'short' }) : 'ouvre le ' + fmt(e.ouvre_le, { day: 'numeric', month: 'short' });
+      return '<a class="hm-row" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">' +
+        '<span class="hm-row-ico ' + (ouverte ? 'warn' : '') + '">' + I.pen + '</span>' +
+        '<span class="hm-row-txt"><b>' + esc(e.titre) + '</b><small>' + esc([e.type_label, e.matiere, duree(e.duree_minutes)].filter(Boolean).join(' · ')) + '</small></span>' +
+        '<span class="hm-row-end">' + (e.nouveau ? '<span class="hm-chip blue">Nouveau</span><br>' : '') + esc(quand) + '</span></a>';
+    });
+    var c = dv.derniere_correction;
+    if (c) rows.push('<a class="hm-row" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">' +
+      '<span class="hm-row-ico ok">' + I.check + '</span>' +
+      '<span class="hm-row-txt"><b>' + esc(c.titre) + '</b><small>Copie corrigée · ' + esc(c.matiere || '') + '</small></span>' +
+      '<span class="hm-row-end">' + (c.note ? '<span class="hm-chip ok">' + esc(c.note) + '</span>' : esc(relTime(c.corrige_le))) + '</span></a>');
+    return '<div class="hm-card c-devoir">' + head +
+      '<div class="hm-rows hm-scroll">' + rows.join('') + '</div>' +
+      (aFaire[0].etat === 'ouverte' ? '<div class="hm-card-foot"><a class="hm-btn" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Commencer ' + I.arrow + '</a></div>' : '') +
     '</div>';
   }
 
+  // ---------- Fichiers : visuel seul, sans rond ----------
+  function renderFichiers(f) {
+    f = f || { total: 0, items: [] };
+    var head = '<div class="hm-head"><span class="hm-art" style="' + asset('home-fichiers.png') + '"></span><h2>Mes fichiers</h2>' +
+      (f.total ? '<span class="hm-chip">' + f.total + '</span>' : '') +
+      '<a class="hm-link" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Tout voir ' + I.right + '</a></div>';
+    if (!f.items.length) return '<div class="hm-card c-files">' + head + '<p class="hm-empty">Importe tes cours et tes fiches en PDF : tu les retrouves ici et dans NAVIRE Lib.</p>' +
+      '<div class="hm-card-foot"><a class="hm-btn ghost" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Importer un PDF</a></div></div>';
+    return '<div class="hm-card c-files">' + head + '<div class="hm-rows hm-scroll">' + f.items.map(function (x) {
+      return '<a class="hm-row" href="' + esc(CONFIG.FILES_URL) + '" target="_top">' +
+        '<span class="hm-row-art" style="' + asset('files-cristal.png') + '"></span>' +
+        '<span class="hm-row-txt"><b>' + esc(x.name) + '</b><small>' + esc(fmtSize(x.size_bytes || 0)) + '</small></span>' +
+        '<span class="hm-row-end">' + esc(relTime(x.created_at)) + '</span></a>';
+    }).join('') + '</div></div>';
+  }
+
+  // ---------- Annonces : encart vertical ----------
+  function renderStory(d) {
+    var list = (d.annonces || []).map(function (a) {
+      var url = safeUrl(a.bouton_url);
+      return '<div class="hm-st"' + (a.image_url ? ' style="' + bg(a.image_url) + '"' : '') + '>' +
+        '<span class="hm-chip">Annonce</span>' +
+        '<h3>' + esc(a.titre) + '</h3>' +
+        (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
+        (url && a.bouton_label ? '<a class="hm-btn" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
+      '</div>';
+    });
+    if (!list.length) {
+      // Aucune annonce : l'offre Prép'AdJuris, ou NAVIRE AI pour les inscrits
+      list.push(d.prepa && d.prepa.inscrit
+        ? '<div class="hm-st is-plain"><span class="hm-st-medal" style="' + asset('logo-navire-app.png') + ';width:44px;height:44px;border-radius:12px"></span>' +
+            '<span class="hm-chip">NAVIRE AI</span><h3>Une question de cours ?</h3><p>NAVIRE AI répond à partir de la Lib, des actus et de tes PDF.</p>' +
+            '<a class="hm-btn" href="' + esc(CONFIG.AI_URL) + '" target="_top">Demander ' + I.arrow + '</a></div>'
+        : '<div class="hm-st is-plain"><span class="hm-st-medal" style="' + asset('certification.png') + '"></span>' +
+            '<span class="hm-chip">Prép\'AdJuris</span><h3>Fais-toi encadrer toute l\'année</h3>' +
+            '<ul><li>' + I.check + 'Un cours en direct par semaine</li><li>' + I.check + 'Devoirs corrigés par des chargés de TD</li><li>' + I.check + 'Lib+ et espace Prépa inclus</li></ul>' +
+            '<a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre ' + I.arrow + '</a></div>');
+    }
+    state.nSlides = list.length;
+    list[0] = list[0].replace('class="hm-st', 'class="hm-st is-on');
+    return '<div class="hm-card hm-story">' +
+      (list.length > 1 ? '<div class="hm-st-bars">' + list.map(function (_, i) { return '<button type="button" data-slide="' + i + '" class="' + (i === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
+      list.join('') +
+    '</div>';
+  }
+  function startSlides() {
+    clearInterval(state.slideTimer);
+    state.slide = 0;
+    if (state.nSlides > 1) state.slideTimer = setInterval(function () { goSlide(state.slide + 1); }, CONFIG.ANNONCE_DELAI);
+  }
+  function goSlide(i) {
+    var n = state.nSlides || 0;
+    if (!n) return;
+    state.slide = (i + n) % n;
+    root.querySelectorAll('.hm-st').forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
+    root.querySelectorAll('.hm-st-bars button').forEach(function (s, k) { s.classList.toggle('is-on', k <= state.slide); });
+  }
+
+  // ---------- Compte : pastilles neutres, chiffres à plat ----------
   function renderCompte(d) {
     var u = d.user;
     var where = [u.study_level, u.university].filter(Boolean).join(' · ') || 'Complète ton profil';
-    var chips = '<span class="hm-chip blue">' + esc(u.plan_label || 'Gratuit') + '</span>';
-    if (d.prepa && d.prepa.inscrit) chips += '<span class="hm-chip warn">Prépa ' + esc(d.prepa.niveau || '') + '</span>';
-    if (d.discord && d.discord.linked) chips += '<span class="hm-chip ok">' + I.check.replace('<svg', '<svg style="width:11px;height:11px"') + 'Discord</span>';
+    var chips = '<span class="hm-chip">' + esc(u.plan_label || 'Gratuit') + '</span>';
+    if (d.prepa && d.prepa.inscrit) chips += '<span class="hm-chip">Prépa ' + esc(d.prepa.niveau || '') + '</span>';
+    if (d.discord && d.discord.linked) chips += '<span class="hm-chip">' + I.check + 'Discord</span>';
     var tier = u.next_tier
-      ? '<div class="hm-tier"><div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>' + esc(u.next_tier_min - u.elo) + ' elo avant <b>' + esc(u.next_tier) + '</b></span></div><div class="hm-bar"><i data-el="tier-bar"></i></div></div>'
-      : '<div class="hm-tier"><div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>Grade maximal</span></div><div class="hm-bar"><i data-el="tier-bar" style="width:100%"></i></div></div>';
-    return '<div class="hm-card c-compte">' +
-      '<div class="hm-banner" style="' + bg(u.banner_url) + '"></div>' +
-      '<div class="hm-me">' +
-        '<div class="hm-me-id">' +
-          '<div class="hm-me-top"><a class="hm-pp" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top" style="' + bg(u.avatar_url) + '" aria-label="Mon profil"></a><div class="hm-chips">' + chips + '</div></div>' +
-          '<div class="hm-name"><span>' + esc(u.username) + '</span></div>' +
-          '<div class="hm-where">' + esc(where) + '</div>' +
-        '</div>' +
+      ? '<div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>' + esc(u.next_tier_min - u.elo) + ' elo avant <b>' + esc(u.next_tier) + '</b></span></div>'
+      : '<div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>Grade maximal</span></div>';
+    return '<div class="hm-card hm-me">' +
+      '<div class="hm-me-banner" style="' + bg(u.banner_url) + '"></div>' +
+      '<div class="hm-me-in">' +
+        '<a class="hm-me-top" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top">' +
+          '<span class="hm-pp" style="' + bg(u.avatar_url) + '"></span>' +
+          '<span class="hm-me-id"><b>' + esc(u.username) + '</b><small>' + esc(where) + '</small></span>' +
+        '</a>' +
+        '<div class="hm-me-chips">' + chips + '</div>' +
         '<div class="hm-stats">' +
           '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>' + esc(u.elo) + '</b><small>Elo</small></a>' +
           '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>#' + esc(u.rank) + '</b><small>Rang</small></a>' +
           '<div class="hm-stat"><b>' + esc(u.streak || 0) + ' j</b><small>Série</small></div>' +
         '</div>' +
-        tier +
-        '<div class="hm-me-actions"><a class="hm-btn ghost" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top">Mon profil</a></div>' +
+        '<div class="hm-tier">' + tier + '<div class="hm-bar"><i data-el="tier-bar"' + (u.next_tier ? '' : ' style="width:100%"') + '></i></div></div>' +
       '</div>' +
     '</div>';
   }
 
-  function actuUrl(it) {
-    if (it.url) return it.url;
-    return CONFIG.ACTUS_URL + '?actu=' + (it.kind === 'article' ? 'NA' : '') + it.id;
-  }
-  function renderActu(it, kind) {
-    var isArt = kind === 'article';
-    var label = isArt ? 'Dernier article' : (it && it.today ? 'Actu du jour' : 'Dernière actu');
-    var art = isArt ? 'NAVIRE_Articles_icon.png' : 'home-veilles.png';
-    var cls = 'hm-card is-halo ' + (isArt ? 'c-article' : 'c-actu');
-    var head = '<div class="hm-label"><span class="hm-art" style="' + asset(art) + '"></span>' + label +
-      (it && it.today && !isArt ? '<span class="hm-chip blue live" style="margin-left:auto"><i></i>Aujourd\'hui</span>' : '') + '</div>';
-    if (!it) return '<div class="' + cls + '">' + head + '<p class="hm-empty">' + (isArt ? 'Les premiers articles arrivent bientôt.' : 'Pas encore d\'actu.') + '</p></div>';
-    return '<a class="' + cls + '" href="' + esc(actuUrl(it)) + '" target="_top">' + head +
-      '<h3 class="hm-title">' + esc(it.title) + '</h3>' +
-      (it.essentiel ? '<p class="hm-text">' + esc(it.essentiel) + '</p>' : '') +
-      '<div class="hm-meta">' + (it.category_label ? '<span class="hm-chip">' + esc(it.category_label) + '</span>' : '') +
-        '<span>' + esc(relTime(it.published_at)) + '</span><span class="hm-go">' + I.arrow + '</span></div>' +
-    '</a>';
-  }
-
-  var KINDS = { cours: 'Cours', fiche: 'Fiche', fiche_arret: "Fiche d'arrêt", commentaire: 'Commentaire', dissertation: 'Dissertation', cas_pratique: 'Cas pratique' };
-  function renderCours(c) {
-    var head = '<div class="hm-label"><span class="hm-art" style="' + asset('home-cours.png') + '"></span>Dernier cours publié</div>';
-    if (!c) return '<div class="hm-card is-halo c-cours">' + head + '<p class="hm-empty">Les cours NAVIRE Lib arrivent bientôt.</p></div>';
-    var sub = [c.matiere, c.niveau].filter(Boolean).join(' · ');
-    return '<a class="hm-card is-halo c-cours" href="' + esc(CONFIG.LIB_URL + '?doc=' + c.id) + '" target="_top">' + head +
-      '<h3 class="hm-title">' + esc(c.titre) + '</h3>' +
-      (c.sous_titre || sub ? '<p class="hm-text">' + esc(c.sous_titre || sub) + '</p>' : '') +
-      '<div class="hm-meta"><span class="hm-chip blue">' + esc(KINDS[c.kind] || 'Cours') + '</span>' +
-        (c.plus ? '<span class="hm-chip">Lib+</span>' : '') +
-        (c.minutes ? '<span>' + esc(c.minutes) + ' min</span>' : '') +
-        '<span class="hm-go">' + I.arrow + '</span></div>' +
-    '</a>';
-  }
-
-  function renderDevoir(d) {
-    var dv = d.devoir || {};
-    if (dv.mode !== 'prepa') {
-      return '<div class="hm-card c-devoir is-promo">' +
-        '<div class="hm-promo-medal" style="' + asset('certification.png') + '"></div>' +
-        '<div class="hm-promo">' +
-          '<div class="hm-label" style="margin-bottom:10px">Prép\'AdJuris</div>' +
-          '<h3>Fais-toi encadrer toute l\'année</h3>' +
-          '<ul>' +
-            '<li>' + I.check + 'Un cours par semaine en direct, par matière</li>' +
-            '<li>' + I.check + 'Des devoirs corrigés par des chargés de TD</li>' +
-            '<li>' + I.check + 'NAVIRE Lib+ et ton espace Prépa inclus</li>' +
-          '</ul>' +
-        '</div>' +
-        '<div class="hm-devoir-actions"><a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre la Prép\'AdJuris ' + I.arrow + '</a></div>' +
-      '</div>';
-    }
-    var head = '<div class="hm-label">' + I.pen + 'Devoirs<a class="hm-more" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa ' + I.arrow + '</a></div>';
-    var list = dv.a_faire || [];
-    if (!list.length) {
-      var c = dv.derniere_correction;
-      return '<div class="hm-card is-halo c-devoir">' + head +
-        '<p class="hm-empty">Aucun devoir en attente. Profites-en pour avancer tes fiches.</p>' +
-        (c ? '<a class="hm-devoir-main" href="' + esc(CONFIG.PREPA_URL) + '" target="_top" style="margin-top:12px;display:block"><span class="hm-chip ok">Copie corrigée</span><h3>' + esc(c.titre) + '</h3><p>' + esc([c.matiere, c.note ? 'Note : ' + c.note : '', c.corrige_le ? relTime(c.corrige_le) : ''].filter(Boolean).join(' · ')) + '</p></a>' : '') +
-      '</div>';
-    }
-    var e = list[0];
-    var quand = e.etat === 'ouverte'
-      ? 'Ouvert jusqu\'au ' + fmt(e.ferme_le, { weekday: 'short', day: 'numeric', month: 'short' }) + ' à ' + heure(e.ferme_le)
-      : 'Ouvre le ' + fmt(e.ouvre_le, { weekday: 'short', day: 'numeric', month: 'short' }) + ' à ' + heure(e.ouvre_le);
-    return '<div class="hm-card is-halo c-devoir">' + head +
-      '<div class="hm-devoir-main">' +
-        '<span class="hm-chip ' + (e.etat === 'ouverte' ? 'warn' : '') + '">' + (e.nouveau ? 'Nouveau · ' : '') + (e.etat === 'ouverte' ? 'À faire' : 'À venir') + '</span>' +
-        '<h3>' + esc(e.titre) + '</h3>' +
-        '<p>' + esc([e.type_label, e.matiere, duree(e.duree_minutes)].filter(Boolean).join(' · ')) + '</p>' +
-        '<p>' + esc(quand) + '</p>' +
-      '</div>' +
-      '<div class="hm-devoir-actions"><a class="hm-btn" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">' + (e.etat === 'ouverte' ? 'Commencer' : 'Voir le devoir') + ' ' + I.arrow + '</a>' +
-        (dv.nb_a_faire > 1 ? '<small>+ ' + plural(dv.nb_a_faire - 1, 'autre') + '</small>' : '') + '</div>' +
-    '</div>';
-  }
-
-  function renderFichiers(f) {
-    f = f || { total: 0, items: [] };
-    var head = '<div class="hm-label"><span class="hm-art" style="' + asset('home-fichiers.png') + '"></span>Mes fichiers' +
-      (f.total ? '<a class="hm-more" href="' + esc(CONFIG.FILES_URL) + '" target="_top">' + plural(f.total, 'fichier') + ' ' + I.arrow + '</a>' : '') + '</div>';
-    if (!f.items.length) {
-      return '<div class="hm-card is-halo c-fichiers">' + head +
-        '<p class="hm-empty">Importe tes cours et tes fiches en PDF : tu les retrouves ici et dans NAVIRE Lib.</p>' +
-        '<div class="hm-devoir-actions"><a class="hm-btn ghost" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Importer un PDF</a></div></div>';
-    }
-    return '<div class="hm-card is-halo c-fichiers">' + head + '<div class="hm-files">' +
-      f.items.map(function (x) {
-        return '<a class="hm-file" href="' + esc(CONFIG.FILES_URL) + '" target="_top">' +
-          '<span class="hm-file-ico" style="' + asset('files-cristal.png') + '"></span>' +
-          '<span class="hm-file-txt"><b>' + esc(x.name) + '</b><small>' + esc(fmtSize(x.size_bytes || 0)) + ' · ' + esc(relTime(x.created_at)) + '</small></span></a>';
-      }).join('') + '</div></div>';
-  }
-
-  // ---------- Annonces ----------
-  function renderAnnonces(list) {
-    var box = el('annonce');
-    clearInterval(state.slideTimer);
-    if (!box || !list.length) return;
-    box.innerHTML = '<div class="hm-slides">' + list.map(function (a, i) {
-      var url = safeUrl(a.bouton_url);
-      return '<div class="hm-slide' + (i === 0 ? ' is-on' : '') + '" style="' + bg(a.image_url) + '">' +
-        '<span class="hm-chip">Annonce</span>' +
-        '<h2>' + esc(a.titre) + '</h2>' +
-        (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
-        (url && a.bouton_label ? '<a class="hm-btn" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
-      '</div>';
-    }).join('') + '</div>' +
-    (list.length > 1 ? '<div class="hm-dots">' + list.map(function (_, i) { return '<button type="button" data-slide="' + i + '" class="' + (i === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '');
-    state.slide = 0;
-    if (list.length > 1) state.slideTimer = setInterval(function () { goSlide(state.slide + 1); }, CONFIG.ANNONCE_DELAI);
-  }
-  function goSlide(i) {
-    var slides = root.querySelectorAll('.hm-slide'), dots = root.querySelectorAll('.hm-dots button');
-    if (!slides.length) return;
-    state.slide = (i + slides.length) % slides.length;
-    slides.forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
-    dots.forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
-  }
-
-  // ---------- Calendrier ----------
+  // ---------- Agenda : fond blanc, aperçus en verre ----------
   function events() { return (state.data && state.data.calendrier) || []; }
   function nextEvents(n) {
     var now = Date.now();
     return events().filter(function (e) { return !e.annule && new Date(e.date).getTime() + (e.duree_minutes || 0) * 60000 >= now; }).slice(0, n);
   }
+  function byDay() {
+    var m = {};
+    events().forEach(function (e) { var k = dayKey(new Date(e.date)); (m[k] = m[k] || []).push(e); });
+    return m;
+  }
   function initCal() {
     var k = dayKey(new Date()).split('-');
-    state.calY = +k[0]; state.calM = +k[1] - 1; state.calSel = null;
+    state.calY = +k[0]; state.calM = +k[1] - 1; state.pop = null;
     renderCal();
   }
+  function dayLabel(key) {
+    var today = dayKey(new Date()), tomorrow = dayKey(new Date(Date.now() + 864e5));
+    if (key === today) return 'Aujourd\'hui';
+    if (key === tomorrow) return 'Demain';
+    var p = key.split('-');
+    return cap(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }));
+  }
+  var COLORS = { cours: 'var(--k-cours)', devoir: 'var(--k-devoir)', evenement: 'var(--k-event)' };
+  var TYPE_LABEL = { cours: 'Cours', devoir: 'Devoir', evenement: 'Événement' };
+  function isLive(e) { var t = new Date(e.date).getTime(), now = Date.now(); return !e.annule && now >= t && now <= t + (e.duree_minutes || 60) * 60000; }
+  function evtUrl(e) { return safeUrl(e.lien) || (e.type !== 'evenement' ? CONFIG.PREPA_URL : ''); }
   function renderCal() {
     var box = el('cal'); if (!box) return;
-    var y = state.calY, m = state.calM;
-    var todayK = dayKey(new Date());
-    var tk = todayK.split('-'), curY = +tk[0], curM = +tk[1] - 1;
-    var offset = (y - curY) * 12 + (m - curM);
-    var byDay = {};
-    events().forEach(function (e) { var k = dayKey(new Date(e.date)); (byDay[k] = byDay[k] || []).push(e); });
-
-    var first = new Date(Date.UTC(y, m, 1, 12));
-    var lead = (first.getUTCDay() + 6) % 7;
-    var nbDays = new Date(Date.UTC(y, m + 1, 0, 12)).getUTCDate();
+    var y = state.calY, m = state.calM, todayK = dayKey(new Date());
+    var tk = todayK.split('-'), offset = (y - +tk[0]) * 12 + (m - (+tk[1] - 1));
+    var days = byDay();
+    var first = new Date(Date.UTC(y, m, 1, 12)), lead = (first.getUTCDay() + 6) % 7;
     var cells = [];
     for (var i = 0; i < 42; i++) {
       var d = new Date(Date.UTC(y, m, 1 - lead + i, 12));
       if (i >= 35 && d.getUTCMonth() !== m) break;
-      var key = dayKey(d), evs = byDay[key] || [];
-      var types = {}; evs.forEach(function (e) { if (!e.annule) types[e.type] = 1; });
-      var cls = 'hm-day' + (d.getUTCMonth() !== m ? ' is-out' : '') + (key < todayK ? ' is-past' : '') + (key === todayK ? ' is-today' : '') + (key === state.calSel ? ' is-sel' : '');
-      cells.push('<button type="button" class="' + cls + '" data-day="' + key + '" aria-label="' + esc(fmt(d.toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })) + (evs.length ? ', ' + plural(evs.length, 'événement') : '') + '">' +
-        d.getUTCDate() + '<span class="hm-pts">' + Object.keys(types).map(function (t) { return '<i class="hm-k-' + t + '"></i>'; }).join('') + '</span></button>');
+      var key = dayKey(d), types = {}, evs = days[key] || [];
+      evs.forEach(function (e) { if (!e.annule) types[e.type] = 1; });
+      cells.push('<button type="button" class="hm-day' + (d.getUTCMonth() !== m ? ' is-out' : '') + (key < todayK ? ' is-past' : '') +
+        (key === todayK ? ' is-today' : '') + (key === state.pop ? ' is-sel' : '') + (evs.length ? ' has-evt' : '') + '" data-day="' + key + '">' + d.getUTCDate() +
+        '<span class="hm-pts">' + Object.keys(types).map(function (t) { return '<i class="hm-k-' + t + '"></i>'; }).join('') + '</span></button>');
     }
-    var monthLabel = first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
-    var list, listHead;
-    if (state.calSel) {
-      list = byDay[state.calSel] || [];
-      var sd = state.calSel.split('-');
-      listHead = '<b>' + esc(cap(new Date(Date.UTC(+sd[0], +sd[1] - 1, +sd[2], 12)).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }))) + '</b><button type="button" data-act="cal-all">Tout voir</button>';
-    } else {
-      list = nextEvents(5);
-      listHead = '<b>À venir</b>';
-    }
-    var legend = '<div class="hm-legend"><span><i class="hm-k-cours"></i>Cours</span><span><i class="hm-k-devoir"></i>Devoirs</span><span><i class="hm-k-evenement"></i>Événements</span></div>';
-
     box.innerHTML =
-      '<div class="hm-label">' + I.cal + 'Calendrier' + (state.data.prepa.inscrit ? '<a class="hm-more" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Emploi du temps ' + I.arrow + '</a>' : '') + '</div>' +
-      '<div>' +
-        '<div class="hm-month"><b>' + esc(monthLabel) + '</b>' +
-          '<button type="button" class="hm-nav" data-act="cal-prev" aria-label="Mois précédent"' + (offset <= 0 ? ' disabled' : '') + '>' + I.left + '</button>' +
-          '<button type="button" class="hm-nav" data-act="cal-next" aria-label="Mois suivant"' + (offset >= 2 ? ' disabled' : '') + '>' + I.right + '</button></div>' +
-        '<div class="hm-days">' + ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map(function (x) { return '<div class="hm-dow">' + x + '</div>'; }).join('') + cells.join('') + '</div>' +
-        legend +
+      '<div class="hm-head"><span class="hm-art" style="' + asset('home-agenda.png') + '"></span><h2>Agenda</h2>' + (state.data.prepa.inscrit ? '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Emploi du temps ' + I.right + '</a>' : '') + '</div>' +
+      '<div class="hm-month"><b>' + esc(first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' })) + '</b>' +
+        '<button type="button" class="hm-nav" data-act="cal-prev" aria-label="Mois précédent"' + (offset <= 0 ? ' disabled' : '') + '>' + I.left + '</button>' +
+        '<button type="button" class="hm-nav" data-act="cal-next" aria-label="Mois suivant"' + (offset >= 2 ? ' disabled' : '') + '>' + I.right + '</button></div>' +
+      '<div class="hm-cal" data-el="cal-grid">' +
+        '<div class="hm-days">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<div class="hm-dow">' + x + '</div>'; }).join('') + cells.join('') + '</div>' +
+        popHtml(days) +
       '</div>' +
-      '<div>' +
-        '<div class="hm-agenda-head">' + listHead + '</div>' +
-        '<div class="hm-evts">' + (list.length ? list.map(evtRow).join('') : '<p class="hm-empty">' + (state.calSel ? 'Rien de prévu ce jour-là.' : emptyAgenda()) + '</p>') + '</div>' +
-      '</div>';
-    fit();
+      (nextEvents(1).length ? '' : '<p class="hm-empty" style="margin-top:10px">' + (state.data.prepa.inscrit ? 'Aucun cours ni événement prévu.' : 'Rien de prévu. Avec la Prép\'AdJuris, tes cours en direct apparaissent ici.') + '</p>');
+    placePop();
   }
-  function emptyAgenda() {
-    return state.data.prepa.inscrit ? 'Aucun cours ni événement dans les prochaines semaines.' :
-      'Aucun événement à venir. Avec la Prép\'AdJuris, tes cours en direct apparaissent ici.';
+  // Aperçu en verre d'une journée, posé sous la ligne du jour choisi
+  function popHtml(days) {
+    if (!state.pop) return '';
+    var list = days[state.pop] || [];
+    return '<div class="hm-pop" data-el="pop" role="dialog" aria-label="' + esc(dayLabel(state.pop)) + '">' +
+      '<div class="hm-pop-head"><span>' + esc(dayLabel(state.pop)) + '</span><button type="button" data-act="pop-close" aria-label="Fermer">' + I.close + '</button></div>' +
+      '<div class="hm-pop-list">' + (list.length ? list.map(function (e) {
+        var url = evtUrl(e);
+        var fin = new Date(new Date(e.date).getTime() + (e.duree_minutes || 0) * 60000).toISOString();
+        var sub = (isLive(e) ? 'En cours · ' : '') + heure(e.date) + (e.duree_minutes ? '–' + heure(fin) : '') + ' · ' + TYPE_LABEL[e.type] + (e.sous_titre ? ' · ' + e.sous_titre : '') + (e.annule ? ' · annulé' : '');
+        var inner = '<i style="background:' + COLORS[e.type] + '"></i><span><b>' + esc(e.titre) + '</b><small>' + esc(sub) + '</small></span>';
+        var cls = 'hm-pev' + (e.annule ? ' is-cancel' : '');
+        return url ? '<a class="' + cls + '" href="' + esc(url) + '" ' + target(url) + '>' + inner + '</a>' : '<div class="' + cls + '">' + inner + '</div>';
+      }).join('') : '<div class="hm-pev"><span><small>Rien de prévu ce jour-là.</small></span></div>') + '</div>' +
+    '</div>';
   }
-  var COLORS = { cours: 'var(--k-cours)', devoir: 'var(--k-devoir)', evenement: 'var(--k-event)' };
-  function evtRow(e) {
-    var d = new Date(e.date);
-    var url = safeUrl(e.lien) || (e.type !== 'evenement' ? CONFIG.PREPA_URL : '');
-    var now = Date.now(), t = d.getTime();
-    var live = !e.annule && now >= t && now <= t + (e.duree_minutes || 60) * 60000;
-    var sub = [fmt(e.date, { weekday: 'short' }) + ' ' + heure(e.date).trim(), duree(e.duree_minutes), e.sous_titre].filter(Boolean).join(' · ');
-    var inner = '<span class="hm-evt-date"><b>' + esc(fmt(e.date, { day: 'numeric' })) + '</b><small>' + esc(fmt(e.date, { month: 'short' }).replace('.', '')) + '</small></span>' +
-      '<span class="hm-evt-bar" style="background:' + COLORS[e.type] + '"></span>' +
-      '<span class="hm-evt-txt"><b>' + esc(e.titre) + '</b><small>' + esc(sub) + '</small></span>' +
-      (e.annule ? '<span class="hm-chip">Annulé</span>' : live ? '<span class="hm-chip blue live"><i></i>En cours</span>' : '');
-    var cls = 'hm-evt' + (e.annule ? ' is-cancel' : '');
-    return url ? '<a class="' + cls + '" href="' + esc(url) + '" ' + target(url) + '>' + inner + '</a>' : '<div class="' + cls + '">' + inner + '</div>';
+  function placePop() {
+    var pop = el('pop'); if (!pop) return;
+    var day = root.querySelector('.hm-day[data-day="' + state.pop + '"]');
+    var grid = el('cal-grid');
+    if (!day || !grid) { pop.style.top = '18px'; return; }
+    var top = day.offsetTop + day.offsetHeight + 4;
+    // Pas de place en dessous : l'aperçu passe au-dessus du jour
+    if (top + pop.offsetHeight > grid.offsetHeight + 60 && day.offsetTop > pop.offsetHeight) top = day.offsetTop - pop.offsetHeight - 4;
+    pop.style.top = top + 'px';
+  }
+  function openPop(key) {
+    var p = key.split('-');
+    state.calY = +p[0]; state.calM = +p[1] - 1;
+    state.pop = state.pop === key ? null : key;
+    renderCal();
   }
 
   // ================= LIAISON DISCORD =================
-  var dc = { step: 1, ticker: null, poller: null, info: null };
+  var dc = { step: 1, ticker: null, poller: null };
   function lock(on) {
     root.classList.toggle('is-locked', on);
     if (on) {
@@ -910,28 +952,27 @@
       el('dc-channel').href = safeUrl(d.channel_url) || safeUrl(d.invite_url) || 'https://discord.com/app';
       if (d.code) showCode({ code: d.code.code, expires_in: d.code.expires_in, user_id: state.data.user.id, email: state.data.user.email });
       startPoll();
-      // La page du site remonte sur l'embed : l'écran de liaison est visible
       try { if (HOST && frameEl) { var r = frameEl.getBoundingClientRect(); if (r.top < 0 || r.top > HOST.innerHeight * 0.4) HOST.scrollTo({ top: Math.max(0, r.top + HOST.scrollY - 80), behavior: 'smooth' }); } } catch (e) {}
     } else stopPoll();
     lastH = 0; fit();
   }
   function setStep(n) {
-    dc.step = Math.max(dc.step, n);
+    dc.step = n;
     root.querySelectorAll('.hm-step').forEach(function (s) {
       var k = +s.getAttribute('data-step');
-      s.classList.toggle('is-done', k < dc.step);
-      s.classList.toggle('is-cur', k === dc.step);
-      s.classList.toggle('is-todo', k > dc.step);
+      s.classList.toggle('is-done', k < n);
+      s.classList.toggle('is-cur', k === n);
+      s.classList.toggle('is-todo', k > n);
     });
   }
-  function fmtLeft(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function fmtLeft(s) { var mm = Math.floor(s / 60), r = s % 60; return mm + ':' + (r < 10 ? '0' : '') + r; }
   function showCode(d) {
-    dc.info = d;
     el('dc-code-val').textContent = d.code || '------';
     el('dc-id').textContent = String(d.user_id || state.data.user.id);
     el('dc-email').textContent = d.email || state.data.user.email || '';
     el('dc-code').classList.add('is-on');
     el('dc-gen-row').style.display = 'none';
+    el('dc-err').textContent = '';
     setStep(3);
     var deadline = Date.now() + Math.max(0, d.expires_in != null ? d.expires_in : 300) * 1000;
     clearInterval(dc.ticker);
@@ -943,8 +984,7 @@
         el('dc-gen-row').style.display = '';
         el('dc-gen').textContent = 'Générer un nouveau code';
         el('dc-err').textContent = 'Ce code a expiré : génère-en un nouveau.';
-        dc.step = 2; setStep(2);
-        fit();
+        setStep(2);
         return;
       }
       var t = el('dc-timer');
@@ -953,32 +993,25 @@
     };
     tick();
     dc.ticker = setInterval(tick, 1000);
-    fit();
   }
   function requestCode() {
-    var b = el('dc-gen');
+    var b = el('dc-gen'), label = b.textContent;
     el('dc-err').textContent = '';
     b.disabled = true;
-    var label = b.textContent;
     b.innerHTML = '<span class="hm-spin"></span>Génération…';
     api('/users/me/discord-code', { method: 'POST' }).then(function (d) {
       if (d.already_linked) { linked(); return; }
       showCode(d);
     }).catch(function (e) {
       el('dc-err').textContent = e.status === 429 ? 'Trop de codes demandés : réessaie dans quelques minutes.' : (e.message || 'Génération impossible, réessaie.');
-    }).then(function () { b.disabled = false; if (b.querySelector('.hm-spin')) b.textContent = label; fit(); });
+    }).then(function () { b.disabled = false; if (b.querySelector('.hm-spin')) b.textContent = label; });
   }
-  function startPoll() {
-    stopPoll();
-    dc.poller = setInterval(function () {
-      if (document.hidden) return;
-      api('/auth/me').then(function (me) { if (me && me.discord_linked) linked(); }).catch(function () {});
-    }, 4000);
-  }
+  function checkLinked() { api('/auth/me').then(function (me) { if (me && me.discord_linked) linked(); }).catch(function () {}); }
+  function startPoll() { stopPoll(); dc.poller = setInterval(function () { if (!document.hidden) checkLinked(); }, 4000); }
   function stopPoll() { clearInterval(dc.poller); dc.poller = null; }
   function linked() {
     stopPoll(); clearInterval(dc.ticker);
-    if (state.data) { state.data.discord.linked = true; }
+    if (state.data) state.data.discord.linked = true;
     el('lock').classList.add('is-success');
     setTimeout(function () {
       lock(false);
@@ -987,27 +1020,22 @@
       toast('Discord lié. Bienvenue sur le serveur !');
     }, 1800);
   }
-  // Retour sur l'onglet après Discord : on vérifie tout de suite
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && root.classList.contains('is-locked')) api('/auth/me').then(function (me) { if (me && me.discord_linked) linked(); }).catch(function () {});
+    if (!document.hidden && root.classList.contains('is-locked')) checkLinked();
   });
 
   // ================= ÉVÉNEMENTS =================
   root.addEventListener('click', function (e) {
     var day = e.target.closest('[data-day]');
-    if (day) {
-      var key = day.getAttribute('data-day');
-      state.calSel = key === state.calSel ? null : key;
-      if (state.calSel) { var s = key.split('-'); state.calY = +s[0]; state.calM = +s[1] - 1; }
-      renderCal();
-      return;
-    }
+    if (day) { openPop(day.getAttribute('data-day')); return; }
+    var nx = e.target.closest('[data-open]');
+    if (nx) { state.pop = null; openPop(nx.getAttribute('data-open')); return; }
     var dot = e.target.closest('[data-slide]');
     if (dot) { goSlide(+dot.getAttribute('data-slide')); clearInterval(state.slideTimer); return; }
     var cp = e.target.closest('[data-copy]');
     if (cp) {
       var k = cp.getAttribute('data-copy');
-      var v = k === 'code' ? el('dc-code-val').textContent : k === 'id' ? el('dc-id').textContent : el('dc-email').textContent;
+      var v = el(k === 'code' ? 'dc-code-val' : k === 'id' ? 'dc-id' : 'dc-email').textContent;
       copyText(v).then(function () {
         cp.classList.add('is-done'); cp.innerHTML = I.check + 'Copié';
         setTimeout(function () { cp.classList.remove('is-done'); cp.innerHTML = I.copy + 'Copier'; }, 1600);
@@ -1015,17 +1043,35 @@
       return;
     }
     var a = e.target.closest('[data-act]');
-    if (!a) return;
+    if (!a) {
+      // Clic hors de l'aperçu : il se ferme
+      if (state.pop && !e.target.closest('[data-el="pop"]')) { state.pop = null; renderCal(); }
+      return;
+    }
     var act = a.getAttribute('data-act');
     if (act === 'cal-prev' || act === 'cal-next') {
       state.calM += act === 'cal-next' ? 1 : -1;
       if (state.calM < 0) { state.calM = 11; state.calY--; }
       if (state.calM > 11) { state.calM = 0; state.calY++; }
-      state.calSel = null; renderCal();
-    } else if (act === 'cal-all') { state.calSel = null; renderCal(); }
-    else if (act === 'dc-joined') { setStep(2); fit(); }
+      state.pop = null; renderCal();
+    } else if (act === 'pop-close') { state.pop = null; renderCal(); }
+    else if (act === 'dc-joined') { if (dc.step < 2) setStep(2); }
     else if (act === 'dc-code') requestCode();
   });
+  // Survol d'un jour avec des cours ou événements : aperçu (ordinateur)
+  var hoverT = null;
+  root.addEventListener('mouseover', function (e) {
+    var day = e.target.closest && e.target.closest('.hm-day.has-evt');
+    if (!day || !window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+    var key = day.getAttribute('data-day');
+    if (key === state.pop) return;
+    clearTimeout(hoverT);
+    hoverT = setTimeout(function () { state.pop = null; openPop(key); }, 180);
+  });
+  root.addEventListener('mouseout', function (e) {
+    if (e.target.closest && e.target.closest('.hm-day')) clearTimeout(hoverT);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.pop) { state.pop = null; renderCal(); } });
   root.addEventListener('submit', function (e) {
     var f = e.target.closest('[data-el="ai"]');
     if (!f) return;
@@ -1043,7 +1089,7 @@
     if (CONFIG.DISCORD_REQUIRED && d.discord && !d.discord.linked) lock(true);
   }).catch(function (e) {
     if (e.status === 401 || e.status === 403) { renderGuest(); return; }
-    el('page').innerHTML = '<div class="hm-guest"><h1>Oups</h1><p>Ton espace n\'a pas pu se charger. Vérifie ta connexion puis réessaie.</p><div class="hm-row"><button class="hm-btn" type="button" onclick="location.reload()">Réessayer</button></div></div>';
+    el('page').innerHTML = '<div class="hm-guest"><h1>Oups</h1><p>Ton espace n\'a pas pu se charger. Vérifie ta connexion puis réessaie.</p><div class="hm-acts"><button class="hm-btn" type="button" onclick="location.reload()">Réessayer</button></div></div>';
     fit();
   });
 })();

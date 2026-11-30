@@ -82,21 +82,21 @@ async function download(path: string, filename: string) {
 // ── Design tokens (charte NAVIRE AI, identiques à la console) ──
 const mono = "'Inter', system-ui, sans-serif"
 const code = "'IBM Plex Mono', monospace"
-const b0 = "rgba(255,255,255,0.07)"
-const b1 = "rgba(255,255,255,0.14)"
-const b2 = "rgba(255,255,255,0.22)"
-const t0 = "#ffffff"
-const t1 = "rgba(255,255,255,0.55)"
-const t2 = "rgba(255,255,255,0.32)"
-const s0 = "rgba(255,255,255,0.035)"
-const sH = "rgba(255,255,255,0.06)"
-const sA = "rgba(255,255,255,0.10)"
-const OK = "#5BE3A3"
-const WARN = "#FFD166"
-const BAD = "#FF6B6B"
-const BLUE = "#7AA7FF"
-const VIOLET = "#9B6FFF"
-const FIELD = "#101018"
+const b0 = "var(--nv-b0, rgba(var(--nv-ink, 255, 255, 255), 0.07))"
+const b1 = "var(--nv-b1, rgba(var(--nv-ink, 255, 255, 255), 0.14))"
+const b2 = "var(--nv-b2, rgba(var(--nv-ink, 255, 255, 255), 0.22))"
+const t0 = "var(--nv-t0, #ffffff)"
+const t1 = "var(--nv-t1, rgba(var(--nv-ink, 255, 255, 255), 0.55))"
+const t2 = "var(--nv-t2, rgba(var(--nv-ink, 255, 255, 255), 0.32))"
+const s0 = "var(--nv-s0, rgba(var(--nv-ink, 255, 255, 255), 0.035))"
+const sH = "var(--nv-sh, rgba(var(--nv-ink, 255, 255, 255), 0.06))"
+const sA = "var(--nv-sa, rgba(var(--nv-ink, 255, 255, 255), 0.10))"
+const OK = "var(--nv-ok, #5BE3A3)"
+const WARN = "var(--nv-warn, #FFD166)"
+const BAD = "var(--nv-bad, #FF6B6B)"
+const BLUE = "var(--nv-blue, #7AA7FF)"
+const VIOLET = "var(--nv-violet, #9B6FFF)"
+const FIELD = "var(--nv-field, #101018)"
 
 // ── Types ──
 type Kind = "cours" | "fiche" | "fiche_arret" | "commentaire" | "dissertation" | "cas_pratique"
@@ -244,10 +244,10 @@ function Btn({ onClick, disabled, danger, primary, children, style, title }: any
         clr = t0,
         bdr = b1
     if (primary) {
-        bg = "#fff"
-        bgH = "#e8e8ee"
-        clr = "#0a0a12"
-        bdr = "#fff"
+        bg = "rgb(var(--nv-ink, 255, 255, 255))"
+        bgH = "var(--nv-ink-hover, #e8e8ee)"
+        clr = "var(--nv-on-ink, #0a0a12)"
+        bdr = "rgb(var(--nv-ink, 255, 255, 255))"
     } else if (danger) {
         bg = "rgba(255,107,107,0.08)"
         bgH = "rgba(255,107,107,0.14)"
@@ -381,7 +381,7 @@ function Toggle({ on, onClick, label }: any) {
                         width: 11,
                         height: 11,
                         borderRadius: "50%",
-                        background: on ? "#0a0a12" : t1,
+                        background: on ? "var(--nv-on-ink, #0a0a12)" : t1,
                         transition: "left .15s",
                     }}
                 />
@@ -466,7 +466,7 @@ function ImportForm({ onDone }: { onDone: (d: Doc) => void }) {
                 display: "flex",
                 flexDirection: "column",
                 gap: 8,
-                background: "rgba(255,255,255,0.015)",
+                background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)",
             }}
         >
             <div
@@ -721,7 +721,7 @@ function QuestionsEditor({
                                             borderRadius: 7,
                                             border: `1px solid ${q.answer === k ? OK : b1}`,
                                             background: q.answer === k ? OK : "transparent",
-                                            color: q.answer === k ? "#0a0a12" : t1,
+                                            color: q.answer === k ? "var(--nv-on-ink, #0a0a12)" : t1,
                                             fontSize: 10,
                                             fontFamily: code,
                                             cursor: "pointer",
@@ -870,7 +870,7 @@ function CheckpointRow({
     return (
         <div
             style={{
-                borderBottom: `1px solid rgba(255,255,255,0.04)`,
+                borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)`,
                 opacity: cur.is_active ? 1 : 0.45,
             }}
         >
@@ -1182,7 +1182,7 @@ function DocDetail({
     const plan = (doc.blocks || []).filter((b) => ["h1", "h2"].includes(b.t))
 
     return (
-        <div style={{ padding: "8px 14px 14px", background: "rgba(255,255,255,0.015)", display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ padding: "8px 14px 14px", background: "rgba(var(--nv-ink, 255, 255, 255), 0.015)", display: "flex", flexDirection: "column", gap: 8 }}>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" as const, alignItems: "center" }}>
                 <Btn
                     primary={!doc.is_published}
@@ -1364,7 +1364,7 @@ function DocRow({
 }) {
     const [hov, setHov] = React.useState(false)
     return (
-        <div style={{ borderBottom: `1px solid rgba(255,255,255,0.04)` }}>
+        <div style={{ borderBottom: `1px solid rgba(var(--nv-ink, 255, 255, 255), 0.04)` }}>
             <div
                 onClick={onToggle}
                 onMouseEnter={() => setHov(true)}
