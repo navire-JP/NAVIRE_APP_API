@@ -27,308 +27,309 @@
   toutes les 4 s et libère l'accueil dès que le bot a lié le compte.
 
   Tablette et téléphone (< 980 px) : les encarts s'empilent et la page défile.
-  DA de NAVIRE (bleu et blanc sur fond sombre, aucun trait).
+  Style : aplats de couleur (pas de dégradés ni de halos), police Geist,
+  un seul accent bleu NAVIRE ; agenda et écran Discord sur fond blanc.
   Réglages : bloc CONFIG du script. Routes : /home/dashboard,
   /users/me/discord-code, /auth/me
 -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 #nv-hm {
-  --panel: rgba(255,255,255,0.035);
-  --panel-2: rgba(255,255,255,0.06);
-  --panel-3: rgba(255,255,255,0.1);
-  --text: #fff;
-  --text-2: rgba(255,255,255,0.72);
-  --text-3: rgba(255,255,255,0.48);
-  --text-4: rgba(255,255,255,0.3);
-  --blue: #7AA7FF;
-  --blue-hi: #B5CDFF;
-  --blue-deep: #4F7DFF;
-  --blue-soft: rgba(122,167,255,0.12);
-  --ink: #0A0E1F;
-  --paper: #F3F6FF;
-  --k-cours: #7AA7FF;
-  --k-devoir: #FFD166;
-  --k-event: #B89BFF;
+  /* Aplats, une seule couleur d'accent, pas de dégradés ni de halos */
+  --card: #121419;
+  --card-2: #1A1D24;
+  --line: #23262E;
+  --text: #FFFFFF;
+  --text-2: #B4B8C4;
+  --text-3: #7C8190;
+  --accent: #3D63FF;      /* bleu NAVIRE */
+  --accent-ink: #1B2A6B;  /* bleu nuit du bandeau */
+  --paper: #FFFFFF;
+  --paper-2: #F2F4F8;
+  --ink: #0D0F14;
+  --ink-2: #5B6170;
+  --k-cours: #3D63FF;
+  --k-devoir: #F5A524;
+  --k-evenement: #8B5CF6;
   --discord: #5865F2;
-  --ok: #5BE3A3;
-  --danger: #FF6B6B;
-  --mono: 'IBM Plex Mono', monospace;
-  --r: 16px;
+  --ok: #22C55E;
+  --danger: #EF4444;
+  --font: 'Geist', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --r: 18px;
   --gap: 12px;
-  --ease: cubic-bezier(.2,.8,.2,1);
 
   position: relative;
   width: 100%;
   padding: 12px 16px 14px;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font);
   -webkit-font-smoothing: antialiased;
   color: var(--text);
   background: transparent;
   box-sizing: border-box;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.4;
   overflow: hidden;
 }
 #nv-hm *, #nv-hm *::before, #nv-hm *::after { box-sizing: border-box; }
 #nv-hm button { font-family: inherit; color: inherit; cursor: pointer; }
 #nv-hm a { color: inherit; text-decoration: none; }
-#nv-hm ::selection { background: rgba(122,167,255,0.3); }
 #nv-hm svg { flex-shrink: 0; }
 #nv-hm .hm-scroll { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
 #nv-hm .hm-scroll::-webkit-scrollbar { display: none; }
-@keyframes hm-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes hm-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes hm-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hm-spin { to { transform: rotate(360deg); } }
-@keyframes hm-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
 
 /* ================= STRUCTURE ================= */
-#nv-hm .hm-page { height: 100%; display: flex; flex-direction: column; gap: var(--gap); max-width: 1440px; margin: 0 auto; transition: filter .4s var(--ease); }
-#nv-hm .hm-top { display: flex; align-items: center; gap: 12px; flex-shrink: 0; height: 34px; }
+#nv-hm .hm-page { height: 100%; display: flex; flex-direction: column; gap: var(--gap); max-width: 1440px; margin: 0 auto; }
+#nv-hm .hm-top { display: flex; align-items: center; gap: 12px; flex-shrink: 0; height: 32px; }
 #nv-hm .hm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--gap); }
 #nv-hm .hm-main { min-height: 0; display: grid; grid-template-rows: minmax(210px, 1.08fr) minmax(190px, 1fr); gap: var(--gap); }
 #nv-hm .hm-bottom { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); }
 #nv-hm .hm-side { min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
-#nv-hm.is-mid .hm-body { grid-template-columns: minmax(0, 1fr) 264px; }
+#nv-hm.is-mid .hm-body { grid-template-columns: minmax(0, 1fr) 270px; }
 
 /* Tablette / téléphone : on empile, la page défile */
 #nv-hm.is-flow .hm-page { height: auto; }
 #nv-hm.is-flow .hm-body { display: flex; flex-direction: column; }
 #nv-hm.is-flow .hm-main, #nv-hm.is-flow .hm-bottom, #nv-hm.is-flow .hm-side { display: contents; }
-#nv-hm.is-flow .hm-hero { order: 1; min-height: 230px; }
+#nv-hm.is-flow .hm-hero { order: 1; min-height: 240px; }
 #nv-hm.is-flow .hm-me { order: 2; }
 #nv-hm.is-flow .c-devoir { order: 3; }
 #nv-hm.is-flow .hm-agenda { order: 4; }
 #nv-hm.is-flow .c-files { order: 5; }
 #nv-hm.is-sm { padding: 10px 12px 14px; }
 #nv-hm.is-sm .hm-hero { flex-direction: column; }
-#nv-hm.is-sm .hm-tiles { height: 168px; flex: none; }
+#nv-hm.is-sm .hm-hero-txt { min-width: 0; min-height: 170px; }
+#nv-hm.is-sm .hm-tiles { height: 172px; flex: none; }
 #nv-hm.is-sm .hm-top { height: auto; flex-wrap: wrap; }
-#nv-hm.is-sm .hm-ai { width: 100%; order: 2; }
+#nv-hm.is-sm .hm-ai { width: 100%; margin-left: 0; }
 
-/* ================= ÉLÉMENTS COMMUNS ================= */
-#nv-hm .hm-card { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 14px; border-radius: var(--r); background: var(--panel); overflow: hidden; animation: hm-rise .45s var(--ease) both; }
-#nv-hm .hm-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
-#nv-hm .hm-head h2 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: -.1px; }
-#nv-hm .hm-head .hm-art { width: 20px; height: 20px; background: center/contain no-repeat; }
-#nv-hm .hm-head svg.hm-ico { width: 16px; height: 16px; color: var(--blue); }
-#nv-hm .hm-link { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 550; color: var(--text-3); transition: color .15s; white-space: nowrap; }
-#nv-hm .hm-link:hover { color: #fff; }
-#nv-hm .hm-link svg { width: 11px; height: 11px; }
-#nv-hm .hm-chip { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 99px; background: var(--panel-2); font-size: 10px; font-weight: 600; color: var(--text-2); white-space: nowrap; flex-shrink: 0; }
-#nv-hm .hm-chip.blue { background: var(--blue-soft); color: var(--blue-hi); }
-#nv-hm .hm-chip.warn { background: rgba(255,209,102,0.13); color: var(--k-devoir); }
-#nv-hm .hm-chip.ok { background: rgba(91,227,163,0.12); color: var(--ok); }
-#nv-hm .hm-chip.live i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: hm-pulse 1.6s ease-in-out infinite; }
-#nv-hm .hm-chip svg { width: 10px; height: 10px; }
-#nv-hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 99px; border: 0; background: #fff; color: var(--ink) !important; font-size: 11.5px; font-weight: 650; white-space: nowrap; transition: transform .2s var(--ease), background .2s, opacity .2s; }
-#nv-hm .hm-btn:hover { transform: translateY(-1px); }
-#nv-hm .hm-btn:active { transform: scale(.97); }
+/* ================= COMMUN ================= */
+#nv-hm .hm-card { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 16px; border-radius: var(--r); background: var(--card); overflow: hidden; animation: hm-in .3s ease both; }
+#nv-hm .hm-head { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 12px; flex-shrink: 0; }
+#nv-hm .hm-head > div { min-width: 0; }
+#nv-hm .hm-kicker { display: block; font-size: 11.5px; color: var(--text-3); margin-bottom: 2px; }
+#nv-hm .hm-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-link { margin-left: auto; font-size: 12px; color: var(--text-3); white-space: nowrap; transition: color .15s; padding-bottom: 2px; }
+#nv-hm .hm-link:hover { color: var(--text); }
+#nv-hm .hm-tag { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 99px; background: var(--card-2); font-size: 11px; font-weight: 500; color: var(--text-2); white-space: nowrap; flex-shrink: 0; }
+#nv-hm .hm-tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+#nv-hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 99px; border: 0; background: var(--accent); color: #fff !important; font-size: 12px; font-weight: 600; white-space: nowrap; transition: background .15s, opacity .15s; }
+#nv-hm .hm-btn:hover { background: #2F52E8; }
 #nv-hm .hm-btn svg { width: 12px; height: 12px; }
-#nv-hm .hm-btn.blue { background: var(--blue-deep); color: #fff !important; }
-#nv-hm .hm-btn.ghost { background: var(--panel-2); color: #fff !important; }
-#nv-hm .hm-btn.ghost:hover { background: var(--panel-3); }
-#nv-hm .hm-btn.discord { background: var(--discord); color: #fff !important; }
+#nv-hm .hm-btn.white { background: #fff; color: var(--ink) !important; }
+#nv-hm .hm-btn.white:hover { background: #E9ECF3; }
+#nv-hm .hm-btn.dark { background: var(--card-2); }
+#nv-hm .hm-btn.dark:hover { background: var(--line); }
+#nv-hm .hm-btn.discord { background: var(--discord); }
+#nv-hm .hm-btn.discord:hover { background: #4752C4; }
 #nv-hm .hm-btn[disabled] { opacity: .5; pointer-events: none; }
-#nv-hm .hm-btn .hm-spin { width: 11px; height: 11px; border: 2px solid rgba(0,0,0,0.2); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
-#nv-hm .hm-empty { font-size: 12px; color: var(--text-4); line-height: 1.5; }
-#nv-hm .hm-sk { border-radius: var(--r); background: linear-gradient(90deg, rgba(255,255,255,0.03) 20%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 80%); background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
+#nv-hm .hm-btn .hm-spin { width: 11px; height: 11px; border: 2px solid rgba(255,255,255,0.3); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
+#nv-hm .hm-empty { font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
+#nv-hm .hm-sk { border-radius: var(--r); background: var(--card); }
 
 /* ================= BARRE DU HAUT ================= */
-#nv-hm .hm-date { font-size: 10.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-4); white-space: nowrap; }
-#nv-hm .hm-ai { margin-left: auto; width: 340px; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; border-radius: 99px; background: var(--panel); transition: background .2s, box-shadow .2s; }
-#nv-hm .hm-ai:focus-within { background: var(--panel-2); box-shadow: 0 0 0 3px rgba(122,167,255,0.1); }
-#nv-hm .hm-ai svg.hm-search { width: 14px; height: 14px; color: var(--text-4); }
-#nv-hm .hm-ai input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; }
-#nv-hm .hm-ai input::placeholder { color: var(--text-4); }
-#nv-hm .hm-ai button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+#nv-hm .hm-date { font-size: 13px; color: var(--text-3); white-space: nowrap; }
+#nv-hm .hm-date b { color: var(--text); font-weight: 500; }
+#nv-hm .hm-ai { margin-left: auto; width: 320px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 3px 0 12px; border-radius: 99px; background: var(--card); }
+#nv-hm .hm-ai svg.hm-search { width: 14px; height: 14px; color: var(--text-3); }
+#nv-hm .hm-ai input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; }
+#nv-hm .hm-ai input::placeholder { color: var(--text-3); }
+#nv-hm .hm-ai button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 #nv-hm .hm-ai button svg { width: 12px; height: 12px; }
 
 /* ================= BANDEAU ================= */
-#nv-hm .hm-hero { flex-direction: row; gap: 14px; padding: 16px; background: linear-gradient(120deg, #142252 0%, #1d3486 55%, #2a4fc4 100%); }
-#nv-hm .hm-hero-bg { position: absolute; inset: 0; background: center/cover no-repeat; opacity: 0; transition: opacity .7s var(--ease); }
+#nv-hm .hm-hero { flex-direction: row; gap: 16px; padding: 18px; background: var(--accent-ink) center/cover no-repeat; }
+#nv-hm .hm-hero-bg { position: absolute; inset: 0; background: center/cover no-repeat; opacity: 0; transition: opacity .6s ease; }
 #nv-hm .hm-hero-bg.is-on { opacity: 1; }
-#nv-hm .hm-hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(6,9,20,0.82) 0%, rgba(6,9,20,0.55) 45%, rgba(6,9,20,0.25) 100%); pointer-events: none; }
-#nv-hm .hm-hero::after { content: ''; position: absolute; left: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.22), transparent 70%); z-index: 1; pointer-events: none; }
-#nv-hm .hm-hero > * { position: relative; z-index: 2; }
+#nv-hm .hm-hero-bg::after { content: ''; position: absolute; inset: 0; background: rgba(13,17,40,0.62); }
+#nv-hm .hm-hero > :not(.hm-hero-bg) { position: relative; z-index: 1; }
 #nv-hm .hm-hero-txt { flex: 1 1 280px; min-width: 250px; display: flex; flex-direction: column; }
-#nv-hm.is-sm .hm-hero-txt { min-width: 0; min-height: 160px; }
-#nv-hm .hm-hello { font-size: 12px; color: var(--text-2); }
-#nv-hm .hm-hello b { color: #fff; font-weight: 650; }
-#nv-hm .hm-slides { position: relative; flex: 1; min-height: 0; margin-top: 8px; }
-#nv-hm .hm-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s .5s; }
-#nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease); }
-#nv-hm .hm-slide .hm-chip { align-self: flex-start; margin-bottom: 8px; background: rgba(255,255,255,0.14); color: #fff; }
-#nv-hm .hm-slide h1 { margin: 0; max-width: 460px; font-size: clamp(19px, 2.1vw, 27px); font-weight: 750; letter-spacing: -.6px; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-slide p { margin: 7px 0 0; max-width: 420px; font-size: 12px; color: rgba(255,255,255,0.75); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-slide .hm-btn { align-self: flex-start; margin-top: 12px; }
-#nv-hm .hm-dots { display: flex; gap: 5px; margin-top: 8px; height: 6px; }
-#nv-hm .hm-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,0.3); transition: width .3s var(--ease), background .3s; }
-#nv-hm .hm-dots button.is-on { width: 18px; background: #fff; }
+#nv-hm .hm-hello { font-size: 13px; color: rgba(255,255,255,0.7); }
+#nv-hm .hm-slides { position: relative; flex: 1; min-height: 0; }
+#nv-hm .hm-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+#nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transition: opacity .4s ease; }
+#nv-hm .hm-slide h1 { margin: 0; max-width: 470px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 600; letter-spacing: -1.1px; line-height: 1.05; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-slide p { margin: 8px 0 0; max-width: 420px; font-size: 13px; color: rgba(255,255,255,0.72); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-slide .hm-btn { align-self: flex-start; margin-top: 14px; }
+#nv-hm .hm-dots { display: flex; gap: 4px; height: 3px; }
+#nv-hm .hm-dots button { width: 16px; height: 3px; padding: 0; border: 0; border-radius: 2px; background: rgba(255,255,255,0.25); }
+#nv-hm .hm-dots button.is-on { background: #fff; }
 
 /* Tuiles 01 / 02 / 03 */
 #nv-hm .hm-tiles { display: flex; gap: 10px; flex: 0 1 540px; min-width: 0; }
-#nv-hm .hm-tile { position: relative; flex: 1 1 0; min-width: 0; max-width: 176px; display: flex; flex-direction: column; padding: 11px 12px; border-radius: 13px; background: var(--paper); color: var(--ink); overflow: hidden; transition: transform .25s var(--ease), box-shadow .25s; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
-#nv-hm .hm-tile:hover { transform: translateY(-3px) rotate(-.6deg); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
-#nv-hm .hm-tile.is-blue { background: var(--blue-deep); color: #fff; }
-#nv-hm .hm-tile-n { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--blue-deep); }
-#nv-hm .hm-tile.is-blue .hm-tile-n { color: rgba(255,255,255,0.8); }
-#nv-hm .hm-tile-n span { font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-tile-desc { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; margin-top: 6px; font-size: 11px; line-height: 1.45; opacity: .62; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
-#nv-hm .hm-tile b { flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 7px; font-size: 13px; font-weight: 700; letter-spacing: -.2px; line-height: 1.25; }
-#nv-hm .hm-tile small { display: block; margin-top: auto; padding-top: 6px; font-size: 10.5px; opacity: .6; position: relative; z-index: 1; }
-#nv-hm .hm-tile-art { position: absolute; right: -6px; bottom: -6px; width: 70px; height: 70px; background: center/contain no-repeat; opacity: .95; transition: transform .35s var(--ease); }
-#nv-hm .hm-tile:hover .hm-tile-art { transform: scale(1.08) rotate(-4deg); }
-#nv-hm .hm-tile.is-empty { opacity: .6; }
+#nv-hm .hm-tile { position: relative; flex: 1 1 0; min-width: 0; max-width: 176px; display: flex; flex-direction: column; padding: 12px; border-radius: 14px; background: var(--paper); color: var(--ink); overflow: hidden; transition: transform .2s ease; }
+#nv-hm a.hm-tile:hover { transform: translateY(-3px); }
+#nv-hm .hm-tile.is-blue { background: var(--accent); color: #fff; }
+#nv-hm .hm-tile-n { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+#nv-hm .hm-tile.is-blue .hm-tile-n { color: #fff; }
+#nv-hm .hm-tile b { flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 15px; font-weight: 600; letter-spacing: -.4px; line-height: 1.15; }
+#nv-hm .hm-tile-desc { flex: 1; min-height: 0; overflow: hidden; margin-top: 6px; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+#nv-hm .hm-tile.is-blue .hm-tile-desc { color: rgba(255,255,255,0.75); }
+#nv-hm .hm-tile small { display: block; margin-top: auto; padding-top: 6px; font-size: 11px; color: var(--ink-2); position: relative; z-index: 1; }
+#nv-hm .hm-tile.is-blue small { color: rgba(255,255,255,0.75); }
+#nv-hm .hm-tile-art { position: absolute; right: -4px; bottom: -4px; width: 74px; height: 74px; background: center/contain no-repeat; }
+#nv-hm .hm-tile.is-empty b { color: var(--ink-2); }
 
-/* ================= DEVOIRS / PRÉPA ================= */
-#nv-hm .hm-rows { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
-#nv-hm .hm-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 11px; transition: background .15s; min-width: 0; }
-#nv-hm a.hm-row:hover { background: var(--panel-2); }
-#nv-hm .hm-row-ico { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--panel-2); background-position: center; background-repeat: no-repeat; background-size: 20px; }
+/* ================= LISTES (devoirs, fichiers) ================= */
+#nv-hm .hm-rows { display: flex; flex-direction: column; min-height: 0; }
+#nv-hm .hm-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-width: 0; }
+#nv-hm .hm-row + .hm-row { border-top: 1px solid var(--line); }
+#nv-hm a.hm-row:hover .hm-row-txt b { color: var(--accent); }
+#nv-hm .hm-row-ico { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--text-2); background: center/20px no-repeat; }
 #nv-hm .hm-row-ico svg { width: 14px; height: 14px; }
-#nv-hm .hm-row-ico.warn { background-color: rgba(255,209,102,0.13); color: var(--k-devoir); }
-#nv-hm .hm-row-ico.ok { background-color: rgba(91,227,163,0.12); color: var(--ok); }
-#nv-hm .hm-row-ico.blue { background-color: var(--blue-soft); color: var(--blue); }
+#nv-hm .hm-row-ico.is-warn { color: var(--k-devoir); border-color: rgba(245,165,36,0.4); }
+#nv-hm .hm-row-ico.is-ok { color: var(--ok); border-color: rgba(34,197,94,0.4); }
 #nv-hm .hm-row-txt { flex: 1; min-width: 0; }
-#nv-hm .hm-row-txt b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-row-txt small { display: block; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-row-end { text-align: right; flex-shrink: 0; font-size: 10.5px; color: var(--text-3); }
-#nv-hm .hm-card-foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-#nv-hm .hm-card-foot small { font-size: 11px; color: var(--text-3); }
+#nv-hm .hm-row-txt b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+#nv-hm .hm-row-txt small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-row-end { text-align: right; flex-shrink: 0; font-size: 11.5px; color: var(--text-3); }
+#nv-hm .hm-row-end em { display: block; font-style: normal; font-weight: 600; color: var(--accent); }
+#nv-hm .hm-card-foot { margin-top: auto; padding-top: 12px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+#nv-hm .hm-card-foot small { font-size: 12px; color: var(--text-3); }
+#nv-hm .hm-progress { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 12px; color: var(--text-3); }
+#nv-hm .hm-progress span { width: 90px; height: 4px; border-radius: 2px; background: var(--card-2); overflow: hidden; }
+#nv-hm .hm-progress span i { display: block; height: 100%; background: var(--accent); }
 
-/* Offre Prép'AdJuris */
-#nv-hm .hm-promo { background: linear-gradient(150deg, #3d63e6 0%, #2541a8 55%, #18286b 100%); }
-#nv-hm .hm-promo::after { content: ''; position: absolute; right: -50px; top: -50px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%); pointer-events: none; }
-#nv-hm .hm-promo-medal { position: absolute; right: 12px; top: 12px; width: 58px; height: 58px; background: center/contain no-repeat; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.3)); }
-#nv-hm .hm-promo small.hm-kick { font-size: 10px; font-weight: 650; letter-spacing: 1.1px; text-transform: uppercase; color: rgba(255,255,255,0.7); }
-#nv-hm .hm-promo h3 { margin: 6px 0 0; padding-right: 64px; font-size: 18px; font-weight: 800; letter-spacing: -.5px; line-height: 1.15; }
-#nv-hm .hm-promo ul { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
-#nv-hm .hm-promo li { display: flex; gap: 7px; font-size: 11.5px; color: rgba(255,255,255,0.85); line-height: 1.4; }
-#nv-hm .hm-promo li svg { width: 12px; height: 12px; margin-top: 2px; color: #fff; }
+/* Offre Prép'AdJuris : aplat bleu */
+#nv-hm .hm-promo { background: var(--accent); }
+#nv-hm .hm-promo-medal { position: absolute; right: 10px; bottom: 10px; width: 96px; height: 96px; background: center/contain no-repeat; }
+#nv-hm .hm-promo .hm-kicker { color: rgba(255,255,255,0.75); }
+#nv-hm .hm-promo h3 { margin: 0; max-width: 300px; font-size: 22px; font-weight: 600; letter-spacing: -.8px; line-height: 1.05; }
+#nv-hm .hm-promo ul { margin: 12px 0 0; padding: 0 100px 0 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+#nv-hm .hm-promo li { font-size: 12.5px; color: rgba(255,255,255,0.88); }
+#nv-hm .hm-promo li::before { content: '— '; color: rgba(255,255,255,0.5); }
 
 /* ================= COMPTE ================= */
-#nv-hm .hm-me { flex-shrink: 0; padding: 0; }
-#nv-hm .hm-me-banner { height: 46px; background: linear-gradient(120deg, #1b2a55, #2b3f86 50%, #4F7DFF) center/cover no-repeat; }
-#nv-hm .hm-me-in { padding: 0 14px 12px; margin-top: -22px; position: relative; }
-#nv-hm .hm-me-top { display: flex; align-items: flex-end; gap: 10px; }
-#nv-hm .hm-pp { width: 48px; height: 48px; border-radius: 50%; background: #1a2133 center/cover no-repeat; box-shadow: 0 0 0 3px #0c0f19; flex-shrink: 0; }
-#nv-hm .hm-me-id { flex: 1; min-width: 0; padding-top: 24px; }
-#nv-hm .hm-me-id b { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-me-id small { display: block; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-me-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
-#nv-hm .hm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-#nv-hm .hm-stat { padding: 6px 8px; border-radius: 9px; background: var(--panel); transition: background .15s; }
-#nv-hm a.hm-stat:hover { background: var(--panel-2); }
-#nv-hm .hm-stat b { display: block; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-#nv-hm .hm-stat small { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--text-4); }
-#nv-hm .hm-tier { margin-top: 9px; }
-#nv-hm .hm-tier-row { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--text-3); }
-#nv-hm .hm-tier-row b { color: #fff; font-weight: 600; text-transform: capitalize; }
-#nv-hm .hm-bar { height: 4px; border-radius: 9px; background: var(--panel-2); margin-top: 5px; overflow: hidden; }
-#nv-hm .hm-bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
+#nv-hm .hm-me { flex-shrink: 0; }
+#nv-hm .hm-me-top { display: flex; align-items: center; gap: 12px; }
+#nv-hm .hm-pp { width: 46px; height: 46px; border-radius: 50%; background: var(--card-2) center/cover no-repeat; flex-shrink: 0; }
+#nv-hm .hm-me-id { flex: 1; min-width: 0; }
+#nv-hm .hm-me-id b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-me-id small { display: block; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-xp { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 99px; background: var(--card-2); font-size: 12px; font-weight: 600; flex-shrink: 0; }
+#nv-hm .hm-xp i { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-style: normal; }
+#nv-hm .hm-xp i svg { width: 11px; height: 11px; color: #fff; }
+#nv-hm .hm-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; }
+#nv-hm .hm-stat { padding: 0 10px; }
+#nv-hm .hm-stat:first-child { padding-left: 0; }
+#nv-hm .hm-stat + .hm-stat { border-left: 1px solid var(--line); }
+#nv-hm .hm-stat b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+#nv-hm .hm-stat small { display: block; font-size: 11.5px; color: var(--text-3); }
+#nv-hm a.hm-stat:hover b { color: var(--accent); }
+#nv-hm .hm-tier { margin-top: 14px; }
+#nv-hm .hm-tier-row { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--text-3); }
+#nv-hm .hm-tier-row b { color: var(--text); font-weight: 500; text-transform: capitalize; }
+#nv-hm .hm-bar { height: 4px; border-radius: 2px; background: var(--card-2); margin-top: 6px; overflow: hidden; }
+#nv-hm .hm-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .8s ease .2s; }
 
-/* ================= AGENDA ================= */
-#nv-hm .hm-agenda { flex: 1; }
-#nv-hm .hm-month { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; flex-shrink: 0; }
-#nv-hm .hm-month b { flex: 1; font-size: 12px; font-weight: 650; text-transform: capitalize; }
-#nv-hm .hm-nav { width: 22px; height: 22px; border-radius: 7px; border: 0; background: var(--panel-2); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; }
-#nv-hm .hm-nav:hover { background: var(--panel-3); color: #fff; }
-#nv-hm .hm-nav[disabled] { opacity: .3; pointer-events: none; }
+/* ================= AGENDA : fond blanc ================= */
+#nv-hm .hm-agenda { flex: 1; background: var(--paper); color: var(--ink); }
+#nv-hm .hm-agenda .hm-kicker, #nv-hm .hm-agenda .hm-link { color: var(--ink-2); }
+#nv-hm .hm-agenda .hm-link:hover { color: var(--ink); }
+#nv-hm .hm-month { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; flex-shrink: 0; }
+#nv-hm .hm-month b { flex: 1; font-size: 13px; font-weight: 600; text-transform: capitalize; }
+#nv-hm .hm-nav { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--paper-2); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+#nv-hm .hm-nav:hover { background: #E3E7EF; }
+#nv-hm .hm-nav[disabled] { opacity: .35; pointer-events: none; }
 #nv-hm .hm-nav svg { width: 12px; height: 12px; }
 #nv-hm .hm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; flex-shrink: 0; }
-#nv-hm .hm-dow { text-align: center; font-size: 9px; font-weight: 650; text-transform: uppercase; color: var(--text-4); padding: 2px 0; }
-#nv-hm .hm-day { position: relative; height: 25px; border: 0; border-radius: 7px; background: transparent; font-size: 11px; font-weight: 550; color: var(--text-2); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: background .15s; padding: 0; }
-#nv-hm .hm-day:hover { background: var(--panel-2); color: #fff; }
-#nv-hm .hm-day.is-out { opacity: .3; }
-#nv-hm .hm-day.is-past { color: var(--text-4); }
-#nv-hm .hm-day.is-today { background: var(--blue-soft); color: #fff; font-weight: 750; }
-#nv-hm .hm-day.is-sel { background: #fff; color: var(--ink); }
-#nv-hm .hm-pts { display: flex; gap: 2px; height: 3px; }
-#nv-hm .hm-pts i { width: 3px; height: 3px; border-radius: 50%; }
-#nv-hm .hm-k-cours { background: var(--k-cours); }
-#nv-hm .hm-k-devoir { background: var(--k-devoir); }
-#nv-hm .hm-k-evenement { background: var(--k-event); }
-#nv-hm .hm-evts-head { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; flex-shrink: 0; }
-#nv-hm .hm-evts-head b { font-size: 12px; font-weight: 650; }
-#nv-hm .hm-evts-head button { border: 0; background: transparent; font-size: 10.5px; color: var(--text-3); padding: 2px 4px; border-radius: 6px; }
-#nv-hm .hm-evts-head button:hover { color: #fff; background: var(--panel-2); }
-#nv-hm .hm-evts { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
-#nv-hm .hm-evt-group { font-size: 10px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; color: var(--text-4); margin: 4px 0 0; }
-#nv-hm .hm-evt { display: block; padding: 8px 10px; border-radius: 11px; background: var(--panel); border-left: 2px solid transparent; transition: background .15s; flex-shrink: 0; }
-#nv-hm a.hm-evt:hover { background: var(--panel-2); }
-#nv-hm .hm-evt b { display: block; font-size: 12px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-evt-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 10.5px; color: var(--text-3); min-width: 0; }
-#nv-hm .hm-evt-meta > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
-#nv-hm .hm-evt.is-cancel b { text-decoration: line-through; color: var(--text-3); }
+#nv-hm .hm-dow { text-align: center; font-size: 10.5px; color: var(--ink-2); padding: 2px 0 3px; }
+#nv-hm .hm-day { position: relative; width: 26px; height: 26px; margin: 0 auto; border: 0; border-radius: 50%; background: transparent; font-size: 12px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; padding: 0; transition: background .15s; }
+#nv-hm .hm-day:hover { background: var(--paper-2); }
+#nv-hm .hm-day.is-out { color: #C3C8D2; }
+#nv-hm .hm-day.is-past { color: #A3A9B5; }
+#nv-hm .hm-day.is-today { background: var(--accent); color: #fff; font-weight: 600; }
+#nv-hm .hm-day.is-sel { background: var(--ink); color: #fff; }
+#nv-hm .hm-pts { position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%); display: flex; gap: 2px; }
+#nv-hm .hm-pts i { width: 4px; height: 4px; border-radius: 50%; }
+#nv-hm .hm-day.is-today .hm-pts i, #nv-hm .hm-day.is-sel .hm-pts i { background: #fff !important; }
+#nv-hm .hm-k-cours { background: var(--k-cours); color: var(--k-cours); }
+#nv-hm .hm-k-devoir { background: var(--k-devoir); color: var(--k-devoir); }
+#nv-hm .hm-k-evenement { background: var(--k-evenement); color: var(--k-evenement); }
+#nv-hm .hm-evts-head { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 0 4px; flex-shrink: 0; }
+#nv-hm .hm-evts-head b { font-size: 14px; font-weight: 600; letter-spacing: -.2px; }
+#nv-hm .hm-evts-head button { border: 0; background: transparent; font-size: 12px; color: var(--ink-2); padding: 0; }
+#nv-hm .hm-evts-head button:hover { color: var(--ink); }
+#nv-hm .hm-evts { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+#nv-hm .hm-evt-group { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; }
+#nv-hm .hm-evt { display: block; padding: 9px 11px; border-radius: 12px; background: var(--paper-2); flex-shrink: 0; transition: background .15s; }
+#nv-hm a.hm-evt:hover { background: #E7EAF1; }
+#nv-hm .hm-evt b { display: block; font-size: 13px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-evt-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 11.5px; color: var(--ink-2); min-width: 0; }
+#nv-hm .hm-evt-meta > span:first-child { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-evt .hm-tag { background: #fff; color: var(--ink); }
+#nv-hm .hm-evt.is-cancel b { text-decoration: line-through; color: var(--ink-2); }
+#nv-hm .hm-agenda .hm-empty { color: var(--ink-2); }
 
 /* ================= VISITEUR ================= */
-#nv-hm .hm-guest { margin: auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .45s var(--ease) both; padding: 40px 0; }
-#nv-hm .hm-guest-logo { width: 48px; height: 48px; border-radius: 12px; background: center/contain no-repeat; }
-#nv-hm .hm-guest h1 { margin: 14px 0 0; font-size: 21px; font-weight: 750; letter-spacing: -.5px; }
-#nv-hm .hm-guest p { margin: 6px 0 0; font-size: 12.5px; color: var(--text-3); }
+#nv-hm .hm-guest { margin: auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; padding: 40px 0; }
+#nv-hm .hm-guest-logo { width: 44px; height: 44px; border-radius: 11px; background: center/contain no-repeat; }
+#nv-hm .hm-guest h1 { margin: 14px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -.8px; }
+#nv-hm .hm-guest p { margin: 6px 0 0; font-size: 13px; color: var(--text-3); }
 #nv-hm .hm-guest .hm-acts { display: flex; gap: 8px; margin-top: 16px; }
 
 /* ================= LIAISON DISCORD OBLIGATOIRE ================= */
-#nv-hm.is-locked .hm-page { filter: blur(9px) saturate(.8); pointer-events: none; user-select: none; }
-#nv-hm .hm-lock { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(5,7,13,0.62); }
+#nv-hm.is-locked .hm-page { filter: blur(8px) brightness(.6); pointer-events: none; user-select: none; }
+#nv-hm .hm-lock { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(5,6,10,0.5); }
 #nv-hm.is-locked .hm-lock { display: flex; }
-#nv-hm .hm-lock-card { position: relative; width: 100%; max-width: 500px; max-height: 100%; padding: 20px; border-radius: 20px; background: #0d1120; box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(88,101,242,0.25); animation: hm-rise .45s var(--ease) both; }
-#nv-hm .hm-lock-card::before { content: ''; position: absolute; left: 50%; top: -90px; width: 300px; height: 180px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(88,101,242,0.32), transparent); pointer-events: none; }
-#nv-hm .hm-lock-head { position: relative; display: flex; align-items: center; gap: 12px; }
-#nv-hm .hm-lock-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--discord); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(88,101,242,0.4); flex-shrink: 0; }
+#nv-hm .hm-lock-card { position: relative; width: 100%; max-width: 480px; max-height: 100%; padding: 22px; border-radius: 20px; background: var(--paper); color: var(--ink); animation: hm-in .3s ease both; }
+#nv-hm .hm-lock-head { display: flex; align-items: center; gap: 12px; }
+#nv-hm .hm-lock-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--discord); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 #nv-hm .hm-lock-ico svg { width: 22px; height: 22px; color: #fff; }
-#nv-hm .hm-lock-head h2 { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.3px; line-height: 1.25; }
-#nv-hm .hm-lock-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
-#nv-hm .hm-steps { position: relative; display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
-#nv-hm .hm-step { display: flex; gap: 11px; padding: 11px 12px; border-radius: 13px; background: var(--panel); transition: background .3s, opacity .3s; }
-#nv-hm .hm-step.is-todo { opacity: .5; }
-#nv-hm .hm-step.is-cur { background: var(--panel-2); box-shadow: inset 0 0 0 1px rgba(88,101,242,0.45); }
-#nv-hm .hm-step-n { width: 22px; height: 22px; border-radius: 50%; background: var(--panel-3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 750; flex-shrink: 0; }
-#nv-hm .hm-step.is-cur .hm-step-n { background: var(--discord); }
-#nv-hm .hm-step.is-done .hm-step-n { background: var(--ok); color: #06210f; }
+#nv-hm .hm-lock-head h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.6px; line-height: 1.15; }
+#nv-hm .hm-lock-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.4; }
+#nv-hm .hm-steps { display: flex; flex-direction: column; margin-top: 14px; }
+#nv-hm .hm-step { display: flex; gap: 12px; padding: 12px 0; transition: opacity .3s; }
+#nv-hm .hm-step + .hm-step { border-top: 1px solid #E6E9F0; }
+#nv-hm .hm-step.is-todo { opacity: .4; }
+#nv-hm .hm-step-n { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #D5D9E2; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; flex-shrink: 0; }
+#nv-hm .hm-step.is-cur .hm-step-n { background: var(--discord); border-color: var(--discord); color: #fff; }
+#nv-hm .hm-step.is-done .hm-step-n { background: var(--ok); border-color: var(--ok); color: #fff; }
 #nv-hm .hm-step.is-done .hm-step-n span { display: none; }
 #nv-hm .hm-step:not(.is-done) .hm-step-n svg { display: none; }
 #nv-hm .hm-step-n svg { width: 11px; height: 11px; }
 #nv-hm .hm-step-body { flex: 1; min-width: 0; }
-#nv-hm .hm-step-body > b { display: block; font-size: 12.5px; font-weight: 650; line-height: 22px; }
-#nv-hm .hm-step-body > p { margin: 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+#nv-hm .hm-step-body > b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.2px; line-height: 24px; }
+#nv-hm .hm-step-body > p { margin: 0; font-size: 12px; color: var(--ink-2); }
 #nv-hm .hm-step-body .hm-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+#nv-hm .hm-lock .hm-btn.dark { background: var(--paper-2); color: var(--ink) !important; }
+#nv-hm .hm-lock .hm-btn.dark:hover { background: #E3E7EF; }
 #nv-hm .hm-code { margin-top: 8px; display: none; }
 #nv-hm .hm-code.is-on { display: block; }
-#nv-hm .hm-code-big { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 11px; border-radius: 10px; background: rgba(0,0,0,0.3); }
-#nv-hm .hm-code-big b { flex: 1; font-family: var(--mono); font-size: 17px; font-weight: 600; letter-spacing: 2px; }
-#nv-hm .hm-code-big small { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+#nv-hm .hm-code-big { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--paper-2); }
+#nv-hm .hm-code-big b { flex: 1; font-family: var(--mono); font-size: 18px; letter-spacing: 2px; }
+#nv-hm .hm-code-big small { font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 #nv-hm .hm-code-big small.is-urgent { color: var(--danger); }
 #nv-hm .hm-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 6px; margin-top: 6px; }
 #nv-hm.is-sm .hm-fields { grid-template-columns: minmax(0, 1fr); }
-#nv-hm .hm-field { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px; border-radius: 10px; background: rgba(0,0,0,0.22); min-width: 0; }
+#nv-hm .hm-field { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--paper-2); min-width: 0; }
 #nv-hm .hm-field span { flex: 1; min-width: 0; }
-#nv-hm .hm-field small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 9px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--text-4); }
-#nv-hm .hm-field b { display: block; font-family: var(--mono); font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-copy { height: 24px; padding: 0 8px; border: 0; border-radius: 7px; background: var(--panel-2); font-size: 10.5px; font-weight: 600; color: var(--text-2); display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
-#nv-hm .hm-copy:hover { background: var(--panel-3); color: #fff; }
+#nv-hm .hm-field small { display: block; font-size: 10.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-field b { display: block; font-family: var(--mono); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-copy { height: 26px; padding: 0 10px; border: 0; border-radius: 99px; background: #fff; font-size: 11px; font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+#nv-hm .hm-copy:hover { background: #E3E7EF; }
 #nv-hm .hm-copy.is-done { color: var(--ok); }
 #nv-hm .hm-copy svg { width: 11px; height: 11px; }
-#nv-hm .hm-howto { margin: 2px 0 0; padding-left: 16px; font-size: 11.5px; color: var(--text-2); line-height: 1.6; }
-#nv-hm .hm-howto b { color: #fff; font-weight: 650; }
-#nv-hm .hm-wait { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 11.5px; color: var(--text-3); }
-#nv-hm .hm-wait i { width: 6px; height: 6px; border-radius: 50%; background: var(--discord); animation: hm-pulse 1.4s ease-in-out infinite; }
-#nv-hm .hm-lock-foot { position: relative; margin-top: 6px; text-align: center; font-size: 10.5px; color: var(--text-4); }
-#nv-hm .hm-lock-foot a { color: var(--text-3); text-decoration: underline; text-underline-offset: 2px; }
-#nv-hm .hm-lock-err { margin-top: 6px; font-size: 11px; color: var(--danger); }
+#nv-hm .hm-howto { margin: 2px 0 0; padding-left: 16px; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+#nv-hm .hm-howto b { color: var(--ink); font-weight: 600; }
+#nv-hm .hm-wait { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid #E6E9F0; font-size: 12px; color: var(--ink-2); }
+#nv-hm .hm-wait i { width: 12px; height: 12px; border: 2px solid #D5D9E2; border-top-color: var(--discord); border-radius: 50%; animation: hm-spin 1s linear infinite; }
+#nv-hm .hm-wait a { margin-left: auto; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+#nv-hm .hm-lock-err { margin-top: 6px; font-size: 12px; color: var(--danger); }
 #nv-hm .hm-lock-err:empty { display: none; }
-#nv-hm .hm-success { display: none; position: relative; text-align: center; padding: 22px 8px 10px; }
+#nv-hm .hm-success { display: none; text-align: center; padding: 20px 8px 8px; }
 #nv-hm .hm-lock.is-success .hm-success { display: block; }
 #nv-hm .hm-lock.is-success .hm-lock-flow { display: none; }
-#nv-hm .hm-success-ico { width: 54px; height: 54px; margin: 0 auto; border-radius: 50%; background: var(--ok); color: #06210f; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(91,227,163,0.35); animation: hm-rise .45s var(--ease) both; }
-#nv-hm .hm-success-ico svg { width: 26px; height: 26px; }
-#nv-hm .hm-success h2 { margin: 14px 0 0; font-size: 17px; font-weight: 750; }
-#nv-hm .hm-success p { margin: 4px 0 0; font-size: 12px; color: var(--text-3); }
+#nv-hm .hm-success-ico { width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: var(--ok); color: #fff; display: flex; align-items: center; justify-content: center; }
+#nv-hm .hm-success-ico svg { width: 24px; height: 24px; }
+#nv-hm .hm-success h2 { margin: 12px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -.5px; }
+#nv-hm .hm-success p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); }
 #nv-hm.is-sm .hm-lock { align-items: flex-start; padding: 10px; }
-#nv-hm.is-sm .hm-lock-card { padding: 16px; }
+#nv-hm.is-sm .hm-lock-card { padding: 18px; }
 
-#nv-hm .hm-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; padding: 8px 14px; border-radius: 10px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.4); animation: hm-rise .3s var(--ease) both; }
+#nv-hm .hm-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; padding: 9px 14px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 500; animation: hm-in .2s ease both; }
 #nv-hm .hm-toast.is-error { background: var(--danger); color: #fff; }
 </style>
 
@@ -342,8 +343,8 @@
         <div class="hm-lock-head">
           <div class="hm-lock-ico" data-ico="discord"></div>
           <div>
-            <h2 id="hm-lock-title">Dernière étape : lie ton compte Discord</h2>
-            <p>Ton espace s'ouvre dès que Discord est relié : entraide, cours en direct, rôles selon ton offre.</p>
+            <h2 id="hm-lock-title">Lie ton compte Discord</h2>
+            <p>Dernière étape avant ton espace : entraide, cours en direct et rôles selon ton offre.</p>
           </div>
         </div>
 
@@ -352,10 +353,10 @@
             <div class="hm-step-n"><span>1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
             <div class="hm-step-body">
               <b>Rejoins le serveur NAVIRE</b>
-              <p>Accepte l'invitation (tu peux créer ton compte Discord au passage).</p>
+              <p>Accepte l'invitation. Pas de compte Discord ? Tu le crées au passage.</p>
               <div class="hm-acts">
                 <a class="hm-btn discord" data-el="dc-invite" href="#" target="_blank" rel="noopener" data-act="dc-joined">Rejoindre le serveur</a>
-                <button class="hm-btn ghost" type="button" data-act="dc-joined">J'y suis déjà</button>
+                <button class="hm-btn dark" type="button" data-act="dc-joined">J'y suis déjà</button>
               </div>
             </div>
           </div>
@@ -397,8 +398,7 @@
           </div>
         </div>
 
-        <div class="hm-wait"><i></i><span>En attente de la liaison… la page se débloque toute seule.</span></div>
-        <div class="hm-lock-foot">Un souci ? <a href="#" data-el="dc-help" target="_blank" rel="noopener">Écris-nous sur Discord</a> ou génère un nouveau code.</div>
+        <div class="hm-wait"><i></i><span>En attente de la liaison…</span><a href="#" data-el="dc-help" target="_blank" rel="noopener">Besoin d'aide ?</a></div>
       </div>
 
       <div class="hm-success">
@@ -550,9 +550,7 @@
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
     search: '<svg class="hm-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-    cal: '<svg class="hm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    penHead: '<svg class="hm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     discord: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.7ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
@@ -568,24 +566,25 @@
         '<h1>Ton espace NAVIRE</h1>' +
         '<p>Connecte-toi pour retrouver tes cours, tes fichiers, ton agenda et tes devoirs.</p>' +
         '<div class="hm-acts"><a class="hm-btn" href="' + esc(CONFIG.LOGIN_URL) + '" target="_top">Se connecter</a>' +
-        '<a class="hm-btn ghost" href="' + esc(CONFIG.REGISTER_URL) + '" target="_top">Créer un compte</a></div>' +
+        '<a class="hm-btn dark" href="' + esc(CONFIG.REGISTER_URL) + '" target="_top">Créer un compte</a></div>' +
       '</div>';
     fit();
   }
   function renderSkeleton() {
     el('page').innerHTML =
-      '<div class="hm-top"><div class="hm-sk" style="width:130px;height:12px;border-radius:6px"></div><div class="hm-sk hm-ai" style="border-radius:99px"></div></div>' +
+      '<div class="hm-top"></div>' +
       '<div class="hm-body"><div class="hm-main"><div class="hm-sk"></div><div class="hm-bottom"><div class="hm-sk"></div><div class="hm-sk"></div></div></div>' +
-      '<div class="hm-side"><div class="hm-sk" style="height:170px;flex-shrink:0"></div><div class="hm-sk" style="flex:1"></div></div></div>';
+      '<div class="hm-side"><div class="hm-sk" style="height:150px;flex-shrink:0"></div><div class="hm-sk" style="flex:1;background:#fff;opacity:.06"></div></div></div>';
     fit();
   }
 
   // ================= TABLEAU DE BORD =================
   function render(d) {
     state.data = d;
+    var now = new Date().toISOString();
     el('page').innerHTML =
       '<div class="hm-top">' +
-        '<div class="hm-date">' + esc(fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
+        '<div class="hm-date"><b>' + esc(cap(fmt(now, { weekday: 'long' }))) + '</b> ' + esc(fmt(now, { day: 'numeric', month: 'long' })) + '</div>' +
         '<form class="hm-ai" data-el="ai" autocomplete="off">' + I.search +
           '<input name="q" type="text" placeholder="Demander à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI">' +
           '<button type="submit" aria-label="Envoyer">' + I.send + '</button></form>' +
@@ -601,7 +600,7 @@
     initCal();
     requestAnimationFrame(function () {
       var bar = el('tier-bar');
-      if (bar) bar.style.width = Math.round((d.user.progress || 0) * 100) + '%';
+      if (bar) bar.style.width = (d.user.next_tier ? Math.round((d.user.progress || 0) * 100) : 100) + '%';
     });
     fit();
   }
@@ -611,22 +610,22 @@
     var dv = d.devoir || {};
     var next = nextEvents(1)[0];
     if (dv.mode === 'prepa' && dv.nb_a_faire) {
-      return { titre: plural(dv.nb_a_faire, 'devoir') + ' à rendre cette semaine', sous: 'Ton prochain devoir est ouvert dans ton espace Prépa.', label: 'Voir mes devoirs', url: CONFIG.PREPA_URL };
+      return { titre: 'Tu as ' + plural(dv.nb_a_faire, 'devoir') + ' à rendre', sous: dv.a_faire[0].titre, label: 'Voir mes devoirs', url: CONFIG.PREPA_URL };
     }
     if (next) {
       return { titre: (next.type === 'cours' ? 'Prochain cours ' : 'Prochain rendez-vous ') + fmt(next.date, { weekday: 'long' }) + ' à ' + heure(next.date), sous: next.titre, label: 'Voir l\'agenda', url: next.type === 'evenement' ? (safeUrl(next.lien) || '') : CONFIG.PREPA_URL };
     }
     if (d.actu && d.actu.today) return { titre: 'Une nouvelle actu t\'attend aujourd\'hui', sous: d.actu.title, label: 'Lire l\'actu', url: actuUrl(d.actu) };
-    return { titre: 'Bonne séance de travail', sous: 'Reprends ton dernier cours dans NAVIRE Lib.', label: 'Ouvrir NAVIRE Lib', url: CONFIG.LIB_URL };
+    return { titre: 'Bonne séance de travail', sous: 'Reprends là où tu t\'es arrêté dans NAVIRE Lib.', label: 'Ouvrir NAVIRE Lib', url: CONFIG.LIB_URL };
   }
   function renderHero(d) {
     var hour = parseInt(fmt(new Date().toISOString(), { hour: '2-digit', hour12: false }), 10);
-    var hello = (hour >= 18 || hour < 5 ? 'Bonsoir' : 'Salut') + ', <b>' + esc(d.user.username) + '</b> !';
-    var list = (d.annonces || []).slice();
+    var hello = (hour >= 18 || hour < 5 ? 'Bonsoir' : 'Salut') + ', ' + esc(d.user.username) + ' !';
+    var list = d.annonces || [];
     var slides = list.length ? list.map(function (a) {
       var url = safeUrl(a.bouton_url);
-      return { chip: 'Annonce', titre: a.titre, sous: a.sous_titre, label: url && a.bouton_label ? a.bouton_label : '', url: url, image: a.image_url };
-    }) : [Object.assign({ chip: '' }, resume(d))];
+      return { titre: a.titre, sous: a.sous_titre, label: url && a.bouton_label ? a.bouton_label : '', url: url, image: a.image_url };
+    }) : [resume(d)];
     state.slides = slides;
     return '<div class="hm-card hm-hero">' +
       slides.map(function (s, i) { return s.image ? '<div class="hm-hero-bg' + (i === 0 ? ' is-on' : '') + '" data-bg="' + i + '" style="' + bg(s.image) + '"></div>' : ''; }).join('') +
@@ -634,10 +633,9 @@
         '<div class="hm-hello">' + hello + '</div>' +
         '<div class="hm-slides">' + slides.map(function (s, i) {
           return '<div class="hm-slide' + (i === 0 ? ' is-on' : '') + '">' +
-            (s.chip ? '<span class="hm-chip">' + esc(s.chip) + '</span>' : '') +
             '<h1>' + esc(s.titre) + '</h1>' +
             (s.sous ? '<p>' + esc(s.sous) + '</p>' : '') +
-            (s.label && s.url ? '<a class="hm-btn blue" href="' + esc(s.url) + '" ' + target(s.url) + '>' + esc(s.label) + ' ' + I.arrow + '</a>' : '') +
+            (s.label && s.url ? '<a class="hm-btn" href="' + esc(s.url) + '" ' + target(s.url) + '>' + esc(s.label) + ' ' + I.arrow + '</a>' : '') +
           '</div>';
         }).join('') + '</div>' +
         (slides.length > 1 ? '<div class="hm-dots">' + slides.map(function (_, i) { return '<button type="button" data-slide="' + i + '" class="' + (i === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
@@ -649,9 +647,9 @@
   function tileActu(it, num, isArt) {
     var label = isArt ? 'Article' : (it && it.today ? 'Actu du jour' : 'Dernière actu');
     var art = asset(isArt ? 'NAVIRE_Articles_icon.png' : 'home-veilles.png');
-    if (!it) return '<div class="hm-tile is-empty"><div class="hm-tile-n">' + num + '<span>' + label + '</span></div><b>' + (isArt ? 'Bientôt les premiers articles' : 'Pas encore d\'actu') + '</b><span class="hm-tile-art" style="' + art + '"></span></div>';
+    if (!it) return '<div class="hm-tile is-empty"><div class="hm-tile-n">' + num + ' · ' + label + '</div><b>' + (isArt ? 'Bientôt les premiers articles' : 'Pas encore d\'actu') + '</b><span class="hm-tile-art" style="' + art + '"></span></div>';
     return '<a class="hm-tile" href="' + esc(actuUrl(it)) + '" target="_top" title="' + esc(it.title) + '">' +
-      '<div class="hm-tile-n">' + num + '<span>' + label + '</span></div>' +
+      '<div class="hm-tile-n">' + num + ' · ' + label + '</div>' +
       '<b>' + esc(it.title) + '</b>' +
       (it.essentiel ? '<span class="hm-tile-desc">' + esc(it.essentiel) + '</span>' : '') +
       '<small>' + esc(relTime(it.published_at)) + '</small>' +
@@ -659,9 +657,9 @@
   }
   function tileCours(c) {
     var art = asset('home-cours.png');
-    if (!c) return '<div class="hm-tile is-blue is-empty"><div class="hm-tile-n">02<span>Dernier cours</span></div><b>Bientôt dans NAVIRE Lib</b><span class="hm-tile-art" style="' + art + '"></span></div>';
+    if (!c) return '<div class="hm-tile is-blue is-empty"><div class="hm-tile-n">02 · Dernier cours</div><b>Bientôt dans NAVIRE Lib</b><span class="hm-tile-art" style="' + art + '"></span></div>';
     return '<a class="hm-tile is-blue" href="' + esc(CONFIG.LIB_URL + '?doc=' + c.id) + '" target="_top" title="' + esc(c.titre) + '">' +
-      '<div class="hm-tile-n">02<span>Dernier cours</span></div>' +
+      '<div class="hm-tile-n">02 · Dernier cours</div>' +
       '<b>' + esc(c.titre) + '</b>' +
       (c.sous_titre ? '<span class="hm-tile-desc">' + esc(c.sous_titre) + '</span>' : '') +
       '<small>' + esc([c.matiere || c.niveau, c.minutes ? c.minutes + ' min' : ''].filter(Boolean).join(' · ')) + '</small>' +
@@ -687,49 +685,49 @@
     if (dv.mode !== 'prepa') {
       return '<div class="hm-card hm-promo c-devoir">' +
         '<span class="hm-promo-medal" style="' + asset('certification.png') + '"></span>' +
-        '<small class="hm-kick">Prép\'AdJuris</small>' +
+        '<span class="hm-kicker">Prép\'AdJuris</span>' +
         '<h3>Fais-toi encadrer toute l\'année</h3>' +
         '<ul>' +
-          '<li>' + I.check + 'Un cours en direct chaque semaine, par matière</li>' +
-          '<li>' + I.check + 'Tes devoirs corrigés par des chargés de TD</li>' +
-          '<li>' + I.check + 'NAVIRE Lib+ et ton espace Prépa inclus</li>' +
+          '<li>Un cours en direct chaque semaine</li>' +
+          '<li>Tes devoirs corrigés par des chargés de TD</li>' +
+          '<li>NAVIRE Lib+ et ton espace Prépa inclus</li>' +
         '</ul>' +
-        '<div class="hm-card-foot"><a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre la Prép\'AdJuris ' + I.arrow + '</a></div>' +
+        '<div class="hm-card-foot"><a class="hm-btn white" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre la Prépa ' + I.arrow + '</a></div>' +
       '</div>';
     }
-    var head = '<div class="hm-head">' + I.penHead + '<h2>Devoirs</h2>' +
-      (dv.nb_a_faire ? '<span class="hm-chip warn">' + dv.nb_a_faire + ' à faire</span>' : '') +
-      '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa ' + I.right + '</a></div>';
+    var head = '<div class="hm-head"><div><span class="hm-kicker">Prép\'AdJuris · ' + esc(d.prepa.niveau || '') + '</span><h2>Devoirs à rendre</h2></div>' +
+      '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa</a></div>';
     var rows = (dv.a_faire || []).map(function (e) {
       var ouverte = e.etat === 'ouverte';
-      var quand = ouverte ? 'jusqu\'au ' + fmt(e.ferme_le, { day: 'numeric', month: 'short' }) : 'ouvre le ' + fmt(e.ouvre_le, { day: 'numeric', month: 'short' });
+      var quand = ouverte ? 'jusqu\'au ' + fmt(e.ferme_le, { day: 'numeric', month: 'short' }) : 'dès le ' + fmt(e.ouvre_le, { day: 'numeric', month: 'short' });
       return '<a class="hm-row" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">' +
-        '<span class="hm-row-ico ' + (ouverte ? 'warn' : '') + '">' + I.pen + '</span>' +
+        '<span class="hm-row-ico' + (ouverte ? ' is-warn' : '') + '">' + I.pen + '</span>' +
         '<span class="hm-row-txt"><b>' + esc(e.titre) + '</b><small>' + esc([e.type_label, e.matiere, duree(e.duree_minutes)].filter(Boolean).join(' · ')) + '</small></span>' +
-        '<span class="hm-row-end">' + (e.nouveau ? '<span class="hm-chip blue">Nouveau</span><br>' : '') + esc(quand) + '</span></a>';
+        '<span class="hm-row-end">' + (e.nouveau ? '<em>Nouveau</em>' : '') + esc(quand) + '</span></a>';
     });
     var c = dv.derniere_correction;
     if (c) rows.push('<a class="hm-row" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">' +
-      '<span class="hm-row-ico ok">' + I.check + '</span>' +
+      '<span class="hm-row-ico is-ok">' + I.check + '</span>' +
       '<span class="hm-row-txt"><b>' + esc(c.titre) + '</b><small>Copie corrigée · ' + esc(c.matiere || '') + '</small></span>' +
-      '<span class="hm-row-end">' + (c.note ? '<span class="hm-chip ok">' + esc(c.note) + '</span>' : esc(relTime(c.corrige_le))) + '</span></a>');
+      '<span class="hm-row-end">' + (c.note ? '<em>' + esc(c.note) + '</em>' : '') + esc(relTime(c.corrige_le)) + '</span></a>');
+    var open = (dv.a_faire || [])[0];
     return '<div class="hm-card c-devoir">' + head +
       (rows.length ? '<div class="hm-rows hm-scroll">' + rows.join('') + '</div>' : '<p class="hm-empty">Aucun devoir en attente. Profites-en pour avancer tes fiches.</p>') +
-      ((dv.a_faire || []).length && dv.a_faire[0].etat === 'ouverte' ? '<div class="hm-card-foot"><a class="hm-btn" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Commencer ' + I.arrow + '</a></div>' : '') +
+      (open && open.etat === 'ouverte' ? '<div class="hm-card-foot"><a class="hm-btn" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Commencer ' + I.arrow + '</a>' +
+        (dv.nb_a_faire > 1 ? '<small>+ ' + plural(dv.nb_a_faire - 1, 'autre') + '</small>' : '') + '</div>' : '') +
     '</div>';
   }
 
   // ---------- Fichiers ----------
   function renderFichiers(f) {
     f = f || { total: 0, items: [] };
-    var head = '<div class="hm-head"><span class="hm-art" style="' + asset('home-fichiers.png') + '"></span><h2>Mes fichiers</h2>' +
-      (f.total ? '<span class="hm-chip">' + f.total + '</span>' : '') +
-      '<a class="hm-link" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Tout voir ' + I.right + '</a></div>';
+    var head = '<div class="hm-head"><div><span class="hm-kicker">Mes fichiers</span><h2>' + (f.total ? plural(f.total, 'document') : 'Aucun document') + '</h2></div>' +
+      '<a class="hm-link" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Tout voir</a></div>';
     if (!f.items.length) return '<div class="hm-card c-files">' + head + '<p class="hm-empty">Importe tes cours et tes fiches en PDF : tu les retrouves ici et dans NAVIRE Lib.</p>' +
-      '<div class="hm-card-foot"><a class="hm-btn ghost" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Importer un PDF</a></div></div>';
+      '<div class="hm-card-foot"><a class="hm-btn dark" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Importer un PDF</a></div></div>';
     return '<div class="hm-card c-files">' + head + '<div class="hm-rows hm-scroll">' + f.items.map(function (x) {
       return '<a class="hm-row" href="' + esc(CONFIG.FILES_URL) + '" target="_top">' +
-        '<span class="hm-row-ico blue" style="' + asset('files-cristal.png') + '"></span>' +
+        '<span class="hm-row-ico" style="' + asset('files-cristal.png') + '"></span>' +
         '<span class="hm-row-txt"><b>' + esc(x.name) + '</b><small>' + esc(fmtSize(x.size_bytes || 0)) + '</small></span>' +
         '<span class="hm-row-end">' + esc(relTime(x.created_at)) + '</span></a>';
     }).join('') + '</div></div>';
@@ -738,28 +736,21 @@
   // ---------- Compte ----------
   function renderCompte(d) {
     var u = d.user;
-    var where = [u.study_level, u.university].filter(Boolean).join(' · ') || 'Complète ton profil';
-    var chips = '<span class="hm-chip blue">' + esc(u.plan_label || 'Gratuit') + '</span>';
-    if (d.prepa && d.prepa.inscrit) chips += '<span class="hm-chip warn">Prépa ' + esc(d.prepa.niveau || '') + '</span>';
-    if (d.discord && d.discord.linked) chips += '<span class="hm-chip ok">' + I.check + 'Discord</span>';
+    var sub = [u.plan_label || 'Gratuit', d.prepa && d.prepa.inscrit ? 'Prépa ' + (d.prepa.niveau || '') : '', u.study_level].filter(Boolean).join(' · ');
     var tier = u.next_tier
       ? '<div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>' + esc(u.next_tier_min - u.elo) + ' elo avant <b>' + esc(u.next_tier) + '</b></span></div>'
       : '<div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>Grade maximal</span></div>';
     return '<div class="hm-card hm-me">' +
-      '<div class="hm-me-banner" style="' + bg(u.banner_url) + '"></div>' +
-      '<div class="hm-me-in">' +
-        '<a class="hm-me-top" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top">' +
-          '<span class="hm-pp" style="' + bg(u.avatar_url) + '"></span>' +
-          '<span class="hm-me-id"><b>' + esc(u.username) + '</b><small>' + esc(where) + '</small></span>' +
-        '</a>' +
-        '<div class="hm-me-chips">' + chips + '</div>' +
-        '<div class="hm-stats">' +
-          '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>' + esc(u.elo) + '</b><small>Elo</small></a>' +
-          '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>#' + esc(u.rank) + '</b><small>Rang</small></a>' +
-          '<div class="hm-stat"><b>' + esc(u.streak || 0) + ' j</b><small>Série</small></div>' +
-        '</div>' +
-        '<div class="hm-tier">' + tier + '<div class="hm-bar"><i data-el="tier-bar"' + (u.next_tier ? '' : ' style="width:100%"') + '></i></div></div>' +
+      '<div class="hm-me-top">' +
+        '<a class="hm-pp" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top" style="' + bg(u.avatar_url) + '" aria-label="Mon profil"></a>' +
+        '<a class="hm-me-id" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top"><b>' + esc(u.username) + '</b><small>' + esc(sub) + '</small></a>' +
       '</div>' +
+      '<div class="hm-stats">' +
+        '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>' + esc(u.elo) + '</b><small>elo</small></a>' +
+        '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>#' + esc(u.rank) + '</b><small>classement</small></a>' +
+        '<div class="hm-stat"><b>' + esc(u.streak || 0) + ' j</b><small>série</small></div>' +
+      '</div>' +
+      '<div class="hm-tier">' + tier + '<div class="hm-bar"><i data-el="tier-bar"></i></div></div>' +
     '</div>';
   }
 
@@ -779,7 +770,7 @@
     if (key === today) return 'Aujourd\'hui';
     if (key === tomorrow) return 'Demain';
     var p = key.split('-');
-    return cap(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }));
+    return cap(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }));
   }
   function renderCal() {
     var box = el('cal'); if (!box) return;
@@ -810,7 +801,8 @@
       (state.data.prepa.inscrit ? 'Aucun cours ni événement prévu.' : 'Aucun événement à venir. Avec la Prép\'AdJuris, tes cours en direct apparaissent ici.')) + '</p>';
 
     box.innerHTML =
-      '<div class="hm-head">' + I.cal + '<h2>Agenda</h2>' + (state.data.prepa.inscrit ? '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Emploi du temps ' + I.right + '</a>' : '') + '</div>' +
+      '<div class="hm-head"><div><span class="hm-kicker">Agenda</span><h2>' + (nextEvents(99).length ? plural(nextEvents(99).length, 'rendez-vous', 'rendez-vous') : 'Rien de prévu') + '</h2></div>' +
+        (state.data.prepa.inscrit ? '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Emploi du temps</a>' : '') + '</div>' +
       '<div class="hm-month"><b>' + esc(first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' })) + '</b>' +
         '<button type="button" class="hm-nav" data-act="cal-prev" aria-label="Mois précédent"' + (offset <= 0 ? ' disabled' : '') + '>' + I.left + '</button>' +
         '<button type="button" class="hm-nav" data-act="cal-next" aria-label="Mois suivant"' + (offset >= 2 ? ' disabled' : '') + '>' + I.right + '</button></div>' +
@@ -818,19 +810,18 @@
       '<div class="hm-evts-head"><b>' + (state.calSel ? esc(dayLabel(state.calSel)) : 'Prévu') + '</b>' + (state.calSel ? '<button type="button" data-act="cal-all">Tout voir</button>' : '') + '</div>' +
       '<div class="hm-evts hm-scroll">' + groups + '</div>';
   }
-  var COLORS = { cours: 'var(--k-cours)', devoir: 'var(--k-devoir)', evenement: 'var(--k-event)' };
   var TYPE_LABEL = { cours: 'Cours', devoir: 'Devoir', evenement: 'Événement' };
   function evtRow(e) {
     var t = new Date(e.date).getTime(), now = Date.now();
     var live = !e.annule && now >= t && now <= t + (e.duree_minutes || 60) * 60000;
     var url = safeUrl(e.lien) || (e.type !== 'evenement' ? CONFIG.PREPA_URL : '');
     var fin = new Date(t + (e.duree_minutes || 0) * 60000).toISOString();
-    var meta = '<span>' + esc(heure(e.date) + (e.duree_minutes ? '–' + heure(fin) : '') + (e.sous_titre ? ' · ' + e.sous_titre : '')) + '</span>' +
-      (e.annule ? '<span class="hm-chip">Annulé</span>' : live ? '<span class="hm-chip blue live"><i></i>En cours</span>' :
-        '<span class="hm-chip" style="color:' + COLORS[e.type] + '">' + TYPE_LABEL[e.type] + '</span>');
-    var inner = '<b>' + esc(e.titre) + '</b><div class="hm-evt-meta">' + meta + '</div>';
-    var attrs = 'class="hm-evt' + (e.annule ? ' is-cancel' : '') + '" style="border-left-color:' + COLORS[e.type] + '"';
-    return url ? '<a ' + attrs + ' href="' + esc(url) + '" ' + target(url) + '>' + inner + '</a>' : '<div ' + attrs + '>' + inner + '</div>';
+    var tag = e.annule ? '<span class="hm-tag">Annulé</span>' : live ? '<span class="hm-tag"><i class="hm-k-' + e.type + '"></i><b style="font-size:inherit;font-weight:600">En cours</b></span>' :
+      '<span class="hm-tag"><i class="hm-k-' + e.type + '"></i>' + TYPE_LABEL[e.type] + '</span>';
+    var inner = '<b>' + esc(e.titre) + '</b><div class="hm-evt-meta"><span>' +
+      esc(heure(e.date) + (e.duree_minutes ? ' – ' + heure(fin) : '') + (e.sous_titre ? ' · ' + e.sous_titre : '')) + '</span>' + tag + '</div>';
+    var cls = 'class="hm-evt' + (e.annule ? ' is-cancel' : '') + '"';
+    return url ? '<a ' + cls + ' href="' + esc(url) + '" ' + target(url) + '>' + inner + '</a>' : '<div ' + cls + '>' + inner + '</div>';
   }
 
   // ================= LIAISON DISCORD =================
