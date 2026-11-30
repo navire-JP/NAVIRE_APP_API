@@ -42,7 +42,7 @@ from app.core.cloudinary_client import (
     resolve_avatar_url,
     upload_annonce_image,
 )
-from app.core.config import DISCORD_INVITE_URL
+from app.core.config import DISCORD_GUILD_ID, DISCORD_INVITE_URL, DISCORD_PREPA_ADJURIS_CHANNEL_ID
 from app.core.navire_plans import plan_label
 from app.core.prepa_adjuris_config import PREPA_MATIERE_NAMES, PREPA_NIVEAUX, matiere_niveau
 from app.db.database import get_db
@@ -391,11 +391,18 @@ def _annonce_public(a: HomeAnnonce) -> dict:
     }
 
 
-def _discord(db: Session, user: User) -> dict:
+def _discord(db: Session, user: User, prepa: bool = False) -> dict:
     out = {
         "linked": bool(user.discord_id),
         "invite_url": DISCORD_INVITE_URL or None,
         "channel_url": discord_sync_channel_url() or None,
+        # Encart Discord de l'accueil : le serveur, et pour les inscrits
+        # Prép'AdJuris le salon principal des cours (s'il est configuré).
+        "server_url": f"https://discord.com/channels/{DISCORD_GUILD_ID}" if DISCORD_GUILD_ID else None,
+        "cours_url": (
+            f"https://discord.com/channels/{DISCORD_GUILD_ID}/{DISCORD_PREPA_ADJURIS_CHANNEL_ID}"
+            if prepa and DISCORD_GUILD_ID and DISCORD_PREPA_ADJURIS_CHANNEL_ID else None
+        ),
         "code": None,
     }
     if out["linked"]:
@@ -446,7 +453,7 @@ def home_dashboard(db: Session = Depends(get_db), user: User = Depends(get_curre
             "niveau": niveau,
             "matieres": [PREPA_MATIERE_NAMES.get(k, k) for k in sorted(actives)],
         },
-        "discord": _discord(db, user),
+        "discord": _discord(db, user, prepa),
         "actu": _actu(_dernier(db, "actu")),
         "article": _actu(_dernier(db, "article")),
         "cours": _cours(db),

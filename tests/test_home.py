@@ -117,6 +117,8 @@ def test_dashboard_sans_prepa_et_discord_lie(propre):
     assert d["prepa"]["inscrit"] is False
     assert d["devoir"] == {"mode": "promo"}
     assert d["discord"]["linked"] is True and d["discord"]["code"] is None
+    # Pas inscrit Prép'AdJuris : le serveur, pas de salon des cours
+    assert d["discord"]["server_url"].startswith("https://discord.com/channels/") and d["discord"]["cours_url"] is None
     assert all(e["type"] != "cours" for e in d["calendrier"])
 
 
@@ -174,3 +176,14 @@ def test_evenements_console(propre):
     assert evts(alice) == {"Conférence", "Live L1"}      # niveau Prépa : L1
     assert evts(zoe) == {"Conférence"}                    # pas de niveau connu
     assert c.delete(f"/admin/home/evenements/{off['id']}", headers=A).status_code == 200
+
+
+def test_discord_salon_des_cours(propre, monkeypatch):
+    """Inscrit Prép'AdJuris : l'encart Discord mène au salon principal des cours, s'il est configuré."""
+    import app.routers.home as home
+
+    c, alice = propre["c"], _headers(propre["alice"])
+    assert c.get("/home/dashboard", headers=alice).json()["discord"]["cours_url"] is None  # salon non configuré
+    monkeypatch.setattr(home, "DISCORD_PREPA_ADJURIS_CHANNEL_ID", 4242)
+    d = c.get("/home/dashboard", headers=alice).json()["discord"]
+    assert d["cours_url"] == f"https://discord.com/channels/{home.DISCORD_GUILD_ID}/4242"

@@ -1,38 +1,26 @@
 <!--
-  NAVIRE Home : l'accueil de l'élève, centré sur son compte
+  NAVIRE Home : l'accueil de l'élève, épuré, centré comme NAVIRE AI
   =========================================================================
-  Un tableau de bord qui tient dans l'écran (ordinateur, >= 980 px) : l'embed
-  prend la hauteur de l'écran sous le header du site et rien ne défile.
-  Chargé en un seul appel (GET /home/dashboard). Pas de menu latéral : les
-  liens sont déjà dans le header du site.
+  Un seul appel (GET /home/dashboard). Beaucoup d'air.
 
-    ┌ barre : date · « Demander à NAVIRE AI » ──────────────────┬──────────────┐
-    │ bandeau : bonjour + résumé + bouton (fixe, blanc)         │ compte + pp  │
-    │           + 3 tuiles : actu du jour (ou top 3 du          ├──────────────┤
-    │             classement), dernier cours, dernier article   │ agenda       │
-    ├───────────────────┬──────────────────┬────────────────────┤ (fond blanc, │
-    │ devoirs (Prépa)   │ mes fichiers     │ annonces           │ aperçus en   │
-    │ ou QCM+Flashcards │                  │ (format vertical)  │ verre)       │
-    └───────────────────┴──────────────────┴────────────────────┴──────────────┘
+    Sur ordinateur, tout tient dans l'écran sous le header, centré
+    verticalement (si ça ne tient pas, l'accueil s'allonge au lieu de couper).
+    - En haut : la date et les trois encarts Veilles / Cours / Fichiers de
+      l'embed NAVIRE AI.
+    - « Pour toi » : le prochain cours (inscrit Prép'AdJuris : date, horaire,
+      groupe, « Rejoindre la séance » pendant le cours, devoirs à faire) ou
+      l'offre Prép'AdJuris, et les annonces de la console (onglet
+      « Accueil »), texte en entier, qui défilent s'il y en a plusieurs.
+    - En bas, de simples liens : QCM, Flashcards, Discord (lier son compte,
+      ou le serveur / le salon des cours), profil, classement.
 
-  Annonces : console, onglet « Accueil » (titre, image de fond, sous-titre,
-  bouton), dans l'encart vertical ; plusieurs : elles défilent. Aucune : l'offre
-  Prép'AdJuris (non inscrit) ou NAVIRE AI.
-  Agenda : séances Prép'AdJuris, épreuves, événements de la console, en points
-  sur le mois. Un jour avec des cours ou événements : survol ou clic → petit
-  aperçu en verre.
-  Pas d'actu : la tuile 01 affiche le top 3 du classement (GET /leaderboard/classement).
+  Discord pas lié : le lien « Connecter Discord » ouvre la liaison (code,
+  salon de liaison) dans une fenêtre qu'on peut fermer.
+  CONFIG.DISCORD_REQUIRED = true rend la liaison obligatoire (écran bloquant).
 
-  Discord pas lié : un écran par-dessus l'accueil, qu'on ne peut pas fermer,
-  avec toute la liaison intégrée : 1. rejoindre le serveur, 2. générer le
-  code (POST /users/me/discord-code), 3. le saisir dans le salon de liaison
-  avec l'identifiant et l'email (boutons Copier). L'embed regarde /auth/me
-  toutes les 4 s et libère l'accueil dès que le bot a lié le compte.
-
-  Tablette et téléphone (< 980 px) : les encarts s'empilent et la page défile.
-  DA de NAVIRE (bleu et blanc sur fond sombre, aucun trait).
-  Réglages : bloc CONFIG du script. Routes : /home/dashboard,
-  /leaderboard/classement, /users/me/discord-code, /auth/me
+  DA de NAVIRE AI et NAVIRE Lib : bleu et blanc sur fond sombre, halos,
+  aucun trait. Réglages : bloc CONFIG du script.
+  Routes : /home/dashboard, /users/me/discord-code, /auth/me
 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -48,32 +36,26 @@
   --blue-hi: #B5CDFF;
   --blue-deep: #4F7DFF;
   --blue-soft: rgba(122,167,255,0.12);
-  --violet: #6A4CE2;
   --ink: #0A0E1F;
-  --ink-2: rgba(10,14,31,0.62);
-  --ink-3: rgba(10,14,31,0.42);
-  --paper: #F3F6FF;
-  --k-cours: #4F7DFF;
-  --k-devoir: #E0A100;
-  --k-event: #8B6CF0;
   --discord: #5865F2;
   --ok: #5BE3A3;
   --danger: #FF6B6B;
   --mono: 'IBM Plex Mono', monospace;
-  --r: 16px;
-  --gap: 12px;
+  --glass: rgba(10,12,22,0.62);
+  --glass-edge: inset 0 0 0 1px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.08);
+  --r: 18px;
   --ease: cubic-bezier(.2,.8,.2,1);
 
   position: relative;
   width: 100%;
-  padding: 12px 16px 14px;
+  padding: 0 20px;
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   color: var(--text);
   background: transparent;
   box-sizing: border-box;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
   overflow: hidden;
 }
 #nv-hm *, #nv-hm *::before, #nv-hm *::after { box-sizing: border-box; }
@@ -81,247 +63,153 @@
 #nv-hm a { color: inherit; text-decoration: none; }
 #nv-hm ::selection { background: rgba(122,167,255,0.3); }
 #nv-hm svg { flex-shrink: 0; }
-#nv-hm .hm-scroll { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-#nv-hm .hm-scroll::-webkit-scrollbar { display: none; }
-@keyframes hm-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes hm-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes hm-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
-@keyframes hm-sweep { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 @keyframes hm-spin { to { transform: rotate(360deg); } }
 @keyframes hm-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
-@keyframes hm-pop { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes hm-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
-/* ================= STRUCTURE ================= */
-#nv-hm .hm-page { height: 100%; display: flex; flex-direction: column; gap: var(--gap); max-width: 1440px; margin: 0 auto; transition: filter .4s var(--ease); }
-#nv-hm .hm-top { display: flex; align-items: center; gap: 12px; flex-shrink: 0; height: 34px; }
-#nv-hm .hm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--gap); }
-#nv-hm .hm-main { min-height: 0; display: grid; grid-template-rows: minmax(210px, 1fr) minmax(220px, 1.05fr); gap: var(--gap); }
-#nv-hm .hm-bottom { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--gap); }
-#nv-hm .hm-side { min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
-#nv-hm.is-mid .hm-body { grid-template-columns: minmax(0, 1fr) 264px; }
-
-/* Tablette / téléphone : on empile, la page défile */
-#nv-hm.is-flow .hm-page { height: auto; }
-#nv-hm.is-flow .hm-body { display: flex; flex-direction: column; }
-#nv-hm.is-flow .hm-main, #nv-hm.is-flow .hm-bottom, #nv-hm.is-flow .hm-side { display: contents; }
-#nv-hm.is-flow .hm-hero { order: 1; min-height: 230px; }
-#nv-hm.is-flow .hm-me { order: 2; }
-#nv-hm.is-flow .c-devoir { order: 3; }
-#nv-hm.is-flow .hm-story { order: 4; }
-#nv-hm.is-flow .hm-agenda { order: 5; }
-#nv-hm.is-flow .c-files { order: 6; }
-#nv-hm.is-sm { padding: 10px 12px 14px; }
-#nv-hm.is-sm .hm-hero { flex-direction: column; }
-#nv-hm.is-sm .hm-tiles { height: 168px; flex: none; }
-#nv-hm.is-sm .hm-top { height: auto; flex-wrap: wrap; }
-#nv-hm.is-sm .hm-ai { width: 100%; order: 2; }
-
-/* ================= ÉLÉMENTS COMMUNS ================= */
-#nv-hm .hm-card { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 14px; border-radius: var(--r); background: var(--panel); overflow: hidden; animation: hm-rise .45s var(--ease) both; }
-#nv-hm .hm-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
-#nv-hm .hm-head h2 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: -.1px; }
-#nv-hm .hm-head .hm-art { width: 20px; height: 20px; background: center/contain no-repeat; }
-#nv-hm .hm-head svg.hm-ico { width: 16px; height: 16px; color: var(--blue); }
-#nv-hm .hm-link { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 550; color: var(--text-3); transition: color .15s; white-space: nowrap; }
-#nv-hm .hm-link:hover { color: #fff; }
-#nv-hm .hm-link svg { width: 11px; height: 11px; }
-#nv-hm .hm-chip { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 99px; background: var(--panel-2); font-size: 10px; font-weight: 600; color: var(--text-2); white-space: nowrap; flex-shrink: 0; }
+#nv-hm .hm-page { max-width: 900px; min-height: var(--fit-h, 0px); margin: 0 auto; padding: 28px 0; display: flex; flex-direction: column; justify-content: center; gap: 30px; transition: filter .4s var(--ease); }
+#nv-hm .hm-sk { border-radius: var(--r); background: linear-gradient(90deg, rgba(255,255,255,0.03) 20%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 80%); background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
+#nv-hm .hm-chip { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 9px; border-radius: 99px; background: var(--panel-2); font-size: 10.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 #nv-hm .hm-chip.blue { background: var(--blue-soft); color: var(--blue-hi); }
-#nv-hm .hm-chip.warn { background: rgba(255,209,102,0.13); color: #FFD166; }
-#nv-hm .hm-chip.ok { background: rgba(91,227,163,0.12); color: var(--ok); }
-#nv-hm .hm-chip.live i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: hm-pulse 1.6s ease-in-out infinite; }
-#nv-hm .hm-chip svg { width: 10px; height: 10px; }
-#nv-hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 99px; border: 0; background: #fff; color: var(--ink) !important; font-size: 11.5px; font-weight: 650; white-space: nowrap; transition: transform .2s var(--ease), background .2s, opacity .2s; }
+#nv-hm .hm-chip.live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: hm-pulse 1.6s ease-in-out infinite; }
+#nv-hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 18px; border-radius: 99px; border: 0; background: #fff; color: var(--ink) !important; font-size: 13px; font-weight: 650; white-space: nowrap; transition: transform .2s var(--ease), background .2s; }
 #nv-hm .hm-btn:hover { transform: translateY(-1px); }
 #nv-hm .hm-btn:active { transform: scale(.97); }
-#nv-hm .hm-btn svg { width: 12px; height: 12px; }
+#nv-hm .hm-btn svg { width: 14px; height: 14px; }
 #nv-hm .hm-btn.ghost { background: var(--panel-2); color: #fff !important; }
 #nv-hm .hm-btn.ghost:hover { background: var(--panel-3); }
 #nv-hm .hm-btn.discord { background: var(--discord); color: #fff !important; }
 #nv-hm .hm-btn[disabled] { opacity: .5; pointer-events: none; }
-#nv-hm .hm-btn .hm-spin { width: 11px; height: 11px; border: 2px solid rgba(0,0,0,0.2); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
-#nv-hm .hm-empty { font-size: 12px; color: var(--text-4); line-height: 1.5; }
-#nv-hm .hm-sk { border-radius: var(--r); background: linear-gradient(90deg, rgba(255,255,255,0.03) 20%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 80%); background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
+#nv-hm .hm-btn .hm-spin { width: 12px; height: 12px; border: 2px solid rgba(0,0,0,0.2); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
 
-/* ================= BARRE DU HAUT ================= */
-#nv-hm .hm-date { font-size: 10.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-4); white-space: nowrap; }
-#nv-hm .hm-ai { margin-left: auto; width: 340px; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; border-radius: 99px; background: var(--panel); transition: background .2s, box-shadow .2s; }
-#nv-hm .hm-ai:focus-within { background: var(--panel-2); box-shadow: 0 0 0 3px rgba(122,167,255,0.1); }
-#nv-hm .hm-ai svg.hm-search { width: 14px; height: 14px; color: var(--text-4); }
-#nv-hm .hm-ai input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; }
+/* ================= HAUT DE PAGE : CENTRÉ ================= */
+#nv-hm .hm-hero { position: relative; display: flex; flex-direction: column; align-items: stretch; text-align: left; }
+#nv-hm .hm-hero::before { content: ''; position: absolute; left: 50%; top: 42%; width: 760px; height: 460px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(79,125,255,0.18), rgba(79,125,255,0.05) 55%, transparent); pointer-events: none; z-index: 0; }
+#nv-hm .hm-hero > * { position: relative; z-index: 1; width: 100%; }
+#nv-hm .hm-logo { width: 56px !important; height: 56px; border-radius: 14px; background: center/contain no-repeat; margin-bottom: 18px; box-shadow: 0 20px 60px rgba(120,150,255,0.18); animation: hm-float 6s ease-in-out infinite, hm-rise .5s var(--ease) both; }
+#nv-hm .hm-date { font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-4); animation: hm-rise .5s var(--ease) .02s both; }
+#nv-hm .hm-hero h1 { margin: 10px 0 0; font-size: 36px; font-weight: 750; letter-spacing: -1px; line-height: 1.15; animation: hm-rise .5s var(--ease) .05s both; }
+#nv-hm .hm-grad { background: linear-gradient(90deg, #fff, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#nv-hm .hm-sum { margin: 10px auto 0; max-width: 560px; font-size: 14px; color: var(--text-3); animation: hm-rise .5s var(--ease) .08s both; }
+#nv-hm .hm-sum b { color: var(--text-2); font-weight: 600; }
+#nv-hm .hm-ai { display: flex; align-items: center; gap: 10px; height: 62px; margin: 28px auto 0; padding: 0 9px 0 20px; border-radius: 22px; background: rgba(14,14,22,0.82); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 24px 70px rgba(0,0,0,0.35), 0 0 80px rgba(122,167,255,0.06); transition: box-shadow .2s; animation: hm-rise .5s var(--ease) .12s both; }
+#nv-hm .hm-ai:focus-within { box-shadow: 0 0 0 4px rgba(122,167,255,0.08), 0 24px 70px rgba(0,0,0,0.35); }
+#nv-hm .hm-ai input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 15.5px; text-align: left; }
 #nv-hm .hm-ai input::placeholder { color: var(--text-4); }
-#nv-hm .hm-ai button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
-#nv-hm .hm-ai button svg { width: 12px; height: 12px; }
+#nv-hm .hm-ai button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; transition: transform .2s var(--ease); }
+#nv-hm .hm-ai button:hover { transform: scale(1.06); }
+#nv-hm .hm-ai button svg { width: 17px; height: 17px; }
 
-/* ================= BANDEAU ================= */
-#nv-hm .hm-hero { flex-direction: row; gap: 14px; padding: 16px; background: linear-gradient(120deg, #142252 0%, #1d3486 55%, #2a4fc4 100%); }
-#nv-hm .hm-hero::after { content: ''; position: absolute; left: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.25), transparent 70%); pointer-events: none; }
-#nv-hm .hm-hero > * { position: relative; z-index: 1; }
-#nv-hm .hm-hero-txt { flex: 1 1 280px; min-width: 250px; display: flex; flex-direction: column; justify-content: center; }
-#nv-hm.is-sm .hm-hero-txt { min-width: 0; min-height: 150px; }
-#nv-hm .hm-hello { font-size: 12px; color: var(--text-2); }
-#nv-hm .hm-hello b { color: #fff; font-weight: 650; }
-#nv-hm .hm-hero h1 { margin: 8px 0 0; max-width: 460px; font-size: clamp(19px, 2.1vw, 27px); font-weight: 750; letter-spacing: -.6px; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-hero p { margin: 7px 0 0; max-width: 420px; font-size: 12px; color: rgba(255,255,255,0.75); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* Bouton fixe : il ne bouge pas, il passe juste en blanc au survol */
-#nv-hm .hm-hero .hm-cta { align-self: flex-start; margin-top: 14px; background: rgba(255,255,255,0.14); color: #fff !important; transform: none !important; transition: background .2s, color .2s; }
-#nv-hm .hm-hero .hm-cta:hover { background: #fff; color: var(--ink) !important; }
+/* Les trois accès : les encarts de NAVIRE AI */
+#nv-hm .hm-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; text-align: left; }
+#nv-hm .hm-shortcut { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 128px; padding: 16px; border-radius: 16px; background: var(--panel); transition: background .2s, transform .2s var(--ease); animation: hm-rise .5s var(--ease) both; }
+#nv-hm .hm-shortcut::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.16), transparent 70%); pointer-events: none; transition: transform .4s var(--ease); }
+#nv-hm .hm-shortcut:nth-child(1) { animation-delay: .18s; }
+#nv-hm .hm-shortcut:nth-child(2) { animation-delay: .22s; }
+#nv-hm .hm-shortcut:nth-child(3) { animation-delay: .26s; }
+#nv-hm .hm-shortcut:hover { background: var(--panel-2); transform: translateY(-2px); }
+#nv-hm .hm-shortcut:hover::after { transform: scale(1.25); }
+#nv-hm .hm-sc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#nv-hm .hm-sc-art { width: 38px; height: 38px; flex-shrink: 0; background: center/contain no-repeat; filter: drop-shadow(0 5px 12px rgba(79,125,255,0.22)); transition: transform .35s var(--ease); }
+#nv-hm .hm-shortcut:hover .hm-sc-art { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
+#nv-hm .hm-sc-tag { position: relative; z-index: 1; font-family: var(--mono); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; color: var(--blue); background: var(--blue-soft); }
+#nv-hm .hm-sc-tag:empty { display: none; }
+#nv-hm .hm-sc-text { margin-top: auto; min-width: 0; }
+#nv-hm .hm-sc-text b { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; letter-spacing: -.3px; }
+#nv-hm .hm-sc-text b svg { width: 13px; height: 13px; color: var(--text-4); transition: transform .2s var(--ease), color .2s; }
+#nv-hm .hm-shortcut:hover .hm-sc-text b svg { transform: translate(2px, -2px); color: var(--blue); }
+#nv-hm .hm-sc-text small { display: block; margin-top: 3px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Tuiles 01 / 02 / 03 : petit visuel en haut */
-#nv-hm .hm-tiles { display: flex; gap: 10px; flex: 0 1 540px; min-width: 0; }
-#nv-hm .hm-tile { position: relative; flex: 1 1 0; min-width: 0; max-width: 176px; display: flex; flex-direction: column; padding: 11px 12px; border-radius: 13px; background: var(--paper); color: var(--ink); overflow: hidden; transition: transform .25s var(--ease), box-shadow .25s; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
-#nv-hm a.hm-tile:hover { transform: translateY(-3px) rotate(-.6deg); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
-#nv-hm .hm-tile.is-blue { background: var(--blue-deep); color: #fff; }
-#nv-hm .hm-tile-n { display: flex; align-items: center; gap: 7px; min-width: 0; font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--blue-deep); }
-#nv-hm .hm-tile.is-blue .hm-tile-n { color: rgba(255,255,255,0.85); }
-#nv-hm .hm-tile-art { width: 22px; height: 22px; flex-shrink: 0; background: center/contain no-repeat; transition: transform .35s var(--ease); }
-#nv-hm a.hm-tile:hover .hm-tile-art { transform: scale(1.12) rotate(-6deg); }
-#nv-hm .hm-tile-n span { margin-left: auto; font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-tile b { flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: -.2px; line-height: 1.25; }
-#nv-hm .hm-tile-desc { flex: 1; min-height: 0; overflow: hidden; margin-top: 6px; font-size: 11px; line-height: 1.45; opacity: .62; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
-#nv-hm .hm-tile small { display: block; margin-top: auto; padding-top: 6px; font-size: 10.5px; opacity: .6; }
-#nv-hm .hm-tile.is-empty { opacity: .6; }
-/* Articles : texte violet */
-#nv-hm .hm-tile.is-article, #nv-hm .hm-tile.is-article .hm-tile-n { color: var(--violet); }
-/* Pas d'actu : top 3 du classement */
-#nv-hm .hm-podium { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; min-height: 0; }
-#nv-hm .hm-podium div { display: flex; align-items: center; gap: 6px; min-width: 0; }
-#nv-hm .hm-podium i { width: 15px; font-style: normal; font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--blue-deep); flex-shrink: 0; }
-#nv-hm .hm-podium span.pp { width: 20px; height: 20px; border-radius: 50%; background: #c9d3ee center/cover no-repeat; flex-shrink: 0; }
-#nv-hm .hm-podium b { margin: 0; flex: 1; min-width: 0; font-size: 11.5px; -webkit-line-clamp: 1; }
-#nv-hm .hm-podium em { font-style: normal; font-size: 10.5px; font-weight: 600; opacity: .55; font-variant-numeric: tabular-nums; }
+/* ================= POUR TOI ================= */
+#nv-hm .hm-sec { animation: hm-rise .5s var(--ease) .3s both; }
+#nv-hm .hm-sec-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-4); }
+/* Même grille que les trois encarts du haut : le prochain cours sous le
+   premier, l'annonce sous les deux autres ; bords alignés. */
+#nv-hm .hm-duo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+#nv-hm .hm-duo > .hm-ann { grid-column: span 2; }
+#nv-hm .hm-duo.is-solo > .hm-card { grid-column: 1 / -1; }
+#nv-hm .hm-card { position: relative; overflow: hidden; min-width: 0; display: flex; flex-direction: column; padding: 22px; border-radius: var(--r); background: var(--panel); }
+#nv-hm .hm-card::after { content: ''; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.14), transparent 70%); pointer-events: none; }
+#nv-hm .hm-card > * { position: relative; z-index: 1; }
 
-/* ================= DEVOIRS ================= */
-#nv-hm .hm-rows { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
-#nv-hm .hm-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 11px; transition: background .15s; min-width: 0; }
-#nv-hm a.hm-row:hover { background: var(--panel-2); }
-#nv-hm .hm-row-ico { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--panel-2); }
-#nv-hm .hm-row-ico svg { width: 14px; height: 14px; }
-#nv-hm .hm-row-ico.warn { background: rgba(255,209,102,0.13); color: #FFD166; }
-#nv-hm .hm-row-ico.ok { background: rgba(91,227,163,0.12); color: var(--ok); }
-/* Visuel seul, sans rond autour (fichiers) */
-#nv-hm .hm-row-art { width: 28px; height: 28px; flex-shrink: 0; background: center/contain no-repeat; filter: drop-shadow(0 4px 10px rgba(79,125,255,0.25)); }
-#nv-hm .hm-row-txt { flex: 1; min-width: 0; }
-#nv-hm .hm-row-txt b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-row-txt small { display: block; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-row-end { text-align: right; flex-shrink: 0; font-size: 10.5px; color: var(--text-3); }
-#nv-hm .hm-card-foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+/* Prochain cours */
+#nv-hm .hm-lbl { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; color: var(--text-3); }
+#nv-hm .hm-lbl span { width: 22px; height: 22px; background: center/contain no-repeat; }
+#nv-hm .hm-when { margin-top: 18px; font-size: 26px; font-weight: 750; letter-spacing: -.7px; line-height: 1.15; }
+#nv-hm .hm-when small { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+#nv-hm .hm-meta { margin-top: 4px; font-size: 13px; color: var(--text-3); }
+#nv-hm .hm-card .hm-chip.live { align-self: flex-start; margin-top: 12px; }
+#nv-hm .hm-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 22px; }
+#nv-hm .hm-devoirs { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); transition: color .15s; }
+#nv-hm .hm-devoirs:hover { color: #fff; }
+#nv-hm .hm-devoirs i { width: 7px; height: 7px; border-radius: 50%; background: #FFD166; }
+#nv-hm .hm-devoirs svg { width: 12px; height: 12px; }
 
-/* Aucun devoir : QCM et Flashcards */
-#nv-hm .hm-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); min-height: 0; min-width: 0; }
-#nv-hm .hm-train { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 0; padding: 14px; border-radius: var(--r); background: var(--panel); transition: background .2s, transform .2s var(--ease); animation: hm-rise .45s var(--ease) both; }
-#nv-hm .hm-train:hover { background: var(--panel-2); transform: translateY(-2px); }
-#nv-hm .hm-train::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.16), transparent 70%); pointer-events: none; }
-#nv-hm .hm-train-art { width: 40px; height: 40px; background: center/contain no-repeat; filter: drop-shadow(0 6px 14px rgba(79,125,255,0.28)); transition: transform .35s var(--ease); }
-#nv-hm .hm-train:hover .hm-train-art { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
-#nv-hm .hm-train b { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
-#nv-hm .hm-train b svg { width: 12px; height: 12px; color: var(--text-4); transition: transform .2s var(--ease), color .2s; }
-#nv-hm .hm-train:hover b svg { transform: translate(2px, -2px); color: var(--blue); }
-#nv-hm .hm-train small { display: block; margin-top: 3px; font-size: 11px; color: var(--text-3); line-height: 1.4; }
-#nv-hm.is-flow .hm-duo .hm-train { min-height: 150px; }
+/* Offre Prép'AdJuris */
+#nv-hm .hm-medal { width: 58px; height: 58px; background: center/contain no-repeat; filter: drop-shadow(0 10px 22px rgba(79,125,255,0.3)); }
+#nv-hm .hm-card h3 { margin: 14px 0 0; font-size: 22px; font-weight: 750; letter-spacing: -.5px; line-height: 1.2; }
+#nv-hm .hm-card p { margin: 8px 0 0; font-size: 13.5px; color: var(--text-3); line-height: 1.6; }
 
-/* ================= ANNONCES : ENCART VERTICAL ================= */
-#nv-hm .hm-story { height: 100%; aspect-ratio: 9 / 16; min-width: 150px; padding: 0; background: linear-gradient(160deg, #3d63e6 0%, #2541a8 55%, #18286b 100%); }
-#nv-hm.is-flow .hm-story { height: auto; width: min(100%, 340px); margin: 0 auto; }
-#nv-hm.is-sm .hm-story { aspect-ratio: 3 / 4; }
-#nv-hm.is-sm .hm-tile-n span:not(.hm-tile-art) { display: none; }
-#nv-hm .hm-st { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; background: center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
-#nv-hm .hm-st.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
-#nv-hm .hm-st::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0) 30%, rgba(5,7,13,0.55) 62%, rgba(5,7,13,0.9)); }
-#nv-hm .hm-st.is-plain::before { background: radial-gradient(circle at 80% 10%, rgba(255,255,255,0.18), transparent 55%); }
-#nv-hm .hm-st > * { position: relative; }
-#nv-hm .hm-st .hm-chip { align-self: flex-start; margin-bottom: 8px; background: rgba(255,255,255,0.16); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-#nv-hm .hm-st h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.4px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-st p { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: rgba(255,255,255,0.78); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-st .hm-btn { align-self: stretch; margin-top: 12px; }
-#nv-hm .hm-st-medal { position: absolute !important; left: 14px; top: 18px; width: 56px; height: 56px; background: center/contain no-repeat; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.3)); }
-#nv-hm .hm-st ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-#nv-hm .hm-st li { display: flex; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.85); line-height: 1.35; }
-#nv-hm .hm-st li svg { width: 11px; height: 11px; margin-top: 2px; }
-#nv-hm .hm-st-bars { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; gap: 4px; z-index: 2; }
-#nv-hm .hm-st-bars button { flex: 1; height: 3px; padding: 0; border: 0; border-radius: 9px; background: rgba(255,255,255,0.3); transition: background .3s; }
-#nv-hm .hm-st-bars button.is-on { background: #fff; }
+/* Annonces : texte en entier ; plusieurs : fondu de l'une à l'autre */
+#nv-hm .hm-ann { padding: 0; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
+#nv-hm .hm-ann::after { display: none; }
+#nv-hm .hm-ann-stack { display: grid; flex: 1; }
+#nv-hm .hm-slide { grid-area: 1 / 1; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s .6s; }
+#nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transition: opacity .6s var(--ease); }
+#nv-hm .hm-slide-img { aspect-ratio: 16 / 7; background: center/cover no-repeat; flex-shrink: 0; }
+#nv-hm .hm-slide-txt { flex: 1; display: flex; flex-direction: column; padding: 20px 22px 22px; }
+#nv-hm .hm-slide-txt .hm-chip { align-self: flex-start; margin-bottom: 10px; }
+#nv-hm .hm-slide h2 { margin: 0; font-size: 21px; font-weight: 750; letter-spacing: -.5px; line-height: 1.22; }
+#nv-hm .hm-slide p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--text-2); white-space: pre-line; }
+#nv-hm .hm-slide .hm-btn { align-self: flex-start; margin-top: 18px; }
+#nv-hm .hm-dots { position: absolute; right: 18px; bottom: 18px; z-index: 2; display: flex; gap: 6px; }
+#nv-hm .hm-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,0.28); transition: width .3s var(--ease), background .3s; }
+#nv-hm .hm-dots button.is-on { width: 20px; background: #fff; }
 
-/* ================= COMPTE ================= */
-#nv-hm .hm-me { flex-shrink: 0; padding: 0; }
-#nv-hm .hm-me-banner { height: 46px; background: linear-gradient(120deg, #1b2a55, #2b3f86 50%, #4F7DFF) center/cover no-repeat; }
-#nv-hm .hm-me-in { padding: 0 14px 13px; margin-top: -22px; position: relative; }
-#nv-hm .hm-me-top { display: flex; align-items: flex-end; gap: 10px; }
-#nv-hm .hm-pp { width: 48px; height: 48px; border-radius: 50%; background: #1a2133 center/cover no-repeat; box-shadow: 0 0 0 3px #0c0f19; flex-shrink: 0; }
-#nv-hm .hm-me-id { flex: 1; min-width: 0; padding-top: 24px; }
-#nv-hm .hm-me-id b { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-me-id small { display: block; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-me-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 9px; }
-/* Chiffres posés à plat, sans encart */
-#nv-hm .hm-stats { display: flex; align-items: baseline; margin-top: 12px; }
-#nv-hm .hm-stat { flex: 1; min-width: 0; transition: opacity .15s; }
-#nv-hm a.hm-stat:hover { opacity: .75; }
-#nv-hm .hm-stat b { display: block; font-size: 17px; font-weight: 750; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
-#nv-hm .hm-stat small { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--text-4); }
-#nv-hm .hm-tier { margin-top: 12px; }
-#nv-hm .hm-tier-row { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--text-3); }
-#nv-hm .hm-tier-row b { color: #fff; font-weight: 600; text-transform: capitalize; }
-#nv-hm .hm-bar { height: 5px; border-radius: 9px; background: var(--panel-2); margin-top: 6px; overflow: hidden; }
-#nv-hm .hm-bar i { position: relative; display: block; height: 100%; width: 0; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
-#nv-hm .hm-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent); animation: hm-sweep 2.2s ease-in-out infinite; }
-
-/* ================= AGENDA (fond blanc, aperçus en verre) ================= */
-#nv-hm .hm-agenda { flex: 1; background: #fff; color: var(--ink); overflow: visible; }
-#nv-hm .hm-agenda .hm-head svg.hm-ico { color: var(--blue-deep); }
-#nv-hm .hm-agenda .hm-link { color: var(--ink-3); }
-#nv-hm .hm-agenda .hm-link:hover { color: var(--ink); }
-#nv-hm .hm-month { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; flex-shrink: 0; }
-#nv-hm .hm-month b { flex: 1; font-size: 12px; font-weight: 650; text-transform: capitalize; }
-#nv-hm .hm-nav { width: 22px; height: 22px; border-radius: 7px; border: 0; background: rgba(10,14,31,0.05); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; }
-#nv-hm .hm-nav:hover { background: rgba(10,14,31,0.09); color: var(--ink); }
-#nv-hm .hm-nav[disabled] { opacity: .3; pointer-events: none; }
-#nv-hm .hm-nav svg { width: 12px; height: 12px; }
-#nv-hm .hm-cal { position: relative; flex-shrink: 0; }
-#nv-hm .hm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
-#nv-hm .hm-dow { text-align: center; font-size: 9px; font-weight: 650; text-transform: uppercase; color: var(--ink-3); padding: 2px 0; }
-#nv-hm .hm-day { position: relative; height: 26px; border: 0; border-radius: 8px; background: transparent; font-size: 11px; font-weight: 550; color: var(--ink-2); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; transition: background .15s, color .15s; }
-#nv-hm .hm-day.has-evt { color: var(--ink); font-weight: 650; }
-#nv-hm .hm-day:hover { background: rgba(10,14,31,0.05); }
-#nv-hm .hm-day.is-out { opacity: .3; }
-#nv-hm .hm-day.is-past { color: var(--ink-3); }
-#nv-hm .hm-day.is-today { background: var(--ink); color: #fff; font-weight: 750; }
-#nv-hm .hm-day.is-sel { box-shadow: inset 0 0 0 1.5px var(--blue-deep); }
-#nv-hm .hm-pts { display: flex; gap: 2px; height: 3px; }
-#nv-hm .hm-pts i { width: 3px; height: 3px; border-radius: 50%; }
-#nv-hm .hm-day.is-today .hm-pts i { background: #fff !important; }
-#nv-hm .hm-k-cours { background: var(--k-cours); }
-#nv-hm .hm-k-devoir { background: var(--k-devoir); }
-#nv-hm .hm-k-evenement { background: var(--k-event); }
-/* Aperçu en verre d'une journée */
-#nv-hm .hm-pop { position: absolute; z-index: 20; left: -4px; right: -4px; padding: 10px; border-radius: 14px; background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); box-shadow: 0 18px 50px rgba(10,14,31,0.22), inset 0 0 0 1px rgba(255,255,255,0.8); animation: hm-pop .2s var(--ease) both; }
-#nv-hm .hm-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 11px; font-weight: 700; color: var(--ink); }
-#nv-hm .hm-pop-head button { width: 20px; height: 20px; border: 0; border-radius: 6px; background: rgba(10,14,31,0.06); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; }
-#nv-hm .hm-pop-head button svg { width: 10px; height: 10px; }
-#nv-hm .hm-pop-list { display: flex; flex-direction: column; gap: 4px; }
-#nv-hm .hm-pev { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; background: rgba(255,255,255,0.55); transition: background .15s; }
-#nv-hm a.hm-pev:hover { background: #fff; }
-#nv-hm .hm-pev i { width: 3px; align-self: stretch; border-radius: 9px; flex-shrink: 0; }
-#nv-hm .hm-pev span { flex: 1; min-width: 0; }
-#nv-hm .hm-pev b { display: block; font-size: 11.5px; font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-pev small { display: block; font-size: 10px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-pev.is-cancel b { text-decoration: line-through; color: var(--ink-3); }
-#nv-hm .hm-agenda .hm-empty { color: var(--ink-3); }
-#nv-hm .hm-live { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; color: var(--blue-deep); }
-#nv-hm .hm-live::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: hm-pulse 1.6s ease-in-out infinite; }
+/* ================= LIENS DU BAS ================= */
+#nv-hm .hm-more { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; animation: hm-rise .5s var(--ease) .36s both; }
+#nv-hm .hm-link { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 10px; border-radius: 99px; background: var(--panel); border: 0; font: inherit; font-size: 13px; font-weight: 550; color: var(--text-2); transition: background .15s, color .15s; }
+#nv-hm .hm-link:hover { background: var(--panel-2); color: #fff; }
+#nv-hm .hm-link span { width: 20px; height: 20px; background: center/contain no-repeat; flex-shrink: 0; }
+#nv-hm .hm-link .hm-dc-ico { border-radius: 6px; background: var(--discord); display: inline-flex; align-items: center; justify-content: center; }
+#nv-hm .hm-link .hm-dc-ico svg { width: 13px; height: 13px; color: #fff; }
 
 /* ================= VISITEUR ================= */
-#nv-hm .hm-guest { margin: auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .45s var(--ease) both; padding: 40px 0; }
-#nv-hm .hm-guest-logo { width: 48px; height: 48px; border-radius: 12px; background: center/contain no-repeat; }
-#nv-hm .hm-guest h1 { margin: 14px 0 0; font-size: 21px; font-weight: 750; letter-spacing: -.5px; }
-#nv-hm .hm-guest p { margin: 6px 0 0; font-size: 12.5px; color: var(--text-3); }
-#nv-hm .hm-guest .hm-acts { display: flex; gap: 8px; margin-top: 16px; }
+#nv-hm .hm-guest { margin: 0 auto; padding: 80px 0 40px; max-width: 460px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .5s var(--ease) both; }
+#nv-hm .hm-guest h1 { margin: 18px 0 0; font-size: 28px; font-weight: 750; letter-spacing: -.7px; }
+#nv-hm .hm-guest p { margin: 8px 0 0; font-size: 14px; color: var(--text-3); }
+#nv-hm .hm-guest .hm-acts { justify-content: center; padding-top: 22px; }
+
+/* ================= TÉLÉPHONE ================= */
+#nv-hm.is-sm { padding: 0 14px; }
+#nv-hm.is-sm .hm-page { padding: 18px 0 30px; gap: 22px; }
+#nv-hm.is-sm .hm-hero::before { width: 420px; height: 320px; }
+#nv-hm.is-sm .hm-shortcuts { gap: 8px; }
+#nv-hm.is-sm .hm-shortcut { min-height: 0; align-items: center; gap: 8px; padding: 14px 6px; text-align: center; }
+#nv-hm.is-sm .hm-sc-top { margin: 0; justify-content: center; }
+#nv-hm.is-sm .hm-sc-tag, #nv-hm.is-sm .hm-sc-text small, #nv-hm.is-sm .hm-sc-text b svg { display: none; }
+#nv-hm.is-sm .hm-sc-text b { justify-content: center; font-size: 14px; }
+#nv-hm.is-sm .hm-sc-art { width: 36px; height: 36px; }
+#nv-hm.is-sm .hm-duo { grid-template-columns: minmax(0, 1fr); }
+#nv-hm.is-sm .hm-duo > .hm-ann, #nv-hm.is-sm .hm-duo.is-solo > .hm-card { grid-column: auto; }
+#nv-hm.is-sm .hm-card { padding: 18px; }
+#nv-hm.is-sm .hm-ann { padding: 0; }
+#nv-hm.is-sm .hm-slide-txt { padding: 18px; }
+#nv-hm.is-sm .hm-when { font-size: 23px; }
 
 /* ================= LIAISON DISCORD OBLIGATOIRE ================= */
 #nv-hm.is-locked .hm-page { filter: blur(9px) saturate(.8); pointer-events: none; user-select: none; }
-#nv-hm .hm-lock { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(5,7,13,0.62); }
+#nv-hm .hm-lock { position: absolute; inset: 0; z-index: 50; display: none; align-items: flex-start; justify-content: center; padding: 70px 14px 14px; background: rgba(5,7,13,0.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 #nv-hm.is-locked .hm-lock { display: flex; }
 #nv-hm .hm-lock-card { position: relative; width: 100%; max-width: 500px; max-height: 100%; padding: 20px; border-radius: 20px; background: #0d1120; box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(88,101,242,0.25); animation: hm-rise .45s var(--ease) both; }
 #nv-hm .hm-lock-card::before { content: ''; position: absolute; left: 50%; top: -90px; width: 300px; height: 180px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(88,101,242,0.32), transparent); pointer-events: none; }
 #nv-hm .hm-lock-head { position: relative; display: flex; align-items: center; gap: 12px; }
+#nv-hm .hm-lock-x { position: absolute; right: 12px; top: 12px; z-index: 2; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--panel-2); color: var(--text-2); display: none; align-items: center; justify-content: center; }
+#nv-hm .hm-lock-x:hover { background: var(--panel-3); color: #fff; }
+#nv-hm .hm-lock-x svg { width: 12px; height: 12px; }
+#nv-hm.is-dismissible .hm-lock-x { display: inline-flex; }
 #nv-hm .hm-lock-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--discord); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(88,101,242,0.4); flex-shrink: 0; }
 #nv-hm .hm-lock-ico svg { width: 22px; height: 22px; color: #fff; }
 #nv-hm .hm-lock-head h2 { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.3px; line-height: 1.25; }
@@ -388,6 +276,7 @@
   <!-- Liaison Discord obligatoire -->
   <div class="hm-lock" data-el="lock" role="dialog" aria-modal="true" aria-labelledby="hm-lock-title">
     <div class="hm-lock-card">
+      <button class="hm-lock-x" type="button" data-act="dc-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       <div class="hm-lock-flow">
         <div class="hm-lock-head">
           <div class="hm-lock-ico" data-ico="discord"></div>
@@ -478,9 +367,8 @@
     PREPA_URL:      SITE + '/prepa',      // espace Prépa : devoirs, emploi du temps, copies
     SUBSCRIBE_URL:  SITE + '/subscribe',  // inscription Prép'AdJuris
     AI_URL:         SITE + '/navire-ai',  // page NAVIRE AI (embeds/navire_ai.html) ; ?q= pose la question
-    DISCORD_REQUIRED: true,               // false : coupe l'écran de liaison obligatoire
-    ANNONCE_DELAI: 6500,                  // ms entre deux annonces
-    FIT_MIN_WIDTH: 980                    // en dessous : encarts empilés, la page défile
+    DISCORD_REQUIRED: false,              // true : écran de liaison Discord obligatoire par-dessus l'accueil
+    ANNONCE_DELAI: 8000                   // ms entre deux annonces
   };
   var TZ = 'Europe/Paris';
 
@@ -488,7 +376,7 @@
   function el(n) { return root.querySelector('[data-el="' + n + '"]'); }
   var token = '';
   try { token = localStorage.getItem('navire_token') || ''; } catch (e) {}
-  var state = { data: null, calY: 0, calM: 0, pop: null, slide: 0, nSlides: 0, slideTimer: null, podium: null };
+  var state = { data: null, slide: 0, nSlides: 0, slideTimer: null };
 
   // ================= HAUTEUR =================
   // Ordinateur : l'embed prend la hauteur de l'écran sous sa position (le
@@ -515,11 +403,16 @@
     // Iframe d'un autre site : on ne voit pas l'écran, on prend une hauteur sûre.
     return Math.max(640, Math.min(900, ((window.screen && screen.availHeight) || 860) - 150));
   }
-  function isFit() { return root.clientWidth >= CONFIG.FIT_MIN_WIDTH; }
   var lastH = 0;
   function fit() {
+    // Hauteur du haut de page : l'écran sous le header (épuré, centré) ;
+    // la suite (« Pour toi ») vient en défilant.
+    var sh = screenHeight();
+    // Ordinateur : tout tient dans l'écran (sous le header), centré ; si le
+    // contenu ne tient pas (petit écran, zoom), l'accueil s'allonge.
+    root.style.setProperty('--fit-h', (root.clientWidth >= 760 ? sh : 0) + 'px');
     var h;
-    if (isFit() || root.classList.contains('is-locked')) { h = screenHeight(); root.style.height = h + 'px'; }
+    if (root.classList.contains('is-locked')) { h = Math.max(sh, Math.ceil(root.scrollHeight)); root.style.height = h + 'px'; }
     else { root.style.height = ''; h = Math.ceil(root.scrollHeight); }
     if (Math.abs(h - lastH) < 2) return;
     lastH = h;
@@ -531,10 +424,7 @@
     if (FRAMED) { try { window.parent.postMessage({ type: 'NAVIRE_EMBED_HEIGHT', height: h }, '*'); } catch (e) {} }
   }
   function layout() {
-    var w = root.clientWidth;
-    root.classList.toggle('is-flow', w < CONFIG.FIT_MIN_WIDTH);
-    root.classList.toggle('is-mid', w >= CONFIG.FIT_MIN_WIDTH && w < 1200);
-    root.classList.toggle('is-sm', w < 640);
+    root.classList.toggle('is-sm', root.clientWidth < 760);
   }
   layout();
   if (window.ResizeObserver) new ResizeObserver(function () { layout(); fit(); }).observe(root);
@@ -616,9 +506,9 @@
   function renderGuest() {
     el('page').innerHTML =
       '<div class="hm-guest">' +
-        '<div class="hm-guest-logo" style="' + asset('logo-navire-app.png') + '"></div>' +
-        '<h1>Ton espace NAVIRE</h1>' +
-        '<p>Connecte-toi pour retrouver tes cours, tes fichiers, ton agenda et tes devoirs.</p>' +
+        '<div class="hm-logo" style="' + asset('logo-navire-app.png') + '"></div>' +
+        '<h1>Ton espace <span class="hm-grad">NAVIRE</span></h1>' +
+        '<p>Connecte-toi pour retrouver tes cours, tes fichiers et ton prochain cours.</p>' +
         '<div class="hm-acts"><a class="hm-btn" href="' + esc(CONFIG.LOGIN_URL) + '" target="_top">Se connecter</a>' +
         '<a class="hm-btn ghost" href="' + esc(CONFIG.REGISTER_URL) + '" target="_top">Créer un compte</a></div>' +
       '</div>';
@@ -626,190 +516,107 @@
   }
   function renderSkeleton() {
     el('page').innerHTML =
-      '<div class="hm-top"><div class="hm-sk" style="width:130px;height:12px;border-radius:6px"></div><div class="hm-sk hm-ai" style="border-radius:99px"></div></div>' +
-      '<div class="hm-body"><div class="hm-main"><div class="hm-sk"></div><div class="hm-bottom"><div class="hm-sk"></div><div class="hm-sk"></div><div class="hm-sk" style="width:150px"></div></div></div>' +
-      '<div class="hm-side"><div class="hm-sk" style="height:170px;flex-shrink:0"></div><div class="hm-sk" style="flex:1"></div></div></div>';
+      '<section class="hm-hero"><div class="hm-sk" style="width:180px;height:12px;margin:0 auto"></div>' +
+        '<div class="hm-shortcuts"><div class="hm-sk" style="height:128px"></div><div class="hm-sk" style="height:128px"></div><div class="hm-sk" style="height:128px"></div></div></section>';
     fit();
   }
 
-  // ================= TABLEAU DE BORD =================
+  // ================= ACCUEIL =================
   function render(d) {
     state.data = d;
-    el('page').innerHTML =
-      '<div class="hm-top">' +
-        '<div class="hm-date">' + esc(fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
-        '<form class="hm-ai" data-el="ai" autocomplete="off">' + I.search +
-          '<input name="q" type="text" placeholder="Demander à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI">' +
-          '<button type="submit" aria-label="Envoyer">' + I.send + '</button></form>' +
-      '</div>' +
-      '<div class="hm-body">' +
-        '<div class="hm-main">' +
-          renderHero(d) +
-          '<div class="hm-bottom">' + renderDevoir(d) + renderFichiers(d.fichiers) + renderStory(d) + '</div>' +
-        '</div>' +
-        '<div class="hm-side">' + renderCompte(d) + '<div class="hm-card hm-agenda" data-el="cal"></div></div>' +
-      '</div>';
+    el('page').innerHTML = renderHero(d) + renderPourToi(d) + renderMore(d);
     startSlides();
-    initCal();
-    if (!d.actu) loadPodium();
-    requestAnimationFrame(function () {
-      var bar = el('tier-bar');
-      if (bar) bar.style.width = Math.round((d.user.progress || 0) * 100) + '%';
-    });
     fit();
+    setTimeout(fit, 400);
   }
 
-  // ---------- Bandeau : bonjour + résumé + 3 tuiles ----------
-  function resume(d) {
-    var dv = d.devoir || {};
-    var next = nextEvents(1)[0];
-    if (dv.mode === 'prepa' && dv.nb_a_faire) {
-      return { titre: plural(dv.nb_a_faire, 'devoir') + ' à rendre cette semaine', sous: 'Ton prochain devoir est ouvert dans ton espace Prépa.', label: 'Voir mes devoirs', url: CONFIG.PREPA_URL };
-    }
-    if (next) {
-      return { titre: (next.type === 'cours' ? 'Prochain cours ' : 'Prochain rendez-vous ') + fmt(next.date, { weekday: 'long' }) + ' à ' + heure(next.date), sous: next.titre, label: 'Voir l\'agenda', url: d.prepa && d.prepa.inscrit ? CONFIG.PREPA_URL : (safeUrl(next.lien) || CONFIG.PREPA_URL) };
-    }
-    if (d.actu && d.actu.today) return { titre: 'Une nouvelle actu t\'attend aujourd\'hui', sous: d.actu.title, label: 'Lire l\'actu', url: actuUrl(d.actu) };
-    return { titre: 'Bonne séance de travail', sous: 'Reprends ton dernier cours dans NAVIRE Lib.', label: 'Ouvrir NAVIRE Lib', url: CONFIG.LIB_URL };
+  function events() { return (state.data && state.data.calendrier) || []; }
+  function isLive(e) { var t = new Date(e.date).getTime(), now = Date.now(); return !e.annule && now >= t && now <= t + (e.duree_minutes || 60) * 60000; }
+  function prochainCours() {
+    var now = Date.now();
+    return events().filter(function (x) { return x.type === 'cours' && !x.annule && new Date(x.date).getTime() + (x.duree_minutes || 0) * 60000 >= now; })[0] || null;
   }
+  function dayLabel(iso) {
+    var k = dayKey(new Date(iso));
+    if (k === dayKey(new Date())) return 'Aujourd\'hui';
+    if (k === dayKey(new Date(Date.now() + 864e5))) return 'Demain';
+    return cap(fmt(iso, { weekday: 'long', day: 'numeric', month: 'long' }));
+  }
+
+  // ---------- Haut de page : la date et les trois encarts ----------
   function renderHero(d) {
-    var hour = parseInt(fmt(new Date().toISOString(), { hour: '2-digit', hour12: false }), 10);
-    var hello = (hour >= 18 || hour < 5 ? 'Bonsoir' : 'Salut') + ', <b>' + esc(d.user.username) + '</b> !';
-    var r = resume(d);
-    return '<div class="hm-card hm-hero">' +
-      '<div class="hm-hero-txt">' +
-        '<div class="hm-hello">' + hello + '</div>' +
-        '<h1>' + esc(r.titre) + '</h1>' +
-        (r.sous ? '<p>' + esc(r.sous) + '</p>' : '') +
-        (r.url ? '<a class="hm-btn hm-cta" href="' + esc(r.url) + '" ' + target(r.url) + '>' + esc(r.label) + ' ' + I.arrow + '</a>' : '') +
-      '</div>' +
-      '<div class="hm-tiles">' + (d.actu ? tileActu(d.actu, '01', false) : tilePodium()) + tileCours(d.cours) + tileActu(d.article, '03', true) + '</div>' +
-    '</div>';
+    return '<section class="hm-hero">' +
+      '<div class="hm-date">' + esc(fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
+      renderShortcuts(d) +
+    '</section>';
   }
+  var KINDS = { cours: 'cours', fiche: 'fiche', fiche_arret: "fiche d'arrêt", commentaire: 'commentaire', dissertation: 'dissertation', cas_pratique: 'cas pratique' };
   function actuUrl(it) { return it.url || (CONFIG.ACTUS_URL + '?actu=' + (it.kind === 'article' ? 'NA' : '') + it.id); }
-  function tileHead(num, art, label) {
-    return '<div class="hm-tile-n"><span class="hm-tile-art" style="' + asset(art) + '"></span>' + num + '<span>' + esc(label) + '</span></div>';
-  }
-  function tileActu(it, num, isArt) {
-    var label = isArt ? 'Article' : (it && it.today ? 'Actu du jour' : 'Dernière actu');
-    var art = isArt ? 'NAVIRE_Articles_icon.png' : 'home-veilles.png';
-    var cls = 'hm-tile' + (isArt ? ' is-article' : '');
-    if (!it) return '<div class="' + cls + ' is-empty">' + tileHead(num, art, label) + '<b>' + (isArt ? 'Bientôt les premiers articles' : 'Pas encore d\'actu') + '</b></div>';
-    return '<a class="' + cls + '" href="' + esc(actuUrl(it)) + '" target="_top" title="' + esc(it.title) + '">' +
-      tileHead(num, art, label) +
-      '<b>' + esc(it.title) + '</b>' +
-      (it.essentiel ? '<span class="hm-tile-desc">' + esc(it.essentiel) + '</span>' : '') +
-      '<small>' + esc(relTime(it.published_at)) + '</small></a>';
-  }
-  var KINDS = { cours: 'Dernier cours', fiche: 'Fiche', fiche_arret: "Fiche d'arrêt", commentaire: 'Commentaire', dissertation: 'Dissertation', cas_pratique: 'Cas pratique' };
-  function tileCours(c) {
-    if (!c) return '<div class="hm-tile is-blue is-empty">' + tileHead('02', 'home-cours.png', 'Dernier cours') + '<b>Bientôt dans NAVIRE Lib</b></div>';
-    return '<a class="hm-tile is-blue" href="' + esc(CONFIG.LIB_URL + '?doc=' + c.id) + '" target="_top" title="' + esc(c.titre) + '">' +
-      tileHead('02', 'home-cours.png', KINDS[c.kind] || 'Dernier cours') +
-      '<b>' + esc(c.titre) + '</b>' +
-      (c.sous_titre ? '<span class="hm-tile-desc">' + esc(c.sous_titre) + '</span>' : '') +
-      '<small>' + esc([c.matiere || c.niveau, c.minutes ? c.minutes + ' min' : ''].filter(Boolean).join(' · ')) + '</small></a>';
-  }
-  // Pas d'actu : le top 3 du classement à la place de la tuile 01
-  function tilePodium() {
-    var list = state.podium;
-    var rows = list ? list.slice(0, 3).map(function (p) {
-      return '<div><i>' + esc(p.rank) + '</i><span class="pp" style="' + bg(p.avatar_url) + '"></span><b>' + esc(p.username) + '</b><em>' + esc(p.elo) + '</em></div>';
-    }).join('') : '<div style="opacity:.5">Chargement…</div>';
-    return '<a class="hm-tile" data-el="podium" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top">' +
-      tileHead('01', 'profil-rang.png', 'Classement') +
-      '<div class="hm-podium">' + rows + '</div>' +
-      '<small>Top 3 général</small></a>';
-  }
-  function loadPodium() {
-    api('/leaderboard/classement?limit=3').then(function (r) {
-      state.podium = (r && r.items) || [];
-      var t = el('podium');
-      if (t) t.outerHTML = tilePodium();
-    }).catch(function () {
-      var t = el('podium'); if (t) t.querySelector('.hm-podium').innerHTML = '<div style="opacity:.6">Classement indisponible</div>';
-    });
+  function renderShortcuts(d) {
+    var f = d.fichiers || { total: 0, items: [] }, c = d.cours, a = d.actu;
+    var list = [
+      { label: 'Veilles', url: a ? actuUrl(a) : CONFIG.ACTUS_URL, art: 'home-veilles.png', sub: a ? a.title : 'Les actus juridiques du jour', tag: a && a.today ? 'actu du jour' : '' },
+      { label: 'Cours', url: c ? CONFIG.LIB_URL + '?doc=' + c.id : CONFIG.LIB_URL, art: 'home-cours.png', sub: c ? c.titre : 'NAVIRE Lib : cours et fiches', tag: c ? (KINDS[c.kind] || 'cours') : '' },
+      { label: 'Fichiers', url: CONFIG.FILES_URL, art: 'home-fichiers.png', sub: f.items && f.items.length ? f.items[0].name : 'Tes documents et tes PDF', tag: f.total ? plural(f.total, 'fichier') : '' }
+    ];
+    return '<nav class="hm-shortcuts">' + list.map(function (x) {
+      return '<a class="hm-shortcut" href="' + esc(x.url) + '" target="_top">' +
+        '<span class="hm-sc-top"><span class="hm-sc-art" style="' + asset(x.art) + '" aria-hidden="true"></span><span class="hm-sc-tag">' + esc(x.tag) + '</span></span>' +
+        '<span class="hm-sc-text"><b>' + esc(x.label) + I.arrow + '</b><small>' + esc(x.sub) + '</small></span></a>';
+    }).join('') + '</nav>';
   }
 
-  // ---------- Devoirs (Prépa) ou QCM + Flashcards ----------
-  function renderDevoir(d) {
+  // ---------- Pour toi : prochain cours (ou Prép'AdJuris) + annonces ----------
+  function renderPourToi(d) {
+    var ann = renderAnnonces(d.annonces || []);
+    return '<section class="hm-sec"><div class="hm-sec-title">Pour toi</div>' +
+      '<div class="hm-duo' + (ann ? '' : ' is-solo') + '">' + renderCours(d) + ann + '</div></section>';
+  }
+  function renderCours(d) {
+    if (!(d.prepa && d.prepa.inscrit)) {
+      return '<div class="hm-card">' +
+        '<span class="hm-medal" style="' + asset('certification.png') + '"></span>' +
+        '<h3>Fais-toi encadrer toute l\'année avec la Prép\'AdJuris</h3>' +
+        '<p>Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.</p>' +
+        '<div class="hm-acts"><a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre la Prép\'AdJuris ' + I.arrow + '</a></div>' +
+      '</div>';
+    }
     var dv = d.devoir || {};
-    var aFaire = dv.mode === 'prepa' ? (dv.a_faire || []) : [];
-    if (!aFaire.length) {
-      return '<div class="hm-duo c-devoir">' +
-        '<a class="hm-train" href="' + esc(CONFIG.QCM_URL) + '" target="_top">' +
-          '<span class="hm-train-art" style="' + asset('profil-qcm.png') + '"></span>' +
-          '<b>QCM' + I.arrow + '</b><small>Entraîne-toi sur tes cours et tes PDF, gagne de l\'elo.</small></a>' +
-        '<a class="hm-train" href="' + esc(CONFIG.FLASHCARDS_URL) + '" target="_top" style="animation-delay:.05s">' +
-          '<span class="hm-train-art" style="' + asset('files-diamant.png') + '"></span>' +
-          '<b>Flashcards' + I.arrow + '</b><small>Révise tes notions clés en quelques minutes.</small></a>' +
-      '</div>';
+    var devoirs = dv.mode === 'prepa' && dv.nb_a_faire
+      ? '<a class="hm-devoirs" href="' + esc(CONFIG.PREPA_URL) + '" target="_top"><i></i>' + plural(dv.nb_a_faire, 'devoir') + ' à faire ' + I.arrow + '</a>' : '';
+    var lbl = '<div class="hm-lbl"><span style="' + asset('home-agenda.png') + '"></span>Prochain cours</div>';
+    var e = prochainCours();
+    if (!e) {
+      return '<div class="hm-card">' + lbl + '<div class="hm-when">Rien de prévu pour l\'instant<small>Tes prochains cours apparaîtront ici.</small></div>' +
+        '<div class="hm-acts"><a class="hm-btn ghost" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Emploi du temps ' + I.arrow + '</a>' + devoirs + '</div></div>';
     }
-    var head = '<div class="hm-head">' + I.penHead + '<h2>Devoirs</h2>' +
-      '<span class="hm-chip">' + aFaire.length + ' à faire</span>' +
-      '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa ' + I.right + '</a></div>';
-    var rows = aFaire.map(function (e) {
-      var ouverte = e.etat === 'ouverte';
-      var quand = ouverte ? 'jusqu\'au ' + fmt(e.ferme_le, { day: 'numeric', month: 'short' }) : 'ouvre le ' + fmt(e.ouvre_le, { day: 'numeric', month: 'short' });
-      return '<a class="hm-row" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">' +
-        '<span class="hm-row-ico ' + (ouverte ? 'warn' : '') + '">' + I.pen + '</span>' +
-        '<span class="hm-row-txt"><b>' + esc(e.titre) + '</b><small>' + esc([e.type_label, e.matiere, duree(e.duree_minutes)].filter(Boolean).join(' · ')) + '</small></span>' +
-        '<span class="hm-row-end">' + (e.nouveau ? '<span class="hm-chip blue">Nouveau</span><br>' : '') + esc(quand) + '</span></a>';
-    });
-    var c = dv.derniere_correction;
-    if (c) rows.push('<a class="hm-row" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">' +
-      '<span class="hm-row-ico ok">' + I.check + '</span>' +
-      '<span class="hm-row-txt"><b>' + esc(c.titre) + '</b><small>Copie corrigée · ' + esc(c.matiere || '') + '</small></span>' +
-      '<span class="hm-row-end">' + (c.note ? '<span class="hm-chip ok">' + esc(c.note) + '</span>' : esc(relTime(c.corrige_le))) + '</span></a>');
-    return '<div class="hm-card c-devoir">' + head +
-      '<div class="hm-rows hm-scroll">' + rows.join('') + '</div>' +
-      (aFaire[0].etat === 'ouverte' ? '<div class="hm-card-foot"><a class="hm-btn" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Commencer ' + I.arrow + '</a></div>' : '') +
-    '</div>';
+    var live = isLive(e), lien = safeUrl(e.lien);
+    var fin = new Date(new Date(e.date).getTime() + (e.duree_minutes || 0) * 60000).toISOString();
+    return '<div class="hm-card">' + lbl +
+      '<div class="hm-when">' + esc(dayLabel(e.date)) + '<small>' + esc(heure(e.date) + (e.duree_minutes ? ' – ' + heure(fin) : '')) + ' · ' + esc(e.titre) + '</small></div>' +
+      (e.sous_titre ? '<div class="hm-meta">' + esc(e.sous_titre) + '</div>' : '') +
+      (live ? '<span class="hm-chip blue live"><i></i>En cours</span>' : '') +
+      '<div class="hm-acts">' +
+        (live && lien ? '<a class="hm-btn" href="' + esc(lien) + '" ' + target(lien) + '>Rejoindre la séance ' + I.arrow + '</a>'
+                      : '<a class="hm-btn ghost" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa ' + I.arrow + '</a>') +
+        devoirs +
+      '</div></div>';
   }
-
-  // ---------- Fichiers : visuel seul, sans rond ----------
-  function renderFichiers(f) {
-    f = f || { total: 0, items: [] };
-    var head = '<div class="hm-head"><span class="hm-art" style="' + asset('home-fichiers.png') + '"></span><h2>Mes fichiers</h2>' +
-      (f.total ? '<span class="hm-chip">' + f.total + '</span>' : '') +
-      '<a class="hm-link" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Tout voir ' + I.right + '</a></div>';
-    if (!f.items.length) return '<div class="hm-card c-files">' + head + '<p class="hm-empty">Importe tes cours et tes fiches en PDF : tu les retrouves ici et dans NAVIRE Lib.</p>' +
-      '<div class="hm-card-foot"><a class="hm-btn ghost" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Importer un PDF</a></div></div>';
-    return '<div class="hm-card c-files">' + head + '<div class="hm-rows hm-scroll">' + f.items.map(function (x) {
-      return '<a class="hm-row" href="' + esc(CONFIG.FILES_URL) + '" target="_top">' +
-        '<span class="hm-row-art" style="' + asset('files-cristal.png') + '"></span>' +
-        '<span class="hm-row-txt"><b>' + esc(x.name) + '</b><small>' + esc(fmtSize(x.size_bytes || 0)) + '</small></span>' +
-        '<span class="hm-row-end">' + esc(relTime(x.created_at)) + '</span></a>';
-    }).join('') + '</div></div>';
-  }
-
-  // ---------- Annonces : encart vertical ----------
-  function renderStory(d) {
-    var list = (d.annonces || []).map(function (a) {
-      var url = safeUrl(a.bouton_url);
-      return '<div class="hm-st"' + (a.image_url ? ' style="' + bg(a.image_url) + '"' : '') + '>' +
-        '<span class="hm-chip">Annonce</span>' +
-        '<h3>' + esc(a.titre) + '</h3>' +
-        (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
-        (url && a.bouton_label ? '<a class="hm-btn" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
-      '</div>';
-    });
-    if (!list.length) {
-      // Aucune annonce : l'offre Prép'AdJuris, ou NAVIRE AI pour les inscrits
-      list.push(d.prepa && d.prepa.inscrit
-        ? '<div class="hm-st is-plain"><span class="hm-st-medal" style="' + asset('logo-navire-app.png') + ';width:44px;height:44px;border-radius:12px"></span>' +
-            '<span class="hm-chip">NAVIRE AI</span><h3>Une question de cours ?</h3><p>NAVIRE AI répond à partir de la Lib, des actus et de tes PDF.</p>' +
-            '<a class="hm-btn" href="' + esc(CONFIG.AI_URL) + '" target="_top">Demander ' + I.arrow + '</a></div>'
-        : '<div class="hm-st is-plain"><span class="hm-st-medal" style="' + asset('certification.png') + '"></span>' +
-            '<span class="hm-chip">Prép\'AdJuris</span><h3>Fais-toi encadrer toute l\'année</h3>' +
-            '<ul><li>' + I.check + 'Un cours en direct par semaine</li><li>' + I.check + 'Devoirs corrigés par des chargés de TD</li><li>' + I.check + 'Lib+ et espace Prépa inclus</li></ul>' +
-            '<a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre ' + I.arrow + '</a></div>');
-    }
+  function renderAnnonces(list) {
+    if (!list.length) { state.nSlides = 0; return ''; }
     state.nSlides = list.length;
-    list[0] = list[0].replace('class="hm-st', 'class="hm-st is-on');
-    return '<div class="hm-card hm-story">' +
-      (list.length > 1 ? '<div class="hm-st-bars">' + list.map(function (_, i) { return '<button type="button" data-slide="' + i + '" class="' + (i === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
-      list.join('') +
+    return '<div class="hm-card hm-ann"><div class="hm-ann-stack">' + list.map(function (a, i) {
+      var url = safeUrl(a.bouton_url);
+      return '<div class="hm-slide' + (i === 0 ? ' is-on' : '') + '">' +
+        (a.image_url ? '<div class="hm-slide-img" style="' + bg(a.image_url) + '"></div>' : '') +
+        '<div class="hm-slide-txt">' +
+          '<span class="hm-chip">Annonce</span>' +
+          '<h2>' + esc(a.titre) + '</h2>' +
+          (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
+          (url && a.bouton_label ? '<a class="hm-btn" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
+        '</div></div>';
+    }).join('') + '</div>' +
+    (list.length > 1 ? '<div class="hm-dots">' + list.map(function (_, i) { return '<button type="button" data-slide="' + i + '" class="' + (i === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
     '</div>';
   }
   function startSlides() {
@@ -821,130 +628,32 @@
     var n = state.nSlides || 0;
     if (!n) return;
     state.slide = (i + n) % n;
-    root.querySelectorAll('.hm-st').forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
-    root.querySelectorAll('.hm-st-bars button').forEach(function (s, k) { s.classList.toggle('is-on', k <= state.slide); });
+    root.querySelectorAll('.hm-slide').forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
+    root.querySelectorAll('.hm-dots button').forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
   }
 
-  // ---------- Compte : pastilles neutres, chiffres à plat ----------
-  function renderCompte(d) {
-    var u = d.user;
-    var where = [u.study_level, u.university].filter(Boolean).join(' · ') || 'Complète ton profil';
-    var chips = '<span class="hm-chip">' + esc(u.plan_label || 'Gratuit') + '</span>';
-    if (d.prepa && d.prepa.inscrit) chips += '<span class="hm-chip">Prépa ' + esc(d.prepa.niveau || '') + '</span>';
-    if (d.discord && d.discord.linked) chips += '<span class="hm-chip">' + I.check + 'Discord</span>';
-    var tier = u.next_tier
-      ? '<div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>' + esc(u.next_tier_min - u.elo) + ' elo avant <b>' + esc(u.next_tier) + '</b></span></div>'
-      : '<div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>Grade maximal</span></div>';
-    return '<div class="hm-card hm-me">' +
-      '<div class="hm-me-banner" style="' + bg(u.banner_url) + '"></div>' +
-      '<div class="hm-me-in">' +
-        '<a class="hm-me-top" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top">' +
-          '<span class="hm-pp" style="' + bg(u.avatar_url) + '"></span>' +
-          '<span class="hm-me-id"><b>' + esc(u.username) + '</b><small>' + esc(where) + '</small></span>' +
-        '</a>' +
-        '<div class="hm-me-chips">' + chips + '</div>' +
-        '<div class="hm-stats">' +
-          '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>' + esc(u.elo) + '</b><small>Elo</small></a>' +
-          '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>#' + esc(u.rank) + '</b><small>Rang</small></a>' +
-          '<div class="hm-stat"><b>' + esc(u.streak || 0) + ' j</b><small>Série</small></div>' +
-        '</div>' +
-        '<div class="hm-tier">' + tier + '<div class="hm-bar"><i data-el="tier-bar"' + (u.next_tier ? '' : ' style="width:100%"') + '></i></div></div>' +
-      '</div>' +
-    '</div>';
-  }
-
-  // ---------- Agenda : fond blanc, aperçus en verre ----------
-  function events() { return (state.data && state.data.calendrier) || []; }
-  function nextEvents(n) {
-    var now = Date.now();
-    return events().filter(function (e) { return !e.annule && new Date(e.date).getTime() + (e.duree_minutes || 0) * 60000 >= now; }).slice(0, n);
-  }
-  function byDay() {
-    var m = {};
-    events().forEach(function (e) { var k = dayKey(new Date(e.date)); (m[k] = m[k] || []).push(e); });
-    return m;
-  }
-  function initCal() {
-    var k = dayKey(new Date()).split('-');
-    state.calY = +k[0]; state.calM = +k[1] - 1; state.pop = null;
-    renderCal();
-  }
-  function dayLabel(key) {
-    var today = dayKey(new Date()), tomorrow = dayKey(new Date(Date.now() + 864e5));
-    if (key === today) return 'Aujourd\'hui';
-    if (key === tomorrow) return 'Demain';
-    var p = key.split('-');
-    return cap(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }));
-  }
-  var COLORS = { cours: 'var(--k-cours)', devoir: 'var(--k-devoir)', evenement: 'var(--k-event)' };
-  var TYPE_LABEL = { cours: 'Cours', devoir: 'Devoir', evenement: 'Événement' };
-  function isLive(e) { var t = new Date(e.date).getTime(), now = Date.now(); return !e.annule && now >= t && now <= t + (e.duree_minutes || 60) * 60000; }
-  function evtUrl(e) { return safeUrl(e.lien) || (e.type !== 'evenement' ? CONFIG.PREPA_URL : ''); }
-  function renderCal() {
-    var box = el('cal'); if (!box) return;
-    var y = state.calY, m = state.calM, todayK = dayKey(new Date());
-    var tk = todayK.split('-'), offset = (y - +tk[0]) * 12 + (m - (+tk[1] - 1));
-    var days = byDay();
-    var first = new Date(Date.UTC(y, m, 1, 12)), lead = (first.getUTCDay() + 6) % 7;
-    var cells = [];
-    for (var i = 0; i < 42; i++) {
-      var d = new Date(Date.UTC(y, m, 1 - lead + i, 12));
-      if (i >= 35 && d.getUTCMonth() !== m) break;
-      var key = dayKey(d), types = {}, evs = days[key] || [];
-      evs.forEach(function (e) { if (!e.annule) types[e.type] = 1; });
-      cells.push('<button type="button" class="hm-day' + (d.getUTCMonth() !== m ? ' is-out' : '') + (key < todayK ? ' is-past' : '') +
-        (key === todayK ? ' is-today' : '') + (key === state.pop ? ' is-sel' : '') + (evs.length ? ' has-evt' : '') + '" data-day="' + key + '">' + d.getUTCDate() +
-        '<span class="hm-pts">' + Object.keys(types).map(function (t) { return '<i class="hm-k-' + t + '"></i>'; }).join('') + '</span></button>');
-    }
-    box.innerHTML =
-      '<div class="hm-head"><span class="hm-art" style="' + asset('home-agenda.png') + '"></span><h2>Agenda</h2>' + (state.data.prepa.inscrit ? '<a class="hm-link" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Emploi du temps ' + I.right + '</a>' : '') + '</div>' +
-      '<div class="hm-month"><b>' + esc(first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' })) + '</b>' +
-        '<button type="button" class="hm-nav" data-act="cal-prev" aria-label="Mois précédent"' + (offset <= 0 ? ' disabled' : '') + '>' + I.left + '</button>' +
-        '<button type="button" class="hm-nav" data-act="cal-next" aria-label="Mois suivant"' + (offset >= 2 ? ' disabled' : '') + '>' + I.right + '</button></div>' +
-      '<div class="hm-cal" data-el="cal-grid">' +
-        '<div class="hm-days">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<div class="hm-dow">' + x + '</div>'; }).join('') + cells.join('') + '</div>' +
-        popHtml(days) +
-      '</div>' +
-      (nextEvents(1).length ? '' : '<p class="hm-empty" style="margin-top:10px">' + (state.data.prepa.inscrit ? 'Aucun cours ni événement prévu.' : 'Rien de prévu. Avec la Prép\'AdJuris, tes cours en direct apparaissent ici.') + '</p>');
-    placePop();
-  }
-  // Aperçu en verre d'une journée, posé sous la ligne du jour choisi
-  function popHtml(days) {
-    if (!state.pop) return '';
-    var list = days[state.pop] || [];
-    return '<div class="hm-pop" data-el="pop" role="dialog" aria-label="' + esc(dayLabel(state.pop)) + '">' +
-      '<div class="hm-pop-head"><span>' + esc(dayLabel(state.pop)) + '</span><button type="button" data-act="pop-close" aria-label="Fermer">' + I.close + '</button></div>' +
-      '<div class="hm-pop-list">' + (list.length ? list.map(function (e) {
-        var url = evtUrl(e);
-        var fin = new Date(new Date(e.date).getTime() + (e.duree_minutes || 0) * 60000).toISOString();
-        var sub = (isLive(e) ? 'En cours · ' : '') + heure(e.date) + (e.duree_minutes ? '–' + heure(fin) : '') + ' · ' + TYPE_LABEL[e.type] + (e.sous_titre ? ' · ' + e.sous_titre : '') + (e.annule ? ' · annulé' : '');
-        var inner = '<i style="background:' + COLORS[e.type] + '"></i><span><b>' + esc(e.titre) + '</b><small>' + esc(sub) + '</small></span>';
-        var cls = 'hm-pev' + (e.annule ? ' is-cancel' : '');
-        return url ? '<a class="' + cls + '" href="' + esc(url) + '" ' + target(url) + '>' + inner + '</a>' : '<div class="' + cls + '">' + inner + '</div>';
-      }).join('') : '<div class="hm-pev"><span><small>Rien de prévu ce jour-là.</small></span></div>') + '</div>' +
-    '</div>';
-  }
-  function placePop() {
-    var pop = el('pop'); if (!pop) return;
-    var day = root.querySelector('.hm-day[data-day="' + state.pop + '"]');
-    var grid = el('cal-grid');
-    if (!day || !grid) { pop.style.top = '18px'; return; }
-    var top = day.offsetTop + day.offsetHeight + 4;
-    // Pas de place en dessous : l'aperçu passe au-dessus du jour
-    if (top + pop.offsetHeight > grid.offsetHeight + 60 && day.offsetTop > pop.offsetHeight) top = day.offsetTop - pop.offsetHeight - 4;
-    pop.style.top = top + 'px';
-  }
-  function openPop(key) {
-    var p = key.split('-');
-    state.calY = +p[0]; state.calM = +p[1] - 1;
-    state.pop = state.pop === key ? null : key;
-    renderCal();
+  // ---------- Liens du bas ----------
+  function renderMore(d) {
+    var dcd = d.discord || {}, prepa = d.prepa && d.prepa.inscrit;
+    var dcIco = '<span class="hm-dc-ico">' + I.discord + '</span>';
+    var dcUrl = safeUrl(prepa && dcd.cours_url) || safeUrl(dcd.server_url) || safeUrl(dcd.invite_url);
+    var discord = !dcd.linked
+      ? '<button type="button" class="hm-link" data-act="dc-open">' + dcIco + 'Connecter Discord</button>'
+      : dcUrl ? '<a class="hm-link" href="' + esc(dcUrl) + '" target="_blank" rel="noopener">' + dcIco + (prepa && dcd.cours_url ? 'Salon des cours' : 'Discord') + '</a>' : '';
+    return '<nav class="hm-more">' +
+      '<a class="hm-link" href="' + esc(CONFIG.QCM_URL) + '" target="_top"><span style="' + asset('profil-qcm.png') + '"></span>QCM</a>' +
+      '<a class="hm-link" href="' + esc(CONFIG.FLASHCARDS_URL) + '" target="_top"><span style="' + asset('files-diamant.png') + '"></span>Flashcards</a>' +
+      discord +
+      '<a class="hm-link" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><span style="' + asset('profil-rang.png') + '"></span>Classement · ' + esc(d.user.elo) + ' elo</a>' +
+      '<a class="hm-link" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top"><span style="' + bg(d.user.avatar_url) + ';border-radius:50%;background-size:cover"></span>Mon profil</a>' +
+    '</nav>';
   }
 
   // ================= LIAISON DISCORD =================
   var dc = { step: 1, ticker: null, poller: null };
-  function lock(on) {
+  function lock(on, dismissible) {
     root.classList.toggle('is-locked', on);
+    root.classList.toggle('is-dismissible', !!(on && dismissible));
     if (on) {
       var d = state.data.discord || {};
       el('dc-invite').href = safeUrl(d.invite_url) || 'https://discord.com';
@@ -952,6 +661,7 @@
       el('dc-channel').href = safeUrl(d.channel_url) || safeUrl(d.invite_url) || 'https://discord.com/app';
       if (d.code) showCode({ code: d.code.code, expires_in: d.code.expires_in, user_id: state.data.user.id, email: state.data.user.email });
       startPoll();
+      try { if (!FRAMED) { var rr = root.getBoundingClientRect(); if (rr.top < 0) window.scrollTo({ top: Math.max(0, rr.top + window.scrollY - 20), behavior: 'smooth' }); } } catch (e) {}
       try { if (HOST && frameEl) { var r = frameEl.getBoundingClientRect(); if (r.top < 0 || r.top > HOST.innerHeight * 0.4) HOST.scrollTo({ top: Math.max(0, r.top + HOST.scrollY - 80), behavior: 'smooth' }); } } catch (e) {}
     } else stopPoll();
     lastH = 0; fit();
@@ -1026,10 +736,6 @@
 
   // ================= ÉVÉNEMENTS =================
   root.addEventListener('click', function (e) {
-    var day = e.target.closest('[data-day]');
-    if (day) { openPop(day.getAttribute('data-day')); return; }
-    var nx = e.target.closest('[data-open]');
-    if (nx) { state.pop = null; openPop(nx.getAttribute('data-open')); return; }
     var dot = e.target.closest('[data-slide]');
     if (dot) { goSlide(+dot.getAttribute('data-slide')); clearInterval(state.slideTimer); return; }
     var cp = e.target.closest('[data-copy]');
@@ -1043,35 +749,16 @@
       return;
     }
     var a = e.target.closest('[data-act]');
-    if (!a) {
-      // Clic hors de l'aperçu : il se ferme
-      if (state.pop && !e.target.closest('[data-el="pop"]')) { state.pop = null; renderCal(); }
-      return;
-    }
+    if (!a) return;
     var act = a.getAttribute('data-act');
-    if (act === 'cal-prev' || act === 'cal-next') {
-      state.calM += act === 'cal-next' ? 1 : -1;
-      if (state.calM < 0) { state.calM = 11; state.calY--; }
-      if (state.calM > 11) { state.calM = 0; state.calY++; }
-      state.pop = null; renderCal();
-    } else if (act === 'pop-close') { state.pop = null; renderCal(); }
+    if (act === 'dc-open') lock(true, !CONFIG.DISCORD_REQUIRED);
+    else if (act === 'dc-close') { if (root.classList.contains('is-dismissible')) lock(false); }
     else if (act === 'dc-joined') { if (dc.step < 2) setStep(2); }
     else if (act === 'dc-code') requestCode();
   });
-  // Survol d'un jour avec des cours ou événements : aperçu (ordinateur)
-  var hoverT = null;
-  root.addEventListener('mouseover', function (e) {
-    var day = e.target.closest && e.target.closest('.hm-day.has-evt');
-    if (!day || !window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
-    var key = day.getAttribute('data-day');
-    if (key === state.pop) return;
-    clearTimeout(hoverT);
-    hoverT = setTimeout(function () { state.pop = null; openPop(key); }, 180);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && root.classList.contains('is-dismissible')) lock(false);
   });
-  root.addEventListener('mouseout', function (e) {
-    if (e.target.closest && e.target.closest('.hm-day')) clearTimeout(hoverT);
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.pop) { state.pop = null; renderCal(); } });
   root.addEventListener('submit', function (e) {
     var f = e.target.closest('[data-el="ai"]');
     if (!f) return;
