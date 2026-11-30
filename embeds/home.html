@@ -29,6 +29,11 @@
   avec l'identifiant et l'email (boutons Copier). L'embed regarde /auth/me
   toutes les 4 s et libère l'accueil dès que le bot a lié le compte.
 
+  Encart Discord (sous le compte) : pas lié → « Connecte ton Discord » (ouvre
+  la liaison) ; lié → le serveur, ou pour les inscrits Prép'AdJuris le salon
+  principal des cours (discord.cours_url, variable DISCORD_PREPA_ADJURIS_CHANNEL_ID).
+  Bandeau et encart des annonces en verre noir.
+
   Tablette et téléphone (< 980 px) : les encarts s'empilent et la page défile.
   DA de NAVIRE (bleu et blanc sur fond sombre, aucun trait).
   Réglages : bloc CONFIG du script. Routes : /home/dashboard,
@@ -60,6 +65,8 @@
   --ok: #5BE3A3;
   --danger: #FF6B6B;
   --mono: 'IBM Plex Mono', monospace;
+  --glass: rgba(8,10,18,0.62);
+  --glass-edge: inset 0 0 0 1px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 50px rgba(0,0,0,0.25);
   --r: 16px;
   --gap: 12px;
   --ease: cubic-bezier(.2,.8,.2,1);
@@ -153,8 +160,8 @@
 #nv-hm .hm-ai button svg { width: 12px; height: 12px; }
 
 /* ================= BANDEAU ================= */
-#nv-hm .hm-hero { flex-direction: row; gap: 14px; padding: 16px; background: linear-gradient(120deg, #142252 0%, #1d3486 55%, #2a4fc4 100%); }
-#nv-hm .hm-hero::after { content: ''; position: absolute; left: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.25), transparent 70%); pointer-events: none; }
+#nv-hm .hm-hero { flex-direction: row; gap: 14px; padding: 16px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
+#nv-hm .hm-hero::after { content: ''; position: absolute; left: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(122,167,255,0.12), transparent 70%); pointer-events: none; }
 #nv-hm .hm-hero > * { position: relative; z-index: 1; }
 #nv-hm .hm-hero-txt { flex: 1 1 280px; min-width: 250px; display: flex; flex-direction: column; justify-content: center; }
 #nv-hm.is-sm .hm-hero-txt { min-width: 0; min-height: 150px; }
@@ -220,14 +227,14 @@
 #nv-hm.is-flow .hm-duo .hm-train { min-height: 150px; }
 
 /* ================= ANNONCES : ENCART VERTICAL ================= */
-#nv-hm .hm-story { height: 100%; aspect-ratio: 9 / 16; min-width: 150px; padding: 0; background: linear-gradient(160deg, #3d63e6 0%, #2541a8 55%, #18286b 100%); }
+#nv-hm .hm-story { height: 100%; aspect-ratio: 9 / 16; min-width: 150px; padding: 0; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
 #nv-hm.is-flow .hm-story { height: auto; width: min(100%, 340px); margin: 0 auto; }
 #nv-hm.is-sm .hm-story { aspect-ratio: 3 / 4; }
 #nv-hm.is-sm .hm-tile-n span:not(.hm-tile-art) { display: none; }
 #nv-hm .hm-st { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; background: center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
 #nv-hm .hm-st.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
 #nv-hm .hm-st::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0) 30%, rgba(5,7,13,0.55) 62%, rgba(5,7,13,0.9)); }
-#nv-hm .hm-st.is-plain::before { background: radial-gradient(circle at 80% 10%, rgba(255,255,255,0.18), transparent 55%); }
+#nv-hm .hm-st.is-plain::before { background: radial-gradient(circle at 80% 8%, rgba(122,167,255,0.16), transparent 55%); }
 #nv-hm .hm-st > * { position: relative; }
 #nv-hm .hm-st .hm-chip { align-self: flex-start; margin-bottom: 8px; background: rgba(255,255,255,0.16); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 #nv-hm .hm-st h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.4px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -263,6 +270,21 @@
 #nv-hm .hm-bar { height: 5px; border-radius: 9px; background: var(--panel-2); margin-top: 6px; overflow: hidden; }
 #nv-hm .hm-bar i { position: relative; display: block; height: 100%; width: 0; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
 #nv-hm .hm-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent); animation: hm-sweep 2.2s ease-in-out infinite; }
+
+/* ================= DISCORD ================= */
+#nv-hm .hm-dc { flex-shrink: 0; flex-direction: row; align-items: center; gap: 11px; padding: 11px 12px; transition: background .2s; }
+#nv-hm a.hm-dc:hover, #nv-hm button.hm-dc:hover { background: var(--panel-2); }
+#nv-hm button.hm-dc { width: 100%; border: 0; text-align: left; font: inherit; color: inherit; }
+#nv-hm .hm-dc-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--discord); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 8px 20px rgba(88,101,242,0.35); }
+#nv-hm .hm-dc-ico svg { width: 19px; height: 19px; color: #fff; }
+#nv-hm .hm-dc-txt { flex: 1; min-width: 0; }
+#nv-hm .hm-dc-txt b { display: block; font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-dc-txt small { display: block; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-dc-go { height: 26px; padding: 0 11px; border-radius: 99px; background: var(--panel-2); font-size: 11px; font-weight: 650; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; transition: background .2s, color .2s; }
+#nv-hm .hm-dc-go svg { width: 11px; height: 11px; }
+#nv-hm .hm-dc:hover .hm-dc-go { background: #fff; color: var(--ink); }
+#nv-hm .hm-dc.is-todo .hm-dc-go { background: var(--discord); color: #fff; }
+#nv-hm.is-flow .hm-dc { order: 2; }
 
 /* ================= AGENDA (fond blanc, aperçus en verre) ================= */
 #nv-hm .hm-agenda { flex: 1; background: #fff; color: var(--ink); overflow: visible; }
@@ -322,6 +344,10 @@
 #nv-hm .hm-lock-card { position: relative; width: 100%; max-width: 500px; max-height: 100%; padding: 20px; border-radius: 20px; background: #0d1120; box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(88,101,242,0.25); animation: hm-rise .45s var(--ease) both; }
 #nv-hm .hm-lock-card::before { content: ''; position: absolute; left: 50%; top: -90px; width: 300px; height: 180px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(88,101,242,0.32), transparent); pointer-events: none; }
 #nv-hm .hm-lock-head { position: relative; display: flex; align-items: center; gap: 12px; }
+#nv-hm .hm-lock-x { position: absolute; right: 12px; top: 12px; z-index: 2; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--panel-2); color: var(--text-2); display: none; align-items: center; justify-content: center; }
+#nv-hm .hm-lock-x:hover { background: var(--panel-3); color: #fff; }
+#nv-hm .hm-lock-x svg { width: 12px; height: 12px; }
+#nv-hm.is-dismissible .hm-lock-x { display: inline-flex; }
 #nv-hm .hm-lock-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--discord); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(88,101,242,0.4); flex-shrink: 0; }
 #nv-hm .hm-lock-ico svg { width: 22px; height: 22px; color: #fff; }
 #nv-hm .hm-lock-head h2 { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.3px; line-height: 1.25; }
@@ -388,6 +414,7 @@
   <!-- Liaison Discord obligatoire -->
   <div class="hm-lock" data-el="lock" role="dialog" aria-modal="true" aria-labelledby="hm-lock-title">
     <div class="hm-lock-card">
+      <button class="hm-lock-x" type="button" data-act="dc-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       <div class="hm-lock-flow">
         <div class="hm-lock-head">
           <div class="hm-lock-ico" data-ico="discord"></div>
@@ -647,7 +674,7 @@
           renderHero(d) +
           '<div class="hm-bottom">' + renderDevoir(d) + renderFichiers(d.fichiers) + renderStory(d) + '</div>' +
         '</div>' +
-        '<div class="hm-side">' + renderCompte(d) + '<div class="hm-card hm-agenda" data-el="cal"></div></div>' +
+        '<div class="hm-side">' + renderCompte(d) + renderDiscord(d) + '<div class="hm-card hm-agenda" data-el="cal"></div></div>' +
       '</div>';
     startSlides();
     initCal();
@@ -853,6 +880,25 @@
     '</div>';
   }
 
+  // ---------- Discord : connecter son compte, ou le serveur / le salon des cours ----------
+  function renderDiscord(d) {
+    var dcd = d.discord || {};
+    var ico = '<span class="hm-dc-ico">' + I.discord + '</span>';
+    if (!dcd.linked) {
+      return '<button type="button" class="hm-card hm-dc is-todo" data-act="dc-open">' + ico +
+        '<span class="hm-dc-txt"><b>Connecte ton Discord</b><small>Entraide, cours en direct, rôles selon ton offre</small></span>' +
+        '<span class="hm-dc-go">Connecter</span></button>';
+    }
+    var prepa = d.prepa && d.prepa.inscrit;
+    var url = safeUrl(prepa && dcd.cours_url) || safeUrl(dcd.server_url) || safeUrl(dcd.invite_url);
+    if (!url) return '';
+    var titre = prepa ? 'Salon des cours' : 'Serveur NAVIRE';
+    var sous = prepa ? 'Prép\'AdJuris' + (d.prepa.niveau ? ' ' + d.prepa.niveau : '') + ' · cours en direct et annonces' : 'Entraide, salons par matière, deep work';
+    return '<a class="hm-card hm-dc" href="' + esc(url) + '" target="_blank" rel="noopener">' + ico +
+      '<span class="hm-dc-txt"><b>' + esc(titre) + '</b><small>' + esc(sous) + '</small></span>' +
+      '<span class="hm-dc-go">Ouvrir ' + I.arrow + '</span></a>';
+  }
+
   // ---------- Agenda : fond blanc, aperçus en verre ----------
   function events() { return (state.data && state.data.calendrier) || []; }
   function nextEvents(n) {
@@ -943,8 +989,9 @@
 
   // ================= LIAISON DISCORD =================
   var dc = { step: 1, ticker: null, poller: null };
-  function lock(on) {
+  function lock(on, dismissible) {
     root.classList.toggle('is-locked', on);
+    root.classList.toggle('is-dismissible', !!(on && dismissible));
     if (on) {
       var d = state.data.discord || {};
       el('dc-invite').href = safeUrl(d.invite_url) || 'https://discord.com';
@@ -1055,6 +1102,8 @@
       if (state.calM > 11) { state.calM = 0; state.calY++; }
       state.pop = null; renderCal();
     } else if (act === 'pop-close') { state.pop = null; renderCal(); }
+    else if (act === 'dc-open') lock(true, !CONFIG.DISCORD_REQUIRED);
+    else if (act === 'dc-close') { if (root.classList.contains('is-dismissible')) lock(false); }
     else if (act === 'dc-joined') { if (dc.step < 2) setStep(2); }
     else if (act === 'dc-code') requestCode();
   });
