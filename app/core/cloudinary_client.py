@@ -192,6 +192,24 @@ def upload_post_image(file_bytes: bytes, user_id: int, key: str) -> str:
     return result["secure_url"]
 
 
+ANNONCE_FOLDER = "navire/home_annonces"
+
+
+def upload_annonce_image(file_bytes: bytes, key: str) -> str:
+    """Image de fond d'une annonce de l'accueil : 2000 px de large au plus."""
+    result = cloudinary.uploader.upload(
+        file_bytes,
+        folder=ANNONCE_FOLDER,
+        public_id=f"annonce_{key}",
+        resource_type="image",
+        transformation=[
+            {"width": 2000, "height": 1200, "crop": "limit"},
+            {"quality": "auto", "fetch_format": "auto"},
+        ],
+    )
+    return result["secure_url"]
+
+
 def upload_post_doc(file_bytes: bytes, user_id: int, key: str, ext: str) -> str:
     """
     Document d'un post (devoir partagé : PDF ou Word), stocké tel quel

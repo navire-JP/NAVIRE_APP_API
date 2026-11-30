@@ -3025,3 +3025,63 @@ class UserPostSave(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
+
+
+# ============================================================
+# Accueil de l'élève (embeds/home.html) : annonces et événements
+# ============================================================
+
+class HomeAnnonce(Base):
+    """
+    Encart « Annonces » de l'accueil, réglé depuis la console (onglet
+    « Accueil ») : un titre posé sur une image de fond, un sous-titre
+    facultatif et un bouton.
+
+    audience : tous | prepa (inscrits Prép'AdJuris) | non_prepa
+    debut / fin : fenêtre d'affichage facultative (vide = sans limite).
+    active : une annonce masquée reste en base mais ne s'affiche plus.
+    position : ordre du carrousel (croissant).
+    """
+
+    __tablename__ = "home_annonces"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    titre: Mapped[str] = mapped_column(String(140), nullable=False)
+    sous_titre: Mapped[str] = mapped_column(String(240), default="", nullable=False)
+    image_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    bouton_label: Mapped[str] = mapped_column(String(40), default="", nullable=False)
+    bouton_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    audience: Mapped[str] = mapped_column(String(16), default="tous", nullable=False)
+    debut: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    fin: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+
+
+class HomeEvenement(Base):
+    """
+    Événement ajouté à la main au calendrier de l'accueil depuis la console
+    (onglet « Accueil ») : conférence, live, date limite… Les séances
+    Prép'AdJuris et les épreuves y figurent d'office, sans passer par ici.
+
+    audience : tous | prepa | non_prepa ; niveau : L1…M1, vide = tous niveaux
+    (comparé au niveau Prép'AdJuris, sinon au niveau d'études du compte).
+    """
+
+    __tablename__ = "home_evenements"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    titre: Mapped[str] = mapped_column(String(160), nullable=False)
+    description: Mapped[str] = mapped_column(String(400), default="", nullable=False)
+    date_debut: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    duree_minutes: Mapped[int] = mapped_column(Integer, default=60, nullable=False)
+    lien: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    audience: Mapped[str] = mapped_column(String(16), default="tous", nullable=False)
+    niveau: Mapped[str] = mapped_column(String(4), default="", nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
