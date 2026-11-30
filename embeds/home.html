@@ -229,9 +229,33 @@
 /* ================= ANNONCES : ENCART VERTICAL ================= */
 #nv-hm .hm-story { height: 100%; aspect-ratio: 9 / 16; min-width: 150px; padding: 0; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
 #nv-hm.is-flow .hm-story { height: auto; width: min(100%, 340px); margin: 0 auto; }
-#nv-hm.is-sm .hm-story { aspect-ratio: 3 / 4; }
 #nv-hm.is-sm .hm-tile-n span:not(.hm-tile-art) { display: none; }
-#nv-hm .hm-st { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; background: center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
+#nv-hm.is-sm .hm-podium em { display: none; }
+#nv-hm.is-sm .hm-podium span.pp { width: 16px; height: 16px; }
+#nv-hm.is-sm .hm-podium i { width: 10px; }
+/* Téléphone : les petits encarts en carrés, deux par ligne
+   (QCM | Flashcards, puis Annonce | Discord) ; les grands sur toute la largeur. */
+#nv-hm.is-sm .hm-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+#nv-hm.is-sm .hm-hero, #nv-hm.is-sm .hm-me, #nv-hm.is-sm .hm-agenda, #nv-hm.is-sm .c-files, #nv-hm.is-sm .hm-card.c-devoir { grid-column: 1 / -1; }
+#nv-hm.is-sm .hm-duo { display: contents; }
+#nv-hm.is-sm.is-flow .hm-train { order: 3; aspect-ratio: 1; min-height: 0 !important; padding: 12px; }
+#nv-hm.is-sm .hm-train-art { width: 34px; height: 34px; }
+#nv-hm.is-sm .hm-train b { font-size: 14px; }
+#nv-hm.is-sm .hm-train small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm.is-sm.is-flow .hm-story { order: 4; width: auto; height: auto; margin: 0; min-width: 0; aspect-ratio: 1; }
+#nv-hm.is-sm .hm-st { padding: 12px; }
+#nv-hm.is-sm .hm-st h3 { font-size: 13.5px; -webkit-line-clamp: 3; }
+#nv-hm.is-sm .hm-st p, #nv-hm.is-sm .hm-st ul { display: none; }
+#nv-hm.is-sm .hm-st .hm-chip { margin-bottom: 6px; }
+#nv-hm.is-sm .hm-st .hm-btn { margin-top: 8px; height: 28px; }
+#nv-hm.is-sm .hm-st-medal { width: 38px; height: 38px; margin-top: 4px; }
+#nv-hm.is-sm .hm-st-bars { top: 8px; left: 10px; right: 10px; }
+#nv-hm.is-sm.is-flow .hm-dc { order: 4; aspect-ratio: 1; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 12px; }
+#nv-hm.is-sm .hm-dc-txt { flex: 0 1 auto; width: 100%; }
+#nv-hm.is-sm .hm-dc-txt b { font-size: 14px; white-space: normal; }
+#nv-hm.is-sm .hm-dc-txt small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#nv-hm.is-sm .hm-dc-go { margin-top: auto; align-self: stretch; justify-content: center; height: 28px; }
+#nv-hm .hm-st { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; overflow: hidden; background: center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
 #nv-hm .hm-st.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
 #nv-hm .hm-st::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0) 30%, rgba(5,7,13,0.55) 62%, rgba(5,7,13,0.9)); }
 #nv-hm .hm-st.is-plain::before { background: radial-gradient(circle at 80% 8%, rgba(122,167,255,0.16), transparent 55%); }
@@ -240,7 +264,7 @@
 #nv-hm .hm-st h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.4px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 #nv-hm .hm-st p { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: rgba(255,255,255,0.78); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #nv-hm .hm-st .hm-btn { align-self: stretch; margin-top: 12px; }
-#nv-hm .hm-st-medal { position: absolute !important; left: 14px; top: 18px; width: 56px; height: 56px; background: center/contain no-repeat; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.3)); }
+#nv-hm .hm-st-medal { flex-shrink: 0; width: 56px; height: 56px; margin: 6px 0 auto; background: center/contain no-repeat; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.3)); }
 #nv-hm .hm-st ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 #nv-hm .hm-st li { display: flex; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.85); line-height: 1.35; }
 #nv-hm .hm-st li svg { width: 11px; height: 11px; margin-top: 2px; }
