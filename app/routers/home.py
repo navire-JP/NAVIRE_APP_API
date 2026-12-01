@@ -9,6 +9,9 @@ seul appel, et les annonces / événements réglés depuis la console.
                          (séances Prép'AdJuris, épreuves, événements de la
                          console), devoir à faire (inscrits Prép'AdJuris) ou
                          offre Prép'AdJuris, annonces
+  GET /home/feed       → fil de l'accueil : derniers posts des élèves, actus,
+                         articles et cours NAVIRE Lib, du plus récent au plus
+                         ancien, page par page (?offset=&limit=)
   GET /home/embed      → embeds/home.html servi par l'API
 
 Console (admin, onglet « Accueil ») :
@@ -30,7 +33,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File as FastAPIFile, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File as FastAPIFile, HTTPException, Query, UploadFile
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, func, or_, select
@@ -57,6 +60,7 @@ from app.db.models import (
     PrepaEpreuve,
     PrepaEpreuveSession,
     User,
+    UserPost,
     VeilleItem,
 )
 from app.routers.admin_console import require_admin
@@ -414,6 +418,117 @@ def _discord(db: Session, user: User, prepa: bool = False) -> dict:
     return out
 
 
+def _peut_publier_articles(db: Session, user: User) -> bool:
+    from app.services import articles as articles_svc
+    return bool(articles_svc.can_publish(db, user))
+
+
+# ============================================================
+# Fil de l'accueil : posts, actus, articles, cours
+# ============================================================
+
+FEED_LIMIT_MAX = 20
+FEED_TYPES = ("post", "actu", "article", "cours")
+
+
+def _feed_post(d: dict) -> dict:
+    """Post d'élève, sérialisé comme sur le profil (social._serialize)."""
+    a = d.get("author") or None
+    return {
+        **d,
+        "type": "post",
+        "date": d.get("created_at"),
+        "title": None,
+        "text": d.get("text") or "",
+        "author": {"id": a["id"], "name": a["username"], "avatar_url": a["avatar_url"],
+                   "university": a.get("university"), "role": None} if a else None,
+        "url": None,
+    }
+
+
+def _feed_veille(h: dict) -> dict:
+    """Actu ou article, sérialisé comme dans la Veille (veille._hub_item)."""
+    return {
+        **h,
+        "type": "article" if h.get("kind") == "article" else "actu",
+        "date": h.get("published_at"),
+        "text": h.get("essentiel") or "",
+    }
+
+
+def _feed_cours(d: LibDocument) -> dict:
+    stats = (d.content or {}).get("stats") or {}
+    return {
+        "type": "cours",
+        "id": d.id,
+        "date": iso(aware(d.created_at)),
+        "title": d.titre,
+        "text": d.description or d.sous_titre or "",
+        "kind": d.kind,
+        "matiere": d.matiere,
+        "niveau": d.niveau,
+        "plus": d.is_plus,
+        "minutes": stats.get("minutes"),
+        "image_url": d.image_url or None,
+        "author": None,
+        "url": None,
+    }
+
+
+@router.get("/home/feed")
+def home_feed(
+    offset: int = Query(0, ge=0, le=500),
+    limit: int = Query(6, ge=1, le=FEED_LIMIT_MAX),
+    type: str | None = Query(None, description="post, actu, article ou cours ; rien : tout"),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """
+    Fil de l'accueil, du plus récent au plus ancien : posts des élèves, actus,
+    articles et documents NAVIRE Lib publiés (`type` pour n'en garder qu'un).
+    Page par page : on prend les offset + limit plus récents de chaque source,
+    on fusionne, on coupe. Posts et actus ont les champs du profil et de la
+    Veille (is_saved, saves_count, author, rubrique, source…).
+    """
+    from app.routers import social, veille
+    from app.services import articles as articles_svc
+
+    if type is not None and type not in FEED_TYPES:
+        raise HTTPException(400, detail=f"type invalide : {type}")
+    types = {type} if type else set(FEED_TYPES)
+    n = offset + limit
+    items: list[dict] = []
+    total = 0
+
+    if "post" in types:
+        posts = db.execute(select(UserPost).order_by(UserPost.created_at.desc(), UserPost.id.desc()).limit(n)).scalars().all()
+        items += [_feed_post(d) for d in social._serialize(db, list(posts), user)]
+        total += int(db.execute(select(func.count(UserPost.id))).scalar_one() or 0)
+
+    if types & {"actu", "article"}:
+        est_article = VeilleItem.kind == articles_svc.ARTICLE_KIND
+        cond = [] if {"actu", "article"} <= types else [est_article if "article" in types else or_(VeilleItem.kind.is_(None), ~est_article)]
+        date_veille = func.coalesce(VeilleItem.published_at, VeilleItem.created_at)
+        veilles = db.execute(select(VeilleItem).where(*cond).order_by(date_veille.desc(), VeilleItem.id.desc()).limit(n)).scalars().all()
+        lus, gardes = veille._read_ids(db, user), veille._saved_ids(db, user)
+        items += [_feed_veille(veille._hub_item(v, lus, gardes)) for v in veilles]
+        total += int(db.execute(select(func.count(VeilleItem.id)).where(*cond)).scalar_one() or 0)
+
+    if "cours" in types:
+        lib_where = (
+            LibDocument.is_published.is_(True),
+            LibDocument.owner_id.is_(None),
+            LibDocument.prepa_ressource_id.is_(None),
+        )
+        cours = db.execute(select(LibDocument).where(*lib_where).order_by(LibDocument.created_at.desc(), LibDocument.id.desc()).limit(n)).scalars().all()
+        items += [_feed_cours(c) for c in cours]
+        total += int(db.execute(select(func.count(LibDocument.id)).where(*lib_where)).scalar_one() or 0)
+
+    items.sort(key=lambda x: x["date"] or "", reverse=True)
+    page = items[offset:offset + limit]
+    return {"offset": offset, "limit": limit, "total": total, "has_more": offset + len(page) < total, "items": page}
+
+
 # ============================================================
 # Élève
 # ============================================================
@@ -447,6 +562,7 @@ def home_dashboard(db: Session = Depends(get_db), user: User = Depends(get_curre
             "progress": tier["progress"],
             "streak": int(user.discord_streak or 0),
             "is_admin": bool(user.is_admin),
+            "can_publish_articles": _peut_publier_articles(db, user),
         },
         "prepa": {
             "inscrit": prepa,

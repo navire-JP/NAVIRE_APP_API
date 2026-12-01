@@ -187,3 +187,51 @@ def test_discord_salon_des_cours(propre, monkeypatch):
     monkeypatch.setattr(home, "DISCORD_PREPA_ADJURIS_CHANNEL_ID", 4242)
     d = c.get("/home/dashboard", headers=alice).json()["discord"]
     assert d["cours_url"] == f"https://discord.com/channels/{home.DISCORD_GUILD_ID}/4242"
+
+
+def test_fil_accueil(propre):
+    """Fil : posts, actus, articles et cours mélangés, du plus récent au plus ancien, page par page."""
+    from app.db.database import SessionLocal
+    from app.db.models import LibDocument, UserPost, VeilleItem
+
+    c, alice = propre["c"], _headers(propre["alice"])
+    futur = datetime.now(timezone.utc) + timedelta(days=30)   # devant tout ce que la base contient déjà
+    with SessionLocal() as db:
+        post = UserPost(author_id=propre["zoe"].id, text="Mon devoir de TD", created_at=futur + timedelta(hours=4))
+        actu = VeilleItem(external_id=f"t-{uuid.uuid4().hex}", title="Actu du fil", essentiel="e", impact="i",
+                          category="civil", source_url="https://x.fr", kind="actu", published_at=futur + timedelta(hours=3))
+        article = VeilleItem(external_id=f"t-{uuid.uuid4().hex}", title="Article du fil", essentiel="e", impact="",
+                             category="public", source_url="", kind="article", published_at=futur + timedelta(hours=2))
+        cours = LibDocument(titre="Cours du fil", kicker=TAG, is_published=True, content={"stats": {"minutes": 9}},
+                            created_at=futur + timedelta(hours=1))
+        brouillon = LibDocument(titre="Brouillon du fil", kicker=TAG, is_published=False, content={},
+                                created_at=futur + timedelta(hours=5))
+        db.add_all([post, actu, article, cours, brouillon])
+        db.commit()
+        ids = {"post": post.id, "veille": [actu.id, article.id], "lib": [cours.id, brouillon.id]}
+    try:
+        r = c.get("/home/feed?limit=4", headers=alice)
+        assert r.status_code == 200, r.text
+        d = r.json()
+        assert [(i["type"], i["title"] or i["text"]) for i in d["items"]] == [
+            ("post", "Mon devoir de TD"), ("actu", "Actu du fil"), ("article", "Article du fil"), ("cours", "Cours du fil"),
+        ]
+        assert d["items"][0]["author"]["id"] == propre["zoe"].id and d["items"][2]["url"]
+        assert d["items"][3]["minutes"] == 9
+        assert all(i["title"] != "Brouillon du fil" for i in d["items"])   # brouillons exclus
+
+        p2 = c.get("/home/feed?offset=2&limit=2", headers=alice).json()
+        assert [i["type"] for i in p2["items"]] == ["article", "cours"] and p2["offset"] == 2
+        assert "is_saved" in d["items"][0] and "saves_count" in d["items"][0]
+        assert d["items"][1]["category_label"] and "is_saved" in d["items"][1]
+        seuls = c.get("/home/feed?type=article&limit=1", headers=alice).json()["items"]
+        assert [i["type"] for i in seuls] == ["article"]
+        assert c.get("/home/feed?type=x", headers=alice).status_code == 400
+        assert c.get("/home/feed").status_code in (401, 403)   # connecté seulement
+        assert "can_publish_articles" in c.get("/home/dashboard", headers=alice).json()["user"]
+    finally:
+        with SessionLocal() as db:
+            db.query(UserPost).filter(UserPost.id == ids["post"]).delete()
+            db.query(VeilleItem).filter(VeilleItem.id.in_(ids["veille"])).delete(synchronize_session=False)
+            db.query(LibDocument).filter(LibDocument.id.in_(ids["lib"])).delete(synchronize_session=False)
+            db.commit()
