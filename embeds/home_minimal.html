@@ -83,7 +83,9 @@
 #nv-hm .hm-page { min-height: var(--fit-h, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--pad-y) var(--pad-x); transition: filter .4s var(--ease); }
 #nv-hm .hm-grid { display: grid; grid-template-columns: repeat(4, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); }
 #nv-hm .hm-ann { grid-column: 1; grid-row: 1 / span 2; }
-#nv-hm.is-sm .hm-grid { grid-template-columns: repeat(2, var(--cell)); }
+#nv-hm.is-sm .hm-grid { grid-template-columns: repeat(2, var(--cell)); grid-auto-flow: row dense; }
+#nv-hm:not(.is-sm) .hm-grid > [data-slot] { grid-column: var(--gc); grid-row: var(--gr); }
+#nv-hm.is-sm .hm-grid > .is-tall { grid-row: span 2; }
 #nv-hm .hm-hello { width: calc(4 * var(--cell) + 3 * var(--gap)); margin-bottom: calc(var(--gap) + 6px); animation: hm-rise .5s var(--ease) both; }
 #nv-hm.is-sm .hm-hello { width: calc(2 * var(--cell) + var(--gap)); }
 #nv-hm.no-hello .hm-hello { display: none; }
@@ -166,9 +168,10 @@
 #nv-hm .hm-slide.has-img { box-shadow: none; }
 #nv-hm .hm-slide.has-img::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: linear-gradient(180deg, rgba(5,7,13,0.05) 20%, rgba(5,7,13,0.7) 55%, rgba(5,7,13,0.97) 82%, rgb(5,7,13)); }
 #nv-hm .hm-slide > * { position: relative; }
-#nv-hm .hm-slide-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 20px; margin-bottom: 12px; padding: 0 9px 0 6px; border-radius: 99px; background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 9.5px; font-weight: 650; }
+#nv-hm .hm-slide-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 20px; margin-bottom: auto; padding: 0 9px 0 6px; border-radius: 99px; background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 9.5px; font-weight: 650; }
 #nv-hm .hm-slide-tag span { width: 13px; height: 13px; background: center/contain no-repeat; }
-#nv-hm .hm-slide-medal { width: clamp(36px, 22cqw, 60px); height: clamp(36px, 22cqw, 60px); margin-bottom: auto; background: center/contain no-repeat; }
+#nv-hm .hm-slide-medal { width: clamp(36px, 22cqw, 60px); height: clamp(36px, 22cqw, 60px); margin: 0 0 14px; background: center/contain no-repeat; }
+#nv-hm .hm-ann.has-bars .hm-slide { padding-top: 30px; }
 #nv-hm .hm-slide h2 { margin: 0; font-size: clamp(16px, 10cqw, 26px); font-weight: 650; letter-spacing: -.03em; line-height: 1.15; }
 #nv-hm .hm-slide p { margin: 8px 0 0; font-size: clamp(11px, 5.4cqw, 13.5px); line-height: 1.5; color: rgba(255,255,255,0.8); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 #nv-hm .hm-slide .hm-cta { align-self: stretch; justify-content: center; margin-top: 16px; height: 34px; }
@@ -177,7 +180,7 @@
 #nv-hm .hm-bars button.is-on { background: #fff; }
 
 /* ================= FENÊTRE « PERSONNALISER » ================= */
-#nv-hm .hm-modal { position: absolute; inset: 0; z-index: 45; display: none; align-items: flex-start; justify-content: center; padding: 60px 14px 14px; background: rgba(5,7,13,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#nv-hm .hm-modal { position: absolute; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; padding: 24px 14px; background: rgba(5,7,13,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 #nv-hm.is-writing .hm-modal { display: flex; }
 #nv-hm.is-writing .hm-page { filter: blur(6px); pointer-events: none; user-select: none; }
 #nv-hm .hm-mcard { position: relative; width: 100%; max-width: 480px; padding: 20px; border-radius: 22px; background: #0d1120; box-shadow: 0 30px 90px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.06); animation: hm-rise .35s var(--ease) both; }
@@ -190,6 +193,16 @@
 #nv-hm .hm-mlbl { margin: 14px 0 8px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-4); }
 #nv-hm .hm-olist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 #nv-hm.is-sm .hm-olist { grid-template-columns: minmax(0, 1fr); }
+#nv-hm .hm-mcard.is-wide { max-width: 980px; max-height: 100%; display: flex; flex-direction: column; padding: 22px 24px; }
+#nv-hm .hm-mcols { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 28px; min-height: 0; }
+#nv-hm .hm-mcols .hm-mlbl { margin-top: 2px; }
+#nv-hm .hm-mcard.is-wide .hm-olist { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+#nv-hm .hm-mcard.is-wide .hm-orow { height: 40px; }
+#nv-hm .hm-mcard.is-wide .hm-ogrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+#nv-hm .hm-mcard.is-wide .hm-oadd { height: 38px; }
+#nv-hm.is-sm .hm-mcard.is-wide { max-height: none; padding: 18px; }
+#nv-hm.is-sm .hm-mcols { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+#nv-hm.is-sm .hm-mcard.is-wide .hm-ogrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #nv-hm .hm-orow { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 6px 0 2px; border-radius: 12px; background: rgba(255,255,255,0.05); }
 #nv-hm .hm-orow.is-drag { background: #1b2238; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
 #nv-hm .hm-og { width: 24px; height: 32px; border: 0; background: transparent; color: var(--text-4); display: inline-flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
@@ -347,6 +360,51 @@
 #nv-hm .hm-agenda .hm-dow { font-size: clamp(7.5px, 3.6cqw, 9.5px); }
 #nv-hm .hm-agenda p.hm-empty { display: none; }
 @container (max-width: 210px) { #nv-hm .hm-agenda .hm-link { display: none; } }
+
+
+/* ================= PARRAINAGE, AMBASSADEUR, LINKEDIN, NOTES ================= */
+#nv-hm .hm-tile { display: inline-flex; align-items: center; justify-content: center; border-radius: 28%; color: #fff; }
+#nv-hm i.hm-tile { width: 22px; height: 22px; }
+#nv-hm .hm-tile svg { width: 56%; height: 56%; }
+#nv-hm .hm-reflink { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding: 4px 4px 4px 11px; border-radius: 99px; background: var(--panel-2); }
+#nv-hm .hm-reflink span { flex: 1; min-width: 0; font-family: var(--mono); font-size: clamp(9.5px, 4.4cqw, 11px); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-reflink button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px; border: 0; border-radius: 99px; background: #fff; color: var(--ink); font-size: 11px; font-weight: 650; flex-shrink: 0; }
+#nv-hm .hm-reflink button svg { width: 11px; height: 11px; }
+#nv-hm .hm-mini { align-self: flex-start; margin-top: 10px; font-size: 11px; color: var(--text-4); text-decoration: underline; text-underline-offset: 2px; transition: color .15s; }
+#nv-hm .hm-mini:hover { color: #fff; }
+#nv-hm .hm-w.is-note { cursor: default; background: linear-gradient(160deg, rgba(255,209,102,0.09), rgba(255,209,102,0.015) 60%); }
+#nv-hm .hm-w.is-note:hover { transform: none; }
+#nv-hm .hm-w.is-note .hm-wb { flex: 1; margin-top: 12px; }
+#nv-hm .hm-note { flex: 1; width: 100%; min-height: 0; padding: 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font: inherit; font-size: clamp(12px, 5.6cqw, 14.5px); line-height: 1.5; }
+#nv-hm .hm-note::placeholder { color: var(--text-4); }
+#nv-hm .hm-note-st { flex-shrink: 0; margin-top: 4px; height: 14px; font-size: 10px; color: var(--text-4); text-align: right; }
+
+
+/* ================= ENCARTS DOUBLES (une colonne, deux lignes) ================= */
+#nv-hm .hm-w.is-tall .hm-wb { flex: 1; margin-top: 14px; justify-content: flex-end; }
+#nv-hm .hm-xl-list { min-height: 0; display: flex; flex-direction: column; gap: 2px; margin-top: 12px; overflow: hidden; }
+#nv-hm .hm-w.is-tall .hm-xl-list { flex: 1; justify-content: flex-start; }
+#nv-hm .hm-xl-row { display: flex; align-items: center; gap: 10px; flex-shrink: 0; min-width: 0; padding: 8px 6px; margin: 0 -6px; border-radius: 12px; transition: background .15s; }
+#nv-hm .hm-xl-row:hover { background: var(--panel-2); }
+#nv-hm .hm-xl-row i { width: clamp(22px, 11cqw, 28px); height: clamp(22px, 11cqw, 28px); flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-xl-row i.pp { border-radius: 50%; background: #1a2133 center/cover no-repeat; }
+#nv-hm .hm-xl-row span { flex: 1; min-width: 0; }
+#nv-hm .hm-xl-row b { display: block; font-size: clamp(11.5px, 5.2cqw, 13.5px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-xl-row b.two { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
+#nv-hm .hm-xl-row small { display: block; font-size: clamp(9.5px, 4.3cqw, 11px); color: var(--text-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-xl-row em { width: 16px; flex-shrink: 0; font-style: normal; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text-4); text-align: center; }
+#nv-hm .hm-xl-row strong { flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+#nv-hm .hm-xl-row.is-me { background: var(--blue-soft); }
+#nv-hm .hm-xl-row.is-article b { color: #DCCEFF; }
+#nv-hm .hm-w.is-tall .hm-cta { margin-top: 14px; }
+#nv-hm .hm-x2 { flex-shrink: 0; padding: 1px 7px; border-radius: 99px; background: var(--blue-soft); color: var(--blue-hi); font-style: normal; font-family: var(--mono); font-size: 9px; font-weight: 600; }
+
+/* ================= FENÊTRE EN VERRE ================= */
+#nv-hm .hm-modal { background: rgba(5,7,13,0.5); }
+#nv-hm .hm-mcard { background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015) 45%, rgba(122,167,255,0.04)), rgba(14,16,28,0.84); -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%); box-shadow: 0 30px 90px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.09), inset 0 1px 0 rgba(255,255,255,0.14); }
+#nv-hm .hm-orow, #nv-hm .hm-fsearch { background: rgba(255,255,255,0.07); }
+#nv-hm .hm-orow.is-drag { background: rgba(40,46,74,0.92); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #nv-hm .hm-mcard { background: rgba(14,16,28,0.96); } }
 
 /* ================= VISITEUR ================= */
 #nv-hm .hm-guest { margin: 0 auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .45s var(--ease) both; }
@@ -519,6 +577,10 @@
     SUBSCRIBE_URL:  SITE + '/subscribe',
     AI_URL:         SITE + '/navire-ai',  // ?q= pose la question
     HOME_URL:       SITE + '/',           // fil complet (posts) : page d'accueil complète
+    PARRAINAGE_URL: SITE + '/parrainage',
+    AMBASSADEUR_URL: SITE + '/ambassadeur',
+    LINKEDIN_URL:   'https://www.linkedin.com/company/navire-ai/',   // page LinkedIn de NAVIRE
+    NOTE_MAX: 2000,                       // caractères de la carte Notes
     DISCORD_REQUIRED: false,
     ANNONCE_DELAI: 7000,                  // ms entre deux annonces
     CARROUSEL_DELAI: 6000,                // ms entre les deux encarts d'un carrousel
@@ -530,7 +592,7 @@
   function el(n) { return root.querySelector('[data-el="' + n + '"]'); }
   var token = '';
   try { token = localStorage.getItem('navire_token') || ''; } catch (e) {}
-  var state = { data: null, widgets: null, draft: [], slide: 0, nSlides: 0, slideTimer: null, carTimer: null, podium: null, veille: null, posts: null,
+  var state = { fil: null, podiumXL: null, parrain: null, amb: null, data: null, widgets: null, draft: [], slide: 0, nSlides: 0, slideTimer: null, carTimer: null, podium: null, veille: null, posts: null,
     calY: 0, calM: 0, pop: null, catalogue: null, favDraft: [], choiceOver: null, dragAt: 0 };
 
   // ================= TAILLE : beaucoup de vide autour =================
@@ -697,6 +759,9 @@
   I.split = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg>';
   I.swap = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
   I.merge = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M21 8v8"/><circle cx="8" cy="21" r=".6"/><circle cx="12" cy="21" r=".6"/></svg>';
+  I.gift = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
+  I.star = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+  I.linkedin = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.9 8.6H3.4V20h3.5V8.6ZM5.2 3a2 2 0 1 0 0 4.1A2 2 0 0 0 5.2 3ZM20.6 13.7c0-3.1-.7-5.4-4.3-5.4-1.7 0-2.9.9-3.3 1.8h-.1V8.6H9.6V20h3.5v-5.6c0-1.5.3-2.9 2.1-2.9 1.8 0 1.8 1.7 1.8 3V20h3.5v-6.3Z"/></svg>';
   I.send = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 
   // ================= VISITEUR / CHARGEMENT =================
@@ -726,19 +791,34 @@
   }
   function renderGrid() {
     var d = state.data, cells = [renderAnn(d.annonces || [])];
-    for (var k = 0; k < W_MAX; k++) {
-      var slot = state.widgets[k];
-      cells.push(!slot ? '<button type="button" class="hm-w is-empty" data-act="cust-open" data-slot="' + k + '" style="animation-delay:' + (k * 0.04 + 0.06) + 's">' + I.plus + 'Ajouter</button>'
-        : Array.isArray(slot) ? renderCarousel(slot, d, k) : renderWidget(slot, d, k));
-    }
+    var slots = state.widgets, lay = pack(slots);
+    slots.forEach(function (slot, k) {
+      cells.push(Array.isArray(slot) ? renderCarousel(slot, d, k) : renderWidget(slot, d, k));
+    });
+    lay.empty.forEach(function (e, j) {
+      cells.push('<button type="button" class="hm-w is-empty" data-act="cust-open" data-slot="' + (slots.length + j) + '" style="animation-delay:' + ((slots.length + j) * 0.04 + 0.06) + 's">' + I.plus + 'Ajouter</button>');
+    });
     el('grid').innerHTML = cells.join('');
+    // Place de chaque case (ordinateur) ; sur téléphone, la grille se range seule
+    [].forEach.call(el('grid').children, function (c) {
+      var s = c.getAttribute('data-slot'); if (s == null) return;
+      var k = +s, ps = k < slots.length ? lay.pos[k] : lay.empty[k - slots.length];
+      if (!ps) return;
+      c.style.setProperty('--gc', String(ps.c + 2));
+      c.style.setProperty('--gr', (ps.r + 1) + (ps.h === 2 ? ' / span 2' : ''));
+      if (ps.h === 2) c.classList.add('is-tall');
+    });
     startSlides();
     startCarousels();
     var all = flat(state.widgets);
     if (all.indexOf('agenda') >= 0) initCal();
     if (all.indexOf('classement') >= 0) loadClassement();
+    if (all.indexOf('classement_xl') >= 0) loadClassementXL();
+    if (all.indexOf('fil_xl') >= 0) loadFilXL();
     if (all.indexOf('series') >= 0) loadVeille();
     if (all.indexOf('posts') >= 0) loadPosts();
+    if (all.indexOf('parrainage') >= 0) loadParrain();
+    if (all.indexOf('ambassadeur') >= 0) loadAmb();
     if (all.indexOf('favori') >= 0 && loadFavs().length && !state.catalogue) loadCatalogue(function () { renderGrid(); });
     requestAnimationFrame(function () {
       var bar = el('tier-bar');
@@ -782,14 +862,14 @@
         : [{ titre: 'Fais-toi encadrer toute l\'année', sous_titre: 'Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.', bouton_label: 'Rejoindre la Prép\'AdJuris', bouton_url: CONFIG.SUBSCRIBE_URL, medal: 'certification.png', tag: 'Prép\'AdJuris' }];
     }
     state.nSlides = slides.length;
-    return '<div class="hm-ann">' + slides.map(function (a, k) {
+    return '<div class="hm-ann' + (slides.length > 1 ? ' has-bars' : '') + '">' + slides.map(function (a, k) {
       var url = safeUrl(a.bouton_url), img = safeUrl(a.image_url);
       return '<div class="hm-slide' + (k === 0 ? ' is-on' : '') + (img ? ' has-img' : '') + '"' + (img ? ' style="' + bg(img) + '"' : '') + '>' +
-        (a.medal ? '<span class="hm-slide-medal" style="' + asset(a.medal) + '"></span>' : '') +
         '<span class="hm-slide-tag"><span style="' + asset('logo-navire-app.png') + '"></span>' + esc(a.tag || 'Annonce') + '</span>' +
+        (a.medal ? '<span class="hm-slide-medal" style="' + asset(a.medal) + '"></span>' : '') +
         '<h2>' + esc(a.titre) + '</h2>' +
         (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
-        (url && a.bouton_label ? '<a class="hm-cta" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
+        (url && a.bouton_label ? '<a class="hm-cta" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + '</a>' : '') +
       '</div>';
     }).join('') +
     (slides.length > 1 ? '<div class="hm-bars">' + slides.map(function (_, k) { return '<button type="button" data-slide="' + k + '" class="' + (k === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (k + 1) + '"></button>'; }).join('') + '</div>' : '') +
@@ -829,7 +909,14 @@
     flashcards: { label: 'Flashcards', art: 'files-diamant.png' },
     discord:    { label: 'Discord' },
     ai:         { label: 'NAVIRE AI', art: 'logo-navire-app.png' },
-    posts:      { label: 'Derniers posts', art: 'logo-navire-app.png' }
+    posts:      { label: 'Derniers posts', art: 'logo-navire-app.png' },
+    fichiers_xl: { label: 'Mes fichiers', art: 'home-fichiers.png', tall: true },
+    fil_xl:      { label: 'Le fil', art: 'logo-navire-app.png', tall: true },
+    classement_xl: { label: 'Classement', art: 'profil-rang.png', tall: true },
+    parrainage: { label: 'Parrainage', tile: ['#1F8A5B', 'gift'] },
+    ambassadeur:{ label: 'Ambassadeur', tile: ['#4F7DFF', 'star'] },
+    linkedin:   { label: 'LinkedIn', tile: ['#0A66C2', 'linkedin'] },
+    notes:      { label: 'Notes', tile: ['#B8860B', 'pen'] }
   };
   function flat(list) { var o = []; (list || []).forEach(function (s) { o = o.concat(Array.isArray(s) ? s : [s]); }); return o; }
   function cleanSlots(v) {
@@ -840,7 +927,30 @@
         if (s.length === 2) out.push(s); else if (s.length === 1) out.push(s[0]);
       } else if (WIDGETS[s] && !seen[s]) { seen[s] = 1; out.push(s); }
     });
-    return out.slice(0, W_MAX);
+    // Six cases au plus : un encart double en compte deux
+    var kept = [], n = 0;
+    out.forEach(function (s) { var c = cellsOf(s); if (n + c <= W_MAX) { kept.push(s); n += c; } });
+    return kept;
+  }
+  function isTall(s) { return !Array.isArray(s) && !!(WIDGETS[s] && WIDGETS[s].tall); }
+  function cellsOf(s) { return isTall(s) ? 2 : 1; }
+  function cellsUsed(list) { return list.reduce(function (n, s) { return n + cellsOf(s); }, 0); }
+  // Range les cases colonne par colonne (3 colonnes, 2 lignes) : un encart
+  // double prend une colonne entière, un simple la première place libre.
+  function pack(slots) {
+    var used = {}, pos = [], empty = [];
+    var free = function (c, r) { return !used[c + ':' + r]; };
+    slots.forEach(function (s) {
+      var p = null, c, r;
+      for (c = 0; c < 3 && !p; c++) {
+        if (isTall(s)) { if (free(c, 0) && free(c, 1)) p = { c: c, r: 0, h: 2 }; }
+        else for (r = 0; r < 2 && !p; r++) if (free(c, r)) p = { c: c, r: r, h: 1 };
+      }
+      if (p) { used[p.c + ':' + p.r] = 1; if (p.h === 2) used[p.c + ':1'] = 1; }
+      pos.push(p);
+    });
+    for (var cc = 0; cc < 3; cc++) for (var rr = 0; rr < 2; rr++) if (free(cc, rr)) empty.push({ c: cc, r: rr, h: 1 });
+    return { pos: pos, empty: empty };
   }
   function loadWidgets() {
     try { var v = cleanSlots(JSON.parse(localStorage.getItem(W_KEY) || 'null')); if (v.length) return v; } catch (e) {}
@@ -855,7 +965,13 @@
   }
   function saveFavs(list) { try { localStorage.setItem(FAV_KEY, JSON.stringify(list.slice(0, FAV_MAX))); } catch (e) {} }
   function slotLabel(s) { return Array.isArray(s) ? s.map(function (k) { return WIDGETS[k].label; }).join(' + ') : WIDGETS[s].label; }
+  // Visuel en pastille de couleur (cartes sans asset : parrainage, ambassadeur, LinkedIn, notes)
+  function tile(k, cls) {
+    var tl = WIDGETS[k].tile;
+    return '<' + (cls ? 'span class="' + cls + ' hm-tile"' : 'i class="hm-tile"') + ' style="background:' + tl[0] + '">' + I[tl[1]] + '</' + (cls ? 'span' : 'i') + '>';
+  }
   function wIcon(k) {
+    if (WIDGETS[k].tile) return tile(k);
     if (k === 'profil') return '<i style="' + bg(state.data.user.avatar_url) + ';border-radius:50%;background-size:cover;background-color:#1a2133"></i>';
     if (k === 'discord') return '<i style="border-radius:7px;background:#5865F2;display:inline-flex;align-items:center;justify-content:center;color:#fff">' + I.discord.replace('<svg', '<svg style="width:13px;height:13px"') + '</i>';
     return '<i style="' + asset(WIDGETS[k].art) + '"></i>';
@@ -864,7 +980,7 @@
   // i < 0 : encart dans un carrousel (la case porte data-slot et la poignée).
   function shell(k, i, href, body, opts) {
     opts = opts || {};
-    var ico = opts.ico != null ? opts.ico : '<span class="hm-ico" style="' + asset(WIDGETS[k].art) + '"></span>';
+    var ico = opts.ico != null ? opts.ico : WIDGETS[k].tile ? tile(k, 'hm-ico') : '<span class="hm-ico" style="' + asset(WIDGETS[k].art) + '"></span>';
     return '<div class="hm-w' + (opts.cls || '') + '" data-w="' + k + '"' + (i >= 0 ? ' data-slot="' + i + '"' : '') + (href ? ' data-href="' + esc(href) + '"' : '') +
       (opts.act ? ' data-act="' + opts.act + '"' : '') +
       ' style="' + (i >= 0 ? 'animation-delay:' + (i * 0.04 + 0.06) + 's' : 'animation:none') + (opts.style ? ';' + opts.style : '') + '">' +
@@ -979,6 +1095,35 @@
         return shell(k, i, CONFIG.AI_URL, '<div class="hm-t">Une question ?</div><form class="hm-ai" data-el="ai" autocomplete="off"><input name="q" type="text" placeholder="Demande à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI"><button type="submit" aria-label="Envoyer">' + I.send + '</button></form>');
       case 'posts':
         return shell(k, i, CONFIG.HOME_URL, '<div data-el="posts"><div class="hm-s">Chargement…</div></div>');
+      case 'fichiers_xl': {
+        // Encart double : les derniers fichiers
+        var fx = d.fichiers || { total: 0, items: [] }, its = fx.items || [];
+        return shell(k, i, CONFIG.FILES_URL,
+          '<div class="hm-big">' + esc(fx.total || 0) + '<small>fichier' + (fx.total > 1 ? 's' : '') + '</small></div>' +
+          '<div class="hm-xl-list">' + (its.length ? its.map(function (x) {
+            return '<a class="hm-xl-row" href="' + esc(CONFIG.FILES_URL) + '" target="_top"><i style="' + asset('files-cristal.png') + '"></i><span><b>' + esc(x.name) + '</b><small>' +
+              esc([fmtSize(x.size_bytes), relTime(x.created_at)].filter(Boolean).join(' · ')) + '</small></span></a>';
+          }).join('') : '<div class="hm-s">Dépose tes PDF et tes copies : ils te suivent partout.</div>') + '</div>' +
+          '<a class="hm-cta" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Ouvrir mes fichiers</a>', { label: 'Mes fichiers' });
+      }
+      case 'fil_xl':
+        // Encart double : le fil (posts, actus, articles, cours)
+        return shell(k, i, CONFIG.HOME_URL, '<div class="hm-xl-list" data-el="fil-xl"><div class="hm-s">Chargement…</div></div>', { label: 'Le fil' });
+      case 'classement_xl':
+        // Encart double : le haut du classement et ta place
+        return shell(k, i, CONFIG.CLASSEMENT_URL, '<div class="hm-big">#' + esc(u.rank) + '<small>' + esc(u.elo) + ' elo</small></div>' +
+          '<div class="hm-xl-list" data-el="podium-xl"><div class="hm-s">Chargement…</div></div>', { label: 'Classement' });
+      case 'parrainage':
+        return shell(k, i, CONFIG.PARRAINAGE_URL, '<div data-el="parr"><div class="hm-t">Parraine un ami</div><div class="hm-s">Chargement…</div></div>');
+      case 'ambassadeur':
+        return shell(k, i, CONFIG.AMBASSADEUR_URL, '<div data-el="amb"><div class="hm-t">Deviens ambassadeur</div><div class="hm-s">Chargement…</div></div>');
+      case 'linkedin':
+        return shell(k, i, CONFIG.LINKEDIN_URL, '<div class="hm-t">Suis NAVIRE sur LinkedIn</div><div class="hm-s">Les nouveautés, les réussites et les conseils de la team.</div>' +
+          '<a class="hm-mini" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top">Ajoute ton LinkedIn à ton profil</a>');
+      case 'notes':
+        // Un pense-bête, gardé dans le navigateur (enregistrement automatique)
+        return shell(k, i, null, '<textarea class="hm-note" data-el="note" maxlength="' + CONFIG.NOTE_MAX + '" placeholder="Écris une note : un article à revoir, une date, une idée…">' + esc(loadNote()) + '</textarea>' +
+          '<div class="hm-note-st" data-el="note-st"></div>', { cls: ' is-note' });
     }
     return '';
   }
@@ -1107,11 +1252,89 @@
   }
 
 
+
+
+  // ---------- Encarts doubles : le fil, le classement ----------
+  function fmtSize(n) { if (!n) return ''; return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo'; }
+  function loadFilXL() {
+    var paint = function () {
+      var box = el('fil-xl'); if (!box) return;
+      var items = state.fil || [];
+      box.innerHTML = items.length ? items.map(function (it) {
+        var a = it.author || null, type = it.type || (it.kind === 'article' ? 'article' : 'actu');
+        var url = type === 'cours' ? CONFIG.LIB_URL + '?doc=' + it.id : type === 'post' ? (a ? profilUrl(a.id) : CONFIG.PROFIL_URL) : actuUrl({ kind: type === 'article' ? 'article' : 'actu', id: it.id, url: it.url });
+        var ico = type === 'post' && a ? '<i class="pp" style="' + bg(a.avatar_url) + '"></i>' : '<i style="' + asset(type === 'article' ? 'NAVIRE_Articles_icon.png' : type === 'cours' ? 'home-fichiers.png' : 'files-diamant.png') + '"></i>';
+        var who = type === 'post' ? (a ? a.name : 'Un élève') : type === 'cours' ? 'NAVIRE Lib' : (a ? a.name : (it.source_name || 'NAVIRE Veille'));
+        var txt = type === 'post' ? (it.text || (it.document ? it.document.name : 'a partagé une image')) : (it.title || '');
+        return '<a class="hm-xl-row is-' + type + '" href="' + esc(url) + '" target="_top">' + ico + '<span><small>' + esc(who) + ' · ' + esc(relTime(it.date || it.published_at)) + '</small><b class="two">' + esc(txt) + '</b></span></a>';
+      }).join('') : '<div class="hm-s">Rien dans le fil pour l\'instant.</div>';
+    };
+    if (state.fil) return paint();
+    api('/home/feed?limit=6').then(function (d) { state.fil = d.items || []; paint(); })
+      .catch(function () {
+        // API sans /home/feed : les dernières actus et articles de la Veille
+        api('/veille/actus?limit=6').then(function (d) { state.fil = d.items || []; paint(); }).catch(function () { state.fil = []; paint(); });
+      });
+  }
+  function loadClassementXL() {
+    var paint = function () {
+      var box = el('podium-xl'); if (!box || !state.podiumXL) return;
+      var dd = state.podiumXL, items = (dd.items || []).slice(0, 6), me = dd.me;
+      var row = function (x) {
+        return '<a class="hm-xl-row' + (x.is_current_user ? ' is-me' : '') + '" href="' + esc(profilUrl(x.id)) + '" target="_top"><em>' + esc(x.rank) + '</em><i class="pp" style="' + bg(x.avatar_url) + '"></i>' +
+          '<span><b>' + esc(x.username) + '</b><small>' + esc(x.university || cap(x.tier || '')) + '</small></span><strong>' + esc(x.elo) + '</strong></a>';
+      };
+      var rows = items.map(row);
+      if (me && !items.some(function (x) { return x.is_current_user; })) rows.push(row(me));
+      box.innerHTML = rows.length ? rows.join('') : '<div class="hm-s">Personne au classement pour l\'instant.</div>';
+    };
+    if (state.podiumXL) return paint();
+    api('/leaderboard/classement?limit=6').then(function (dd) { state.podiumXL = dd || {}; paint(); }).catch(function () {});
+  }
+
+  // ---------- Parrainage, ambassadeur, notes ----------
+  function linkRow(link, label) {
+    return '<div class="hm-reflink"><span>' + esc(String(link).replace(/^https?:\/\//, '')) + '</span><button type="button" data-clip="' + esc(link) + '">' + I.copy + esc(label || 'Copier') + '</button></div>';
+  }
+  function loadParrain() {
+    var paint = function () {
+      var box = el('parr'), p = state.parrain; if (!box || !p) return;
+      if (p.status === 'active' && p.link) box.innerHTML = '<div class="hm-t">Ton lien de parrainage</div><div class="hm-s">Ton ami économise sur sa facture, toi aussi.</div>' + linkRow(p.link);
+      else if (p.status === 'suspended') box.innerHTML = '<div class="hm-t">Parrainage en pause</div><div class="hm-s">Écris-nous pour le réactiver.</div>';
+      else if (p.eligible) box.innerHTML = '<div class="hm-t">Parraine un ami</div><div class="hm-s">Active ton lien en un clic : une réduction pour lui et pour toi.</div><a class="hm-cta" href="' + esc(CONFIG.PARRAINAGE_URL) + '" target="_top">Activer mon lien</a>';
+      else box.innerHTML = '<div class="hm-t">Parraine un ami</div><div class="hm-s">Le parrainage est ouvert aux élèves de la Prép\'AdJuris.</div>';
+    };
+    if (state.parrain) return paint();
+    api('/parrainage/me').then(function (d) { state.parrain = d || {}; paint(); })
+      .catch(function () { state.parrain = { status: 'none' }; paint(); });
+  }
+  function loadAmb() {
+    var paint = function () {
+      var box = el('amb'), a = state.amb; if (!box || !a) return;
+      if (a.status === 'approved' && a.link) box.innerHTML = '<div class="hm-t">Ton lien ambassadeur</div><div class="hm-s">Une commission sur chaque inscription.</div>' + linkRow(a.link);
+      else if (a.status === 'pending') box.innerHTML = '<div class="hm-t">Candidature envoyée</div><div class="hm-s">L\'équipe la regarde, tu reçois la réponse par mail.</div>';
+      else box.innerHTML = '<div class="hm-t">Deviens ambassadeur</div><div class="hm-s">Fais connaître NAVIRE dans ta fac et touche une commission.</div><a class="hm-cta" href="' + esc(CONFIG.AMBASSADEUR_URL) + '" target="_top">Je candidate</a>';
+    };
+    if (state.amb) return paint();
+    api('/ambassadors/me').then(function (d) { state.amb = d || {}; paint(); })
+      .catch(function () { state.amb = { status: 'none' }; paint(); });
+  }
+  var NOTE_KEY = 'nv_home_min_note', noteT = null;
+  function loadNote() { try { return localStorage.getItem(NOTE_KEY) || ''; } catch (e) { return ''; } }
+  function saveNote(v) {
+    clearTimeout(noteT);
+    var st = el('note-st'); if (st) st.textContent = '…';
+    noteT = setTimeout(function () {
+      try { localStorage.setItem(NOTE_KEY, v); } catch (e) {}
+      var s2 = el('note-st'); if (s2) s2.textContent = 'Enregistré';
+    }, 500);
+  }
+
   // ---------- Fenêtre « Personnaliser » ----------
   function openModal(html) {
     el('modal').innerHTML = html;
     root.classList.add('is-writing');
-    el('modal').style.paddingTop = (isSm() ? 30 : 60) + 'px';
+    el('modal').style.alignItems = isSm() ? 'flex-start' : '';
     lastH = 0; fit();
   }
   function closeModal() {
@@ -1125,21 +1348,21 @@
   }
   function paintCustom() {
     var dft = state.draft, used = flat(dft), others = Object.keys(WIDGETS).filter(function (k) { return used.indexOf(k) < 0; });
-    openModal('<div class="hm-mcard">' +
+    openModal('<div class="hm-mcard is-wide">' +
       '<div class="hm-mhead"><b>Ton accueil</b><button type="button" class="hm-mx" data-act="modal-close" aria-label="Fermer">' + I.close + '</button></div>' +
-      '<p class="hm-msub">Six cases au plus. Range-les en les glissant. Sur l\'accueil, glisse un encart sur un autre (poignée en haut) pour les échanger ou les fusionner en carrousel.</p>' +
-      '<div class="hm-mlbl">Sur ton accueil · ' + dft.length + '/' + W_MAX + '</div>' +
+      '<p class="hm-msub">Six cases au plus (un encart double en prend deux). Range-les en les glissant. Sur l\'accueil, glisse un encart sur un autre (poignée en haut) pour les échanger ou les fusionner en carrousel.</p>' +
+      '<div class="hm-mcols"><div><div class="hm-mlbl">Sur ton accueil · ' + cellsUsed(dft) + '/' + W_MAX + ' cases</div>' +
       '<div class="hm-olist" data-el="olist">' + dft.map(function (s, j) {
         var ks = Array.isArray(s) ? s : [s];
         return '<div class="hm-orow' + (ks.length > 1 ? ' is-car' : '') + '" data-j="' + j + '"><button type="button" class="hm-og" aria-label="Déplacer">' + I.grip2 + '</button>' +
-          ks.map(wIcon).join('') + '<b>' + esc(slotLabel(s)) + '</b>' +
+          ks.map(wIcon).join('') + '<b>' + esc(slotLabel(s)) + '</b>' + (isTall(s) ? '<em class="hm-x2">double</em>' : '') +
           (ks.length > 1 ? '<button type="button" class="hm-mx" data-act="cust-split" data-j="' + j + '" title="Séparer" aria-label="Séparer">' + I.split + '</button>' : '') +
           '<button type="button" class="hm-mx" data-act="cust-del" data-j="' + j + '" aria-label="Retirer">' + I.close + '</button></div>';
-      }).join('') + '</div>' +
-      '<div class="hm-mlbl">À ajouter</div>' +
+      }).join('') + '</div></div>' +
+      '<div><div class="hm-mlbl">À ajouter</div>' +
       '<div class="hm-ogrid">' + others.map(function (k) {
-        return '<button type="button" class="hm-oadd" data-act="cust-add" data-k="' + k + '"' + (dft.length >= W_MAX ? ' disabled' : '') + '>' + wIcon(k) + '<span>' + esc(WIDGETS[k].label) + '</span>' + I.plus + '</button>';
-      }).join('') + '</div>' +
+        return '<button type="button" class="hm-oadd" data-act="cust-add" data-k="' + k + '"' + (cellsUsed(dft) + cellsOf(k) > W_MAX ? ' disabled' : '') + '>' + wIcon(k) + '<span>' + esc(WIDGETS[k].label) + '</span>' + (WIDGETS[k].tall ? '<em class="hm-x2">double</em>' : '') + I.plus + '</button>';
+      }).join('') + '</div></div></div>' +
       '<div class="hm-mfoot"><button type="button" class="hm-btn ghost" data-act="cust-reset">Par défaut</button><button type="button" class="hm-btn" data-act="cust-save">Enregistrer</button></div>' +
     '</div>');
     listSortable(el('olist'));
@@ -1207,7 +1430,7 @@
         saveWidgets(list); renderGrid(); fit();
         return;
       }
-      var canMerge = !Array.isArray(list[from]) && !Array.isArray(list[to]);
+      var canMerge = !Array.isArray(list[from]) && !Array.isArray(list[to]) && !isTall(list[from]) && !isTall(list[to]);
       showChoice(ev.clientX, ev.clientY, over, from, to, canMerge);
     }
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
@@ -1217,7 +1440,7 @@
     box.className = 'hm-choice';
     box.setAttribute('data-el', 'choice');
     box.innerHTML = '<button type="button" data-act="do-swap" data-from="' + from + '" data-to="' + to + '">' + I.swap + 'Échanger</button>' +
-      '<button type="button" data-act="do-merge" data-from="' + from + '" data-to="' + to + '"' + (canMerge ? '' : ' disabled title="Un carrousel réunit deux encarts simples"') + '>' + I.merge + 'Fusionner en carrousel</button>';
+      '<button type="button" data-act="do-merge" data-from="' + from + '" data-to="' + to + '"' + (canMerge ? '' : ' disabled title="Un carrousel réunit deux encarts simples (ni doubles, ni carrousels)"') + '>' + I.merge + 'Fusionner en carrousel</button>';
     box.style.left = Math.max(8, Math.min(rr.width - 230, x - rr.left - 110)) + 'px';
     box.style.top = (y - rr.top + 10) + 'px';
     root.appendChild(box);
@@ -1234,7 +1457,7 @@
   }
   function mergeSlots(from, to) {
     var list = state.widgets.slice();
-    if (Array.isArray(list[from]) || Array.isArray(list[to])) return;
+    if (Array.isArray(list[from]) || Array.isArray(list[to]) || isTall(list[from]) || isTall(list[to])) return;
     list[to] = [list[to], list[from]];
     list.splice(from, 1);
     saveWidgets(list); renderGrid(); fit();
@@ -1243,7 +1466,7 @@
   function splitSlot(list, j) {
     var s = list[j];
     if (!Array.isArray(s)) return list;
-    if (list.length >= W_MAX) { toast('Libère une case pour séparer ce carrousel.', true); return list; }
+    if (cellsUsed(list) >= W_MAX) { toast('Libère une case pour séparer ce carrousel.', true); return list; }
     list.splice(j, 1, s[0], s[1]);
     return list;
   }
@@ -1385,6 +1608,8 @@
     if (dot) { goSlide(+dot.getAttribute('data-slide')); clearInterval(state.slideTimer); return; }
     var cd = e.target.closest('[data-cslide]');
     if (cd) { goCar(cd.closest('.hm-car'), +cd.getAttribute('data-cslide')); return; }
+    var clip = e.target.closest('[data-clip]');
+    if (clip) { copyText(clip.getAttribute('data-clip')).then(function () { toast('Lien copié'); }).catch(function () { toast('Copie impossible : sélectionne le lien.', true); }); return; }
     var fv = e.target.closest('[data-fav]');
     if (fv) { toggleFav(+fv.getAttribute('data-fav')); return; }
     var cp = e.target.closest('[data-copy]');
@@ -1402,7 +1627,7 @@
       var act = a.getAttribute('data-act');
       if (act === 'cust-open') openCustom();
       else if (act === 'modal-close') closeModal();
-      else if (act === 'cust-add') { if (state.draft.length < W_MAX) { state.draft.push(a.getAttribute('data-k')); paintCustom(); } }
+      else if (act === 'cust-add') { var ak = a.getAttribute('data-k'); if (cellsUsed(state.draft) + cellsOf(ak) <= W_MAX) { state.draft.push(ak); paintCustom(); } }
       else if (act === 'cust-del') { state.draft.splice(+a.getAttribute('data-j'), 1); paintCustom(); }
       else if (act === 'cust-split') { state.draft = splitSlot(state.draft, +a.getAttribute('data-j')); paintCustom(); }
       else if (act === 'cust-reset') { state.draft = cleanSlots(W_DEFAULT); paintCustom(); }
@@ -1429,7 +1654,7 @@
     if (e.target === el('modal')) { closeModal(); return; }
     // Un encart entier est un lien (sauf ses champs et boutons)
     var w = e.target.closest('.hm-grid .hm-w[data-href]');
-    if (w && !e.target.closest('a, button, input, form')) {
+    if (w && !e.target.closest('a, button, input, textarea, form')) {
       var url = w.getAttribute('data-href');
       if (url.indexOf(SITE) === 0 || url.charAt(0) === '/') { try { window.top.location.href = url; } catch (x) { window.open(url, '_top'); } }
       else window.open(url, '_blank', 'noopener');
@@ -1437,6 +1662,7 @@
   });
   root.addEventListener('input', function (e) {
     if (e.target.matches && e.target.matches('[data-el="fav-q"]')) paintFavList(e.target.value);
+    if (e.target.matches && e.target.matches('[data-el="note"]')) saveNote(e.target.value);
   });
   root.addEventListener('submit', function (e) {
     var f = e.target.closest('[data-el="ai"]');
