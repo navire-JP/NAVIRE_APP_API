@@ -190,6 +190,8 @@ def _cours(db: Session) -> dict | None:
         "niveau": d.niveau,
         "plus": d.is_plus,
         "minutes": stats.get("minutes"),
+        "image_url": d.image_url or None,
+        "description": d.description or None,
         "published_at": iso(d.created_at),
     }
 
