@@ -86,6 +86,7 @@
 #nv-hm.is-sm .hm-grid { grid-template-columns: repeat(2, var(--cell)); }
 #nv-hm .hm-hello { width: calc(4 * var(--cell) + 3 * var(--gap)); margin-bottom: calc(var(--gap) + 6px); animation: hm-rise .5s var(--ease) both; }
 #nv-hm.is-sm .hm-hello { width: calc(2 * var(--cell) + var(--gap)); }
+#nv-hm.no-hello .hm-hello { display: none; }
 #nv-hm .hm-hello small { display: block; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; color: var(--text-4); }
 #nv-hm .hm-hello h1 { margin: 6px 0 0; font-size: clamp(19px, calc(var(--cell) * 0.095), 30px); font-weight: 300; letter-spacing: -.03em; line-height: 1.15; color: var(--text-2); }
 #nv-hm .hm-hello h1 b { font-weight: 600; color: #fff; }
@@ -561,11 +562,16 @@
     if (!isSm()) {
       gap = Math.round(Math.max(14, Math.min(24, W / 70)));
       padX = Math.max(56, Math.round(W * 0.11));
-      padY = sh < 640 ? Math.max(20, Math.round(sh * 0.05)) : Math.max(44, Math.round(sh * 0.12));   // écran bas : moins de marge
+      padY = Math.max(44, Math.round(sh * 0.12));
       var foot = 30 + gap + 10;   // « Personnaliser » sous la grille
-      var hb = root.querySelector('.hm-hello'), hello = hb ? hb.offsetHeight + gap + 6 : 0;   // « Bonjour » au-dessus
-      cell = Math.floor(Math.min((W - 2 * padX - 3 * gap) / 4, (sh - 2 * padY - gap - foot - hello) / 2));
-      cell = Math.max(128, Math.min(320, cell));
+      cell = Math.floor(Math.min((W - 2 * padX - 3 * gap) / 4, (sh - 2 * padY - gap - foot) / 2));
+      cell = Math.max(140, Math.min(320, cell));
+      // « Bonjour » : il prend sur la marge, jamais sur les encarts ; s'il
+      // n'y a pas la place (écran bas), il ne s'affiche pas.
+      var hb = root.querySelector('.hm-hello'), hello = hb ? hb.offsetHeight + gap + 6 : 0;
+      var spare = sh - (2 * cell + gap) - foot - hello;
+      root.classList.toggle('no-hello', !!hb && spare < 24);
+      if (hb && spare >= 24) padY = Math.max(12, Math.floor(spare / 2));
       root.style.setProperty('--fit-h', sh + 'px');
     } else {
       gap = 14;
