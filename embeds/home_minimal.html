@@ -84,6 +84,11 @@
 #nv-hm .hm-grid { display: grid; grid-template-columns: repeat(4, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); }
 #nv-hm .hm-ann { grid-column: 1; grid-row: 1 / span 2; }
 #nv-hm.is-sm .hm-grid { grid-template-columns: repeat(2, var(--cell)); }
+#nv-hm .hm-hello { width: calc(4 * var(--cell) + 3 * var(--gap)); margin-bottom: calc(var(--gap) + 6px); animation: hm-rise .5s var(--ease) both; }
+#nv-hm.is-sm .hm-hello { width: calc(2 * var(--cell) + var(--gap)); }
+#nv-hm .hm-hello small { display: block; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; color: var(--text-4); }
+#nv-hm .hm-hello h1 { margin: 6px 0 0; font-size: clamp(19px, calc(var(--cell) * 0.095), 30px); font-weight: 300; letter-spacing: -.03em; line-height: 1.15; color: var(--text-2); }
+#nv-hm .hm-hello h1 b { font-weight: 600; color: #fff; }
 #nv-hm .hm-foot { display: flex; justify-content: center; margin-top: calc(var(--gap) + 6px); }
 #nv-hm .hm-custom { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; font-size: 11.5px; font-weight: 500; color: var(--text-4); transition: background .2s, color .2s; }
 #nv-hm .hm-custom:hover { background: var(--panel); color: #fff; }
@@ -151,13 +156,14 @@
 #nv-hm .hm-ghost { box-shadow: 0 30px 70px rgba(0,0,0,0.55); transform: rotate(-1.5deg) scale(1.02); opacity: .96; }
 
 /* ================= ANNONCE VERTICALE ================= */
-#nv-hm .hm-ann { position: relative; overflow: hidden; border-radius: var(--r); background: var(--glass); box-shadow: var(--glass-edge); animation: hm-rise .5s var(--ease) both; }
+#nv-hm .hm-ann { position: relative; overflow: hidden; border-radius: var(--r); background: transparent; isolation: isolate; animation: hm-rise .5s var(--ease) both; }
 #nv-hm.is-sm .hm-ann { border-radius: 18px; }
-#nv-hm .hm-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 18px 18px; background: linear-gradient(170deg, rgba(79,125,255,0.22), rgba(79,125,255,0) 60%) center/cover no-repeat; container-type: size; opacity: 0; visibility: hidden; transition: opacity .8s var(--ease), visibility 0s .8s; }
+#nv-hm .hm-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 18px 18px; border-radius: inherit; background: linear-gradient(170deg, rgba(79,125,255,0.22), rgba(79,125,255,0) 60%) center/cover no-repeat, var(--glass); box-shadow: var(--glass-edge); container-type: size; opacity: 0; visibility: hidden; transition: opacity .8s var(--ease), visibility 0s .8s; }
 #nv-hm.is-sm .hm-slide { padding: 14px; }
 #nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transition: opacity .8s var(--ease); }
 #nv-hm .hm-slide.has-img { background-size: cover; }
-#nv-hm .hm-slide.has-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0.05) 20%, rgba(5,7,13,0.65) 55%, rgba(5,7,13,0.96)); }
+#nv-hm .hm-slide.has-img { box-shadow: none; }
+#nv-hm .hm-slide.has-img::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: linear-gradient(180deg, rgba(5,7,13,0.05) 20%, rgba(5,7,13,0.7) 55%, rgba(5,7,13,0.97) 82%, rgb(5,7,13)); }
 #nv-hm .hm-slide > * { position: relative; }
 #nv-hm .hm-slide-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 20px; margin-bottom: 12px; padding: 0 9px 0 6px; border-radius: 99px; background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 9.5px; font-weight: 650; }
 #nv-hm .hm-slide-tag span { width: 13px; height: 13px; background: center/contain no-repeat; }
@@ -555,10 +561,11 @@
     if (!isSm()) {
       gap = Math.round(Math.max(14, Math.min(24, W / 70)));
       padX = Math.max(56, Math.round(W * 0.11));
-      padY = Math.max(44, Math.round(sh * 0.12));
+      padY = sh < 640 ? Math.max(20, Math.round(sh * 0.05)) : Math.max(44, Math.round(sh * 0.12));   // écran bas : moins de marge
       var foot = 30 + gap + 10;   // « Personnaliser » sous la grille
-      cell = Math.floor(Math.min((W - 2 * padX - 3 * gap) / 4, (sh - 2 * padY - gap - foot) / 2));
-      cell = Math.max(140, Math.min(320, cell));
+      var hb = root.querySelector('.hm-hello'), hello = hb ? hb.offsetHeight + gap + 6 : 0;   // « Bonjour » au-dessus
+      cell = Math.floor(Math.min((W - 2 * padX - 3 * gap) / 4, (sh - 2 * padY - gap - foot - hello) / 2));
+      cell = Math.max(128, Math.min(320, cell));
       root.style.setProperty('--fit-h', sh + 'px');
     } else {
       gap = 14;
@@ -703,7 +710,10 @@
   // ================= ACCUEIL =================
   function render(d) {
     state.data = d;
-    el('page').innerHTML = '<div class="hm-grid" data-el="grid"></div>' +
+    var hr = +fmt(new Date().toISOString(), { hour: 'numeric', hour12: false }).replace(/\D/g, '');
+    el('page').innerHTML = '<div class="hm-hello"><small>' + esc(cap(fmt(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' }))) + '</small>' +
+        '<h1>' + (hr >= 18 || hr < 5 ? 'Bonsoir' : 'Bonjour') + ', <b>' + esc(d.user.username || '') + '</b></h1></div>' +
+      '<div class="hm-grid" data-el="grid"></div>' +
       '<div class="hm-foot"><button type="button" class="hm-custom" data-act="cust-open">' + I.sliders + 'Personnaliser</button></div>';
     renderGrid();
     fit();
@@ -796,7 +806,7 @@
   // Une case contient un encart, ou deux encarts fusionnés en carrousel
   // (tableau de deux clés). Retenu dans le navigateur (nv_home_min_widgets).
   var W_KEY = 'nv_home_min_widgets', W_MAX = 6, FAV_KEY = 'nv_home_min_favs', FAV_MAX = 3;
-  var W_DEFAULT = ['prepa', 'agenda', ['actu', 'article'], 'profil', 'favori', 'classement'];
+  var W_DEFAULT = ['classement', 'agenda', 'profil', 'fichiers', 'actu', 'article'];
   var WIDGETS = {
     prepa:      { label: 'Prép\'AdJuris', art: 'certification.png' },
     profil:     { label: 'Profil' },
