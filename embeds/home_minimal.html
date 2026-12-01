@@ -83,7 +83,9 @@
 #nv-hm .hm-page { min-height: var(--fit-h, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--pad-y) var(--pad-x); transition: filter .4s var(--ease); }
 #nv-hm .hm-grid { display: grid; grid-template-columns: repeat(4, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); }
 #nv-hm .hm-ann { grid-column: 1; grid-row: 1 / span 2; }
-#nv-hm.is-sm .hm-grid { grid-template-columns: repeat(2, var(--cell)); }
+#nv-hm.is-sm .hm-grid { grid-template-columns: repeat(2, var(--cell)); grid-auto-flow: row dense; }
+#nv-hm:not(.is-sm) .hm-grid > [data-slot] { grid-column: var(--gc); grid-row: var(--gr); }
+#nv-hm.is-sm .hm-grid > .is-tall { grid-row: span 2; }
 #nv-hm .hm-hello { width: calc(4 * var(--cell) + 3 * var(--gap)); margin-bottom: calc(var(--gap) + 6px); animation: hm-rise .5s var(--ease) both; }
 #nv-hm.is-sm .hm-hello { width: calc(2 * var(--cell) + var(--gap)); }
 #nv-hm.no-hello .hm-hello { display: none; }
@@ -377,6 +379,33 @@
 #nv-hm .hm-note::placeholder { color: var(--text-4); }
 #nv-hm .hm-note-st { flex-shrink: 0; margin-top: 4px; height: 14px; font-size: 10px; color: var(--text-4); text-align: right; }
 
+
+/* ================= ENCARTS DOUBLES (une colonne, deux lignes) ================= */
+#nv-hm .hm-w.is-tall .hm-wb { flex: 1; margin-top: 14px; justify-content: flex-end; }
+#nv-hm .hm-xl-list { min-height: 0; display: flex; flex-direction: column; gap: 2px; margin-top: 12px; overflow: hidden; }
+#nv-hm .hm-w.is-tall .hm-xl-list { flex: 1; justify-content: flex-start; }
+#nv-hm .hm-xl-row { display: flex; align-items: center; gap: 10px; flex-shrink: 0; min-width: 0; padding: 8px 6px; margin: 0 -6px; border-radius: 12px; transition: background .15s; }
+#nv-hm .hm-xl-row:hover { background: var(--panel-2); }
+#nv-hm .hm-xl-row i { width: clamp(22px, 11cqw, 28px); height: clamp(22px, 11cqw, 28px); flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-xl-row i.pp { border-radius: 50%; background: #1a2133 center/cover no-repeat; }
+#nv-hm .hm-xl-row span { flex: 1; min-width: 0; }
+#nv-hm .hm-xl-row b { display: block; font-size: clamp(11.5px, 5.2cqw, 13.5px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-xl-row b.two { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
+#nv-hm .hm-xl-row small { display: block; font-size: clamp(9.5px, 4.3cqw, 11px); color: var(--text-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-xl-row em { width: 16px; flex-shrink: 0; font-style: normal; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text-4); text-align: center; }
+#nv-hm .hm-xl-row strong { flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+#nv-hm .hm-xl-row.is-me { background: var(--blue-soft); }
+#nv-hm .hm-xl-row.is-article b { color: #DCCEFF; }
+#nv-hm .hm-w.is-tall .hm-cta { margin-top: 14px; }
+#nv-hm .hm-x2 { flex-shrink: 0; padding: 1px 7px; border-radius: 99px; background: var(--blue-soft); color: var(--blue-hi); font-style: normal; font-family: var(--mono); font-size: 9px; font-weight: 600; }
+
+/* ================= FENÊTRE EN VERRE ================= */
+#nv-hm .hm-modal { background: rgba(5,7,13,0.35); }
+#nv-hm .hm-mcard { background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02) 45%, rgba(122,167,255,0.05)), rgba(14,16,28,0.55); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); box-shadow: 0 30px 90px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.09), inset 0 1px 0 rgba(255,255,255,0.14); }
+#nv-hm .hm-orow, #nv-hm .hm-fsearch { background: rgba(255,255,255,0.07); }
+#nv-hm .hm-orow.is-drag { background: rgba(40,46,74,0.92); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #nv-hm .hm-mcard { background: rgba(14,16,28,0.96); } }
+
 /* ================= VISITEUR ================= */
 #nv-hm .hm-guest { margin: 0 auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .45s var(--ease) both; }
 #nv-hm .hm-guest h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.6px; }
@@ -563,7 +592,7 @@
   function el(n) { return root.querySelector('[data-el="' + n + '"]'); }
   var token = '';
   try { token = localStorage.getItem('navire_token') || ''; } catch (e) {}
-  var state = { parrain: null, amb: null, data: null, widgets: null, draft: [], slide: 0, nSlides: 0, slideTimer: null, carTimer: null, podium: null, veille: null, posts: null,
+  var state = { fil: null, podiumXL: null, parrain: null, amb: null, data: null, widgets: null, draft: [], slide: 0, nSlides: 0, slideTimer: null, carTimer: null, podium: null, veille: null, posts: null,
     calY: 0, calM: 0, pop: null, catalogue: null, favDraft: [], choiceOver: null, dragAt: 0 };
 
   // ================= TAILLE : beaucoup de vide autour =================
@@ -762,17 +791,30 @@
   }
   function renderGrid() {
     var d = state.data, cells = [renderAnn(d.annonces || [])];
-    for (var k = 0; k < W_MAX; k++) {
-      var slot = state.widgets[k];
-      cells.push(!slot ? '<button type="button" class="hm-w is-empty" data-act="cust-open" data-slot="' + k + '" style="animation-delay:' + (k * 0.04 + 0.06) + 's">' + I.plus + 'Ajouter</button>'
-        : Array.isArray(slot) ? renderCarousel(slot, d, k) : renderWidget(slot, d, k));
-    }
+    var slots = state.widgets, lay = pack(slots);
+    slots.forEach(function (slot, k) {
+      cells.push(Array.isArray(slot) ? renderCarousel(slot, d, k) : renderWidget(slot, d, k));
+    });
+    lay.empty.forEach(function (e, j) {
+      cells.push('<button type="button" class="hm-w is-empty" data-act="cust-open" data-slot="' + (slots.length + j) + '" style="animation-delay:' + ((slots.length + j) * 0.04 + 0.06) + 's">' + I.plus + 'Ajouter</button>');
+    });
     el('grid').innerHTML = cells.join('');
+    // Place de chaque case (ordinateur) ; sur téléphone, la grille se range seule
+    [].forEach.call(el('grid').children, function (c) {
+      var s = c.getAttribute('data-slot'); if (s == null) return;
+      var k = +s, ps = k < slots.length ? lay.pos[k] : lay.empty[k - slots.length];
+      if (!ps) return;
+      c.style.setProperty('--gc', String(ps.c + 2));
+      c.style.setProperty('--gr', (ps.r + 1) + (ps.h === 2 ? ' / span 2' : ''));
+      if (ps.h === 2) c.classList.add('is-tall');
+    });
     startSlides();
     startCarousels();
     var all = flat(state.widgets);
     if (all.indexOf('agenda') >= 0) initCal();
     if (all.indexOf('classement') >= 0) loadClassement();
+    if (all.indexOf('classement_xl') >= 0) loadClassementXL();
+    if (all.indexOf('fil_xl') >= 0) loadFilXL();
     if (all.indexOf('series') >= 0) loadVeille();
     if (all.indexOf('posts') >= 0) loadPosts();
     if (all.indexOf('parrainage') >= 0) loadParrain();
@@ -868,6 +910,9 @@
     discord:    { label: 'Discord' },
     ai:         { label: 'NAVIRE AI', art: 'logo-navire-app.png' },
     posts:      { label: 'Derniers posts', art: 'logo-navire-app.png' },
+    fichiers_xl: { label: 'Mes fichiers', art: 'home-fichiers.png', tall: true },
+    fil_xl:      { label: 'Le fil', art: 'logo-navire-app.png', tall: true },
+    classement_xl: { label: 'Classement', art: 'profil-rang.png', tall: true },
     parrainage: { label: 'Parrainage', tile: ['#1F8A5B', 'gift'] },
     ambassadeur:{ label: 'Ambassadeur', tile: ['#4F7DFF', 'star'] },
     linkedin:   { label: 'LinkedIn', tile: ['#0A66C2', 'linkedin'] },
@@ -882,7 +927,30 @@
         if (s.length === 2) out.push(s); else if (s.length === 1) out.push(s[0]);
       } else if (WIDGETS[s] && !seen[s]) { seen[s] = 1; out.push(s); }
     });
-    return out.slice(0, W_MAX);
+    // Six cases au plus : un encart double en compte deux
+    var kept = [], n = 0;
+    out.forEach(function (s) { var c = cellsOf(s); if (n + c <= W_MAX) { kept.push(s); n += c; } });
+    return kept;
+  }
+  function isTall(s) { return !Array.isArray(s) && !!(WIDGETS[s] && WIDGETS[s].tall); }
+  function cellsOf(s) { return isTall(s) ? 2 : 1; }
+  function cellsUsed(list) { return list.reduce(function (n, s) { return n + cellsOf(s); }, 0); }
+  // Range les cases colonne par colonne (3 colonnes, 2 lignes) : un encart
+  // double prend une colonne entière, un simple la première place libre.
+  function pack(slots) {
+    var used = {}, pos = [], empty = [];
+    var free = function (c, r) { return !used[c + ':' + r]; };
+    slots.forEach(function (s) {
+      var p = null, c, r;
+      for (c = 0; c < 3 && !p; c++) {
+        if (isTall(s)) { if (free(c, 0) && free(c, 1)) p = { c: c, r: 0, h: 2 }; }
+        else for (r = 0; r < 2 && !p; r++) if (free(c, r)) p = { c: c, r: r, h: 1 };
+      }
+      if (p) { used[p.c + ':' + p.r] = 1; if (p.h === 2) used[p.c + ':1'] = 1; }
+      pos.push(p);
+    });
+    for (var cc = 0; cc < 3; cc++) for (var rr = 0; rr < 2; rr++) if (free(cc, rr)) empty.push({ c: cc, r: rr, h: 1 });
+    return { pos: pos, empty: empty };
   }
   function loadWidgets() {
     try { var v = cleanSlots(JSON.parse(localStorage.getItem(W_KEY) || 'null')); if (v.length) return v; } catch (e) {}
@@ -1027,6 +1095,24 @@
         return shell(k, i, CONFIG.AI_URL, '<div class="hm-t">Une question ?</div><form class="hm-ai" data-el="ai" autocomplete="off"><input name="q" type="text" placeholder="Demande à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI"><button type="submit" aria-label="Envoyer">' + I.send + '</button></form>');
       case 'posts':
         return shell(k, i, CONFIG.HOME_URL, '<div data-el="posts"><div class="hm-s">Chargement…</div></div>');
+      case 'fichiers_xl': {
+        // Encart double : les derniers fichiers
+        var fx = d.fichiers || { total: 0, items: [] }, its = fx.items || [];
+        return shell(k, i, CONFIG.FILES_URL,
+          '<div class="hm-big">' + esc(fx.total || 0) + '<small>fichier' + (fx.total > 1 ? 's' : '') + '</small></div>' +
+          '<div class="hm-xl-list">' + (its.length ? its.map(function (x) {
+            return '<a class="hm-xl-row" href="' + esc(CONFIG.FILES_URL) + '" target="_top"><i style="' + asset('files-cristal.png') + '"></i><span><b>' + esc(x.name) + '</b><small>' +
+              esc([fmtSize(x.size_bytes), relTime(x.created_at)].filter(Boolean).join(' · ')) + '</small></span></a>';
+          }).join('') : '<div class="hm-s">Dépose tes PDF et tes copies : ils te suivent partout.</div>') + '</div>' +
+          '<a class="hm-cta" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Ouvrir mes fichiers</a>', { label: 'Mes fichiers' });
+      }
+      case 'fil_xl':
+        // Encart double : le fil (posts, actus, articles, cours)
+        return shell(k, i, CONFIG.HOME_URL, '<div class="hm-xl-list" data-el="fil-xl"><div class="hm-s">Chargement…</div></div>', { label: 'Le fil' });
+      case 'classement_xl':
+        // Encart double : le haut du classement et ta place
+        return shell(k, i, CONFIG.CLASSEMENT_URL, '<div class="hm-big">#' + esc(u.rank) + '<small>' + esc(u.elo) + ' elo</small></div>' +
+          '<div class="hm-xl-list" data-el="podium-xl"><div class="hm-s">Chargement…</div></div>', { label: 'Classement' });
       case 'parrainage':
         return shell(k, i, CONFIG.PARRAINAGE_URL, '<div data-el="parr"><div class="hm-t">Parraine un ami</div><div class="hm-s">Chargement…</div></div>');
       case 'ambassadeur':
@@ -1167,6 +1253,45 @@
 
 
 
+
+  // ---------- Encarts doubles : le fil, le classement ----------
+  function fmtSize(n) { if (!n) return ''; return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo'; }
+  function loadFilXL() {
+    var paint = function () {
+      var box = el('fil-xl'); if (!box) return;
+      var items = state.fil || [];
+      box.innerHTML = items.length ? items.map(function (it) {
+        var a = it.author || null, type = it.type || (it.kind === 'article' ? 'article' : 'actu');
+        var url = type === 'cours' ? CONFIG.LIB_URL + '?doc=' + it.id : type === 'post' ? (a ? profilUrl(a.id) : CONFIG.PROFIL_URL) : actuUrl({ kind: type === 'article' ? 'article' : 'actu', id: it.id, url: it.url });
+        var ico = type === 'post' && a ? '<i class="pp" style="' + bg(a.avatar_url) + '"></i>' : '<i style="' + asset(type === 'article' ? 'NAVIRE_Articles_icon.png' : type === 'cours' ? 'home-fichiers.png' : 'files-diamant.png') + '"></i>';
+        var who = type === 'post' ? (a ? a.name : 'Un élève') : type === 'cours' ? 'NAVIRE Lib' : (a ? a.name : (it.source_name || 'NAVIRE Veille'));
+        var txt = type === 'post' ? (it.text || (it.document ? it.document.name : 'a partagé une image')) : (it.title || '');
+        return '<a class="hm-xl-row is-' + type + '" href="' + esc(url) + '" target="_top">' + ico + '<span><small>' + esc(who) + ' · ' + esc(relTime(it.date || it.published_at)) + '</small><b class="two">' + esc(txt) + '</b></span></a>';
+      }).join('') : '<div class="hm-s">Rien dans le fil pour l\'instant.</div>';
+    };
+    if (state.fil) return paint();
+    api('/home/feed?limit=6').then(function (d) { state.fil = d.items || []; paint(); })
+      .catch(function () {
+        // API sans /home/feed : les dernières actus et articles de la Veille
+        api('/veille/actus?limit=6').then(function (d) { state.fil = d.items || []; paint(); }).catch(function () { state.fil = []; paint(); });
+      });
+  }
+  function loadClassementXL() {
+    var paint = function () {
+      var box = el('podium-xl'); if (!box || !state.podiumXL) return;
+      var dd = state.podiumXL, items = (dd.items || []).slice(0, 6), me = dd.me;
+      var row = function (x) {
+        return '<a class="hm-xl-row' + (x.is_current_user ? ' is-me' : '') + '" href="' + esc(profilUrl(x.id)) + '" target="_top"><em>' + esc(x.rank) + '</em><i class="pp" style="' + bg(x.avatar_url) + '"></i>' +
+          '<span><b>' + esc(x.username) + '</b><small>' + esc(x.university || cap(x.tier || '')) + '</small></span><strong>' + esc(x.elo) + '</strong></a>';
+      };
+      var rows = items.map(row);
+      if (me && !items.some(function (x) { return x.is_current_user; })) rows.push(row(me));
+      box.innerHTML = rows.length ? rows.join('') : '<div class="hm-s">Personne au classement pour l\'instant.</div>';
+    };
+    if (state.podiumXL) return paint();
+    api('/leaderboard/classement?limit=6').then(function (dd) { state.podiumXL = dd || {}; paint(); }).catch(function () {});
+  }
+
   // ---------- Parrainage, ambassadeur, notes ----------
   function linkRow(link, label) {
     return '<div class="hm-reflink"><span>' + esc(String(link).replace(/^https?:\/\//, '')) + '</span><button type="button" data-clip="' + esc(link) + '">' + I.copy + esc(label || 'Copier') + '</button></div>';
@@ -1225,18 +1350,18 @@
     var dft = state.draft, used = flat(dft), others = Object.keys(WIDGETS).filter(function (k) { return used.indexOf(k) < 0; });
     openModal('<div class="hm-mcard is-wide">' +
       '<div class="hm-mhead"><b>Ton accueil</b><button type="button" class="hm-mx" data-act="modal-close" aria-label="Fermer">' + I.close + '</button></div>' +
-      '<p class="hm-msub">Six cases au plus. Range-les en les glissant. Sur l\'accueil, glisse un encart sur un autre (poignée en haut) pour les échanger ou les fusionner en carrousel.</p>' +
-      '<div class="hm-mcols"><div><div class="hm-mlbl">Sur ton accueil · ' + dft.length + '/' + W_MAX + '</div>' +
+      '<p class="hm-msub">Six cases au plus (un encart double en prend deux). Range-les en les glissant. Sur l\'accueil, glisse un encart sur un autre (poignée en haut) pour les échanger ou les fusionner en carrousel.</p>' +
+      '<div class="hm-mcols"><div><div class="hm-mlbl">Sur ton accueil · ' + cellsUsed(dft) + '/' + W_MAX + ' cases</div>' +
       '<div class="hm-olist" data-el="olist">' + dft.map(function (s, j) {
         var ks = Array.isArray(s) ? s : [s];
         return '<div class="hm-orow' + (ks.length > 1 ? ' is-car' : '') + '" data-j="' + j + '"><button type="button" class="hm-og" aria-label="Déplacer">' + I.grip2 + '</button>' +
-          ks.map(wIcon).join('') + '<b>' + esc(slotLabel(s)) + '</b>' +
+          ks.map(wIcon).join('') + '<b>' + esc(slotLabel(s)) + '</b>' + (isTall(s) ? '<em class="hm-x2">double</em>' : '') +
           (ks.length > 1 ? '<button type="button" class="hm-mx" data-act="cust-split" data-j="' + j + '" title="Séparer" aria-label="Séparer">' + I.split + '</button>' : '') +
           '<button type="button" class="hm-mx" data-act="cust-del" data-j="' + j + '" aria-label="Retirer">' + I.close + '</button></div>';
       }).join('') + '</div></div>' +
       '<div><div class="hm-mlbl">À ajouter</div>' +
       '<div class="hm-ogrid">' + others.map(function (k) {
-        return '<button type="button" class="hm-oadd" data-act="cust-add" data-k="' + k + '"' + (dft.length >= W_MAX ? ' disabled' : '') + '>' + wIcon(k) + '<span>' + esc(WIDGETS[k].label) + '</span>' + I.plus + '</button>';
+        return '<button type="button" class="hm-oadd" data-act="cust-add" data-k="' + k + '"' + (cellsUsed(dft) + cellsOf(k) > W_MAX ? ' disabled' : '') + '>' + wIcon(k) + '<span>' + esc(WIDGETS[k].label) + '</span>' + (WIDGETS[k].tall ? '<em class="hm-x2">double</em>' : '') + I.plus + '</button>';
       }).join('') + '</div></div></div>' +
       '<div class="hm-mfoot"><button type="button" class="hm-btn ghost" data-act="cust-reset">Par défaut</button><button type="button" class="hm-btn" data-act="cust-save">Enregistrer</button></div>' +
     '</div>');
@@ -1305,7 +1430,7 @@
         saveWidgets(list); renderGrid(); fit();
         return;
       }
-      var canMerge = !Array.isArray(list[from]) && !Array.isArray(list[to]);
+      var canMerge = !Array.isArray(list[from]) && !Array.isArray(list[to]) && !isTall(list[from]) && !isTall(list[to]);
       showChoice(ev.clientX, ev.clientY, over, from, to, canMerge);
     }
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
@@ -1315,7 +1440,7 @@
     box.className = 'hm-choice';
     box.setAttribute('data-el', 'choice');
     box.innerHTML = '<button type="button" data-act="do-swap" data-from="' + from + '" data-to="' + to + '">' + I.swap + 'Échanger</button>' +
-      '<button type="button" data-act="do-merge" data-from="' + from + '" data-to="' + to + '"' + (canMerge ? '' : ' disabled title="Un carrousel réunit deux encarts simples"') + '>' + I.merge + 'Fusionner en carrousel</button>';
+      '<button type="button" data-act="do-merge" data-from="' + from + '" data-to="' + to + '"' + (canMerge ? '' : ' disabled title="Un carrousel réunit deux encarts simples (ni doubles, ni carrousels)"') + '>' + I.merge + 'Fusionner en carrousel</button>';
     box.style.left = Math.max(8, Math.min(rr.width - 230, x - rr.left - 110)) + 'px';
     box.style.top = (y - rr.top + 10) + 'px';
     root.appendChild(box);
@@ -1332,7 +1457,7 @@
   }
   function mergeSlots(from, to) {
     var list = state.widgets.slice();
-    if (Array.isArray(list[from]) || Array.isArray(list[to])) return;
+    if (Array.isArray(list[from]) || Array.isArray(list[to]) || isTall(list[from]) || isTall(list[to])) return;
     list[to] = [list[to], list[from]];
     list.splice(from, 1);
     saveWidgets(list); renderGrid(); fit();
@@ -1341,7 +1466,7 @@
   function splitSlot(list, j) {
     var s = list[j];
     if (!Array.isArray(s)) return list;
-    if (list.length >= W_MAX) { toast('Libère une case pour séparer ce carrousel.', true); return list; }
+    if (cellsUsed(list) >= W_MAX) { toast('Libère une case pour séparer ce carrousel.', true); return list; }
     list.splice(j, 1, s[0], s[1]);
     return list;
   }
@@ -1502,7 +1627,7 @@
       var act = a.getAttribute('data-act');
       if (act === 'cust-open') openCustom();
       else if (act === 'modal-close') closeModal();
-      else if (act === 'cust-add') { if (state.draft.length < W_MAX) { state.draft.push(a.getAttribute('data-k')); paintCustom(); } }
+      else if (act === 'cust-add') { var ak = a.getAttribute('data-k'); if (cellsUsed(state.draft) + cellsOf(ak) <= W_MAX) { state.draft.push(ak); paintCustom(); } }
       else if (act === 'cust-del') { state.draft.splice(+a.getAttribute('data-j'), 1); paintCustom(); }
       else if (act === 'cust-split') { state.draft = splitSlot(state.draft, +a.getAttribute('data-j')); paintCustom(); }
       else if (act === 'cust-reset') { state.draft = cleanSlots(W_DEFAULT); paintCustom(); }
