@@ -1,38 +1,38 @@
 <!--
-  NAVIRE Home : l'accueil de l'élève, épuré, en trois colonnes
+  NAVIRE Home : mi réseau social, mi veille, mi tableau de bord
   =========================================================================
-  Sur ordinateur (>= 1100 px), l'accueil tient dans l'écran sous le header :
-  rien ne défile dans l'embed.
+  Sur ordinateur (>= 1100 px), l'accueil tient dans l'écran sous le header ;
+  seul le fil défile.
 
-    ┌ gauche ────────────┬ milieu ───────────────────────────┬ droite ──────────┐
-    │ Prép'AdJuris       │ écrire un post (+ article / actu) │ profil           │
-    │ (ou prochain       ├───────────────────────────────────┤ (pastilles, elo, │
-    │ devoir, ou         │ fil : posts, actus, articles,     │ rang, série,     │
-    │ prochain cours)    │ cours NAVIRE Lib                  │ grade)           │
-    ├────────────────────┤   autant de lignes que la place   ├──────────────────┤
-    │ annonce de la      │   le permet                       │ agenda (blanc,   │
-    │ console (texte en  │                                   │ aperçus en verre)│
-    │ entier)            │ « Voir + » : page suivante        │                  │
-    └────────────────────┴───────────────────────────────────┴──────────────────┘
+    ┌ gauche ──────┬ milieu ─────────────────────────────┬ droite ──────────┐
+    │ Prép'AdJuris │ écrire un post (+ article / actu)    │ 3 encarts au     │
+    │ ou prochain  ├──────────────────────────────────────┤ choix, parmi :   │
+    │ devoir       │ Pour toi · Posts · Veille · Articles │ profil, agenda,  │
+    ├──────────────┤ · Cours                              │ mes fichiers,    │
+    │ annonce 1    ├──────────────────────────────────────┤ classement,      │
+    ├──────────────┤ le fil, comme X : pas de fond, un    │ séries, dernière │
+    │ annonce 2    │ fil continu qui défile ; la suite se │ actu, dernier    │
+    │ (facultatif) │ charge en arrivant en bas            │ cours Lib        │
+    └──────────────┴──────────────────────────────────────┴──────────────────┘
 
-  Fil (GET /home/feed?offset=&limit=) : le nombre de lignes suit la hauteur
-  de l'écran ; « Voir + » charge la page suivante à la place (« Précédent »
-  pour revenir), sans défilement.
-  Écrire : un post (100 caractères, une image et/ou un PDF/Word :
-  POST /social/posts) pour tous ; un article (POST /veille/articles) pour les
-  doctorants vérifiés et l'équipe (user.can_publish_articles) ; une actu
-  (POST /admin/actus/add) pour les admins.
-  Gauche : pas inscrit à la Prép'AdJuris → l'offre ; inscrit → le prochain
-  devoir, sinon le prochain cours. En dessous, les annonces de la console
-  (onglet « Accueil ») ; aucune → QCM et Flashcards.
-  Discord : pastille dans le profil (« Connecter Discord » ouvre la liaison,
-  lié → le serveur ou le salon des cours Prép'AdJuris).
-  CONFIG.DISCORD_REQUIRED = true rend la liaison obligatoire.
+  Gauche : petits encarts empilés (CONFIG.ANNONCES_MAX annonces au plus, image
+  en fond avec un fondu ; aucune : QCM et Flashcards).
+  Fil (GET /home/feed?offset=&limit=&type=) : posts au format du profil,
+  actus et articles au format de la Veille, cours NAVIRE Lib ; Enregistrer.
+  Repli sur GET /veille/actus si /home/feed n'existe pas encore sur l'API.
+  Écrire : post (POST /social/posts), article (POST /veille/articles,
+  user.can_publish_articles), actu (POST /admin/actus/add, admins).
+  Droite : « Personnaliser » ouvre le choix des encarts (3 au plus) ; on les
+  range en les glissant, dans la fenêtre ou directement sur l'accueil
+  (poignée en haut de l'encart). Retenu dans le navigateur (localStorage
+  nv_home_widgets). Profil : la bannière en fond, un fondu pour lire ;
+  pastille Discord en haut à droite (connecter, ou le serveur / salon des cours).
+  CONFIG.DISCORD_REQUIRED = true rend la liaison Discord obligatoire.
 
   Tablette (760-1100 px) : le fil à gauche, le reste à droite ; téléphone :
-  tout s'empile (sans la carte profil), la page défile.
-  Réglages : bloc CONFIG du script.
-  Routes : /home/dashboard, /home/feed, /social/posts, /veille/articles,
+  tout s'empile (sans le profil), la page défile.
+  Routes : /home/dashboard, /home/feed, /veille/actus, /veille/state,
+  /leaderboard/classement, /social/posts, /veille/articles,
   /admin/actus/add, /users/me/discord-code, /auth/me
 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -92,24 +92,34 @@
 
 /* ================= STRUCTURE ================= */
 #nv-hm .hm-page { max-width: 1400px; margin: 0 auto; padding: 12px 0 14px; transition: filter .4s var(--ease); }
-#nv-hm .hm-cols { display: grid; gap: 18px; align-items: start; }
-#nv-hm .hm-left, #nv-hm .hm-feed, #nv-hm .hm-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
-/* Ordinateur : trois colonnes à la hauteur de l'écran */
+#nv-hm .hm-cols { display: grid; gap: 20px; align-items: start; }
+#nv-hm .hm-left, #nv-hm .hm-feed, #nv-hm .hm-side, #nv-hm .hm-wlist { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+/* Ordinateur : trois colonnes à la hauteur de l'écran ; seul le fil défile */
 #nv-hm.is-wide .hm-page { height: var(--fit-h, auto); }
-#nv-hm.is-wide .hm-cols { height: 100%; grid-template-columns: 248px minmax(0, 1fr) 264px; align-items: stretch; }
-#nv-hm.is-wide .hm-ann { flex: 1 1 0; }
-#nv-hm.is-wide .hm-agenda .hm-day { height: 29px; }
-#nv-hm.is-wide .hm-list { flex: 1 1 0; }
+#nv-hm.is-wide .hm-cols { height: 100%; grid-template-columns: 216px minmax(0, 1fr) 272px; align-items: stretch; }
+#nv-hm.is-wide .hm-left > .hm-card { flex: 1 1 0; }
+#nv-hm.is-wide .hm-left > .hm-main { flex: 0 0 auto; }
+#nv-hm.is-wide .hm-left > .hm-main:only-child, #nv-hm.is-wide .hm-left > .hm-main + .hm-train { flex: 1 1 0; }
+#nv-hm.is-wide .hm-wlist { flex: 1 1 0; }
+#nv-hm.is-wide .hm-wlist > .hm-w { flex: 1 1 0; }
+#nv-hm.is-wide .hm-wlist > .hm-w[data-w="agenda"], #nv-hm.is-wide .hm-wlist > .hm-w[data-w="profil"] { flex: 0 0 auto; }
+#nv-hm.is-wide .hm-feed { gap: 0; }
+#nv-hm.is-wide .hm-list { flex: 1 1 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.08) transparent; }
+#nv-hm .hm-list::-webkit-scrollbar { width: 6px; }
+#nv-hm .hm-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 9px; }
 /* Tablette : le fil à gauche, le reste dans la colonne de droite */
-#nv-hm.is-mid .hm-cols { grid-template-columns: minmax(0, 1fr) 280px; }
+#nv-hm.is-mid .hm-cols { grid-template-columns: minmax(0, 1fr) 264px; }
 #nv-hm.is-mid .hm-feed { grid-column: 1; grid-row: 1 / span 2; }
 #nv-hm.is-mid .hm-left { grid-column: 2; grid-row: 1; }
 #nv-hm.is-mid .hm-side { grid-column: 2; grid-row: 2; }
+#nv-hm:not(.is-wide) .hm-left > .hm-card { min-height: 170px; }
 /* Téléphone : tout s'empile, sans la carte profil */
 #nv-hm.is-sm { padding: 0 14px; }
-#nv-hm.is-sm .hm-page { padding: 14px 0 26px; }
-#nv-hm.is-sm .hm-cols { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
-#nv-hm.is-sm .hm-me { display: none; }
+#nv-hm.is-sm .hm-page { padding: 12px 0 26px; }
+#nv-hm.is-sm .hm-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+#nv-hm.is-sm .hm-left { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#nv-hm.is-sm .hm-left > .hm-main { grid-column: 1 / -1; min-height: 0; }
+#nv-hm.is-sm .hm-w[data-w="profil"] { display: none; }
 
 /* ================= ÉLÉMENTS COMMUNS ================= */
 #nv-hm .hm-card { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 14px; border-radius: var(--r); background: var(--panel); overflow: hidden; animation: hm-rise .45s var(--ease) both; }
@@ -120,7 +130,6 @@
 #nv-hm .hm-chip svg { width: 10px; height: 10px; }
 #nv-hm .hm-chip.blue { background: var(--blue-soft); color: var(--blue-hi); }
 #nv-hm .hm-chip.live i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: hm-pulse 1.6s ease-in-out infinite; }
-#nv-hm a.hm-chip:hover, #nv-hm button.hm-chip:hover { background: var(--panel-3); color: #fff; }
 #nv-hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 99px; border: 0; background: #fff; color: var(--ink) !important; font-size: 11px; font-weight: 650; white-space: nowrap; transition: transform .2s var(--ease), background .2s, opacity .2s; }
 #nv-hm .hm-btn:hover { transform: translateY(-1px); }
 #nv-hm .hm-btn:active { transform: scale(.97); }
@@ -130,111 +139,99 @@
 #nv-hm .hm-btn.discord { background: var(--discord); color: #fff !important; }
 #nv-hm .hm-btn[disabled] { opacity: .5; pointer-events: none; }
 #nv-hm .hm-btn .hm-spin { width: 11px; height: 11px; border: 2px solid rgba(0,0,0,0.2); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
-#nv-hm .hm-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+#nv-hm .hm-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 10px; }
 #nv-hm .hm-sk { border-radius: var(--r); background: linear-gradient(90deg, rgba(255,255,255,0.03) 20%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 80%); background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
 #nv-hm .hm-empty { font-size: 12px; color: var(--text-4); line-height: 1.5; }
+#nv-hm .hm-clamp2, #nv-hm .hm-clamp3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-clamp2 { -webkit-line-clamp: 2; }
+#nv-hm .hm-clamp3 { -webkit-line-clamp: 3; }
 
-/* ================= GAUCHE : PRÉP'ADJURIS / DEVOIR / COURS ================= */
-#nv-hm .hm-main { flex-shrink: 0; }
+/* ================= GAUCHE : PETITS ENCARTS ================= */
 #nv-hm .hm-main.is-promo { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
-#nv-hm .hm-medal { width: 30px; height: 30px; margin-bottom: 10px; background: center/contain no-repeat; }
-#nv-hm .hm-main h3 { margin: 8px 0 0; font-size: 14px; font-weight: 650; letter-spacing: -.25px; line-height: 1.3; }
+#nv-hm .hm-medal { width: 26px; height: 26px; margin-bottom: 8px; flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-main h3 { margin: 7px 0 0; font-size: 13.5px; font-weight: 650; letter-spacing: -.25px; line-height: 1.3; }
 #nv-hm .hm-main p { margin: 5px 0 0; font-size: 11.5px; color: var(--text-3); line-height: 1.5; }
 #nv-hm .hm-main .hm-kick .hm-chip { margin-left: auto; font-family: 'Inter', sans-serif; letter-spacing: 0; text-transform: none; }
-#nv-hm .hm-meta { margin-top: 4px; font-size: 11.5px; color: var(--text-3); }
-#nv-hm .hm-due { margin-top: 8px; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
-#nv-hm .hm-more-dv { font-size: 11.5px; font-weight: 600; color: var(--text-3); transition: color .15s; }
+#nv-hm .hm-meta { margin-top: 3px; font-size: 11px; color: var(--text-3); }
+#nv-hm .hm-due { margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--text-2); }
+#nv-hm .hm-more-dv { font-size: 11px; font-weight: 600; color: var(--text-3); transition: color .15s; }
 #nv-hm .hm-more-dv:hover { color: #fff; }
-#nv-hm .hm-when { display: flex; align-items: center; gap: 11px; margin-top: 12px; }
-#nv-hm .hm-day-box { width: 44px; flex-shrink: 0; padding: 5px 0 6px; border-radius: 11px; background: #fff; color: var(--ink); text-align: center; line-height: 1.05; }
-#nv-hm .hm-day-box b { display: block; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
-#nv-hm .hm-day-box small { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--ink-3); }
+#nv-hm .hm-when { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+#nv-hm .hm-day-box { width: 40px; flex-shrink: 0; padding: 4px 0 5px; border-radius: 10px; background: #fff; color: var(--ink); text-align: center; line-height: 1.05; }
+#nv-hm .hm-day-box b { display: block; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+#nv-hm .hm-day-box small { display: block; font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: var(--ink-3); }
 #nv-hm .hm-when > div:last-child { min-width: 0; }
-#nv-hm .hm-when b.t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 700; line-height: 1.25; }
-#nv-hm .hm-when small.s { display: block; margin-top: 2px; font-size: 11px; color: var(--text-3); }
-
-/* ================= GAUCHE : ANNONCES (carte image, fondu pour lire le texte) ================= */
-#nv-hm .hm-ann { padding: 0; min-height: 200px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
-#nv-hm.is-sm .hm-ann { min-height: 0; aspect-ratio: 4 / 5; }
-#nv-hm .hm-ann-stack { display: grid; flex: 1 1 auto; min-height: 0; }
-#nv-hm .hm-slide { grid-area: 1 / 1; position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 28px 14px 14px; background: linear-gradient(165deg, rgba(79,125,255,0.22), rgba(79,125,255,0) 55%) center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
-#nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
-#nv-hm .hm-slide.has-img { background-size: cover; }
-#nv-hm .hm-slide.has-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0) 22%, rgba(5,7,13,0.55) 52%, rgba(5,7,13,0.94)); }
-#nv-hm .hm-slide > * { position: relative; }
-#nv-hm .hm-slide-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 19px; margin-bottom: 8px; padding: 0 8px 0 5px; border-radius: 99px; background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 9.5px; font-weight: 650; }
-#nv-hm .hm-slide-tag span { width: 14px; height: 14px; background: center/contain no-repeat; }
-#nv-hm .hm-slide h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.3px; line-height: 1.22; }
-#nv-hm .hm-slide p { margin: 5px 0 0; font-size: 11.5px; line-height: 1.5; color: rgba(255,255,255,0.82); white-space: pre-line; }
-#nv-hm .hm-slide .hm-btn { align-self: stretch; margin-top: 12px; height: 30px; }
-#nv-hm .hm-bars { position: absolute; left: 14px; right: 14px; top: 12px; z-index: 3; display: flex; gap: 4px; }
-#nv-hm .hm-bars button { flex: 1; height: 3px; padding: 0; border: 0; border-radius: 9px; background: rgba(255,255,255,0.28); transition: background .3s; }
-#nv-hm .hm-bars button.is-on { background: #fff; }
+#nv-hm .hm-when b.t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; font-weight: 650; line-height: 1.25; }
+#nv-hm .hm-when small.s { display: block; margin-top: 2px; font-size: 10.5px; color: var(--text-3); }
+/* Annonce : l'image en fond, un fondu pour lire le texte */
+#nv-hm .hm-ann { justify-content: flex-end; padding: 12px; background: var(--glass) center/cover no-repeat; box-shadow: var(--glass-edge); }
+#nv-hm .hm-ann.has-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0.1) 0%, rgba(5,7,13,0.7) 45%, rgba(5,7,13,0.96) 80%); }
+#nv-hm .hm-ann > * { position: relative; }
+#nv-hm .hm-ann-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; height: 18px; margin-bottom: auto; padding: 0 8px 0 5px; border-radius: 99px; background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 9.5px; font-weight: 650; }
+#nv-hm .hm-ann-tag span { width: 12px; height: 12px; background: center/contain no-repeat; }
+#nv-hm .hm-ann h2 { margin: 10px 0 0; font-size: 13.5px; font-weight: 700; letter-spacing: -.25px; line-height: 1.25; }
+#nv-hm .hm-ann p { margin: 4px 0 0; font-size: 11px; line-height: 1.45; color: rgba(255,255,255,0.8); white-space: pre-line; }
+#nv-hm .hm-ann .hm-btn { align-self: stretch; margin-top: 10px; height: 26px; }
 /* Aucune annonce : QCM et Flashcards */
-#nv-hm .hm-train { gap: 4px; padding: 10px; justify-content: flex-start; }
-#nv-hm .hm-train .hm-kick { padding: 6px 6px 8px; }
-#nv-hm .hm-tr { display: flex; align-items: center; gap: 11px; padding: 9px 8px; border-radius: 11px; transition: background .15s; }
+#nv-hm .hm-train { gap: 2px; padding: 10px; justify-content: center; }
+#nv-hm .hm-tr { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 11px; transition: background .15s; }
 #nv-hm .hm-tr:hover { background: var(--panel-2); }
-#nv-hm .hm-tr span { width: 30px; height: 30px; flex-shrink: 0; background: center/contain no-repeat; transition: transform .35s var(--ease); }
+#nv-hm .hm-tr span { width: 26px; height: 26px; flex-shrink: 0; background: center/contain no-repeat; transition: transform .35s var(--ease); }
 #nv-hm .hm-tr:hover span { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
 #nv-hm .hm-tr div { flex: 1; min-width: 0; }
-#nv-hm .hm-tr b { display: block; font-size: 12.5px; font-weight: 650; }
-#nv-hm .hm-tr small { display: block; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-tr svg { width: 12px; height: 12px; color: var(--text-4); }
+#nv-hm .hm-tr b { display: block; font-size: 12px; font-weight: 650; }
+#nv-hm .hm-tr small { display: block; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ================= MILIEU : ÉCRIRE ================= */
-#nv-hm .hm-comp { flex-shrink: 0; display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 6px 0 7px; border-radius: 99px; background: var(--panel); transition: background .2s, box-shadow .2s; animation: hm-rise .45s var(--ease) both; }
-#nv-hm .hm-comp:focus-within { background: var(--panel-2); }
-#nv-hm .hm-comp-pp { width: 28px; height: 28px; border-radius: 50%; background: #1a2133 center/cover no-repeat; flex-shrink: 0; }
-#nv-hm .hm-comp input[type="text"] { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 12.5px; }
+/* ================= MILIEU : ÉCRIRE (comme X) ================= */
+#nv-hm { --hair: rgba(255,255,255,0.07); }
+#nv-hm .hm-comp { flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 4px 2px 12px 4px; border-bottom: 1px solid var(--hair); animation: hm-rise .45s var(--ease) both; }
+#nv-hm .hm-comp-pp { width: 34px; height: 34px; border-radius: 50%; background: #1a2133 center/cover no-repeat; flex-shrink: 0; margin-right: 4px; }
+#nv-hm .hm-comp input[type="text"] { flex: 1; min-width: 0; height: 36px; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 14px; }
 #nv-hm .hm-comp input[type="text"]::placeholder { color: var(--text-4); }
 #nv-hm .hm-comp-n { font-size: 10.5px; color: var(--text-4); font-variant-numeric: tabular-nums; display: none; }
 #nv-hm .hm-comp.is-typing .hm-comp-n { display: inline; }
 #nv-hm .hm-comp-n.is-max { color: var(--danger); }
-#nv-hm .hm-ib { position: relative; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background .15s, color .15s; }
-#nv-hm .hm-ib:hover { background: var(--panel-2); color: #fff; }
-#nv-hm .hm-ib svg { width: 15px; height: 15px; }
+#nv-hm .hm-ib { position: relative; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--blue); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background .15s; }
+#nv-hm .hm-ib:hover { background: var(--blue-soft); }
+#nv-hm .hm-ib svg { width: 16px; height: 16px; }
 #nv-hm .hm-ib input { display: none; }
-#nv-hm .hm-ib.is-on { color: var(--blue-hi); background: var(--blue-soft); }
+#nv-hm .hm-ib.is-on { background: var(--blue-soft); }
 #nv-hm .hm-ib.is-on::after { content: ''; position: absolute; right: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
-#nv-hm .hm-comp .hm-btn { height: 30px; }
-#nv-hm .hm-comp-sep { width: 1px; height: 18px; background: var(--panel-3); flex-shrink: 0; }
-
-/* ================= MILIEU : LE FIL (posts du profil, cartes de la Veille) ================= */
-#nv-hm .hm-write { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 30px; padding: 0 11px 0 7px; border: 0; border-radius: 99px; background: linear-gradient(120deg, #8F63FF, #6E8DFF); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; transition: filter .15s; }
-#nv-hm .hm-write:hover { filter: brightness(1.08); }
+#nv-hm .hm-write { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 30px; padding: 0 11px 0 8px; border: 0; border-radius: 99px; background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); color: #fff; font-size: 11.5px; font-weight: 600; white-space: nowrap; transition: background .15s; }
+#nv-hm .hm-write:hover { background: var(--panel-2); }
 #nv-hm .hm-write img { width: 15px; height: 15px; object-fit: contain; }
 #nv-hm.is-sm .hm-write b { display: none; }
-#nv-hm .hm-feed-head { flex-shrink: 0; display: flex; align-items: center; gap: 2px; margin: 0 -2px -2px; overflow-x: auto; scrollbar-width: none; }
+#nv-hm .hm-comp .hm-btn { height: 30px; padding: 0 14px; }
+
+/* ================= MILIEU : LE FIL (comme X : pas de fond, un fil continu) ================= */
+#nv-hm .hm-feed-head { flex-shrink: 0; display: flex; border-bottom: 1px solid var(--hair); overflow-x: auto; scrollbar-width: none; }
 #nv-hm .hm-feed-head::-webkit-scrollbar { display: none; }
-#nv-hm .hm-ftab { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 26px; padding: 0 10px 0 7px; border: 0; border-radius: 99px; background: transparent; font-size: 11.5px; font-weight: 600; color: var(--text-3); white-space: nowrap; transition: background .15s, color .15s; }
-#nv-hm .hm-ftab span { width: 14px; height: 14px; background: center/contain no-repeat; }
+#nv-hm .hm-ftab { position: relative; flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 12px; border: 0; background: transparent; font-size: 12px; font-weight: 600; color: var(--text-3); white-space: nowrap; transition: background .15s, color .15s; }
+#nv-hm .hm-ftab span { width: 14px; height: 14px; background: center/contain no-repeat; opacity: .75; transition: opacity .15s; }
 #nv-hm .hm-ftab span.pp { border-radius: 50%; background-color: #1a2133; background-size: cover; }
-#nv-hm .hm-ftab:hover { background: var(--panel); color: #fff; }
-#nv-hm .hm-ftab.is-on { background: #fff; color: var(--ink); }
-#nv-hm .hm-ftab.is-on span.logo { filter: invert(1); }
-#nv-hm .hm-list { min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; transition: opacity .2s; }
+#nv-hm .hm-ftab:hover { background: rgba(255,255,255,0.025); color: #fff; }
+#nv-hm .hm-ftab.is-on { color: #fff; }
+#nv-hm .hm-ftab.is-on span { opacity: 1; }
+#nv-hm .hm-ftab.is-on::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 34px; height: 3px; margin-left: -17px; border-radius: 3px; background: var(--blue); }
+#nv-hm .hm-list { min-height: 0; display: flex; flex-direction: column; transition: opacity .2s; }
 #nv-hm .hm-list.is-loading { opacity: .45; }
 #nv-hm [data-cat="civil"]    { --c: #8AB4FF; }
 #nv-hm [data-cat="penal"]    { --c: #4F86F7; }
 #nv-hm [data-cat="public"]   { --c: #B9D3FF; }
 #nv-hm [data-cat="affaires"] { --c: #2F6BEA; }
 #nv-hm [data-cat="general"]  { --c: #6F9DD8; }
-#nv-hm .hm-post { flex-shrink: 0; position: relative; display: flex; gap: 11px; padding: 12px 14px 10px; border-radius: var(--r); background: var(--panel); cursor: pointer; transition: background .15s; animation: hm-rise .35s var(--ease) both; }
-#nv-hm .hm-post:hover { background: var(--panel-2); }
-#nv-hm .hm-post-pp { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #1a2133 center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--blue-hi); }
-#nv-hm .hm-post-pp.is-brand { background-color: rgba(122,167,255,0.08); background-size: 20px 20px; }
+#nv-hm .hm-post { flex-shrink: 0; display: flex; gap: 11px; padding: 13px 8px 11px; border-bottom: 1px solid var(--hair); cursor: pointer; transition: background .15s; animation: hm-rise .35s var(--ease) both; }
+#nv-hm .hm-post:hover { background: rgba(255,255,255,0.02); }
+#nv-hm .hm-post-pp { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: #1a2133 center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--blue-hi); }
+#nv-hm .hm-post-pp.is-brand { background-color: rgba(122,167,255,0.08); background-size: 22px 22px; }
 #nv-hm .hm-post-main { flex: 1; min-width: 0; }
-#nv-hm .hm-post-top { display: flex; align-items: center; gap: 6px; min-width: 0; height: 18px; overflow: hidden; font-size: 11.5px; color: var(--text-4); white-space: nowrap; }
-#nv-hm .hm-post-top b { color: #fff; font-weight: 650; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-post-top { display: flex; align-items: center; gap: 5px; min-width: 0; height: 19px; overflow: hidden; font-size: 12.5px; color: var(--text-4); white-space: nowrap; }
+#nv-hm .hm-post-top b { color: #fff; font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
 #nv-hm .hm-post-top a.who { display: inline-flex; flex-shrink: 0; max-width: 55%; }
 #nv-hm .hm-post-top > b { flex-shrink: 0; max-width: 55%; }
-#nv-hm.is-sm .hm-post-top .uni, #nv-hm.is-sm .hm-post-top .hm-rub, #nv-hm.is-sm .hm-post-top .hm-tag.is-new { display: none; }
-#nv-hm.is-sm .hm-post { padding: 13px 13px 11px; gap: 10px; }
-#nv-hm.is-sm .hm-post-pp { width: 34px; height: 34px; }
-#nv-hm .hm-post-top a.who:hover b { color: var(--blue); }
+#nv-hm .hm-post-top a.who:hover b { text-decoration: underline; }
 #nv-hm .hm-post-top .uni { overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-role { font-family: var(--mono); font-size: 9px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); flex-shrink: 0; }
+#nv-hm .hm-role { font-family: var(--mono); font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); flex-shrink: 0; }
 #nv-hm .hm-role.is-team { background: var(--blue); color: #0a0a12; }
 #nv-hm .hm-tag { font-family: var(--mono); font-size: 9px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--panel-2); color: var(--text-2); flex-shrink: 0; }
 #nv-hm .hm-tag.is-new { background: var(--blue-soft); color: var(--blue); }
@@ -242,32 +239,32 @@
 #nv-hm .hm-tag.is-plus { background: var(--blue); color: #0a0a12; }
 #nv-hm .hm-rub { margin-left: auto; padding-left: 8px; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 9.5px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; color: var(--c, var(--text-2)); }
 #nv-hm .hm-rub i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-#nv-hm .hm-post-title { margin: 3px 0 0; font-size: 13px; font-weight: 600; letter-spacing: -.1px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-post-title img { width: 15px; height: 15px; object-fit: contain; vertical-align: -2px; margin-right: 7px; filter: drop-shadow(0 2px 5px rgba(120,70,255,0.35)); }
-#nv-hm .hm-post-text { margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-post.is-post .hm-post-text { margin-top: 3px; font-size: 13px; line-height: 1.45; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-line-clamp: 3; }
-#nv-hm .hm-post-body { display: flex; gap: 12px; }
-#nv-hm .hm-post-copy { flex: 1; min-width: 0; }
-#nv-hm .hm-post-img { width: 64px; height: 64px; flex-shrink: 0; margin-top: 3px; border-radius: 10px; background: var(--panel-2) center/cover no-repeat; }
-#nv-hm .hm-post-doc { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 7px; padding: 6px 10px; border-radius: 10px; background: var(--blue-soft); font-size: 11.5px; transition: background .15s; }
-#nv-hm .hm-post-doc:hover { background: rgba(122,167,255,0.18); }
-#nv-hm .hm-post-doc span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-#nv-hm .hm-post-doc small { font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
-#nv-hm .hm-post-doc svg { width: 14px; height: 14px; color: var(--blue); }
-#nv-hm .hm-post-foot { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-top: 7px; font-size: 11px; color: var(--text-4); }
+#nv-hm .hm-post-title { margin: 3px 0 0; font-size: 14px; font-weight: 650; letter-spacing: -.15px; line-height: 1.4; }
+#nv-hm .hm-post-title img { width: 15px; height: 15px; object-fit: contain; vertical-align: -2px; margin-right: 7px; }
+#nv-hm .hm-post-text { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-post.is-post .hm-post-text { font-size: 14px; line-height: 1.45; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-line-clamp: 6; }
+#nv-hm .hm-post-img { margin-top: 10px; width: 100%; aspect-ratio: 16 / 9; max-height: 300px; border-radius: 14px; background: var(--panel-2) center/cover no-repeat; box-shadow: inset 0 0 0 1px var(--hair); }
+#nv-hm .hm-post-doc { display: flex; align-items: center; gap: 10px; max-width: 360px; margin-top: 9px; padding: 9px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--hair); font-size: 12px; transition: background .15s; }
+#nv-hm .hm-post-doc:hover { background: rgba(255,255,255,0.03); }
+#nv-hm .hm-post-doc span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+#nv-hm .hm-post-doc small { font-size: 11px; color: var(--text-4); white-space: nowrap; }
+#nv-hm .hm-post-doc i { width: 22px; height: 22px; flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-post-foot { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; margin-top: 9px; font-size: 11.5px; color: var(--text-4); }
 #nv-hm .hm-post-foot a, #nv-hm .hm-post-foot button { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font: inherit; color: var(--text-4); cursor: pointer; transition: color .15s; }
 #nv-hm .hm-post-foot a:hover, #nv-hm .hm-post-foot button:hover, #nv-hm .hm-post-foot .is-on { color: var(--blue); }
-#nv-hm .hm-post-foot svg { width: 12px; height: 12px; }
+#nv-hm .hm-post-foot svg { width: 13px; height: 13px; }
 #nv-hm .hm-post-foot .is-on svg { fill: currentColor; }
 #nv-hm .hm-post-foot .hm-save { margin-left: auto; }
-#nv-hm .hm-post.is-compact .hm-post-img, #nv-hm .hm-post.is-compact .hm-post-doc { display: none; }
-#nv-hm .hm-post.is-compact .hm-post-text { -webkit-line-clamp: 1; }
-#nv-hm .hm-post-sk { flex-shrink: 0; height: 96px; }
-#nv-hm .hm-feed-foot { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 30px; }
-#nv-hm .hm-feed-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 16px; border-radius: var(--r); background: var(--panel); text-align: center; font-size: 12.5px; color: var(--text-3); line-height: 1.55; }
-#nv-hm .hm-feed-empty span { width: 54px; height: 54px; margin-bottom: 8px; background: center/contain no-repeat; }
+#nv-hm .hm-post-sk { flex-shrink: 0; height: 92px; margin: 10px 0; }
+#nv-hm .hm-feed-end { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 18px 0 8px; font-size: 11.5px; color: var(--text-4); }
+#nv-hm .hm-feed-end .hm-spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.12); border-top-color: var(--blue); border-radius: 50%; animation: hm-spin .8s linear infinite; }
+#nv-hm .hm-feed-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 46px 16px; text-align: center; font-size: 12.5px; color: var(--text-3); line-height: 1.55; }
+#nv-hm .hm-feed-empty span { width: 50px; height: 50px; margin-bottom: 8px; background: center/contain no-repeat; }
 #nv-hm .hm-feed-empty b { font-size: 14px; color: #fff; }
 #nv-hm .hm-feed-empty .hm-btn { margin-top: 12px; }
+#nv-hm.is-sm .hm-post-top .uni, #nv-hm.is-sm .hm-post-top .hm-rub { display: none; }
+#nv-hm.is-sm .hm-post { padding: 12px 2px 10px; gap: 10px; }
+#nv-hm.is-sm .hm-post-pp { width: 34px; height: 34px; }
 
 /* ================= ÉCRIRE UN ARTICLE / UNE ACTU ================= */
 #nv-hm .hm-modal { position: absolute; inset: 0; z-index: 45; display: none; align-items: flex-start; justify-content: center; padding: 60px 14px 14px; background: rgba(5,7,13,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -297,38 +294,115 @@
 #nv-hm .hm-mfoot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 #nv-hm .hm-merr { flex: 1; font-size: 11.5px; color: var(--danger); }
 
-/* ================= DROITE : PROFIL ================= */
-#nv-hm .hm-me { flex-shrink: 0; padding: 0; }
-#nv-hm .hm-me-banner { height: 38px; background: linear-gradient(120deg, #1b2a55, #2b3f86 50%, #4F7DFF) center/cover no-repeat; }
-#nv-hm .hm-me-in { padding: 0 13px 12px; margin-top: -18px; position: relative; }
-#nv-hm .hm-me-top { display: flex; align-items: flex-end; gap: 10px; }
-#nv-hm .hm-pp { width: 40px; height: 40px; border-radius: 50%; background: #1a2133 center/cover no-repeat; box-shadow: 0 0 0 3px #0c0f19; flex-shrink: 0; }
-#nv-hm .hm-me-id { flex: 1; min-width: 0; padding-top: 20px; }
-#nv-hm .hm-me-id b { display: block; font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-me-id small { display: block; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-me-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
-#nv-hm .hm-chip.is-dc svg { color: #8f99ff; }
-#nv-hm .hm-stats { display: flex; align-items: baseline; margin-top: 10px; }
+/* ================= DROITE : ENCARTS AU CHOIX ================= */
+#nv-hm .hm-w { padding: 13px; }
+#nv-hm .hm-wh { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
+#nv-hm .hm-wh h2 { margin: 0; font-size: 12.5px; font-weight: 650; letter-spacing: -.1px; white-space: nowrap; }
+#nv-hm .hm-wh .hm-art { width: 18px; height: 18px; flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-wh .hm-wl { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 550; color: var(--text-4); transition: color .15s; white-space: nowrap; }
+#nv-hm .hm-wh .hm-wl:hover { color: #fff; }
+#nv-hm .hm-wh .hm-wl svg { width: 11px; height: 11px; }
+/* Poignée pour réordonner : au survol (toujours visible au toucher) */
+#nv-hm .hm-grip { position: absolute; z-index: 4; top: 8px; left: 50%; width: 28px; height: 14px; margin-left: -14px; border: 0; border-radius: 6px; background: transparent; color: var(--text-4); display: inline-flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; opacity: 0; transition: opacity .15s, background .15s; }
+#nv-hm .hm-grip svg { width: 16px; height: 10px; }
+#nv-hm .hm-w:hover .hm-grip { opacity: 1; }
+#nv-hm .hm-grip:hover { background: var(--panel-2); color: #fff; }
+@media (hover: none) { #nv-hm .hm-grip { opacity: .6; } }
+#nv-hm .hm-w.is-drag { box-shadow: 0 24px 60px rgba(0,0,0,0.5); opacity: .95; cursor: grabbing; }
+#nv-hm .hm-ph { flex: 0 0 auto; border-radius: var(--r); background: rgba(122,167,255,0.06); box-shadow: inset 0 0 0 1.5px rgba(122,167,255,0.35); }
+#nv-hm .hm-side-foot { flex-shrink: 0; display: flex; justify-content: center; }
+#nv-hm .hm-custom { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border: 0; border-radius: 99px; background: transparent; font-size: 11px; font-weight: 600; color: var(--text-4); transition: background .15s, color .15s; }
+#nv-hm .hm-custom:hover { background: var(--panel); color: #fff; }
+#nv-hm .hm-custom svg { width: 13px; height: 13px; }
+#nv-hm .hm-wrows { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow: hidden; }
+#nv-hm .hm-wrow { display: flex; align-items: center; gap: 9px; flex-shrink: 0; padding: 6px; margin: 0 -6px; border-radius: 10px; transition: background .15s; min-width: 0; }
+#nv-hm a.hm-wrow:hover { background: var(--panel-2); }
+#nv-hm .hm-wrow i { width: 22px; height: 22px; flex-shrink: 0; background: center/contain no-repeat; font-style: normal; }
+#nv-hm .hm-wrow .pp { width: 24px; height: 24px; border-radius: 50%; background: #1a2133 center/cover no-repeat; flex-shrink: 0; }
+#nv-hm .hm-wrow .n { width: 16px; flex-shrink: 0; font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--text-4); text-align: center; }
+#nv-hm .hm-wrow .n.is-top { color: var(--blue); }
+#nv-hm .hm-wrow span.t { flex: 1; min-width: 0; }
+#nv-hm .hm-wrow b { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-wrow small { display: block; font-size: 10.5px; color: var(--text-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-wrow em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+#nv-hm .hm-wrow.is-me { background: var(--blue-soft); }
+
+/* 1. Profil : la bannière en fond, un fondu pour lire */
+#nv-hm .hm-w[data-w="profil"] { padding: 0; justify-content: flex-end; min-height: 168px; }
+#nv-hm .hm-me-bg { position: absolute; inset: 0; background: linear-gradient(120deg, #1b2a55, #2b3f86 50%, #4F7DFF) center/cover no-repeat; }
+#nv-hm .hm-me-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,18,0.15) 0%, rgba(8,10,18,0.72) 38%, rgba(8,10,18,0.96) 70%); }
+#nv-hm .hm-me-in { position: relative; padding: 46px 14px 13px; }
+#nv-hm .hm-me-top { display: flex; align-items: center; gap: 10px; }
+#nv-hm .hm-pp { width: 40px; height: 40px; border-radius: 50%; background: #1a2133 center/cover no-repeat; box-shadow: 0 0 0 2px rgba(255,255,255,0.18); flex-shrink: 0; }
+#nv-hm .hm-me-id { flex: 1; min-width: 0; }
+#nv-hm .hm-me-id b { display: block; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-me-id small { display: block; font-size: 10.5px; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-me-dc { position: absolute; z-index: 3; top: 10px; right: 10px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(10,12,22,0.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; display: inline-flex; align-items: center; justify-content: center; transition: background .15s; }
+#nv-hm .hm-me-dc:hover { background: var(--discord); }
+#nv-hm .hm-me-dc svg { width: 14px; height: 14px; }
+#nv-hm .hm-me-dc.is-todo { background: var(--discord); }
+#nv-hm .hm-me-dc.is-todo::after { content: ''; position: absolute; top: 1px; right: 1px; width: 8px; height: 8px; border-radius: 50%; background: #FFD166; box-shadow: 0 0 0 2px #0c0f19; }
+#nv-hm .hm-stats { display: flex; align-items: baseline; margin-top: 11px; }
 #nv-hm .hm-stat { flex: 1; min-width: 0; transition: opacity .15s; }
 #nv-hm a.hm-stat:hover { opacity: .75; }
 #nv-hm .hm-stat b { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
-#nv-hm .hm-stat small { display: block; margin-top: 2px; font-size: 9px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--text-4); }
+#nv-hm .hm-stat small { display: block; margin-top: 2px; font-size: 9px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
 #nv-hm .hm-tier { margin-top: 10px; }
-#nv-hm .hm-tier-row { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; color: var(--text-3); }
+#nv-hm .hm-tier-row { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; color: rgba(255,255,255,0.55); }
 #nv-hm .hm-tier-row b { color: #fff; font-weight: 600; text-transform: capitalize; }
-#nv-hm .hm-bar { height: 4px; border-radius: 9px; background: var(--panel-2); margin-top: 6px; overflow: hidden; }
+#nv-hm .hm-bar { height: 4px; border-radius: 9px; background: rgba(255,255,255,0.1); margin-top: 6px; overflow: hidden; }
 #nv-hm .hm-bar i { position: relative; display: block; height: 100%; width: 0; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
 #nv-hm .hm-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent); animation: hm-sweep 2.2s ease-in-out infinite; }
 
-/* Accès rapides (profil ; sur téléphone, carte à part) */
-#nv-hm .hm-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin: 8px -6px -4px; }
-#nv-hm .hm-q { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 5px; border-radius: 10px; font-size: 10px; font-weight: 600; color: var(--text-2); transition: background .15s, color .15s; }
-#nv-hm .hm-q:hover { background: var(--panel-2); color: #fff; }
-#nv-hm .hm-q span { width: 22px; height: 22px; background: center/contain no-repeat; transition: transform .35s var(--ease); }
-#nv-hm .hm-q:hover span { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
-#nv-hm .hm-quick-card { display: none; padding: 8px 10px; }
-#nv-hm .hm-quick-card .hm-quick { margin: 0; }
-#nv-hm.is-sm .hm-quick-card { display: flex; order: -1; }
+/* 5. Séries */
+#nv-hm .hm-streak { display: flex; align-items: center; gap: 11px; flex-shrink: 0; padding: 6px 0; }
+#nv-hm .hm-streak i { width: 30px; height: 30px; flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-streak div { flex: 1; min-width: 0; }
+#nv-hm .hm-streak b { display: block; font-size: 17px; font-weight: 750; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+#nv-hm .hm-streak small { display: block; margin-top: 1px; font-size: 10.5px; color: var(--text-4); }
+#nv-hm .hm-goal { display: flex; gap: 3px; margin-top: 6px; }
+#nv-hm .hm-goal i { flex: 1; height: 4px; border-radius: 9px; background: var(--panel-2); }
+#nv-hm .hm-goal i.on { background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); }
+
+/* 6. Dernière actu, 7. Dernier cours */
+#nv-hm .hm-wbody { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+#nv-hm .hm-wbody h3 { margin: 6px 0 0; font-size: 13px; font-weight: 650; letter-spacing: -.15px; line-height: 1.35; }
+#nv-hm .hm-wbody h3 img { width: 14px; height: 14px; object-fit: contain; vertical-align: -2px; margin-right: 6px; }
+#nv-hm .hm-wbody p { margin: 5px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-3); }
+#nv-hm .hm-wbody .hm-rub { margin-left: 0; padding-left: 0; }
+#nv-hm .hm-wfoot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--text-4); }
+#nv-hm .hm-wfoot svg { width: 12px; height: 12px; }
+#nv-hm .hm-wfoot a { display: inline-flex; align-items: center; gap: 5px; color: var(--text-3); transition: color .15s; }
+#nv-hm .hm-wfoot a:hover { color: var(--blue); }
+#nv-hm .hm-w.is-img { background: var(--panel) center/cover no-repeat; }
+#nv-hm .hm-w.is-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,18,0.25), rgba(8,10,18,0.7) 45%, rgba(8,10,18,0.95)); }
+#nv-hm .hm-w.is-img > * { position: relative; }
+#nv-hm .hm-w.is-img .hm-wbody { justify-content: flex-end; }
+#nv-hm .hm-w.is-img .hm-wbody p { color: rgba(255,255,255,0.75); }
+
+/* Fenêtre « Personnaliser » */
+#nv-hm .hm-cust-sub { margin: -6px 0 14px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+#nv-hm .hm-cust-lbl { margin: 14px 0 7px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-4); }
+#nv-hm .hm-olist { display: flex; flex-direction: column; gap: 6px; }
+#nv-hm .hm-orow { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 4px; border-radius: 12px; background: rgba(255,255,255,0.05); }
+#nv-hm .hm-orow.is-drag { background: #1b2238; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
+#nv-hm .hm-orow .hm-og { width: 26px; height: 34px; border: 0; background: transparent; color: var(--text-4); display: inline-flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+#nv-hm .hm-orow .hm-og svg { width: 12px; height: 16px; }
+#nv-hm .hm-orow i { width: 24px; height: 24px; flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-orow b { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; }
+#nv-hm .hm-orow .n { font-family: var(--mono); font-size: 10px; color: var(--text-4); }
+#nv-hm .hm-orow .hm-mx { margin-left: 0; width: 26px; height: 26px; }
+#nv-hm .hm-ogrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#nv-hm .hm-oadd { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1px var(--hair); text-align: left; font-size: 12px; font-weight: 600; color: var(--text-2); transition: background .15s, color .15s; }
+#nv-hm .hm-oadd:hover { background: rgba(255,255,255,0.04); color: #fff; }
+#nv-hm .hm-oadd[disabled] { opacity: .35; pointer-events: none; }
+#nv-hm .hm-oadd i { width: 22px; height: 22px; flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-oadd span { flex: 1; }
+#nv-hm .hm-oadd svg { width: 13px; height: 13px; color: var(--blue); }
+
+#nv-hm .hm-agenda .hm-grip { color: var(--ink-3); }
+#nv-hm .hm-agenda .hm-grip:hover { background: rgba(10,14,31,0.06); color: var(--ink); }
+#nv-hm .hm-cal-box { display: flex; flex-direction: column; min-height: 0; }
 
 /* ================= DROITE : AGENDA (fond blanc, aperçus en verre) ================= */
 #nv-hm .hm-agenda { background: #fff; color: var(--ink); overflow: visible; }
@@ -378,18 +452,17 @@
 
 /* ================= ÉCRAN BAS (portable, zoom Windows) ================= */
 #nv-hm.is-short .hm-page { padding: 8px 0 10px; }
-#nv-hm.is-short .hm-cols, #nv-hm.is-short .hm-left, #nv-hm.is-short .hm-feed, #nv-hm.is-short .hm-side { gap: 10px; }
-#nv-hm.is-short .hm-medal { display: none; }
-#nv-hm.is-short .hm-main p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm.is-short .hm-ann { min-height: 160px; }
-#nv-hm.is-short .hm-agenda .hm-day { height: 25px; }
-#nv-hm.is-short .hm-agenda { padding: 12px; }
-#nv-hm.is-short .hm-q { flex-direction: row; justify-content: center; gap: 5px; padding: 5px 2px; }
-#nv-hm.is-short .hm-q span { width: 16px; height: 16px; }
-#nv-hm.is-short .hm-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#nv-hm.is-tiny .hm-main p, #nv-hm.is-tiny .hm-me-chips, #nv-hm.is-tiny .hm-tier { display: none; }
-#nv-hm.is-tiny .hm-agenda .hm-day { height: 22px; }
-#nv-hm.is-tiny .hm-agenda .hm-head { margin-bottom: 4px; }
+#nv-hm.is-short .hm-left, #nv-hm.is-short .hm-wlist { gap: 10px; }
+#nv-hm.is-short .hm-medal, #nv-hm.is-short .hm-main p { display: none; }
+#nv-hm.is-short .hm-ann p, #nv-hm.is-short .hm-main .hm-meta { display: none; }
+#nv-hm.is-short .hm-left > .hm-card { padding: 11px; }
+#nv-hm.is-short .hm-wbody p { display: none; }
+#nv-hm.is-short .hm-wbody h3 { -webkit-line-clamp: 2; }
+#nv-hm.is-short .hm-agenda .hm-day { height: 24px; }
+#nv-hm.is-short .hm-me-in { padding-top: 34px; }
+#nv-hm.is-short .hm-w[data-w="profil"] { min-height: 0; }
+#nv-hm.is-tiny .hm-tier, #nv-hm.is-tiny .hm-ann p, #nv-hm.is-tiny .hm-side-foot { display: none; }
+#nv-hm.is-tiny .hm-agenda .hm-day { height: 21px; }
 
 /* ================= VISITEUR ================= */
 #nv-hm .hm-guest { margin: 0 auto; padding: 80px 0 40px; max-width: 440px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .45s var(--ease) both; }
@@ -562,7 +635,7 @@
     PREPA_URL:      SITE + '/prepa',      // espace Prépa : devoirs, emploi du temps, copies
     SUBSCRIBE_URL:  SITE + '/subscribe',  // inscription Prép'AdJuris
     DISCORD_REQUIRED: false,              // true : écran de liaison Discord obligatoire par-dessus l'accueil
-    ANNONCE_DELAI: 8000,                  // ms entre deux annonces
+    ANNONCES_MAX: 2,                      // annonces affichées à gauche (une par encart)
     WIDE_MIN: 1100,                       // au-dessus : trois colonnes, tout tient dans l'écran
     SM_MAX: 760,                          // en dessous : téléphone, tout s'empile
     POST_MAX: 100                         // caractères d'un post (POST_MAX_CHARS côté API)
@@ -575,8 +648,8 @@
   var token = '';
   try { token = localStorage.getItem('navire_token') || ''; } catch (e) {}
   var state = {
-    data: null, calY: 0, calM: 0, pop: null, slide: 0, nSlides: 0, slideTimer: null,
-    feed: { type: '', offset: 0, shown: 0, items: null, hasMore: false, loading: false, req: 0, error: false, hist: [], fallback: false, soon: false },
+    data: null, calY: 0, calM: 0, pop: null, podium: null, widgets: null, custDraft: [],
+    feed: { type: '', items: null, hasMore: false, loading: false, req: 0, error: false, fallback: false, soon: false },
     files: { image: null, document: null }
   };
 
@@ -712,6 +785,10 @@
     out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
     user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
     doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>',
+    grip: '<svg viewBox="0 0 16 10" fill="currentColor"><circle cx="3" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="13" cy="3" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="8" cy="7" r="1.4"/><circle cx="13" cy="7" r="1.4"/></svg>',
+    grip2: '<svg viewBox="0 0 10 16" fill="currentColor"><circle cx="3" cy="3" r="1.4"/><circle cx="7" cy="3" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="7" cy="8" r="1.4"/><circle cx="3" cy="13" r="1.4"/><circle cx="7" cy="13" r="1.4"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
     clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
@@ -733,9 +810,9 @@
   function renderSkeleton() {
     var sk = function (h, more) { return '<div class="hm-sk" style="height:' + h + (more || '') + '"></div>'; };
     el('page').innerHTML = '<div class="hm-cols">' +
-      '<div class="hm-left">' + sk('190px') + sk('260px', ';flex:1') + '</div>' +
-      '<div class="hm-feed">' + sk('48px', ';border-radius:99px') + sk('66px') + sk('66px') + sk('66px') + sk('66px') + '</div>' +
-      '<div class="hm-side">' + sk('200px') + sk('260px', ';flex:1') + '</div></div>';
+      '<div class="hm-left">' + sk('170px', ';flex:1') + sk('170px', ';flex:1') + '</div>' +
+      '<div class="hm-feed">' + sk('44px', ';border-radius:99px;margin-bottom:14px') + sk('92px', ';margin-bottom:10px') + sk('92px', ';margin-bottom:10px') + sk('92px') + '</div>' +
+      '<div class="hm-side">' + sk('170px') + sk('240px', ';flex:1') + sk('160px', ';flex:1') + '</div></div>';
     fit();
   }
 
@@ -743,22 +820,19 @@
   function render(d) {
     state.data = d;
     el('page').innerHTML = '<div class="hm-cols">' +
-      '<aside class="hm-left">' + '<div class="hm-card hm-quick-card">' + renderQuick() + '</div>' + renderMain(d) + renderAnnonces(d.annonces || []) + '</aside>' +
+      '<aside class="hm-left">' + renderLeft(d) + '</aside>' +
       '<section class="hm-feed">' + renderComposer(d) +
         '<div class="hm-feed-head" role="tablist">' + renderFeedTabs() + '</div>' +
         '<div class="hm-list" data-el="feed-list"></div>' +
-        '<div class="hm-feed-foot" data-el="feed-foot"></div>' +
       '</section>' +
-      '<aside class="hm-side">' + renderCompte(d) + '<div class="hm-card hm-agenda" data-el="cal"></div></aside>' +
+      '<aside class="hm-side"><div class="hm-wlist" data-el="wlist"></div>' +
+        '<div class="hm-side-foot"><button type="button" class="hm-custom" data-act="cust-open">' + I.sliders + 'Personnaliser</button></div></aside>' +
     '</div>';
-    startSlides();
-    initCal();
-    requestAnimationFrame(function () {
-      var bar = el('tier-bar');
-      if (bar) bar.style.width = Math.round((d.user.progress || 0) * 100) + '%';
-    });
+    renderSide();
+    // Glisser-déposer des encarts de droite, directement dans la colonne
+    sortable(el('wlist'), '.hm-w', '.hm-grip', function (order) { saveWidgets(order); });
     fit();
-    loadFeed(state.feed.items ? state.feed.offset : 0, true);
+    loadFeed(true);
     // API sans can_publish_articles dans /home/dashboard : on le lit sur /auth/me
     if (d.user.can_publish_articles === undefined) api('/auth/me').then(function (me) {
       d.user.can_publish_articles = !!(me && me.can_publish_articles);
@@ -781,7 +855,7 @@
         '<span class="hm-medal" style="' + asset('certification.png') + '"></span>' +
         '<div class="hm-kick">Prép\'AdJuris</div>' +
         '<h3>Fais-toi encadrer toute l\'année</h3>' +
-        '<p>Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.</p>' +
+        '<p class="hm-clamp3">Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.</p>' +
         '<div class="hm-acts"><a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre la Prép\'AdJuris ' + I.arrow + '</a></div>' +
       '</div>';
     }
@@ -823,52 +897,27 @@
     '</div>';
   }
 
-  // ---------- Gauche : annonces de la console (ou QCM / Flashcards) ----------
-  // Carte image : l'image en fond, un fondu en bas pour lire tout le texte.
-  function renderAnnonces(list) {
-    state.nSlides = list.length;
-    if (!list.length) {
-      return '<div class="hm-card hm-train">' +
-        '<div class="hm-kick">S\'entraîner</div>' +
-        '<a class="hm-tr" href="' + esc(CONFIG.QCM_URL) + '" target="_top"><span style="' + asset('profil-qcm.png') + '"></span><div><b>QCM</b><small>Des questions par matière, corrigées</small></div>' + I.arrow + '</a>' +
-        '<a class="hm-tr" href="' + esc(CONFIG.FLASHCARDS_URL) + '" target="_top"><span style="' + asset('files-diamant.png') + '"></span><div><b>Flashcards</b><small>Révise tes notions en quelques minutes</small></div>' + I.arrow + '</a>' +
-      '</div>';
-    }
-    return '<div class="hm-card hm-ann"><div class="hm-ann-stack">' + list.map(function (a, i) {
-      var url = safeUrl(a.bouton_url), img = safeUrl(a.image_url);
-      return '<div class="hm-slide' + (i === 0 ? ' is-on' : '') + (img ? ' has-img' : '') + '"' + (img ? ' style="' + bg(img) + '"' : '') + '>' +
-        '<span class="hm-slide-tag"><span style="' + asset('logo-navire-app.png') + '"></span>Annonce</span>' +
-        '<h2>' + esc(a.titre) + '</h2>' +
-        (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
-        (url && a.bouton_label ? '<a class="hm-btn" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
-      '</div>';
-    }).join('') + '</div>' +
-    (list.length > 1 ? '<div class="hm-bars">' + list.map(function (_, i) { return '<button type="button" data-slide="' + i + '" class="' + (i === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
+  // ---------- Gauche : annonces de la console, en petits encarts ----------
+  // Chaque annonce a son encart (CONFIG.ANNONCES_MAX au plus) : l'image en
+  // fond, un fondu pour lire le texte. Aucune : QCM et Flashcards.
+  function renderLeft(d) {
+    var ann = (d.annonces || []).slice(0, CONFIG.ANNONCES_MAX);
+    return renderMain(d) + (ann.length ? ann.map(annCard).join('') : trainCard());
+  }
+  function annCard(a, i) {
+    var url = safeUrl(a.bouton_url), img = safeUrl(a.image_url);
+    return '<div class="hm-card hm-ann' + (img ? ' has-img' : '') + '"' + (img ? ' style="' + bg(img) + ';animation-delay:' + (i * 0.05 + 0.05) + 's"' : '') + '>' +
+      '<span class="hm-ann-tag"><span style="' + asset('logo-navire-app.png') + '"></span>Annonce</span>' +
+      '<h2 class="hm-clamp2">' + esc(a.titre) + '</h2>' +
+      (a.sous_titre ? '<p class="hm-clamp3">' + esc(a.sous_titre) + '</p>' : '') +
+      (url && a.bouton_label ? '<a class="hm-btn" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
     '</div>';
   }
-  function startSlides() {
-    clearInterval(state.slideTimer);
-    state.slide = 0;
-    if (state.nSlides > 1) state.slideTimer = setInterval(function () { goSlide(state.slide + 1); }, CONFIG.ANNONCE_DELAI);
-  }
-  function goSlide(i) {
-    var n = state.nSlides || 0;
-    if (!n) return;
-    state.slide = (i + n) % n;
-    root.querySelectorAll('.hm-slide').forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
-    root.querySelectorAll('.hm-bars button').forEach(function (s, k) { s.classList.toggle('is-on', k <= state.slide); });
-  }
-
-  // ---------- Accès rapides : Lib, Fichiers, QCM, Flashcards ----------
-  function renderQuick() {
-    return '<nav class="hm-quick">' + [
-      ['Lib', CONFIG.LIB_URL, 'home-cours.png'],
-      ['Fichiers', CONFIG.FILES_URL, 'home-fichiers.png'],
-      ['QCM', CONFIG.QCM_URL, 'profil-qcm.png'],
-      ['Flashcards', CONFIG.FLASHCARDS_URL, 'files-diamant.png']
-    ].map(function (q) {
-      return '<a class="hm-q" href="' + esc(q[1]) + '" target="_top"><span style="' + asset(q[2]) + '"></span>' + q[0] + '</a>';
-    }).join('') + '</nav>';
+  function trainCard() {
+    return '<div class="hm-card hm-train">' +
+      '<a class="hm-tr" href="' + esc(CONFIG.QCM_URL) + '" target="_top"><span style="' + asset('profil-qcm.png') + '"></span><div><b>QCM</b><small>Par matière, corrigés</small></div></a>' +
+      '<a class="hm-tr" href="' + esc(CONFIG.FLASHCARDS_URL) + '" target="_top"><span style="' + asset('files-diamant.png') + '"></span><div><b>Flashcards</b><small>Tes notions en 5 min</small></div></a>' +
+    '</div>';
   }
 
   // ---------- Milieu : écrire ----------
@@ -904,7 +953,7 @@
     api('/social/posts', { method: 'POST', form: fd }).then(function () {
       form.text.value = ''; state.files = { image: null, document: null }; updateAttach(); countChars(form);
       toast('Post publié');
-      loadFeed(0);
+      loadFeed(true);
     }).catch(function (e) { toast(e.message || 'Publication impossible, réessaie.', true); })
       .then(function () { busy(btn, false); });
   }
@@ -984,76 +1033,70 @@
     api(path, { method: 'POST', body: body }).then(function () {
       closeWrite();
       toast(kind === 'article' ? 'Article publié' : 'Actu publiée');
-      loadFeed(0);
+      loadFeed(true);
     }).catch(function (e) { err.textContent = e.message || 'Publication impossible, réessaie.'; busy(btn, false); });
   }
 
-  // ---------- Milieu : le fil (mi réseau social, mi veille) ----------
-  // Ordinateur : on charge jusqu'à 12 éléments et on garde ceux qui tiennent
-  // entiers dans la hauteur ; « Voir + » reprend juste après le dernier affiché.
-  // API sans GET /home/feed (pas encore déployée) : le fil se replie sur la
-  // Veille (GET /veille/actus), actus et articles.
+  // ---------- Milieu : le fil (comme X : un fil continu qui défile) ----------
+  // Sur ordinateur, seul le fil défile ; la page suivante se charge quand on
+  // arrive en bas. API sans GET /home/feed (pas encore déployée) : le fil se
+  // replie sur la Veille (GET /veille/actus), actus et articles.
   var KINDS = { cours: 'Cours', fiche: 'Fiche', fiche_arret: 'Fiche d\'arrêt', commentaire: 'Commentaire', dissertation: 'Dissertation', cas_pratique: 'Cas pratique' };
   var FTABS = [
-    { k: '', label: 'Tout', art: 'logo-navire-app.png' },
+    { k: '', label: 'Pour toi', art: 'logo-navire-app.png' },
     { k: 'post', label: 'Posts', pp: true },
     { k: 'actu', label: 'Veille', art: 'home-veilles.png' },
     { k: 'article', label: 'Articles', art: 'NAVIRE_Articles_icon.png' },
     { k: 'cours', label: 'Cours', art: 'home-cours.png' }
   ];
+  var PAGE = 10;
   function renderFeedTabs() {
     var u = state.data.user;
     return FTABS.map(function (t) {
-      var ico = t.pp ? '<span class="pp" style="' + bg(u.avatar_url) + '"></span>' : '<span' + (t.k ? '' : ' class="logo"') + ' style="' + asset(t.art) + '"></span>';
+      var ico = t.pp ? '<span class="pp" style="' + bg(u.avatar_url) + '"></span>' : '<span style="' + asset(t.art) + '"></span>';
       return '<button type="button" class="hm-ftab' + (state.feed.type === t.k ? ' is-on' : '') + '" data-ftab="' + t.k + '">' + ico + t.label + '</button>';
     }).join('');
   }
-  function feedLimit() { return isWide() ? 12 : root.classList.contains('is-sm') ? 5 : 6; }
-  var lastListH = 0, syncT = null;
-  function syncFeedSoon() {
-    clearTimeout(syncT);
-    syncT = setTimeout(function () {
-      var box = el('feed-list'); if (!box || !state.feed.items || state.feed.loading) return;
-      if (isWide() && Math.abs(box.clientHeight - lastListH) > 2) renderFeed();
-    }, 150);
-  }
-  function feedPath(f, lim) {
+  function feedPath(f, off) {
     if (f.fallback) {
       if (f.type === 'post' || f.type === 'cours') return null;
-      return '/veille/actus?limit=' + lim + '&offset=' + f.offset + (f.type ? '&kind=' + f.type : '');
+      return '/veille/actus?limit=' + PAGE + '&offset=' + off + (f.type ? '&kind=' + f.type : '');
     }
-    return '/home/feed?offset=' + f.offset + '&limit=' + lim + (f.type ? '&type=' + f.type : '');
+    return '/home/feed?offset=' + off + '&limit=' + PAGE + (f.type ? '&type=' + f.type : '');
   }
   function fromVeille(h) { h.type = h.kind === 'article' ? 'article' : 'actu'; h.date = h.published_at; h.text = h.essentiel || ''; return h; }
-  function loadFeed(offset, back) {
-    var f = state.feed, req = ++f.req, lim = feedLimit();
-    if (!back && offset === 0) f.hist = [];
-    f.offset = Math.max(0, Math.min(500, offset));
-    f.loading = true; renderFeed();
-    var path = feedPath(f, lim);
-    if (!path) { f.items = []; f.hasMore = false; f.loading = false; f.soon = true; f.error = false; renderFeed(); return; }
-    f.soon = false;
+  function loadFeed(reset) {
+    var f = state.feed;
+    if (reset) { f.req++; f.items = null; f.hasMore = false; f.loading = false; f.error = false; f.soon = false; }
+    else if (f.loading || !f.hasMore) return;
+    var req = ++f.req, off = f.items ? f.items.length : 0, path = feedPath(f, off);
+    if (!path) { f.items = []; f.soon = true; renderFeed(); return; }
+    f.loading = true;
+    if (reset) renderFeed(); else paintFeedEnd();
     api(path).then(function (d) {
       if (req !== f.req) return;
       var items = d.items || [];
       if (f.fallback) items = items.map(fromVeille);
-      f.items = items; f.hasMore = !!d.has_more; f.loading = false; f.error = false;
-      renderFeed();
+      var old = f.items || [];
+      f.items = old.concat(items);
+      f.hasMore = !!d.has_more && items.length > 0 && f.items.length < 500;
+      f.loading = false; f.error = false;
+      if (!old.length) renderFeed(); else appendFeed(items, old.length);
     }).catch(function (e) {
       if (req !== f.req) return;
       f.loading = false;
-      if (!f.fallback && (e.status === 404 || e.status === 405)) { f.fallback = true; loadFeed(f.offset, true); return; }
-      f.error = true; f.items = f.items || []; renderFeed();
+      if (!f.fallback && (e.status === 404 || e.status === 405)) { f.fallback = true; loadFeed(true); return; }
+      f.error = true;
+      if (!f.items || !f.items.length) { f.items = []; renderFeed(); } else paintFeedEnd();
     });
   }
   function profilUrl(id) { return CONFIG.PROFIL_URL + '?u=' + encodeURIComponent(id); }
+  function actuUrl(it) { return it.kind === 'article' || it.type === 'article' ? (safeUrl(it.url) || CONFIG.ACTUS_URL + '?actu=NA' + it.id) : CONFIG.ACTUS_URL + '?actu=' + it.id; }
   function feedHref(it) {
-    if (it.type === 'actu') return CONFIG.ACTUS_URL + '?actu=' + it.id;
-    if (it.type === 'article') return safeUrl(it.url) || CONFIG.ACTUS_URL + '?actu=NA' + it.id;
+    if (it.type === 'actu' || it.type === 'article') return actuUrl(it);
     if (it.type === 'cours') return CONFIG.LIB_URL + '?doc=' + it.id;
     return it.author ? profilUrl(it.author.id) : CONFIG.PROFIL_URL;
   }
-  function isNew(iso) { var t = new Date(iso).getTime(); return !isNaN(t) && Date.now() - t < 48 * 3600000; }
   function fmtSize(n) { if (!n) return ''; return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo'; }
   function ppHtml(au, brand) {
     if (!au) return '<span class="hm-post-pp is-brand" style="' + asset(brand) + '"></span>';
@@ -1065,25 +1108,25 @@
   }
   function saveBtn(it) {
     var n = it.type === 'post' ? (it.saves_count || 0) : 0;
-    return '<button type="button" class="hm-save' + (it.is_saved ? ' is-on' : '') + '" data-save="' + it.type + ':' + it.id + '" aria-pressed="' + !!it.is_saved + '">' +
-      I.save + (it.is_saved ? 'Enregistré' : 'Enregistrer') + (n ? ' · ' + n : '') + '</button>';
+    return '<button type="button" class="hm-save' + (it.is_saved ? ' is-on' : '') + '" data-save="' + it.type + ':' + it.id + '" aria-pressed="' + !!it.is_saved + '" title="' + (it.is_saved ? 'Retirer des enregistrés' : 'Enregistrer') + '">' +
+      I.save + (n ? n : '') + '</button>';
   }
   function feedPost(it, i) {
     var au = it.author || null, url = feedHref(it), when = '<span>· ' + esc(relTime(it.date)) + '</span>';
-    var pp, top, body, foot, thumb = null;
+    var pp, top, body, foot;
     if (it.type === 'post') {
       pp = ppHtml(au);
-      top = whoHtml(au, 'Un élève') + (au && au.university ? '<span class="uni">· ' + esc(au.university) + '</span>' : '') + when;
+      top = whoHtml(au, 'Un élève') + (au && au.university ? '<span class="uni">' + esc(au.university) + '</span>' : '') + when;
       body = (it.text ? '<p class="hm-post-text">' + esc(it.text) + '</p>' : '') +
-        (it.document ? '<a class="hm-post-doc" href="' + esc(safeUrl(it.document.url) || '#') + '" target="_blank" rel="noopener">' + I.doc + '<span>' + esc(it.document.name || 'Document') + '</span>' + (it.document.size ? '<small>' + fmtSize(it.document.size) + '</small>' : '') + '</a>' : '');
-      thumb = it.image_url;
-      foot = saveBtn(it);
+        (safeUrl(it.image_url) ? '<div class="hm-post-img" style="' + bg(it.image_url) + '"></div>' : '') +
+        (it.document ? '<a class="hm-post-doc" href="' + esc(safeUrl(it.document.url) || '#') + '" target="_blank" rel="noopener"><i style="' + asset('files-cristal.png') + '"></i><span>' + esc(it.document.name || 'Document') + '</span>' + (it.document.size ? '<small>' + fmtSize(it.document.size) + '</small>' : '') + '</a>' : '');
+      foot = '<a href="' + esc(url) + '" target="_top">' + I.user + 'Profil</a>' + saveBtn(it);
     } else if (it.type === 'cours') {
       pp = ppHtml(null, 'home-cours.png');
       top = '<b>NAVIRE Lib</b><span class="hm-tag">' + esc(KINDS[it.kind] || 'Cours') + '</span>' + (it.plus ? '<span class="hm-tag is-plus">Lib+</span>' : '') + when +
         (it.matiere ? '<span class="hm-rub" style="--c:var(--blue-hi)"><i></i>' + esc(it.matiere) + '</span>' : '');
-      body = '<h3 class="hm-post-title">' + esc(it.title) + '</h3>' + (it.text ? '<p class="hm-post-text">' + esc(it.text) + '</p>' : '');
-      thumb = it.image_url;
+      body = '<h3 class="hm-post-title">' + esc(it.title) + '</h3>' + (it.text ? '<p class="hm-post-text">' + esc(it.text) + '</p>' : '') +
+        (safeUrl(it.image_url) ? '<div class="hm-post-img" style="' + bg(it.image_url) + '"></div>' : '');
       foot = '<a href="' + esc(url) + '" target="_top">' + I.book + 'Ouvrir dans la Lib' + (it.minutes ? ' · ' + it.minutes + ' min' : '') + '</a>' + (it.niveau ? '<span>' + esc(it.niveau) + '</span>' : '');
     } else {
       var art = it.type === 'article';
@@ -1097,67 +1140,62 @@
       foot = '<a href="' + esc(url) + '" target="_top">' + I.book + (art ? 'Lire l\'article' : 'Lire') + ' · ' + (it.reading_minutes || 1) + ' min</a>' +
         (!art && safeUrl(it.source_url) ? '<a href="' + esc(safeUrl(it.source_url)) + '" target="_blank" rel="noopener">' + I.out + esc(it.source_name || 'Source') + '</a>' : '') + saveBtn(it);
     }
-    return '<article class="hm-post is-' + esc(it.type) + '" data-href="' + esc(url) + '" style="animation-delay:' + (i * 0.03) + 's">' + pp +
-      '<div class="hm-post-main"><div class="hm-post-top">' + top + '</div>' +
-      '<div class="hm-post-body"><div class="hm-post-copy">' + body + '</div>' + (safeUrl(thumb) ? '<div class="hm-post-img" style="' + bg(thumb) + '"></div>' : '') + '</div>' +
-      '<div class="hm-post-foot">' + foot + '</div></div></article>';
+    return '<article class="hm-post is-' + esc(it.type) + '" data-href="' + esc(url) + '" style="animation-delay:' + (Math.min(i, 6) * 0.03) + 's">' + pp +
+      '<div class="hm-post-main"><div class="hm-post-top">' + top + '</div>' + body + '<div class="hm-post-foot">' + foot + '</div></div></article>';
   }
   function emptyHtml(art, title, text, btn) {
     return '<div class="hm-feed-empty"><span style="' + asset(art) + '"></span><b>' + title + '</b>' + text + (btn || '') + '</div>';
   }
   function renderFeed() {
-    var box = el('feed-list'), foot = el('feed-foot'), f = state.feed;
+    var box = el('feed-list'), f = state.feed;
     if (!box) return;
-    box.classList.toggle('is-loading', f.loading && !!f.items);
     if (!f.items) {
       var sk = '';
-      for (var i = 0; i < 5; i++) sk += '<div class="hm-sk hm-post-sk"></div>';
-      box.innerHTML = sk; foot.innerHTML = '';
+      for (var i = 0; i < 4; i++) sk += '<div class="hm-sk hm-post-sk"></div>';
+      box.innerHTML = sk;
       return;
     }
-    if (f.loading) return;   // l'ancienne page reste affichée, estompée
-    f.shown = 0;
+    box.scrollTop = 0;
     if (f.soon) {
       box.innerHTML = f.type === 'post'
         ? emptyHtml('logo-navire-app.png', 'Les posts arrivent dans ton fil', 'Écris le premier : il apparaît sur ton profil en attendant la mise à jour du fil.')
         : emptyHtml('home-cours.png', 'Les cours arrivent dans ton fil', 'En attendant, retrouve tous les cours et fiches dans NAVIRE Lib.', '<a class="hm-btn ghost" href="' + esc(CONFIG.LIB_URL) + '" target="_top">Ouvrir la Lib ' + I.arrow + '</a>');
-      foot.innerHTML = '';
       return;
     }
     if (f.error && !f.items.length) {
       box.innerHTML = emptyHtml('home-veilles.png', 'Le fil n\'a pas pu se charger', 'Vérifie ta connexion puis réessaie.', '<button type="button" class="hm-btn ghost" data-act="feed-retry">Réessayer</button>');
-      foot.innerHTML = '';
       return;
     }
     if (!f.items.length) {
-      box.innerHTML = f.offset ? emptyHtml('home-veilles.png', 'Tu as tout vu', 'Reviens plus tard pour la suite.')
-        : emptyHtml('logo-navire-app.png', 'Rien pour l\'instant', 'Lance la conversation avec un premier post.');
-    } else if (!isWide()) {
-      box.innerHTML = f.items.map(feedPost).join('');
-      f.shown = f.items.length;
-    } else {
-      // Ordinateur : les éléments entrent un par un tant qu'ils tiennent entiers ;
-      // un élément trop grand passe en version courte (sans image), sinon on s'arrête.
-      box.innerHTML = '';
-      lastListH = box.clientHeight;
-      var bottom = box.getBoundingClientRect().bottom + 1;
-      var fits = function (x) { return x.getBoundingClientRect().bottom <= bottom; };
-      for (var j = 0; j < f.items.length; j++) {
-        box.insertAdjacentHTML('beforeend', feedPost(f.items[j], j));
-        var last = box.lastElementChild;
-        if (fits(last)) continue;
-        last.classList.add('is-compact');
-        if (fits(last) || j === 0) continue;
-        last.remove(); break;
-      }
-      f.shown = box.children.length;
+      box.innerHTML = emptyHtml('logo-navire-app.png', 'Rien pour l\'instant', 'Lance la conversation avec un premier post.');
+      return;
     }
-    var more = f.shown < f.items.length || f.hasMore;
-    foot.innerHTML =
-      (f.hist && f.hist.length ? '<button type="button" class="hm-btn ghost" data-act="feed-prev">' + I.left + 'Précédent</button>' : '') +
-      (more && f.offset + f.shown <= 500 ? '<button type="button" class="hm-btn ghost" data-act="feed-more">Voir +</button>' : '');
-    if (!isWide()) fit();
+    box.innerHTML = f.items.map(feedPost).join('') + '<div class="hm-feed-end" data-el="feed-end"></div>';
+    paintFeedEnd();
   }
+  function appendFeed(items, start) {
+    var end = el('feed-end');
+    if (!end) return renderFeed();
+    end.insertAdjacentHTML('beforebegin', items.map(function (it, k) { return feedPost(it, start + k); }).join(''));
+    paintFeedEnd();
+  }
+  function paintFeedEnd() {
+    var end = el('feed-end'), f = state.feed;
+    if (!end) return;
+    end.innerHTML = f.loading ? '<span class="hm-spin"></span>Chargement…'
+      : f.error ? '<button type="button" class="hm-btn ghost" data-act="feed-more">Réessayer</button>'
+      : f.hasMore ? (isWide() ? '' : '<button type="button" class="hm-btn ghost" data-act="feed-more">Voir plus</button>')
+      : 'Tu es à jour.';
+    if (!isWide()) fit();
+    else setTimeout(fillFeed, 50);
+  }
+  // Ordinateur : si la page ne remplit pas la hauteur du fil, on charge la suite
+  function fillFeed() {
+    var box = el('feed-list'), f = state.feed;
+    if (!box || !isWide() || f.loading || !f.hasMore || f.error) return;
+    if (box.scrollHeight - box.scrollTop - box.clientHeight < 240) loadFeed(false);
+  }
+  function syncFeedSoon() { setTimeout(fillFeed, 80); }
   function toggleSave(btn) {
     var p = btn.getAttribute('data-save').split(':'), type = p[0], id = +p[1];
     var it = (state.feed.items || []).filter(function (x) { return x.type === type && x.id === id; })[0];
@@ -1174,35 +1212,245 @@
   }
   function goTop(url) { try { window.top.location.href = url; } catch (e) { window.open(url, '_top'); } }
 
-  // ---------- Droite : profil (pastilles neutres, chiffres à plat) ----------
-  function renderCompte(d) {
+  // ---------- Droite : 3 encarts au choix, réordonnables ----------
+  // Le choix (fenêtre « Personnaliser ») et l'ordre (glisser-déposer) sont
+  // retenus dans le navigateur de l'élève (localStorage nv_home_widgets).
+  var WIDGETS = {
+    profil:     { label: 'Profil' },
+    agenda:     { label: 'Agenda', art: 'home-agenda.png' },
+    fichiers:   { label: 'Mes fichiers', art: 'home-fichiers.png' },
+    classement: { label: 'Classement', art: 'profil-rang.png' },
+    series:     { label: 'Séries', art: 'profil-deepwork.png' },
+    actu:       { label: 'Dernière actu', art: 'home-veilles.png' },
+    cours:      { label: 'Dernier cours Lib', art: 'home-cours.png' }
+  };
+  var W_KEY = 'nv_home_widgets', W_MAX = 3, W_DEFAULT = ['profil', 'agenda', 'actu'];
+  function loadWidgets() {
+    try {
+      var v = JSON.parse(localStorage.getItem(W_KEY) || 'null');
+      if (Array.isArray(v)) {
+        v = v.filter(function (k, i) { return WIDGETS[k] && v.indexOf(k) === i; }).slice(0, W_MAX);
+        if (v.length) return v;
+      }
+    } catch (e) {}
+    return W_DEFAULT.slice();
+  }
+  function saveWidgets(list) {
+    state.widgets = list.slice(0, W_MAX);
+    try { localStorage.setItem(W_KEY, JSON.stringify(state.widgets)); } catch (e) {}
+  }
+  function wIcon(k, cls) {
+    if (k === 'profil') return '<i class="' + (cls || '') + '" style="' + bg(state.data.user.avatar_url) + ';border-radius:50%;background-size:cover;background-color:#1a2133"></i>';
+    return '<i class="' + (cls || '') + '" style="' + asset(WIDGETS[k].art) + '"></i>';
+  }
+  var GRIP = '<button type="button" class="hm-grip" aria-label="Déplacer l\'encart" title="Glisser pour déplacer">' + I.grip + '</button>';
+  function wHead(k, link, linkLabel) {
+    return '<div class="hm-wh"><span class="hm-art" style="' + asset(WIDGETS[k].art) + '"></span><h2>' + esc(WIDGETS[k].label) + '</h2>' +
+      (link ? '<a class="hm-wl" href="' + esc(link) + '" target="_top">' + esc(linkLabel || 'Voir') + I.right + '</a>' : '') + '</div>';
+  }
+  function wOpen(k, extraCls, style) {
+    return '<div class="hm-card hm-w' + (extraCls || '') + '" data-w="' + k + '"' + (style ? ' style="' + style + '"' : '') + '>' + GRIP;
+  }
+  function renderSide() {
+    var box = el('wlist'); if (!box) return;
+    var d = state.data;
+    box.innerHTML = state.widgets.map(function (k) { return renderWidget(k, d); }).join('');
+    if (state.widgets.indexOf('agenda') >= 0) initCal();
+    if (state.widgets.indexOf('classement') >= 0) loadClassement();
+    if (state.widgets.indexOf('series') >= 0) loadVeilleState();
+    requestAnimationFrame(function () {
+      var bar = el('tier-bar');
+      if (bar) bar.style.width = Math.round((d.user.progress || 0) * 100) + '%';
+    });
+    fit();
+  }
+  function renderWidget(k, d) {
+    if (k === 'profil') return wProfil(d);
+    if (k === 'agenda') return wOpen('agenda', ' hm-agenda') + '<div class="hm-cal-box" data-el="cal"></div></div>';
+    if (k === 'fichiers') return wFichiers(d);
+    if (k === 'classement') return wOpen('classement') + wHead('classement', CONFIG.CLASSEMENT_URL, 'Voir tout') + '<div class="hm-wrows" data-el="podium"><div class="hm-sk" style="height:30px;margin-bottom:4px"></div><div class="hm-sk" style="height:30px;margin-bottom:4px"></div><div class="hm-sk" style="height:30px"></div></div></div>';
+    if (k === 'series') return wSeries(d);
+    if (k === 'actu') return wActu(d);
+    if (k === 'cours') return wCours(d);
+    return '';
+  }
+
+  // 1. Profil : la bannière en fond, un fondu pour lire
+  function wProfil(d) {
     var u = d.user, dcd = d.discord || {}, prepa = d.prepa && d.prepa.inscrit;
     var where = [u.study_level, u.university].filter(Boolean).join(' · ') || 'Complète ton profil';
-    var chips = '<span class="hm-chip">' + esc(u.plan_label || 'Gratuit') + '</span>';
-    if (prepa) chips += '<span class="hm-chip">Prépa ' + esc(d.prepa.niveau || '') + '</span>';
     var dcUrl = safeUrl(prepa && dcd.cours_url) || safeUrl(dcd.server_url) || safeUrl(dcd.invite_url);
-    if (!dcd.linked) chips += '<button type="button" class="hm-chip is-dc" data-act="dc-open">' + I.discord + 'Connecter Discord</button>';
-    else if (dcUrl) chips += '<a class="hm-chip is-dc" href="' + esc(dcUrl) + '" target="_blank" rel="noopener">' + I.discord + (prepa && dcd.cours_url ? 'Salon des cours' : 'Discord') + '</a>';
+    var dc = !dcd.linked
+      ? '<button type="button" class="hm-me-dc is-todo" data-act="dc-open" title="Connecter Discord" aria-label="Connecter Discord">' + I.discord + '</button>'
+      : dcUrl ? '<a class="hm-me-dc" href="' + esc(dcUrl) + '" target="_blank" rel="noopener" title="' + (prepa && dcd.cours_url ? 'Salon des cours' : 'Serveur Discord') + '">' + I.discord + '</a>' : '';
     var tier = u.next_tier
       ? '<div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>' + esc(u.next_tier_min - u.elo) + ' elo avant <b>' + esc(u.next_tier) + '</b></span></div>'
       : '<div class="hm-tier-row"><span>Grade <b>' + esc(u.tier) + '</b></span><span>Grade maximal</span></div>';
-    return '<div class="hm-card hm-me">' +
-      '<div class="hm-me-banner" style="' + bg(u.banner_url) + '"></div>' +
+    return wOpen('profil') +
+      '<div class="hm-me-bg" style="' + bg(u.banner_url) + '"></div>' + dc +
       '<div class="hm-me-in">' +
-        '<a class="hm-me-top" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top">' +
-          '<span class="hm-pp" style="' + bg(u.avatar_url) + '"></span>' +
-          '<span class="hm-me-id"><b>' + esc(u.username) + '</b><small>' + esc(where) + '</small></span>' +
-        '</a>' +
-        '<div class="hm-me-chips">' + chips + '</div>' +
+        '<a class="hm-me-top" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top"><span class="hm-pp" style="' + bg(u.avatar_url) + '"></span>' +
+          '<span class="hm-me-id"><b>' + esc(u.username) + '</b><small>' + esc(where) + '</small></span></a>' +
         '<div class="hm-stats">' +
           '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>' + esc(u.elo) + '</b><small>Elo</small></a>' +
           '<a class="hm-stat" href="' + esc(CONFIG.CLASSEMENT_URL) + '" target="_top"><b>#' + esc(u.rank) + '</b><small>Rang</small></a>' +
           '<div class="hm-stat"><b>' + esc(u.streak || 0) + ' j</b><small>Série</small></div>' +
         '</div>' +
         '<div class="hm-tier">' + tier + '<div class="hm-bar"><i data-el="tier-bar"' + (u.next_tier ? '' : ' style="width:100%"') + '></i></div></div>' +
-        renderQuick() +
-      '</div>' +
+      '</div></div>';
+  }
+
+  // 3. Mes fichiers
+  function wFichiers(d) {
+    var f = d.fichiers || { total: 0, items: [] }, items = f.items || [];
+    return wOpen('fichiers') + wHead('fichiers', CONFIG.FILES_URL, f.total ? plural(f.total, 'fichier') : 'Ouvrir') +
+      (items.length ? '<div class="hm-wrows">' + items.map(function (x) {
+        return '<a class="hm-wrow" href="' + esc(CONFIG.FILES_URL) + '" target="_top"><i style="' + asset('files-cristal.png') + '"></i>' +
+          '<span class="t"><b>' + esc(x.name) + '</b><small>' + esc([fmtSize(x.size_bytes), relTime(x.created_at)].filter(Boolean).join(' · ')) + '</small></span></a>';
+      }).join('') + '</div>'
+        : '<p class="hm-empty">Dépose tes PDF et tes copies : ils te suivent partout, et NAVIRE AI peut s\'en servir.</p><div class="hm-acts"><a class="hm-btn ghost" href="' + esc(CONFIG.FILES_URL) + '" target="_top">Ajouter un fichier</a></div>') +
     '</div>';
+  }
+
+  // 4. Classement (top 5 et ma place)
+  function loadClassement() {
+    if (state.podium) return paintClassement();
+    api('/leaderboard/classement?limit=5').then(function (d) { state.podium = d || {}; paintClassement(); })
+      .catch(function () { var b = el('podium'); if (b) b.innerHTML = '<p class="hm-empty">Classement indisponible pour l\'instant.</p>'; });
+  }
+  function paintClassement() {
+    var box = el('podium'); if (!box) return;
+    var d = state.podium || {}, items = (d.items || []).slice(0, 5), me = d.me;
+    var row = function (x) {
+      return '<a class="hm-wrow' + (x.is_current_user ? ' is-me' : '') + '" href="' + esc(profilUrl(x.id)) + '" target="_top">' +
+        '<span class="n' + (x.rank <= 3 ? ' is-top' : '') + '">' + esc(x.rank) + '</span><span class="pp" style="' + bg(x.avatar_url) + '"></span>' +
+        '<span class="t"><b>' + esc(x.username) + '</b><small>' + esc(x.university || cap(x.tier || '')) + '</small></span><em>' + esc(x.elo) + '</em></a>';
+    };
+    var rows = items.map(row);
+    if (me && !items.some(function (x) { return x.is_current_user; })) rows.push(row(me));
+    box.innerHTML = rows.length ? rows.join('') : '<p class="hm-empty">Personne au classement pour l\'instant.</p>';
+  }
+
+  // 5. Séries : Discord (deep work) et veille (objectif du jour)
+  function wSeries(d) {
+    var u = d.user;
+    return wOpen('series') + wHead('series') + '<div class="hm-wrows">' +
+      '<div class="hm-streak"><i style="' + asset('profil-deepwork.png') + '"></i><div><b>' + esc(u.streak || 0) + ' j</b><small>Série Discord · deep work</small></div></div>' +
+      '<div class="hm-streak" data-el="veille-streak"><i style="' + asset('home-veilles.png') + '"></i><div><b>…</b><small>Série de veille</small></div></div>' +
+    '</div></div>';
+  }
+  function loadVeilleState() {
+    api('/veille/state').then(function (s) {
+      var box = el('veille-streak'); if (!box) return;
+      var goal = s.goal || 5, done = Math.min(s.read_today || 0, goal), steps = '';
+      for (var i = 0; i < goal; i++) steps += '<i' + (i < done ? ' class="on"' : '') + '></i>';
+      box.innerHTML = '<i style="' + asset('home-veilles.png') + '"></i><div><b>' + esc(s.streak || 0) + ' j</b><small>Veille · ' + done + '/' + goal + ' actus aujourd\'hui</small><div class="hm-goal">' + steps + '</div></div>';
+    }).catch(function () {});
+  }
+
+  // 6. Dernière actu
+  function wActu(d) {
+    var a = d.actu;
+    if (!a) return wOpen('actu') + wHead('actu', CONFIG.ACTUS_URL, 'Veille') + '<p class="hm-empty">Aucune actu pour l\'instant.</p></div>';
+    var art = a.kind === 'article', url = actuUrl(a);
+    return wOpen('actu') + wHead('actu', CONFIG.ACTUS_URL, 'Veille') +
+      '<div class="hm-wbody">' +
+        '<div style="display:flex;align-items:center;gap:6px">' + (a.category_label ? '<span class="hm-rub" data-cat="' + esc(a.category) + '"><i></i>' + esc(a.category_label) + '</span>' : '') +
+          (a.today ? '<span class="hm-tag is-new">Du jour</span>' : '') + (art ? '<span class="hm-tag is-article">Article</span>' : '') + '</div>' +
+        '<h3 class="hm-clamp3"><a href="' + esc(url) + '" target="_top">' + (art ? '<img src="' + API + '/assets/NAVIRE_Articles_icon.png" alt="" aria-hidden="true">' : '') + esc(a.title) + '</a></h3>' +
+        (a.essentiel ? '<p class="hm-clamp3">' + esc(a.essentiel) + '</p>' : '') +
+        '<div class="hm-wfoot"><a href="' + esc(url) + '" target="_top">' + I.book + (art ? 'Lire l\'article' : 'Lire') + '</a>' +
+          (a.source_name ? '<span>' + esc(a.source_name) + '</span>' : '') + '<span style="margin-left:auto">' + esc(relTime(a.published_at)) + '</span></div>' +
+      '</div></div>';
+  }
+
+  // 7. Dernier cours NAVIRE Lib (image du cours en fond s'il en a une)
+  function wCours(d) {
+    var c = d.cours;
+    if (!c) return wOpen('cours') + wHead('cours', CONFIG.LIB_URL, 'Lib') + '<p class="hm-empty">Aucun cours publié pour l\'instant.</p></div>';
+    var img = safeUrl(c.image_url), url = CONFIG.LIB_URL + '?doc=' + c.id;
+    return wOpen('cours', img ? ' is-img' : '', img ? bg(img).replace(/"/g, '&quot;') : '') + wHead('cours', CONFIG.LIB_URL, 'Lib') +
+      '<div class="hm-wbody">' +
+        '<div style="display:flex;align-items:center;gap:5px"><span class="hm-tag">' + esc(KINDS[c.kind] || 'Cours') + '</span>' + (c.plus ? '<span class="hm-tag is-plus">Lib+</span>' : '') +
+          (c.matiere ? '<span class="hm-rub" style="--c:var(--blue-hi);margin-left:4px"><i></i>' + esc(c.matiere) + '</span>' : '') + '</div>' +
+        '<h3 class="hm-clamp2"><a href="' + esc(url) + '" target="_top">' + esc(c.titre) + '</a></h3>' +
+        ((c.description || c.sous_titre) ? '<p class="hm-clamp3">' + esc(c.description || c.sous_titre) + '</p>' : '') +
+        '<div class="hm-wfoot"><a href="' + esc(url) + '" target="_top">' + I.book + 'Ouvrir dans la Lib' + (c.minutes ? ' · ' + c.minutes + ' min' : '') + '</a>' +
+          (c.niveau ? '<span style="margin-left:auto">' + esc(c.niveau) + '</span>' : '') + '</div>' +
+      '</div></div>';
+  }
+
+  // ---------- Fenêtre « Personnaliser » : choisir et ranger les encarts ----------
+  function openCustom() {
+    state.custDraft = state.widgets.slice();
+    paintCustom();
+    root.classList.add('is-writing');
+    el('modal').style.paddingTop = (isWide() ? 60 : Math.max(14, (el('wlist') ? el('wlist').offsetTop : 60) - 40)) + 'px';
+    lastH = 0; fit();
+  }
+  function paintCustom() {
+    var dft = state.custDraft, others = Object.keys(WIDGETS).filter(function (k) { return dft.indexOf(k) < 0; });
+    el('modal').innerHTML = '<div class="hm-mcard" style="max-width:440px">' +
+      '<div class="hm-mhead"><b style="font-size:14.5px;font-weight:700">Ta colonne</b><button type="button" class="hm-mx" data-act="write-close" aria-label="Fermer">' + I.close + '</button></div>' +
+      '<p class="hm-cust-sub">Choisis jusqu\'à 3 encarts et range-les en les glissant. Tu peux aussi les déplacer directement sur l\'accueil.</p>' +
+      '<div class="hm-cust-lbl">Affichés · ' + dft.length + '/' + W_MAX + '</div>' +
+      '<div class="hm-olist" data-el="olist">' + (dft.length ? dft.map(function (k, i) {
+        return '<div class="hm-orow" data-k="' + k + '"><button type="button" class="hm-og" aria-label="Déplacer">' + I.grip2 + '</button>' + wIcon(k) +
+          '<b>' + esc(WIDGETS[k].label) + '</b><button type="button" class="hm-mx" data-act="cust-del" data-k="' + k + '" aria-label="Retirer">' + I.close + '</button></div>';
+      }).join('') : '<p class="hm-empty">Ajoute au moins un encart.</p>') + '</div>' +
+      '<div class="hm-cust-lbl">Disponibles</div>' +
+      '<div class="hm-ogrid">' + others.map(function (k) {
+        return '<button type="button" class="hm-oadd" data-act="cust-add" data-k="' + k + '"' + (dft.length >= W_MAX ? ' disabled' : '') + '>' + wIcon(k) + '<span>' + esc(WIDGETS[k].label) + '</span>' + I.plus + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hm-mfoot" style="margin-top:16px"><button type="button" class="hm-btn ghost" data-act="cust-reset">Par défaut</button>' +
+        '<button type="button" class="hm-btn" data-act="cust-save"' + (dft.length ? '' : ' disabled') + '>Enregistrer</button></div>' +
+    '</div>';
+    sortable(el('olist'), '.hm-orow', '.hm-og', function () {
+      state.custDraft = [].map.call(el('olist').querySelectorAll('.hm-orow'), function (r) { return r.getAttribute('data-k'); });
+    });
+  }
+
+  // ---------- Glisser-déposer (souris et doigt) ----------
+  function sortable(list, itemSel, handleSel, onEnd) {
+    if (!list) return;
+    list.addEventListener('pointerdown', function (e) {
+      var h = e.target.closest(handleSel);
+      if (!h || !list.contains(h) || (e.button !== undefined && e.button !== 0)) return;
+      var item = h.closest(itemSel);
+      if (!item || item.parentNode !== list) return;
+      e.preventDefault();
+      var r = item.getBoundingClientRect(), dy = e.clientY - r.top, keep = item.getAttribute('style') || '';
+      var ph = document.createElement('div');
+      ph.className = 'hm-ph';
+      ph.style.height = r.height + 'px';
+      list.insertBefore(ph, item);
+      item.classList.add('is-drag');
+      item.style.cssText = keep + ';position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;z-index:80;pointer-events:none;flex:none;margin:0';
+      function move(ev) {
+        item.style.top = (ev.clientY - dy) + 'px';
+        var sibs = [].filter.call(list.children, function (x) { return x !== item && x !== ph && x.matches(itemSel); }), before = null;
+        for (var i = 0; i < sibs.length; i++) {
+          var b = sibs[i].getBoundingClientRect();
+          if (ev.clientY < b.top + b.height / 2) { before = sibs[i]; break; }
+        }
+        if (before) list.insertBefore(ph, before); else list.appendChild(ph);
+      }
+      function up() {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', up);
+        list.insertBefore(item, ph);
+        ph.remove();
+        item.classList.remove('is-drag');
+        if (keep) item.setAttribute('style', keep); else item.removeAttribute('style');
+        var order = [].filter.call(list.children, function (x) { return x.matches(itemSel); }).map(function (x) { return x.getAttribute('data-w') || x.getAttribute('data-k'); });
+        onEnd(order);
+        fit();
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+      document.addEventListener('pointercancel', up);
+    });
   }
 
   // ---------- Droite : agenda (fond blanc, aperçus en verre) ----------
@@ -1386,13 +1634,11 @@
     if (ft) {
       state.feed.type = ft.getAttribute('data-ftab');
       root.querySelectorAll('.hm-ftab').forEach(function (b) { b.classList.toggle('is-on', b === ft); });
-      loadFeed(0);
+      loadFeed(true);
       return;
     }
     var card = e.target.closest('.hm-post');
     if (card && !e.target.closest('a, button')) { goTop(card.getAttribute('data-href')); return; }
-    var dot = e.target.closest('[data-slide]');
-    if (dot) { goSlide(+dot.getAttribute('data-slide')); clearInterval(state.slideTimer); return; }
     var att = e.target.closest('[data-attach]');
     if (att) {
       var k = att.getAttribute('data-attach');
@@ -1412,7 +1658,7 @@
     }
     var a = e.target.closest('[data-act]');
     if (!a) {
-      // Clic hors de l'aperçu : il se ferme ; clic sur le fond : la fenêtre d'écriture se ferme
+      // Clic hors de l'aperçu : il se ferme ; clic sur le fond : la fenêtre se ferme
       if (state.pop && !e.target.closest('[data-el="pop"]')) { state.pop = null; renderCal(); }
       if (e.target === el('modal')) closeWrite();
       return;
@@ -1424,17 +1670,27 @@
       if (state.calM > 11) { state.calM = 0; state.calY++; }
       state.pop = null; renderCal();
     } else if (act === 'pop-close') { state.pop = null; renderCal(); }
-    else if (act === 'feed-more') { state.feed.hist.push(state.feed.offset); loadFeed(state.feed.offset + state.feed.shown, true); }
-    else if (act === 'feed-prev') loadFeed(state.feed.hist.pop() || 0, true);
-    else if (act === 'feed-retry') loadFeed(state.feed.offset, true);
+    else if (act === 'feed-more') { state.feed.error = false; loadFeed(false); }
+    else if (act === 'feed-retry') loadFeed(true);
     else if (act === 'write-open') openWrite();
     else if (act === 'write-close') closeWrite();
     else if (act === 'write-tab') writeTab(a.getAttribute('data-kind'));
+    else if (act === 'cust-open') openCustom();
+    else if (act === 'cust-add') { if (state.custDraft.length < W_MAX) { state.custDraft.push(a.getAttribute('data-k')); paintCustom(); } }
+    else if (act === 'cust-del') { var dk = a.getAttribute('data-k'); state.custDraft = state.custDraft.filter(function (x) { return x !== dk; }); paintCustom(); }
+    else if (act === 'cust-reset') { state.custDraft = W_DEFAULT.slice(); paintCustom(); }
+    else if (act === 'cust-save') { if (state.custDraft.length) { saveWidgets(state.custDraft); closeWrite(); renderSide(); toast('Colonne enregistrée'); } }
     else if (act === 'dc-open') lock(true, !CONFIG.DISCORD_REQUIRED);
     else if (act === 'dc-close') { if (root.classList.contains('is-dismissible')) lock(false); }
     else if (act === 'dc-joined') { if (dc.step < 2) setStep(2); }
     else if (act === 'dc-code') requestCode();
   });
+  // Fil : la page suivante se charge en arrivant en bas
+  root.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (!t.classList || !t.classList.contains('hm-list')) return;
+    if (t.scrollHeight - t.scrollTop - t.clientHeight < 320) loadFeed(false);
+  }, true);
   root.addEventListener('change', function (e) {
     var att = e.target.closest('[data-attach]');
     if (!att || !e.target.files) return;
@@ -1477,6 +1733,7 @@
   });
 
   // ================= DÉMARRAGE =================
+  state.widgets = loadWidgets();
   if (!token) { renderGuest(); return; }
   renderSkeleton();
   api('/home/dashboard').then(function (d) {
