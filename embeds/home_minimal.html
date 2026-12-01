@@ -1,0 +1,1032 @@
+<!--
+  NAVIRE Home minimal : six encarts, beaucoup de vide
+  =========================================================================
+  Une annonce verticale à gauche et six encarts de même taille, en deux
+  lignes de trois, au centre de l'écran, entourés de vide.
+
+    ┌──────┬──────┬──────┬──────┐
+    │      │  1   │  2   │  3   │
+    │ ann- ├──────┼──────┼──────┤
+    │ once │  4   │  5   │  6   │
+    └──────┴──────┴──────┴──────┘
+               Personnaliser
+
+  Ordinateur : la taille des encarts suit l'écran (largeur et hauteur), le
+  tout tient dans l'écran sous le header. Téléphone : même idée sur deux
+  colonnes, l'annonce verticale en haut à gauche, beaucoup de marge.
+
+  Encarts modulables : « Personnaliser » ouvre le choix (six au plus) parmi
+  Prép'AdJuris, profil, agenda, dernière actu, dernier cours, mes fichiers,
+  classement, séries, QCM, Flashcards, Discord, NAVIRE AI, derniers posts ;
+  on les range en les glissant (dans la fenêtre, ou sur l'accueil avec la
+  poignée en haut de l'encart). Retenu dans le navigateur
+  (localStorage nv_home_min_widgets).
+  Annonces : console, onglet « Accueil » ; plusieurs : elles défilent.
+  Aucune : l'offre Prép'AdJuris (ou NAVIRE AI pour les inscrits).
+
+  Réglages : bloc CONFIG du script. Routes : /home/dashboard,
+  /leaderboard/classement, /veille/state, /home/feed, /users/me/discord-code,
+  /auth/me
+-->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+#nv-hm {
+  --panel: rgba(255,255,255,0.03);
+  --panel-2: rgba(255,255,255,0.06);
+  --panel-3: rgba(255,255,255,0.1);
+  --hair: rgba(255,255,255,0.07);
+  --text: #fff;
+  --text-2: rgba(255,255,255,0.72);
+  --text-3: rgba(255,255,255,0.48);
+  --text-4: rgba(255,255,255,0.3);
+  --blue: #7AA7FF;
+  --blue-hi: #B5CDFF;
+  --blue-deep: #4F7DFF;
+  --blue-soft: rgba(122,167,255,0.12);
+  --ink: #0A0E1F;
+  --discord: #5865F2;
+  --ok: #5BE3A3;
+  --danger: #FF6B6B;
+  --mono: 'IBM Plex Mono', monospace;
+  --glass: rgba(8,10,18,0.62);
+  --glass-edge: inset 0 0 0 1px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.08);
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --cell: 220px;
+  --gap: 18px;
+  --pad-x: 80px;
+  --pad-y: 80px;
+  --r: 22px;
+
+  position: relative;
+  width: 100%;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--text);
+  background: transparent;
+  box-sizing: border-box;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+#nv-hm *, #nv-hm *::before, #nv-hm *::after { box-sizing: border-box; }
+#nv-hm button { font-family: inherit; color: inherit; cursor: pointer; }
+#nv-hm a { color: inherit; text-decoration: none; }
+#nv-hm ::selection { background: rgba(122,167,255,0.3); }
+#nv-hm svg { flex-shrink: 0; }
+@keyframes hm-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes hm-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes hm-sweep { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@keyframes hm-spin { to { transform: rotate(360deg); } }
+@keyframes hm-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+
+/* ================= STRUCTURE ================= */
+#nv-hm .hm-page { min-height: var(--fit-h, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--pad-y) var(--pad-x); transition: filter .4s var(--ease); }
+#nv-hm .hm-grid { display: grid; grid-template-columns: repeat(4, var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); }
+#nv-hm .hm-ann { grid-column: 1; grid-row: 1 / span 2; }
+#nv-hm.is-sm .hm-grid { grid-template-columns: repeat(2, var(--cell)); }
+#nv-hm .hm-foot { display: flex; justify-content: center; margin-top: calc(var(--gap) + 6px); }
+#nv-hm .hm-custom { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; font-size: 11.5px; font-weight: 500; color: var(--text-4); transition: background .2s, color .2s; }
+#nv-hm .hm-custom:hover { background: var(--panel); color: #fff; }
+#nv-hm .hm-custom svg { width: 14px; height: 14px; }
+
+/* ================= ENCARTS ================= */
+#nv-hm .hm-w { position: relative; container-type: size; min-width: 0; display: flex; flex-direction: column; padding: 18px; border-radius: var(--r); background: var(--panel); overflow: hidden; cursor: pointer; transition: background .25s, transform .3s var(--ease); animation: hm-rise .5s var(--ease) both; }
+#nv-hm .hm-w:hover { background: rgba(255,255,255,0.05); transform: translateY(-2px); }
+#nv-hm.is-sm .hm-w { padding: 14px; border-radius: 18px; }
+#nv-hm.is-sm .hm-lbl { font-size: 8.5px; letter-spacing: .5px; }
+#nv-hm.is-sm .hm-wh { gap: 7px; }
+#nv-hm .hm-wh { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+#nv-hm .hm-ico { width: clamp(22px, 13cqw, 34px); height: clamp(22px, 13cqw, 34px); flex-shrink: 0; background: center/contain no-repeat; transition: transform .4s var(--ease); }
+#nv-hm .hm-w:hover .hm-ico { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
+#nv-hm .hm-lbl { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; color: var(--text-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-go { margin-left: auto; width: 14px; height: 14px; color: var(--text-4); opacity: 0; transform: translate(-3px, 3px); transition: opacity .2s, transform .25s var(--ease); }
+#nv-hm .hm-w:hover .hm-go { opacity: 1; transform: none; }
+#nv-hm .hm-wb { margin-top: auto; min-height: 0; display: flex; flex-direction: column; }
+#nv-hm .hm-big { font-size: clamp(28px, 19cqw, 58px); font-weight: 300; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+#nv-hm .hm-big small { font-size: .42em; font-weight: 400; letter-spacing: 0; color: var(--text-3); margin-left: 3px; }
+#nv-hm .hm-t { font-size: clamp(13px, 7.4cqw, 21px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#nv-hm .hm-s { margin-top: 6px; font-size: clamp(10.5px, 5cqw, 13px); color: var(--text-3); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#nv-hm .hm-s b { color: var(--text-2); font-weight: 600; }
+#nv-hm .hm-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--c, var(--blue)); }
+#nv-hm [data-cat="civil"] { --c: #8AB4FF; } #nv-hm [data-cat="penal"] { --c: #4F86F7; } #nv-hm [data-cat="public"] { --c: #B9D3FF; }
+#nv-hm [data-cat="affaires"] { --c: #2F6BEA; } #nv-hm [data-cat="general"] { --c: #6F9DD8; }
+#nv-hm .hm-kick { margin-bottom: 8px; font-size: clamp(9.5px, 4.4cqw, 11px); font-weight: 650; letter-spacing: .6px; text-transform: uppercase; color: var(--c, var(--text-3)); }
+#nv-hm .hm-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 30px; margin-top: 12px; padding: 0 13px; border: 0; border-radius: 99px; background: #fff; color: var(--ink) !important; font-size: 11.5px; font-weight: 650; white-space: nowrap; }
+#nv-hm .hm-cta svg { width: 12px; height: 12px; }
+#nv-hm .hm-bar { height: 3px; border-radius: 9px; background: rgba(255,255,255,0.1); margin-top: 12px; overflow: hidden; }
+#nv-hm .hm-bar i { position: relative; display: block; height: 100%; width: 0; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
+#nv-hm .hm-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent); animation: hm-sweep 2.2s ease-in-out infinite; }
+#nv-hm .hm-ev { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 6px; font-size: clamp(10.5px, 4.8cqw, 12.5px); }
+#nv-hm .hm-ev i { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+#nv-hm .hm-ev span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+#nv-hm .hm-ev small { flex-shrink: 0; color: var(--text-4); font-size: .92em; }
+#nv-hm .hm-faces { display: flex; margin-top: 12px; }
+#nv-hm .hm-faces span { width: clamp(20px, 11cqw, 28px); height: clamp(20px, 11cqw, 28px); margin-right: -6px; border-radius: 50%; background: #1a2133 center/cover no-repeat; box-shadow: 0 0 0 2px #0b0d16; }
+#nv-hm .hm-ai { display: flex; align-items: center; gap: 6px; height: 36px; margin-top: 12px; padding: 0 4px 0 12px; border-radius: 99px; background: var(--panel-2); cursor: text; }
+#nv-hm .hm-ai input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; }
+#nv-hm .hm-ai input::placeholder { color: var(--text-4); }
+#nv-hm .hm-ai button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+#nv-hm .hm-ai button svg { width: 12px; height: 12px; }
+#nv-hm .hm-post { display: flex; gap: 8px; min-width: 0; margin-top: 8px; }
+#nv-hm .hm-post span { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; background: #1a2133 center/cover no-repeat; }
+#nv-hm .hm-post p { margin: 0; flex: 1; min-width: 0; font-size: clamp(10.5px, 4.8cqw, 12.5px); line-height: 1.4; color: var(--text-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#nv-hm .hm-post p b { color: #fff; font-weight: 600; }
+/* Profil : la bannière en fond, un fondu pour lire */
+#nv-hm .hm-w.is-cover { background: #11152a center/cover no-repeat; }
+#nv-hm .hm-w.is-cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,18,0.15) 0%, rgba(8,10,18,0.7) 45%, rgba(8,10,18,0.95) 80%); transition: opacity .3s; }
+#nv-hm .hm-w.is-cover > * { position: relative; }
+#nv-hm .hm-pp { width: clamp(30px, 18cqw, 48px); height: clamp(30px, 18cqw, 48px); border-radius: 50%; margin-bottom: 10px; background: #1a2133 center/cover no-repeat; box-shadow: 0 0 0 2px rgba(255,255,255,0.18); }
+/* Encart vide */
+#nv-hm .hm-w.is-empty { align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.08); color: var(--text-4); font-size: 12px; font-weight: 500; }
+#nv-hm .hm-w.is-empty:hover { box-shadow: inset 0 0 0 1.5px rgba(122,167,255,0.4); color: #fff; }
+#nv-hm .hm-w.is-empty svg { width: 18px; height: 18px; }
+/* Poignée et glisser-déposer */
+#nv-hm .hm-grip { position: absolute; z-index: 5; top: 8px; left: 50%; width: 30px; height: 14px; margin-left: -15px; border: 0; border-radius: 6px; background: transparent; color: var(--text-4); display: inline-flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; opacity: 0; transition: opacity .15s, background .15s; }
+#nv-hm .hm-grip svg { width: 16px; height: 10px; }
+#nv-hm .hm-w:hover .hm-grip { opacity: 1; }
+#nv-hm .hm-grip:hover { background: var(--panel-2); color: #fff; }
+@media (hover: none) { #nv-hm .hm-grip { opacity: .55; } }
+#nv-hm .hm-w.is-src { opacity: .25; }
+#nv-hm .hm-w.is-over { box-shadow: inset 0 0 0 1.5px rgba(122,167,255,0.6); background: rgba(122,167,255,0.06); }
+#nv-hm .hm-ghost { box-shadow: 0 30px 70px rgba(0,0,0,0.55); transform: rotate(-1.5deg) scale(1.02); opacity: .96; }
+
+/* ================= ANNONCE VERTICALE ================= */
+#nv-hm .hm-ann { position: relative; overflow: hidden; border-radius: var(--r); background: var(--glass); box-shadow: var(--glass-edge); animation: hm-rise .5s var(--ease) both; }
+#nv-hm.is-sm .hm-ann { border-radius: 18px; }
+#nv-hm .hm-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 18px 18px; background: linear-gradient(170deg, rgba(79,125,255,0.22), rgba(79,125,255,0) 60%) center/cover no-repeat; container-type: size; opacity: 0; visibility: hidden; transition: opacity .8s var(--ease), visibility 0s .8s; }
+#nv-hm.is-sm .hm-slide { padding: 14px; }
+#nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transition: opacity .8s var(--ease); }
+#nv-hm .hm-slide.has-img { background-size: cover; }
+#nv-hm .hm-slide.has-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0.05) 20%, rgba(5,7,13,0.65) 55%, rgba(5,7,13,0.96)); }
+#nv-hm .hm-slide > * { position: relative; }
+#nv-hm .hm-slide-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 20px; margin-bottom: 12px; padding: 0 9px 0 6px; border-radius: 99px; background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 9.5px; font-weight: 650; }
+#nv-hm .hm-slide-tag span { width: 13px; height: 13px; background: center/contain no-repeat; }
+#nv-hm .hm-slide-medal { width: clamp(36px, 22cqw, 60px); height: clamp(36px, 22cqw, 60px); margin-bottom: auto; background: center/contain no-repeat; }
+#nv-hm .hm-slide h2 { margin: 0; font-size: clamp(16px, 10cqw, 26px); font-weight: 650; letter-spacing: -.03em; line-height: 1.15; }
+#nv-hm .hm-slide p { margin: 8px 0 0; font-size: clamp(11px, 5.4cqw, 13.5px); line-height: 1.5; color: rgba(255,255,255,0.8); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+#nv-hm .hm-slide .hm-cta { align-self: stretch; justify-content: center; margin-top: 16px; height: 34px; }
+#nv-hm .hm-bars { position: absolute; z-index: 3; left: 16px; right: 16px; top: 14px; display: flex; gap: 4px; }
+#nv-hm .hm-bars button { flex: 1; height: 3px; padding: 0; border: 0; border-radius: 9px; background: rgba(255,255,255,0.25); transition: background .3s; }
+#nv-hm .hm-bars button.is-on { background: #fff; }
+
+/* ================= FENÊTRE « PERSONNALISER » ================= */
+#nv-hm .hm-modal { position: absolute; inset: 0; z-index: 45; display: none; align-items: flex-start; justify-content: center; padding: 60px 14px 14px; background: rgba(5,7,13,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#nv-hm.is-writing .hm-modal { display: flex; }
+#nv-hm.is-writing .hm-page { filter: blur(6px); pointer-events: none; user-select: none; }
+#nv-hm .hm-mcard { position: relative; width: 100%; max-width: 480px; padding: 20px; border-radius: 22px; background: #0d1120; box-shadow: 0 30px 90px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.06); animation: hm-rise .35s var(--ease) both; }
+#nv-hm .hm-mhead { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+#nv-hm .hm-mhead b { font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
+#nv-hm .hm-mx { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--panel-2); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+#nv-hm .hm-mx:hover { background: var(--panel-3); color: #fff; }
+#nv-hm .hm-mx svg { width: 12px; height: 12px; }
+#nv-hm .hm-msub { margin: 0 0 14px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+#nv-hm .hm-mlbl { margin: 14px 0 8px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-4); }
+#nv-hm .hm-olist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#nv-hm.is-sm .hm-olist { grid-template-columns: minmax(0, 1fr); }
+#nv-hm .hm-orow { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 6px 0 2px; border-radius: 12px; background: rgba(255,255,255,0.05); }
+#nv-hm .hm-orow.is-drag { background: #1b2238; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
+#nv-hm .hm-og { width: 24px; height: 32px; border: 0; background: transparent; color: var(--text-4); display: inline-flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+#nv-hm .hm-og svg { width: 10px; height: 16px; }
+#nv-hm .hm-orow i, #nv-hm .hm-oadd i { width: 22px; height: 22px; flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-orow b { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-orow .hm-mx { width: 24px; height: 24px; }
+#nv-hm .hm-ph { border-radius: 12px; background: rgba(122,167,255,0.06); box-shadow: inset 0 0 0 1.5px rgba(122,167,255,0.35); }
+#nv-hm .hm-ogrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#nv-hm .hm-oadd { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 10px; border: 0; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1px var(--hair); text-align: left; font-size: 12px; font-weight: 500; color: var(--text-2); transition: background .15s, color .15s; }
+#nv-hm .hm-oadd:hover { background: rgba(255,255,255,0.04); color: #fff; }
+#nv-hm .hm-oadd[disabled] { opacity: .35; pointer-events: none; }
+#nv-hm .hm-oadd span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-oadd svg { width: 13px; height: 13px; color: var(--blue); }
+#nv-hm .hm-mfoot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+#nv-hm .hm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 99px; border: 0; background: #fff; color: var(--ink) !important; font-size: 11.5px; font-weight: 650; white-space: nowrap; transition: transform .2s var(--ease), background .2s, opacity .2s; }
+#nv-hm .hm-btn:hover { transform: translateY(-1px); }
+#nv-hm .hm-btn svg { width: 12px; height: 12px; }
+#nv-hm .hm-btn.ghost { background: var(--panel-2); color: #fff !important; }
+#nv-hm .hm-btn.ghost:hover { background: var(--panel-3); }
+#nv-hm .hm-btn.discord { background: var(--discord); color: #fff !important; }
+#nv-hm .hm-btn[disabled] { opacity: .5; pointer-events: none; }
+#nv-hm .hm-btn .hm-spin { width: 11px; height: 11px; border: 2px solid rgba(0,0,0,0.2); border-top-color: currentColor; border-radius: 50%; animation: hm-spin .8s linear infinite; }
+#nv-hm .hm-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+#nv-hm .hm-sk { border-radius: var(--r); background: linear-gradient(90deg, rgba(255,255,255,0.03) 20%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 80%); background-size: 200% 100%; animation: hm-shimmer 1.4s linear infinite; }
+
+/* ================= VISITEUR ================= */
+#nv-hm .hm-guest { margin: 0 auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .45s var(--ease) both; }
+#nv-hm .hm-guest h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.6px; }
+#nv-hm .hm-guest p { margin: 8px 0 0; font-size: 13px; color: var(--text-3); }
+#nv-hm .hm-guest .hm-acts { justify-content: center; margin-top: 20px; }
+
+/* ================= LIAISON DISCORD OBLIGATOIRE ================= */
+#nv-hm.is-locked .hm-page { filter: blur(9px) saturate(.8); pointer-events: none; user-select: none; }
+#nv-hm .hm-lock { position: absolute; inset: 0; z-index: 50; display: none; align-items: flex-start; justify-content: center; padding: 70px 14px 14px; background: rgba(5,7,13,0.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#nv-hm.is-locked .hm-lock { display: flex; }
+#nv-hm .hm-lock-card { position: relative; width: 100%; max-width: 500px; max-height: 100%; padding: 20px; border-radius: 20px; background: #0d1120; box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(88,101,242,0.25); animation: hm-rise .45s var(--ease) both; }
+#nv-hm .hm-lock-head { position: relative; display: flex; align-items: center; gap: 12px; }
+#nv-hm .hm-lock-x { position: absolute; right: 12px; top: 12px; z-index: 2; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--panel-2); color: var(--text-2); display: none; align-items: center; justify-content: center; }
+#nv-hm .hm-lock-x:hover { background: var(--panel-3); color: #fff; }
+#nv-hm .hm-lock-x svg { width: 12px; height: 12px; }
+#nv-hm.is-dismissible .hm-lock-x { display: inline-flex; }
+#nv-hm .hm-lock-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--discord); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(88,101,242,0.4); flex-shrink: 0; }
+#nv-hm .hm-lock-ico svg { width: 22px; height: 22px; color: #fff; }
+#nv-hm .hm-lock-head h2 { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.3px; line-height: 1.25; }
+#nv-hm .hm-lock-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+#nv-hm .hm-steps { position: relative; display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
+#nv-hm .hm-step { display: flex; gap: 11px; padding: 11px 12px; border-radius: 13px; background: var(--panel); transition: background .3s, opacity .3s; }
+#nv-hm .hm-step.is-todo { opacity: .5; }
+#nv-hm .hm-step.is-cur { background: var(--panel-2); box-shadow: inset 0 0 0 1px rgba(88,101,242,0.45); }
+#nv-hm .hm-step-n { width: 22px; height: 22px; border-radius: 50%; background: var(--panel-3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 750; flex-shrink: 0; }
+#nv-hm .hm-step.is-cur .hm-step-n { background: var(--discord); }
+#nv-hm .hm-step.is-done .hm-step-n { background: var(--ok); color: #06210f; }
+#nv-hm .hm-step.is-done .hm-step-n span { display: none; }
+#nv-hm .hm-step:not(.is-done) .hm-step-n svg { display: none; }
+#nv-hm .hm-step-n svg { width: 11px; height: 11px; }
+#nv-hm .hm-step-body { flex: 1; min-width: 0; }
+#nv-hm .hm-step-body > b { display: block; font-size: 12.5px; font-weight: 650; line-height: 22px; }
+#nv-hm .hm-step-body > p { margin: 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+#nv-hm .hm-step-body .hm-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+#nv-hm .hm-code { margin-top: 8px; display: none; }
+#nv-hm .hm-code.is-on { display: block; }
+#nv-hm .hm-code-big { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 11px; border-radius: 10px; background: rgba(0,0,0,0.3); }
+#nv-hm .hm-code-big b { flex: 1; font-family: var(--mono); font-size: 17px; font-weight: 600; letter-spacing: 2px; }
+#nv-hm .hm-code-big small { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+#nv-hm .hm-code-big small.is-urgent { color: var(--danger); }
+#nv-hm .hm-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 6px; margin-top: 6px; }
+#nv-hm.is-sm .hm-fields { grid-template-columns: minmax(0, 1fr); }
+#nv-hm .hm-field { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px; border-radius: 10px; background: rgba(0,0,0,0.22); min-width: 0; }
+#nv-hm .hm-field span { flex: 1; min-width: 0; }
+#nv-hm .hm-field small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 9px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--text-4); }
+#nv-hm .hm-field b { display: block; font-family: var(--mono); font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-copy { height: 24px; padding: 0 8px; border: 0; border-radius: 7px; background: var(--panel-2); font-size: 10.5px; font-weight: 600; color: var(--text-2); display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+#nv-hm .hm-copy:hover { background: var(--panel-3); color: #fff; }
+#nv-hm .hm-copy.is-done { color: var(--ok); }
+#nv-hm .hm-copy svg { width: 11px; height: 11px; }
+#nv-hm .hm-howto { margin: 2px 0 0; padding-left: 16px; font-size: 11.5px; color: var(--text-2); line-height: 1.6; }
+#nv-hm .hm-howto b { color: #fff; font-weight: 650; }
+#nv-hm .hm-wait { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 11.5px; color: var(--text-3); }
+#nv-hm .hm-wait i { width: 6px; height: 6px; border-radius: 50%; background: var(--discord); animation: hm-pulse 1.4s ease-in-out infinite; }
+#nv-hm .hm-lock-foot { position: relative; margin-top: 6px; text-align: center; font-size: 10.5px; color: var(--text-4); }
+#nv-hm .hm-lock-foot a { color: var(--text-3); text-decoration: underline; text-underline-offset: 2px; }
+#nv-hm .hm-lock-err { margin-top: 6px; font-size: 11px; color: var(--danger); }
+#nv-hm .hm-lock-err:empty { display: none; }
+#nv-hm .hm-success { display: none; position: relative; text-align: center; padding: 22px 8px 10px; }
+#nv-hm .hm-lock.is-success .hm-success { display: block; }
+#nv-hm .hm-lock.is-success .hm-lock-flow { display: none; }
+#nv-hm .hm-success-ico { width: 54px; height: 54px; margin: 0 auto; border-radius: 50%; background: var(--ok); color: #06210f; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(91,227,163,0.35); animation: hm-rise .45s var(--ease) both; }
+#nv-hm .hm-success-ico svg { width: 26px; height: 26px; }
+#nv-hm .hm-success h2 { margin: 14px 0 0; font-size: 17px; font-weight: 750; }
+#nv-hm .hm-success p { margin: 4px 0 0; font-size: 12px; color: var(--text-3); }
+#nv-hm.is-sm .hm-lock { align-items: flex-start; padding: 10px; }
+#nv-hm.is-sm .hm-lock-card { padding: 16px; }
+
+#nv-hm .hm-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; padding: 8px 14px; border-radius: 10px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.4); animation: hm-rise .3s var(--ease) both; }
+#nv-hm .hm-toast.is-error { background: var(--danger); color: #fff; }
+</style>
+
+<div id="nv-hm">
+  <div class="hm-page" data-el="page"></div>
+  <div class="hm-modal" data-el="modal" role="dialog" aria-modal="true" aria-label="Personnaliser"></div>
+
+  <!-- Liaison Discord obligatoire -->
+  <div class="hm-lock" data-el="lock" role="dialog" aria-modal="true" aria-labelledby="hm-lock-title">
+    <div class="hm-lock-card">
+      <button class="hm-lock-x" type="button" data-act="dc-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div class="hm-lock-flow">
+        <div class="hm-lock-head">
+          <div class="hm-lock-ico" data-ico="discord"></div>
+          <div>
+            <h2 id="hm-lock-title">Dernière étape : lie ton compte Discord</h2>
+            <p>Ton espace s'ouvre dès que Discord est relié : entraide, cours en direct, rôles selon ton offre.</p>
+          </div>
+        </div>
+
+        <div class="hm-steps">
+          <div class="hm-step is-cur" data-step="1">
+            <div class="hm-step-n"><span>1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="hm-step-body">
+              <b>Rejoins le serveur NAVIRE</b>
+              <p>Accepte l'invitation (tu peux créer ton compte Discord au passage).</p>
+              <div class="hm-acts">
+                <a class="hm-btn discord" data-el="dc-invite" href="#" target="_blank" rel="noopener" data-act="dc-joined">Rejoindre le serveur</a>
+                <button class="hm-btn ghost" type="button" data-act="dc-joined">J'y suis déjà</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hm-step is-todo" data-step="2">
+            <div class="hm-step-n"><span>2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="hm-step-body">
+              <b>Génère ton code de liaison</b>
+              <div class="hm-acts" data-el="dc-gen-row">
+                <button class="hm-btn" type="button" data-act="dc-code" data-el="dc-gen">Générer mon code</button>
+              </div>
+              <div class="hm-code" data-el="dc-code">
+                <div class="hm-code-big">
+                  <b data-el="dc-code-val">------</b>
+                  <small data-el="dc-timer"></small>
+                  <button class="hm-copy" type="button" data-copy="code">Copier</button>
+                </div>
+                <div class="hm-fields">
+                  <div class="hm-field"><span><small>Identifiant</small><b data-el="dc-id"></b></span><button class="hm-copy" type="button" data-copy="id">Copier</button></div>
+                  <div class="hm-field"><span><small>Email</small><b data-el="dc-email"></b></span><button class="hm-copy" type="button" data-copy="email">Copier</button></div>
+                </div>
+              </div>
+              <div class="hm-lock-err" data-el="dc-err"></div>
+            </div>
+          </div>
+
+          <div class="hm-step is-todo" data-step="3">
+            <div class="hm-step-n"><span>3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="hm-step-body">
+              <b>Valide sur Discord</b>
+              <ol class="hm-howto">
+                <li>Ouvre <b>#connecter-mon-compte-navire</b>, clique sur <b>Lier mes comptes</b>.</li>
+                <li>Colle ton <b>code</b>, ton <b>identifiant</b> et ton <b>email</b>, puis valide.</li>
+              </ol>
+              <div class="hm-acts">
+                <a class="hm-btn discord" data-el="dc-channel" href="#" target="_blank" rel="noopener">Ouvrir le salon de liaison</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hm-wait"><i></i><span>En attente de la liaison… la page se débloque toute seule.</span></div>
+        <div class="hm-lock-foot">Un souci ? <a href="#" data-el="dc-help" target="_blank" rel="noopener">Écris-nous sur Discord</a> ou génère un nouveau code.</div>
+      </div>
+
+      <div class="hm-success">
+        <div class="hm-success-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h2>Compte Discord lié</h2>
+        <p>Bienvenue dans l'équipage. Ton espace s'ouvre…</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ================= CONFIG =================
+  var API = 'https://navire-app-api.onrender.com';
+  var SITE = 'https://navire-ai.com';
+  var CONFIG = {
+    LOGIN_URL:      SITE + '/login',
+    REGISTER_URL:   SITE + '/register',
+    PROFIL_URL:     SITE + '/profil',     // ?u=ID ouvre le profil d'un élève
+    CLASSEMENT_URL: SITE + '/classement',
+    ACTUS_URL:      SITE + '/actus',      // ?actu=ID ouvre une actu, ?actu=NA<ID> un article
+    LIB_URL:        SITE + '/lib',        // ?doc=ID ouvre un cours
+    QCM_URL:        SITE + '/qcm',
+    FLASHCARDS_URL: SITE + '/flashcards',
+    FILES_URL:      SITE + '/files',
+    PREPA_URL:      SITE + '/prepa',
+    SUBSCRIBE_URL:  SITE + '/subscribe',
+    AI_URL:         SITE + '/navire-ai',  // ?q= pose la question
+    HOME_URL:       SITE + '/',           // fil complet (posts) : page d'accueil complète
+    DISCORD_REQUIRED: false,
+    ANNONCE_DELAI: 7000,                  // ms entre deux annonces
+    SM_MAX: 760                           // en dessous : téléphone (deux colonnes)
+  };
+  var TZ = 'Europe/Paris';
+
+  var root = document.getElementById('nv-hm');
+  function el(n) { return root.querySelector('[data-el="' + n + '"]'); }
+  var token = '';
+  try { token = localStorage.getItem('navire_token') || ''; } catch (e) {}
+  var state = { data: null, widgets: null, draft: [], slide: 0, nSlides: 0, slideTimer: null, podium: null, veille: null, posts: null };
+
+  // ================= TAILLE : beaucoup de vide autour =================
+  // Ordinateur : la taille des encarts suit l'écran (largeur et hauteur), le
+  // tout tient dans l'écran sous le header. Téléphone : deux colonnes.
+  var FRAMED = window.self !== window.top;
+  var HOST = null;
+  if (FRAMED) {
+    var st = document.createElement('style');
+    st.textContent = 'html,body{margin:0;background:transparent;scrollbar-width:none;overflow:hidden}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}';
+    document.head.appendChild(st);
+    try { if (window.frameElement && window.parent.document) HOST = window.parent; } catch (e) {}
+  }
+  var frameEl = HOST ? window.frameElement : null;
+  var wrappers = [];
+  if (frameEl) for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+  function screenHeight() {
+    if (HOST || !FRAMED) {
+      var win = HOST || window, anchor = frameEl || root;
+      var top = anchor.getBoundingClientRect().top + (win.scrollY || win.pageYOffset || 0);
+      return Math.max(460, Math.round(win.innerHeight - Math.min(top, 160) - 6));
+    }
+    return Math.max(640, Math.min(900, ((window.screen && screen.availHeight) || 860) - 150));
+  }
+  function isSm() { return root.classList.contains('is-sm'); }
+  var lastH = 0;
+  function fit() {
+    var W = root.clientWidth, sh = screenHeight(), padX, padY, gap, cell;
+    if (!isSm()) {
+      gap = Math.round(Math.max(14, Math.min(24, W / 70)));
+      padX = Math.max(56, Math.round(W * 0.11));
+      padY = Math.max(44, Math.round(sh * 0.12));
+      var foot = 30 + gap + 10;   // « Personnaliser » sous la grille
+      cell = Math.floor(Math.min((W - 2 * padX - 3 * gap) / 4, (sh - 2 * padY - gap - foot) / 2));
+      cell = Math.max(140, Math.min(320, cell));
+      root.style.setProperty('--fit-h', sh + 'px');
+    } else {
+      gap = 14;
+      padX = Math.max(26, Math.round(W * 0.08));
+      padY = 48;
+      cell = Math.max(120, Math.min(240, Math.floor((W - 2 * padX - gap) / 2)));
+      root.style.removeProperty('--fit-h');
+    }
+    root.style.setProperty('--cell', cell + 'px');
+    root.style.setProperty('--gap', gap + 'px');
+    root.style.setProperty('--pad-x', padX + 'px');
+    root.style.setProperty('--pad-y', padY + 'px');
+    root.style.setProperty('--r', Math.round(Math.max(16, Math.min(26, cell / 10))) + 'px');
+    var h;
+    if (root.classList.contains('is-locked') || root.classList.contains('is-writing')) { root.style.height = ''; h = Math.max(isSm() ? 0 : sh, Math.ceil(root.scrollHeight)); root.style.height = h + 'px'; }
+    else { root.style.height = ''; h = Math.ceil(root.scrollHeight); }
+    if (Math.abs(h - lastH) < 2) return;
+    lastH = h;
+    if (frameEl) {
+      frameEl.style.height = h + 'px';
+      frameEl.style.minHeight = h + 'px';
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) w.style.minHeight = h + 'px'; });
+    }
+    if (FRAMED) { try { window.parent.postMessage({ type: 'NAVIRE_EMBED_HEIGHT', height: h }, '*'); } catch (e) {} }
+  }
+  function layout() { root.classList.toggle('is-sm', root.clientWidth < CONFIG.SM_MAX); }
+  layout();
+  if (window.ResizeObserver) new ResizeObserver(function () { layout(); fit(); }).observe(root);
+  (HOST || window).addEventListener('resize', function () { layout(); lastH = 0; fit(); });
+  window.addEventListener('load', fit);
+
+  // ================= OUTILS =================
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { 'Authorization': 'Bearer ' + token };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    return fetch(API + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.form || (opts.body ? JSON.stringify(opts.body) : undefined)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) {
+          var msg = d && d.detail;
+          if (Array.isArray(msg)) msg = msg.map(function (x) { return x && x.msg; }).filter(Boolean).join(' ; ');
+          var e = new Error(msg || ('HTTP ' + r.status)); e.status = r.status; throw e;
+        }
+        return d;
+      });
+    });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function safeUrl(u) { u = String(u || '').trim(); return /^(https?:\/\/|\/)/i.test(u) ? u : ''; }
+  function bg(u) { u = safeUrl(u); return u ? 'background-image:url(&quot;' + esc(u.replace(/"/g, '%22')) + '&quot;)' : ''; }
+  function asset(name) { return 'background-image:url(&quot;' + API + '/assets/' + name + '&quot;)'; }
+  function target(u) { return u.indexOf(SITE) === 0 || u.charAt(0) === '/' ? 'target="_top"' : 'target="_blank" rel="noopener"'; }
+  function toast(msg, isErr) {
+    var t = document.createElement('div');
+    t.className = 'hm-toast' + (isErr ? ' is-error' : '');
+    t.textContent = msg;
+    root.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2800);
+  }
+  function fmt(iso, o) { return new Date(iso).toLocaleString('fr-FR', Object.assign({ timeZone: TZ }, o)); }
+  var KEYF = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  function dayKey(d) { return KEYF.format(d); }
+  function heure(iso) { return fmt(iso, { hour: '2-digit', minute: '2-digit' }); }
+  function duree(m) { if (!m) return ''; var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? (r < 10 ? '0' : '') + r : '') : r + ' min'; }
+  function relTime(iso) {
+    if (!iso) return '';
+    var t = new Date(iso).getTime(); if (isNaN(t)) return '';
+    var m = Math.floor(Math.max(0, Date.now() - t) / 60000);
+    if (m < 1) return "à l'instant";
+    if (m < 60) return m + ' min';
+    var h = Math.floor(m / 60); if (h < 24) return h + ' h';
+    var d = Math.floor(h / 24); if (d < 7) return d + ' j';
+    return fmt(iso, { day: 'numeric', month: 'short' });
+  }
+  function plural(n, s, p) { return n + ' ' + (n > 1 ? (p || s + 's') : s); }
+  function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function copyText(txt) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
+    return new Promise(function (ok, ko) {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? ok() : ko(); } catch (e) { ko(e); }
+      ta.remove();
+    });
+  }
+  function busy(btn, on, label) {
+    if (on) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="hm-spin"></span>' + (label || ''); }
+    else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+  }
+
+  var I = {
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>',
+    grip: '<svg viewBox="0 0 16 10" fill="currentColor"><circle cx="3" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="13" cy="3" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="8" cy="7" r="1.4"/><circle cx="13" cy="7" r="1.4"/></svg>',
+    grip2: '<svg viewBox="0 0 10 16" fill="currentColor"><circle cx="3" cy="3" r="1.4"/><circle cx="7" cy="3" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="7" cy="8" r="1.4"/><circle cx="3" cy="13" r="1.4"/><circle cx="7" cy="13" r="1.4"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
+    clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
+    discord: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.7ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+  };
+  root.querySelector('[data-ico="discord"]').innerHTML = I.discord;
+  root.querySelectorAll('.hm-copy').forEach(function (b) { b.innerHTML = I.copy + 'Copier'; });
+  I.grip = '<svg viewBox="0 0 16 10" fill="currentColor"><circle cx="3" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="13" cy="3" r="1.4"/><circle cx="3" cy="7" r="1.4"/><circle cx="8" cy="7" r="1.4"/><circle cx="13" cy="7" r="1.4"/></svg>';
+  I.grip2 = '<svg viewBox="0 0 10 16" fill="currentColor"><circle cx="3" cy="3" r="1.4"/><circle cx="7" cy="3" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="7" cy="8" r="1.4"/><circle cx="3" cy="13" r="1.4"/><circle cx="7" cy="13" r="1.4"/></svg>';
+  I.sliders = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+  I.plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  I.send = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+
+  // ================= VISITEUR / CHARGEMENT =================
+  function renderGuest() {
+    el('page').innerHTML = '<div class="hm-guest"><h1>Ton espace NAVIRE</h1><p>Connecte-toi pour retrouver tes cours, ton agenda et ta veille.</p>' +
+      '<div class="hm-acts"><a class="hm-btn" href="' + esc(CONFIG.LOGIN_URL) + '" target="_top">Se connecter</a>' +
+      '<a class="hm-btn ghost" href="' + esc(CONFIG.REGISTER_URL) + '" target="_top">Créer un compte</a></div></div>';
+    fit();
+  }
+  function renderSkeleton() {
+    var cells = '<div class="hm-sk hm-ann"></div>';
+    for (var k = 0; k < 6; k++) cells += '<div class="hm-sk" style="border-radius:var(--r)"></div>';
+    el('page').innerHTML = '<div class="hm-grid">' + cells + '</div><div class="hm-foot"><span style="height:30px"></span></div>';
+    fit();
+  }
+
+  // ================= ACCUEIL =================
+  function render(d) {
+    state.data = d;
+    el('page').innerHTML = '<div class="hm-grid" data-el="grid"></div>' +
+      '<div class="hm-foot"><button type="button" class="hm-custom" data-act="cust-open">' + I.sliders + 'Personnaliser</button></div>';
+    renderGrid();
+    fit();
+  }
+  function renderGrid() {
+    var d = state.data, cells = [renderAnn(d.annonces || [])];
+    for (var k = 0; k < W_MAX; k++) {
+      var key = state.widgets[k];
+      cells.push(key ? renderWidget(key, d, k) : '<button type="button" class="hm-w is-empty" data-act="cust-open" data-i="' + k + '" style="animation-delay:' + (k * 0.04 + 0.06) + 's">' + I.plus + 'Ajouter</button>');
+    }
+    el('grid').innerHTML = cells.join('');
+    startSlides();
+    if (state.widgets.indexOf('classement') >= 0) loadClassement();
+    if (state.widgets.indexOf('series') >= 0) loadVeille();
+    if (state.widgets.indexOf('posts') >= 0) loadPosts();
+    requestAnimationFrame(function () {
+      var bar = el('tier-bar');
+      if (bar) bar.style.width = Math.round((d.user.progress || 0) * 100) + '%';
+    });
+  }
+
+  // ---------- Annonce verticale (plusieurs : elles défilent) ----------
+  function renderAnn(list) {
+    var d = state.data, slides = list.slice();
+    if (!slides.length) {
+      slides = d.prepa && d.prepa.inscrit
+        ? [{ titre: 'Pose ta question à NAVIRE AI', sous_titre: 'Une notion, un arrêt, une méthode : NAVIRE AI répond avec tes cours et ta veille.', bouton_label: 'Ouvrir NAVIRE AI', bouton_url: CONFIG.AI_URL, medal: 'logo-navire-app.png', tag: 'NAVIRE AI' }]
+        : [{ titre: 'Fais-toi encadrer toute l\'année', sous_titre: 'Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.', bouton_label: 'Rejoindre la Prép\'AdJuris', bouton_url: CONFIG.SUBSCRIBE_URL, medal: 'certification.png', tag: 'Prép\'AdJuris' }];
+    }
+    state.nSlides = slides.length;
+    return '<div class="hm-ann">' + slides.map(function (a, k) {
+      var url = safeUrl(a.bouton_url), img = safeUrl(a.image_url);
+      return '<div class="hm-slide' + (k === 0 ? ' is-on' : '') + (img ? ' has-img' : '') + '"' + (img ? ' style="' + bg(img) + '"' : '') + '>' +
+        (a.medal ? '<span class="hm-slide-medal" style="' + asset(a.medal) + '"></span>' : '') +
+        '<span class="hm-slide-tag"><span style="' + asset('logo-navire-app.png') + '"></span>' + esc(a.tag || 'Annonce') + '</span>' +
+        '<h2>' + esc(a.titre) + '</h2>' +
+        (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
+        (url && a.bouton_label ? '<a class="hm-cta" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
+      '</div>';
+    }).join('') +
+    (slides.length > 1 ? '<div class="hm-bars">' + slides.map(function (_, k) { return '<button type="button" data-slide="' + k + '" class="' + (k === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (k + 1) + '"></button>'; }).join('') + '</div>' : '') +
+    '</div>';
+  }
+  function startSlides() {
+    clearInterval(state.slideTimer);
+    state.slide = 0;
+    if (state.nSlides > 1) state.slideTimer = setInterval(function () { goSlide(state.slide + 1); }, CONFIG.ANNONCE_DELAI);
+  }
+  function goSlide(k) {
+    var n = state.nSlides || 0;
+    if (!n) return;
+    state.slide = (k + n) % n;
+    root.querySelectorAll('.hm-slide').forEach(function (s, j) { s.classList.toggle('is-on', j === state.slide); });
+    root.querySelectorAll('.hm-bars button').forEach(function (s, j) { s.classList.toggle('is-on', j <= state.slide); });
+  }
+
+  // ---------- Les encarts ----------
+  var W_KEY = 'nv_home_min_widgets', W_MAX = 6;
+  var W_DEFAULT = ['prepa', 'agenda', 'actu', 'profil', 'cours', 'classement'];
+  var WIDGETS = {
+    prepa:      { label: 'Prép\'AdJuris', art: 'certification.png' },
+    profil:     { label: 'Profil' },
+    agenda:     { label: 'Agenda', art: 'home-agenda.png' },
+    actu:       { label: 'Dernière actu', art: 'home-veilles.png' },
+    cours:      { label: 'Dernier cours', art: 'home-fichiers.png' },
+    fichiers:   { label: 'Mes fichiers', art: 'files-cristal.png' },
+    classement: { label: 'Classement', art: 'profil-rang.png' },
+    series:     { label: 'Séries', art: 'profil-deepwork.png' },
+    qcm:        { label: 'QCM', art: 'profil-qcm.png' },
+    flashcards: { label: 'Flashcards', art: 'files-diamant.png' },
+    discord:    { label: 'Discord' },
+    ai:         { label: 'NAVIRE AI', art: 'logo-navire-app.png' },
+    posts:      { label: 'Derniers posts', art: 'NAVIRE_Articles_icon.png' }
+  };
+  function loadWidgets() {
+    try {
+      var v = JSON.parse(localStorage.getItem(W_KEY) || 'null');
+      if (Array.isArray(v)) {
+        v = v.filter(function (k, j) { return WIDGETS[k] && v.indexOf(k) === j; }).slice(0, W_MAX);
+        if (v.length) return v;
+      }
+    } catch (e) {}
+    return W_DEFAULT.slice();
+  }
+  function saveWidgets(list) {
+    state.widgets = list.filter(Boolean).slice(0, W_MAX);
+    try { localStorage.setItem(W_KEY, JSON.stringify(state.widgets)); } catch (e) {}
+  }
+  function wIcon(k) {
+    if (k === 'profil') return '<i style="' + bg(state.data.user.avatar_url) + ';border-radius:50%;background-size:cover;background-color:#1a2133"></i>';
+    if (k === 'discord') return '<i style="border-radius:7px;background:#5865F2;display:inline-flex;align-items:center;justify-content:center;color:#fff">' + I.discord.replace('<svg', '<svg style="width:13px;height:13px"') + '</i>';
+    return '<i style="' + asset(WIDGETS[k].art) + '"></i>';
+  }
+  // Coque commune : poignée, visuel, libellé, flèche ; tout l'encart est un lien
+  function shell(k, i, href, body, opts) {
+    opts = opts || {};
+    var ico = opts.ico != null ? opts.ico : '<span class="hm-ico" style="' + asset(WIDGETS[k].art) + '"></span>';
+    return '<div class="hm-w' + (opts.cls || '') + '" data-w="' + k + '" data-i="' + i + '"' + (href ? ' data-href="' + esc(href) + '"' : '') +
+      ' style="animation-delay:' + (i * 0.04 + 0.06) + 's' + (opts.style ? ';' + opts.style : '') + '">' +
+      '<button type="button" class="hm-grip" aria-label="Déplacer l\'encart" title="Glisser pour déplacer">' + I.grip + '</button>' +
+      '<div class="hm-wh">' + ico + '<span class="hm-lbl">' + esc(opts.label || WIDGETS[k].label) + '</span>' + (href ? '<span class="hm-go">' + I.arrow + '</span>' : '') + '</div>' +
+      '<div class="hm-wb">' + body + '</div></div>';
+  }
+  var KINDS = { cours: 'Cours', fiche: 'Fiche', fiche_arret: 'Fiche d\'arrêt', commentaire: 'Commentaire', dissertation: 'Dissertation', cas_pratique: 'Cas pratique' };
+  var COLORS = { cours: '#4F7DFF', devoir: '#E0A100', evenement: '#8B6CF0' };
+  function events() { return (state.data && state.data.calendrier) || []; }
+  function upcoming(n) {
+    var now = Date.now();
+    return events().filter(function (e) { return !e.annule && new Date(e.date).getTime() + (e.duree_minutes || 0) * 60000 >= now; }).slice(0, n);
+  }
+  function dayLabel(iso) {
+    var k = dayKey(new Date(iso));
+    if (k === dayKey(new Date())) return 'aujourd\'hui';
+    if (k === dayKey(new Date(Date.now() + 864e5))) return 'demain';
+    return fmt(iso, { weekday: 'short', day: 'numeric' });
+  }
+  function actuUrl(a) { return a.kind === 'article' ? (safeUrl(a.url) || CONFIG.ACTUS_URL + '?actu=NA' + a.id) : CONFIG.ACTUS_URL + '?actu=' + a.id; }
+  function profilUrl(id) { return CONFIG.PROFIL_URL + '?u=' + encodeURIComponent(id); }
+
+  function renderWidget(k, d, i) {
+    var u = d.user;
+    switch (k) {
+      case 'prepa': {
+        if (!(d.prepa && d.prepa.inscrit)) return shell(k, i, CONFIG.SUBSCRIBE_URL, '<div class="hm-t">Fais-toi encadrer toute l\'année</div><div class="hm-s">Cours en direct, devoirs corrigés, Lib+.</div>');
+        var dv = d.devoir || {}, a = dv.mode === 'prepa' ? (dv.a_faire || [])[0] : null;
+        if (a) {
+          var ouverte = a.etat === 'ouverte';
+          return shell(k, i, CONFIG.PREPA_URL, '<div class="hm-kick" style="--c:#FFD166">' + (ouverte ? 'À rendre' : 'Bientôt') + '</div><div class="hm-t">' + esc(a.titre) + '</div>' +
+            '<div class="hm-s">' + esc(ouverte ? 'avant le ' + fmt(a.ferme_le, { day: 'numeric', month: 'short' }) + ' · ' + heure(a.ferme_le) : 'ouvre le ' + fmt(a.ouvre_le, { day: 'numeric', month: 'short' })) + '</div>', { label: 'Prochain devoir' });
+        }
+        var e = upcoming(5).filter(function (x) { return x.type === 'cours'; })[0];
+        if (e) return shell(k, i, CONFIG.PREPA_URL, '<div class="hm-big">' + esc(fmt(e.date, { day: 'numeric' })) + '<small>' + esc(fmt(e.date, { month: 'short' })) + '</small></div><div class="hm-s"><b>' + esc(e.titre) + '</b> · ' + esc(heure(e.date)) + '</div>', { label: 'Prochain cours' });
+        return shell(k, i, CONFIG.PREPA_URL, '<div class="hm-t">Rien à rendre</div><div class="hm-s">Ton espace Prépa' + (d.prepa.niveau ? ' ' + esc(d.prepa.niveau) : '') + '.</div>');
+      }
+      case 'profil': {
+        var tier = u.next_tier ? esc(u.next_tier_min - u.elo) + ' elo avant <b>' + esc(cap(u.next_tier)) + '</b>' : 'Grade maximal';
+        return shell(k, i, CONFIG.PROFIL_URL,
+          '<span class="hm-pp" style="' + bg(u.avatar_url) + '"></span><div class="hm-t" style="-webkit-line-clamp:1">' + esc(u.username) + '</div>' +
+          '<div class="hm-s"><b>' + esc(u.elo) + '</b> elo · <b>#' + esc(u.rank) + '</b> · ' + tier + '</div>' +
+          '<div class="hm-bar"><i data-el="tier-bar"' + (u.next_tier ? '' : ' style="width:100%"') + '></i></div>',
+          { cls: ' is-cover', style: bg(u.banner_url), ico: '', label: cap(u.tier || 'Profil') });
+      }
+      case 'agenda': {
+        var nx = upcoming(2), now = new Date().toISOString();
+        return shell(k, i, CONFIG.PREPA_URL,
+          '<div class="hm-big">' + esc(fmt(now, { day: 'numeric' })) + '<small>' + esc(fmt(now, { month: 'short' })) + '</small></div>' +
+          (nx.length ? nx.map(function (x) { return '<div class="hm-ev"><i style="background:' + (COLORS[x.type] || '#7AA7FF') + '"></i><span>' + esc(x.titre) + '</span><small>' + esc(dayLabel(x.date) + ' ' + heure(x.date)) + '</small></div>'; }).join('')
+            : '<div class="hm-s">Rien de prévu pour l\'instant.</div>'));
+      }
+      case 'actu': {
+        var ac = d.actu;
+        if (!ac) return shell(k, i, CONFIG.ACTUS_URL, '<div class="hm-s">Aucune actu pour l\'instant.</div>');
+        return shell(k, i, actuUrl(ac), '<div class="hm-kick" data-cat="' + esc(ac.category) + '"><span class="hm-dot"></span>' + esc(ac.category_label || 'Veille') + (ac.today ? ' · du jour' : '') + '</div><div class="hm-t" style="-webkit-line-clamp:4">' + esc(ac.title) + '</div>',
+          { label: ac.kind === 'article' ? 'Dernier article' : 'Dernière actu' });
+      }
+      case 'cours': {
+        var c = d.cours;
+        if (!c) return shell(k, i, CONFIG.LIB_URL, '<div class="hm-s">Aucun cours publié pour l\'instant.</div>');
+        return shell(k, i, CONFIG.LIB_URL + '?doc=' + c.id, '<div class="hm-t">' + esc(c.titre) + '</div><div class="hm-s">' + esc([KINDS[c.kind] || 'Cours', c.matiere, c.minutes ? c.minutes + ' min' : ''].filter(Boolean).join(' · ')) + '</div>');
+      }
+      case 'fichiers': {
+        var f = d.fichiers || { total: 0, items: [] };
+        return shell(k, i, CONFIG.FILES_URL, '<div class="hm-big">' + esc(f.total || 0) + '<small>fichier' + (f.total > 1 ? 's' : '') + '</small></div>' +
+          '<div class="hm-s">' + (f.items && f.items.length ? 'Dernier : <b>' + esc(f.items[0].name) + '</b>' : 'Dépose tes PDF et tes copies.') + '</div>');
+      }
+      case 'classement':
+        return shell(k, i, CONFIG.CLASSEMENT_URL, '<div class="hm-big">#' + esc(u.rank) + '</div><div class="hm-s"><b>' + esc(u.elo) + '</b> elo · grade ' + esc(u.tier) + '</div><div class="hm-faces" data-el="faces"></div>');
+      case 'series':
+        return shell(k, i, CONFIG.ACTUS_URL, '<div class="hm-big">' + esc(u.streak || 0) + '<small>j</small></div><div class="hm-s">Série Discord · deep work</div><div class="hm-s" data-el="veille-line" style="margin-top:3px"></div>');
+      case 'qcm':
+        return shell(k, i, CONFIG.QCM_URL, '<div class="hm-t">S\'entraîner</div><div class="hm-s">Des questions par matière, corrigées.</div>');
+      case 'flashcards':
+        return shell(k, i, CONFIG.FLASHCARDS_URL, '<div class="hm-t">Réviser</div><div class="hm-s">Tes notions en cinq minutes.</div>');
+      case 'discord': {
+        var dcd = d.discord || {}, prepa = d.prepa && d.prepa.inscrit;
+        var dico = '<span class="hm-ico" style="border-radius:28%;background:#5865F2;display:inline-flex;align-items:center;justify-content:center;color:#fff">' + I.discord.replace('<svg', '<svg style="width:58%;height:58%"') + '</span>';
+        if (!dcd.linked) return '<div class="hm-w" data-w="discord" data-i="' + i + '" data-act="dc-open" style="animation-delay:' + (i * 0.04 + 0.06) + 's">' +
+          '<button type="button" class="hm-grip" aria-label="Déplacer l\'encart">' + I.grip + '</button><div class="hm-wh">' + dico + '<span class="hm-lbl">Discord</span><span class="hm-go">' + I.arrow + '</span></div>' +
+          '<div class="hm-wb"><div class="hm-t">Connecte ton Discord</div><div class="hm-s">Entraide, cours en direct, rôles.</div></div></div>';
+        var url = safeUrl(prepa && dcd.cours_url) || safeUrl(dcd.server_url) || safeUrl(dcd.invite_url);
+        return shell(k, i, url, '<div class="hm-t">' + (prepa && dcd.cours_url ? 'Salon des cours' : 'Serveur NAVIRE') + '</div><div class="hm-s">' + (prepa ? 'Cours en direct et annonces.' : 'Entraide et deep work.') + '</div>', { ico: dico });
+      }
+      case 'ai':
+        return shell(k, i, CONFIG.AI_URL, '<div class="hm-t">Une question ?</div><form class="hm-ai" data-el="ai" autocomplete="off"><input name="q" type="text" placeholder="Demande à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI"><button type="submit" aria-label="Envoyer">' + I.send + '</button></form>');
+      case 'posts':
+        return shell(k, i, CONFIG.HOME_URL, '<div data-el="posts"><div class="hm-s">Chargement…</div></div>');
+    }
+    return '';
+  }
+
+  // Données chargées à la demande
+  function loadClassement() {
+    var paint = function () {
+      var box = el('faces'); if (!box || !state.podium) return;
+      box.innerHTML = (state.podium.items || []).slice(0, 5).map(function (x) { return '<span title="' + esc(x.rank + '. ' + x.username) + '" style="' + bg(x.avatar_url) + '"></span>'; }).join('');
+    };
+    if (state.podium) return paint();
+    api('/leaderboard/classement?limit=5').then(function (d) { state.podium = d || {}; paint(); }).catch(function () {});
+  }
+  function loadVeille() {
+    var paint = function () {
+      var box = el('veille-line'); if (!box || !state.veille) return;
+      var s = state.veille;
+      box.innerHTML = 'Veille : <b>' + esc(s.streak || 0) + ' j</b> · ' + Math.min(s.read_today || 0, s.goal || 5) + '/' + (s.goal || 5) + ' aujourd\'hui';
+    };
+    if (state.veille) return paint();
+    api('/veille/state').then(function (s) { state.veille = s; paint(); }).catch(function () {});
+  }
+  function loadPosts() {
+    var paint = function () {
+      var box = el('posts'); if (!box) return;
+      var items = state.posts || [];
+      box.innerHTML = items.length ? items.map(function (p) {
+        var a = p.author || {};
+        return '<div class="hm-post"><span style="' + bg(a.avatar_url) + '"></span><p><b>' + esc(a.name || 'Un élève') + '</b> ' + esc(p.text || (p.document ? p.document.name : 'a partagé une image')) + '</p></div>';
+      }).join('') : '<div class="hm-t">Le fil</div><div class="hm-s">Les posts des élèves arrivent ici.</div>';
+    };
+    if (state.posts) return paint();
+    api('/home/feed?type=post&limit=2').then(function (d) { state.posts = d.items || []; paint(); }).catch(function () { state.posts = []; paint(); });
+  }
+
+  // ---------- Fenêtre « Personnaliser » ----------
+  function openCustom() {
+    state.draft = state.widgets.slice();
+    paintCustom();
+    root.classList.add('is-writing');
+    el('modal').style.paddingTop = (isSm() ? 30 : 60) + 'px';
+    lastH = 0; fit();
+  }
+  function closeModal() {
+    root.classList.remove('is-writing');
+    el('modal').innerHTML = '';
+    lastH = 0; fit();
+  }
+  function paintCustom() {
+    var dft = state.draft, others = Object.keys(WIDGETS).filter(function (k) { return dft.indexOf(k) < 0; });
+    el('modal').innerHTML = '<div class="hm-mcard">' +
+      '<div class="hm-mhead"><b>Ton accueil</b><button type="button" class="hm-mx" data-act="modal-close" aria-label="Fermer">' + I.close + '</button></div>' +
+      '<p class="hm-msub">Choisis jusqu\'à six encarts et range-les en les glissant. Sur l\'accueil, tu peux aussi les déplacer avec la poignée.</p>' +
+      '<div class="hm-mlbl">Sur ton accueil · ' + dft.length + '/' + W_MAX + '</div>' +
+      '<div class="hm-olist" data-el="olist">' + dft.map(function (k) {
+        return '<div class="hm-orow" data-k="' + k + '"><button type="button" class="hm-og" aria-label="Déplacer">' + I.grip2 + '</button>' + wIcon(k) +
+          '<b>' + esc(WIDGETS[k].label) + '</b><button type="button" class="hm-mx" data-act="cust-del" data-k="' + k + '" aria-label="Retirer">' + I.close + '</button></div>';
+      }).join('') + '</div>' +
+      '<div class="hm-mlbl">À ajouter</div>' +
+      '<div class="hm-ogrid">' + others.map(function (k) {
+        return '<button type="button" class="hm-oadd" data-act="cust-add" data-k="' + k + '"' + (dft.length >= W_MAX ? ' disabled' : '') + '>' + wIcon(k) + '<span>' + esc(WIDGETS[k].label) + '</span>' + I.plus + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hm-mfoot"><button type="button" class="hm-btn ghost" data-act="cust-reset">Par défaut</button><button type="button" class="hm-btn" data-act="cust-save">Enregistrer</button></div>' +
+    '</div>';
+    listSortable(el('olist'));
+  }
+  // Liste de la fenêtre : glisser pour ranger (souris et doigt)
+  function listSortable(list) {
+    list.addEventListener('pointerdown', function (e) {
+      var h = e.target.closest('.hm-og'); if (!h) return;
+      var item = h.closest('.hm-orow'); if (!item) return;
+      e.preventDefault();
+      var r = item.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      var ph = document.createElement('div'); ph.className = 'hm-ph'; ph.style.height = r.height + 'px';
+      list.insertBefore(ph, item);
+      item.classList.add('is-drag');
+      item.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;z-index:80;pointer-events:none';
+      function move(ev) {
+        item.style.left = (ev.clientX - dx) + 'px'; item.style.top = (ev.clientY - dy) + 'px';
+        var rows = [].filter.call(list.children, function (x) { return x !== item && x !== ph; }), before = null, best = 1e9;
+        rows.forEach(function (x) {
+          var b = x.getBoundingClientRect(), d2 = Math.pow(ev.clientX - (b.left + b.width / 2), 2) + Math.pow(ev.clientY - (b.top + b.height / 2), 2);
+          if (d2 < best) { best = d2; before = (ev.clientY < b.top + b.height / 2 || (ev.clientY < b.bottom && ev.clientX < b.left + b.width / 2)) ? x : x.nextSibling; }
+        });
+        if (before && before !== ph) list.insertBefore(ph, before); else if (!before) list.appendChild(ph);
+      }
+      function up() {
+        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+        list.insertBefore(item, ph); ph.remove(); item.classList.remove('is-drag'); item.removeAttribute('style');
+        state.draft = [].map.call(list.querySelectorAll('.hm-orow'), function (x) { return x.getAttribute('data-k'); });
+      }
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    });
+  }
+  // Grille de l'accueil : glisser un encart sur un autre pour les échanger
+  root.addEventListener('pointerdown', function (e) {
+    var h = e.target.closest('.hm-grid .hm-grip'); if (!h) return;
+    var card = h.closest('.hm-w'); if (!card) return;
+    e.preventDefault();
+    var from = +card.getAttribute('data-i'), r = card.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, over = null;
+    var ghost = card.cloneNode(true);
+    ghost.classList.add('hm-ghost');
+    ghost.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;z-index:90;pointer-events:none;animation:none;' + (card.getAttribute('style') || '').replace(/animation-delay:[^;]*;?/, '');
+    root.appendChild(ghost);
+    card.classList.add('is-src');
+    function move(ev) {
+      ghost.style.left = (ev.clientX - dx) + 'px'; ghost.style.top = (ev.clientY - dy) + 'px';
+      var t = document.elementFromPoint(ev.clientX, ev.clientY), c = t && t.closest && t.closest('.hm-grid .hm-w[data-i]');
+      if (c === card) c = null;
+      if (c !== over) { if (over) over.classList.remove('is-over'); over = c; if (over) over.classList.add('is-over'); }
+    }
+    function up() {
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+      ghost.remove(); card.classList.remove('is-src');
+      if (!over) return;
+      over.classList.remove('is-over');
+      var to = +over.getAttribute('data-i'), list = state.widgets.slice();
+      while (list.length < W_MAX) list.push(null);
+      var tmp = list[from]; list[from] = list[to]; list[to] = tmp;
+      saveWidgets(list.filter(Boolean));   // vers une case vide : l'encart passe en dernier
+      renderGrid();
+      fit();
+    }
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  });
+
+  // ================= LIAISON DISCORD =================
+  var dc = { step: 1, ticker: null, poller: null };
+  function lock(on, dismissible) {
+    root.classList.toggle('is-locked', on);
+    root.classList.toggle('is-dismissible', !!(on && dismissible));
+    if (on) {
+      var d = state.data.discord || {};
+      el('dc-invite').href = safeUrl(d.invite_url) || 'https://discord.com';
+      el('dc-help').href = safeUrl(d.invite_url) || 'https://discord.com';
+      el('dc-channel').href = safeUrl(d.channel_url) || safeUrl(d.invite_url) || 'https://discord.com/app';
+      if (d.code) showCode({ code: d.code.code, expires_in: d.code.expires_in, user_id: state.data.user.id, email: state.data.user.email });
+      startPoll();
+      try { if (!FRAMED) { var rr = root.getBoundingClientRect(); if (rr.top < 0) window.scrollTo({ top: Math.max(0, rr.top + window.scrollY - 20), behavior: 'smooth' }); } } catch (e) {}
+      try { if (HOST && frameEl) { var r = frameEl.getBoundingClientRect(); if (r.top < 0 || r.top > HOST.innerHeight * 0.4) HOST.scrollTo({ top: Math.max(0, r.top + HOST.scrollY - 80), behavior: 'smooth' }); } } catch (e) {}
+    } else stopPoll();
+    lastH = 0; fit();
+  }
+  function setStep(n) {
+    dc.step = n;
+    root.querySelectorAll('.hm-step').forEach(function (s) {
+      var k = +s.getAttribute('data-step');
+      s.classList.toggle('is-done', k < n);
+      s.classList.toggle('is-cur', k === n);
+      s.classList.toggle('is-todo', k > n);
+    });
+  }
+  function fmtLeft(s) { var mm = Math.floor(s / 60), r = s % 60; return mm + ':' + (r < 10 ? '0' : '') + r; }
+  function showCode(d) {
+    el('dc-code-val').textContent = d.code || '------';
+    el('dc-id').textContent = String(d.user_id || state.data.user.id);
+    el('dc-email').textContent = d.email || state.data.user.email || '';
+    el('dc-code').classList.add('is-on');
+    el('dc-gen-row').style.display = 'none';
+    el('dc-err').textContent = '';
+    setStep(3);
+    var deadline = Date.now() + Math.max(0, d.expires_in != null ? d.expires_in : 300) * 1000;
+    clearInterval(dc.ticker);
+    var tick = function () {
+      var left = Math.round((deadline - Date.now()) / 1000);
+      if (left <= 0) {
+        clearInterval(dc.ticker);
+        el('dc-code').classList.remove('is-on');
+        el('dc-gen-row').style.display = '';
+        el('dc-gen').textContent = 'Générer un nouveau code';
+        el('dc-err').textContent = 'Ce code a expiré : génère-en un nouveau.';
+        setStep(2);
+        return;
+      }
+      var t = el('dc-timer');
+      t.textContent = 'expire dans ' + fmtLeft(left);
+      t.classList.toggle('is-urgent', left <= 60);
+    };
+    tick();
+    dc.ticker = setInterval(tick, 1000);
+  }
+  function requestCode() {
+    var b = el('dc-gen'), label = b.textContent;
+    el('dc-err').textContent = '';
+    b.disabled = true;
+    b.innerHTML = '<span class="hm-spin"></span>Génération…';
+    api('/users/me/discord-code', { method: 'POST' }).then(function (d) {
+      if (d.already_linked) { linked(); return; }
+      showCode(d);
+    }).catch(function (e) {
+      el('dc-err').textContent = e.status === 429 ? 'Trop de codes demandés : réessaie dans quelques minutes.' : (e.message || 'Génération impossible, réessaie.');
+    }).then(function () { b.disabled = false; if (b.querySelector('.hm-spin')) b.textContent = label; });
+  }
+  function checkLinked() { api('/auth/me').then(function (me) { if (me && me.discord_linked) linked(); }).catch(function () {}); }
+  function startPoll() { stopPoll(); dc.poller = setInterval(function () { if (!document.hidden) checkLinked(); }, 4000); }
+  function stopPoll() { clearInterval(dc.poller); dc.poller = null; }
+  function linked() {
+    stopPoll(); clearInterval(dc.ticker);
+    if (state.data) state.data.discord.linked = true;
+    el('lock').classList.add('is-success');
+    setTimeout(function () {
+      lock(false);
+      el('lock').classList.remove('is-success');
+      if (state.data) render(state.data);
+      toast('Discord lié. Bienvenue sur le serveur !');
+    }, 1800);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && root.classList.contains('is-locked')) checkLinked();
+  });
+
+  // ================= ÉVÉNEMENTS =================
+  root.addEventListener('click', function (e) {
+    var dot = e.target.closest('[data-slide]');
+    if (dot) { goSlide(+dot.getAttribute('data-slide')); clearInterval(state.slideTimer); return; }
+    var cp = e.target.closest('[data-copy]');
+    if (cp) {
+      var c = cp.getAttribute('data-copy');
+      var v = el(c === 'code' ? 'dc-code-val' : c === 'id' ? 'dc-id' : 'dc-email').textContent;
+      copyText(v).then(function () {
+        cp.classList.add('is-done'); cp.innerHTML = I.check + 'Copié';
+        setTimeout(function () { cp.classList.remove('is-done'); cp.innerHTML = I.copy + 'Copier'; }, 1600);
+      }).catch(function () { toast('Copie impossible : sélectionne le texte.', true); });
+      return;
+    }
+    var a = e.target.closest('[data-act]');
+    if (a) {
+      var act = a.getAttribute('data-act');
+      if (act === 'cust-open') openCustom();
+      else if (act === 'modal-close') closeModal();
+      else if (act === 'cust-add') { if (state.draft.length < W_MAX) { state.draft.push(a.getAttribute('data-k')); paintCustom(); } }
+      else if (act === 'cust-del') { var dk = a.getAttribute('data-k'); state.draft = state.draft.filter(function (x) { return x !== dk; }); paintCustom(); }
+      else if (act === 'cust-reset') { state.draft = W_DEFAULT.slice(); paintCustom(); }
+      else if (act === 'cust-save') { saveWidgets(state.draft); closeModal(); renderGrid(); fit(); toast('Accueil enregistré'); }
+      else if (act === 'dc-open') lock(true, !CONFIG.DISCORD_REQUIRED);
+      else if (act === 'dc-close') { if (root.classList.contains('is-dismissible')) lock(false); }
+      else if (act === 'dc-joined') { if (dc.step < 2) setStep(2); }
+      else if (act === 'dc-code') requestCode();
+      return;
+    }
+    if (e.target === el('modal')) { closeModal(); return; }
+    // Un encart entier est un lien (sauf ses champs et boutons)
+    var w = e.target.closest('.hm-grid .hm-w[data-href]');
+    if (w && !e.target.closest('a, button, input, form')) {
+      var url = w.getAttribute('data-href');
+      if (url.indexOf(SITE) === 0 || url.charAt(0) === '/') { try { window.top.location.href = url; } catch (x) { window.open(url, '_top'); } }
+      else window.open(url, '_blank', 'noopener');
+    }
+  });
+  root.addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-el="ai"]');
+    if (!f) return;
+    e.preventDefault();
+    var q = (f.q.value || '').trim();
+    var url = CONFIG.AI_URL + (q ? '?q=' + encodeURIComponent(q) : '');
+    try { window.top.location.href = url; } catch (x) { window.open(url, '_top'); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (root.classList.contains('is-writing')) closeModal();
+    else if (root.classList.contains('is-dismissible')) lock(false);
+  });
+
+  // ================= DÉMARRAGE =================
+  state.widgets = loadWidgets();
+  if (!token) { renderGuest(); return; }
+  renderSkeleton();
+  api('/home/dashboard').then(function (d) {
+    render(d);
+    if (CONFIG.DISCORD_REQUIRED && d.discord && !d.discord.linked) lock(true);
+  }).catch(function (e) {
+    if (e.status === 401 || e.status === 403) { renderGuest(); return; }
+    el('page').innerHTML = '<div class="hm-guest"><h1>Oups</h1><p>Ton espace n\'a pas pu se charger. Vérifie ta connexion puis réessaie.</p><div class="hm-acts"><button class="hm-btn" type="button" onclick="location.reload()">Réessayer</button></div></div>';
+    fit();
+  });
+})();
+</script>
