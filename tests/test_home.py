@@ -222,6 +222,11 @@ def test_fil_accueil(propre):
 
         p2 = c.get("/home/feed?offset=2&limit=2", headers=alice).json()
         assert [i["type"] for i in p2["items"]] == ["article", "cours"] and p2["offset"] == 2
+        assert "is_saved" in d["items"][0] and "saves_count" in d["items"][0]
+        assert d["items"][1]["category_label"] and "is_saved" in d["items"][1]
+        seuls = c.get("/home/feed?type=article&limit=1", headers=alice).json()["items"]
+        assert [i["type"] for i in seuls] == ["article"]
+        assert c.get("/home/feed?type=x", headers=alice).status_code == 400
         assert c.get("/home/feed").status_code in (401, 403)   # connecté seulement
         assert "can_publish_articles" in c.get("/home/dashboard", headers=alice).json()["user"]
     finally:

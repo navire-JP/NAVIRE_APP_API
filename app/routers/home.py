@@ -428,38 +428,31 @@ def _peut_publier_articles(db: Session, user: User) -> bool:
 # ============================================================
 
 FEED_LIMIT_MAX = 20
+FEED_TYPES = ("post", "actu", "article", "cours")
 
 
-def _feed_post(p: UserPost) -> dict:
-    a = p.author
+def _feed_post(d: dict) -> dict:
+    """Post d'élève, sérialisé comme sur le profil (social._serialize)."""
+    a = d.get("author") or None
     return {
+        **d,
         "type": "post",
-        "id": p.id,
-        "date": iso(aware(p.created_at)),
+        "date": d.get("created_at"),
         "title": None,
-        "text": p.text or "",
-        "image_url": p.image_url or None,
-        "document": {"url": p.doc_url, "name": p.doc_name} if p.doc_url else None,
-        "author": {"id": a.id, "name": a.username, "avatar_url": resolve_avatar_url(a.avatar_url), "role": None} if a else None,
+        "text": d.get("text") or "",
+        "author": {"id": a["id"], "name": a["username"], "avatar_url": a["avatar_url"],
+                   "university": a.get("university"), "role": None} if a else None,
         "url": None,
     }
 
 
-def _feed_veille(it: VeilleItem) -> dict:
-    from app.routers.veille import RUBRIQUES, _author
-    from app.services import articles as articles_svc
-
-    art = it.kind == articles_svc.ARTICLE_KIND
-    au = _author(it)
+def _feed_veille(h: dict) -> dict:
+    """Actu ou article, sérialisé comme dans la Veille (veille._hub_item)."""
     return {
-        "type": "article" if art else "actu",
-        "id": it.id,
-        "date": iso(aware(it.published_at or it.created_at)),
-        "title": it.title,
-        "text": it.essentiel or "",
-        "category_label": RUBRIQUES.get(it.category, (it.category or "").capitalize()),
-        "author": {"id": au["id"], "name": au["name"], "avatar_url": au["avatar_url"], "role": au.get("role")} if au else None,
-        "url": articles_svc.article_url(it.id) if art else None,
+        **h,
+        "type": "article" if h.get("kind") == "article" else "actu",
+        "date": h.get("published_at"),
+        "text": h.get("essentiel") or "",
     }
 
 
@@ -486,33 +479,52 @@ def _feed_cours(d: LibDocument) -> dict:
 def home_feed(
     offset: int = Query(0, ge=0, le=500),
     limit: int = Query(6, ge=1, le=FEED_LIMIT_MAX),
+    type: str | None = Query(None, description="post, actu, article ou cours ; rien : tout"),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
     """
     Fil de l'accueil, du plus récent au plus ancien : posts des élèves, actus,
-    articles et documents NAVIRE Lib publiés. Page par page : on prend les
-    offset + limit plus récents de chaque source, on fusionne, on coupe.
+    articles et documents NAVIRE Lib publiés (`type` pour n'en garder qu'un).
+    Page par page : on prend les offset + limit plus récents de chaque source,
+    on fusionne, on coupe. Posts et actus ont les champs du profil et de la
+    Veille (is_saved, saves_count, author, rubrique, source…).
     """
+    from app.routers import social, veille
+    from app.services import articles as articles_svc
+
+    if type is not None and type not in FEED_TYPES:
+        raise HTTPException(400, detail=f"type invalide : {type}")
+    types = {type} if type else set(FEED_TYPES)
     n = offset + limit
-    date_veille = func.coalesce(VeilleItem.published_at, VeilleItem.created_at)
-    lib_where = (
-        LibDocument.is_published.is_(True),
-        LibDocument.owner_id.is_(None),
-        LibDocument.prepa_ressource_id.is_(None),
-    )
-    posts = db.execute(select(UserPost).order_by(UserPost.created_at.desc(), UserPost.id.desc()).limit(n)).scalars().all()
-    veille = db.execute(select(VeilleItem).order_by(date_veille.desc(), VeilleItem.id.desc()).limit(n)).scalars().all()
-    cours = db.execute(select(LibDocument).where(*lib_where).order_by(LibDocument.created_at.desc(), LibDocument.id.desc()).limit(n)).scalars().all()
+    items: list[dict] = []
+    total = 0
 
-    items = [_feed_post(p) for p in posts] + [_feed_veille(v) for v in veille] + [_feed_cours(c) for c in cours]
+    if "post" in types:
+        posts = db.execute(select(UserPost).order_by(UserPost.created_at.desc(), UserPost.id.desc()).limit(n)).scalars().all()
+        items += [_feed_post(d) for d in social._serialize(db, list(posts), user)]
+        total += int(db.execute(select(func.count(UserPost.id))).scalar_one() or 0)
+
+    if types & {"actu", "article"}:
+        est_article = VeilleItem.kind == articles_svc.ARTICLE_KIND
+        cond = [] if {"actu", "article"} <= types else [est_article if "article" in types else or_(VeilleItem.kind.is_(None), ~est_article)]
+        date_veille = func.coalesce(VeilleItem.published_at, VeilleItem.created_at)
+        veilles = db.execute(select(VeilleItem).where(*cond).order_by(date_veille.desc(), VeilleItem.id.desc()).limit(n)).scalars().all()
+        lus, gardes = veille._read_ids(db, user), veille._saved_ids(db, user)
+        items += [_feed_veille(veille._hub_item(v, lus, gardes)) for v in veilles]
+        total += int(db.execute(select(func.count(VeilleItem.id)).where(*cond)).scalar_one() or 0)
+
+    if "cours" in types:
+        lib_where = (
+            LibDocument.is_published.is_(True),
+            LibDocument.owner_id.is_(None),
+            LibDocument.prepa_ressource_id.is_(None),
+        )
+        cours = db.execute(select(LibDocument).where(*lib_where).order_by(LibDocument.created_at.desc(), LibDocument.id.desc()).limit(n)).scalars().all()
+        items += [_feed_cours(c) for c in cours]
+        total += int(db.execute(select(func.count(LibDocument.id)).where(*lib_where)).scalar_one() or 0)
+
     items.sort(key=lambda x: x["date"] or "", reverse=True)
-
-    total = (
-        int(db.execute(select(func.count(UserPost.id))).scalar_one() or 0)
-        + int(db.execute(select(func.count(VeilleItem.id))).scalar_one() or 0)
-        + int(db.execute(select(func.count(LibDocument.id)).where(*lib_where)).scalar_one() or 0)
-    )
     page = items[offset:offset + limit]
     return {"offset": offset, "limit": limit, "total": total, "has_more": offset + len(page) < total, "items": page}
 

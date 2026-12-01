@@ -97,7 +97,7 @@
 /* Ordinateur : trois colonnes à la hauteur de l'écran */
 #nv-hm.is-wide .hm-page { height: var(--fit-h, auto); }
 #nv-hm.is-wide .hm-cols { height: 100%; grid-template-columns: 272px minmax(0, 1fr) 292px; align-items: stretch; }
-#nv-hm.is-wide .hm-ann.has-img { flex: 1 1 0; }
+#nv-hm.is-wide .hm-ann { flex: 1 1 0; }
 #nv-hm.is-wide .hm-agenda .hm-day { height: 34px; }
 #nv-hm.is-wide .hm-list { flex: 1 1 0; }
 /* Tablette : le fil à gauche, le reste dans la colonne de droite */
@@ -153,27 +153,30 @@
 #nv-hm .hm-when b.t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 700; line-height: 1.25; }
 #nv-hm .hm-when small.s { display: block; margin-top: 2px; font-size: 11px; color: var(--text-3); }
 
-/* ================= GAUCHE : ANNONCES (texte en entier, l'image s'adapte) ================= */
-#nv-hm .hm-ann { padding: 0; }
+/* ================= GAUCHE : ANNONCES (carte image, fondu pour lire le texte) ================= */
+#nv-hm .hm-ann { padding: 0; min-height: 300px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); box-shadow: var(--glass-edge); }
+#nv-hm.is-sm .hm-ann { min-height: 0; aspect-ratio: 4 / 5; }
 #nv-hm .hm-ann-stack { display: grid; flex: 1 1 auto; min-height: 0; }
-#nv-hm .hm-slide { grid-area: 1 / 1; min-height: 0; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s .6s; }
-#nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transition: opacity .6s var(--ease); }
-#nv-hm .hm-slide-img { flex: 1 1 0; min-height: 70px; background: center/cover no-repeat; }
-#nv-hm:not(.is-wide) .hm-slide-img { flex: none; aspect-ratio: 16 / 9; }
-#nv-hm .hm-slide-txt { flex-shrink: 0; display: flex; flex-direction: column; padding: 16px; }
-#nv-hm .hm-slide-txt .hm-kick { margin-bottom: 9px; }
-#nv-hm .hm-slide h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.3px; line-height: 1.3; }
-#nv-hm .hm-slide p { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-2); white-space: pre-line; }
-#nv-hm .hm-slide .hm-btn { align-self: flex-start; margin-top: 12px; }
-#nv-hm .hm-dots { position: absolute; right: 14px; bottom: 16px; z-index: 2; display: flex; gap: 5px; }
-#nv-hm .hm-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,0.25); transition: width .3s var(--ease), background .3s; }
-#nv-hm .hm-dots button.is-on { width: 16px; background: #fff; }
+#nv-hm .hm-slide { grid-area: 1 / 1; position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 34px 16px 16px; background: linear-gradient(165deg, rgba(79,125,255,0.22), rgba(79,125,255,0) 55%) center/cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
+#nv-hm .hm-slide.is-on { opacity: 1; visibility: visible; transition: opacity .7s var(--ease); }
+#nv-hm .hm-slide.has-img { background-size: cover; }
+#nv-hm .hm-slide.has-img::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,13,0) 22%, rgba(5,7,13,0.55) 52%, rgba(5,7,13,0.94)); }
+#nv-hm .hm-slide > * { position: relative; }
+#nv-hm .hm-slide-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 21px; margin-bottom: 10px; padding: 0 9px 0 6px; border-radius: 99px; background: rgba(255,255,255,0.16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 10px; font-weight: 650; }
+#nv-hm .hm-slide-tag span { width: 14px; height: 14px; background: center/contain no-repeat; }
+#nv-hm .hm-slide h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.4px; line-height: 1.18; }
+#nv-hm .hm-slide p { margin: 7px 0 0; font-size: 12.5px; line-height: 1.55; color: rgba(255,255,255,0.82); white-space: pre-line; }
+#nv-hm .hm-slide .hm-btn { align-self: stretch; margin-top: 14px; height: 34px; }
+#nv-hm .hm-bars { position: absolute; left: 14px; right: 14px; top: 12px; z-index: 3; display: flex; gap: 4px; }
+#nv-hm .hm-bars button { flex: 1; height: 3px; padding: 0; border: 0; border-radius: 9px; background: rgba(255,255,255,0.28); transition: background .3s; }
+#nv-hm .hm-bars button.is-on { background: #fff; }
 /* Aucune annonce : QCM et Flashcards */
 #nv-hm .hm-train { gap: 4px; padding: 10px; justify-content: flex-start; }
 #nv-hm .hm-train .hm-kick { padding: 6px 6px 8px; }
 #nv-hm .hm-tr { display: flex; align-items: center; gap: 11px; padding: 9px 8px; border-radius: 11px; transition: background .15s; }
 #nv-hm .hm-tr:hover { background: var(--panel-2); }
-#nv-hm .hm-tr span { width: 28px; height: 28px; flex-shrink: 0; background: center/contain no-repeat; }
+#nv-hm .hm-tr span { width: 30px; height: 30px; flex-shrink: 0; background: center/contain no-repeat; transition: transform .35s var(--ease); }
+#nv-hm .hm-tr:hover span { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
 #nv-hm .hm-tr div { flex: 1; min-width: 0; }
 #nv-hm .hm-tr b { display: block; font-size: 12.5px; font-weight: 650; }
 #nv-hm .hm-tr small { display: block; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -197,34 +200,72 @@
 #nv-hm .hm-comp .hm-btn { height: 34px; }
 #nv-hm .hm-comp-sep { width: 1px; height: 18px; background: var(--panel-3); flex-shrink: 0; }
 
-/* ================= MILIEU : LE FIL (des posts) ================= */
-#nv-hm .hm-feed-head { flex-shrink: 0; display: flex; align-items: center; gap: 10px; margin: 4px 2px -2px; }
-#nv-hm .hm-feed-head .hm-kick { flex: 1; }
+/* ================= MILIEU : LE FIL (posts du profil, cartes de la Veille) ================= */
+#nv-hm .hm-write { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 34px; padding: 0 12px 0 8px; border: 0; border-radius: 99px; background: linear-gradient(120deg, #8F63FF, #6E8DFF); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; transition: filter .15s; }
+#nv-hm .hm-write:hover { filter: brightness(1.08); }
+#nv-hm .hm-write img { width: 18px; height: 18px; object-fit: contain; }
+#nv-hm.is-sm .hm-write b { display: none; }
+#nv-hm .hm-feed-head { flex-shrink: 0; display: flex; align-items: center; gap: 2px; margin: 0 -2px -2px; overflow-x: auto; scrollbar-width: none; }
+#nv-hm .hm-feed-head::-webkit-scrollbar { display: none; }
+#nv-hm .hm-ftab { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 30px; padding: 0 12px 0 8px; border: 0; border-radius: 99px; background: transparent; font-size: 12px; font-weight: 600; color: var(--text-3); white-space: nowrap; transition: background .15s, color .15s; }
+#nv-hm .hm-ftab span { width: 17px; height: 17px; background: center/contain no-repeat; }
+#nv-hm .hm-ftab span.pp { border-radius: 50%; background-color: #1a2133; background-size: cover; }
+#nv-hm .hm-ftab:hover { background: var(--panel); color: #fff; }
+#nv-hm .hm-ftab.is-on { background: #fff; color: var(--ink); }
+#nv-hm .hm-ftab.is-on span.logo { filter: invert(1); }
 #nv-hm .hm-list { min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; transition: opacity .2s; }
 #nv-hm .hm-list.is-loading { opacity: .45; }
-#nv-hm .hm-post { flex-shrink: 0; display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--panel); transition: background .15s; animation: hm-rise .35s var(--ease) both; }
+#nv-hm [data-cat="civil"]    { --c: #8AB4FF; }
+#nv-hm [data-cat="penal"]    { --c: #4F86F7; }
+#nv-hm [data-cat="public"]   { --c: #B9D3FF; }
+#nv-hm [data-cat="affaires"] { --c: #2F6BEA; }
+#nv-hm [data-cat="general"]  { --c: #6F9DD8; }
+#nv-hm .hm-post { flex-shrink: 0; position: relative; display: flex; gap: 12px; padding: 14px 16px 12px; border-radius: var(--r); background: var(--panel); cursor: pointer; transition: background .15s; animation: hm-rise .35s var(--ease) both; }
 #nv-hm .hm-post:hover { background: var(--panel-2); }
-#nv-hm .hm-post-pp { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #1a2133 center/cover no-repeat; }
-#nv-hm .hm-post-pp.is-brand { background-color: rgba(255,255,255,0.06); background-size: 22px 22px; }
+#nv-hm .hm-post-pp { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: #1a2133 center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--blue-hi); }
+#nv-hm .hm-post-pp.is-brand { background-color: rgba(122,167,255,0.1); background-size: 26px 26px; }
 #nv-hm .hm-post-main { flex: 1; min-width: 0; }
-#nv-hm .hm-post-head { display: flex; align-items: center; gap: 6px; min-width: 0; height: 18px; white-space: nowrap; }
-#nv-hm .hm-post-head b { font-size: 12.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-post-head .hm-chip { height: 17px; padding: 0 7px; font-size: 9.5px; }
-#nv-hm .hm-post-head small { margin-left: auto; padding-left: 8px; font-size: 10.5px; color: var(--text-4); }
-#nv-hm .hm-post-sub { font-size: 10.5px; color: var(--text-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nv-hm .hm-post-title { margin-top: 7px; font-size: 13.5px; font-weight: 700; letter-spacing: -.2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-post-text { margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#nv-hm .hm-post.is-post .hm-post-text { margin-top: 7px; font-size: 13px; color: #fff; -webkit-line-clamp: 3; }
-#nv-hm .hm-post.is-article .hm-post-title { color: var(--violet); }
-#nv-hm .hm-post-img { margin-top: 10px; width: 100%; max-width: 320px; height: 120px; border-radius: 12px; background: #1a2133 center/cover no-repeat; }
-#nv-hm .hm-post-doc { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 9px; padding: 6px 10px; border-radius: 10px; background: var(--panel-2); font-size: 11.5px; font-weight: 550; color: var(--text-2); }
-#nv-hm .hm-post-doc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#nv-hm .hm-post-doc svg { width: 12px; height: 12px; }
-#nv-hm .hm-post.is-compact .hm-post-img, #nv-hm .hm-post.is-compact .hm-post-doc, #nv-hm .hm-post.is-compact .hm-post-sub { display: none; }
+#nv-hm .hm-post-top { display: flex; align-items: center; gap: 6px; min-width: 0; height: 20px; overflow: hidden; font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
+#nv-hm .hm-post-top b { color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-post-top a.who { display: inline-flex; flex-shrink: 0; max-width: 55%; }
+#nv-hm .hm-post-top > b { flex-shrink: 0; max-width: 55%; }
+#nv-hm.is-sm .hm-post-top .uni, #nv-hm.is-sm .hm-post-top .hm-rub, #nv-hm.is-sm .hm-post-top .hm-tag.is-new { display: none; }
+#nv-hm.is-sm .hm-post { padding: 13px 13px 11px; gap: 10px; }
+#nv-hm.is-sm .hm-post-pp { width: 34px; height: 34px; }
+#nv-hm .hm-post-top a.who:hover b { color: var(--blue); }
+#nv-hm .hm-post-top .uni { overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-role { font-family: var(--mono); font-size: 9.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); flex-shrink: 0; }
+#nv-hm .hm-role.is-team { background: var(--blue); color: #0a0a12; }
+#nv-hm .hm-tag { font-family: var(--mono); font-size: 9.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--panel-2); color: var(--text-2); flex-shrink: 0; }
+#nv-hm .hm-tag.is-new { background: var(--blue-soft); color: var(--blue); }
+#nv-hm .hm-tag.is-article { background: rgba(155,111,255,0.14); color: #CDB8FF; }
+#nv-hm .hm-tag.is-plus { background: var(--blue); color: #0a0a12; }
+#nv-hm .hm-rub { margin-left: auto; padding-left: 8px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 10px; font-weight: 650; letter-spacing: .6px; text-transform: uppercase; color: var(--c, var(--text-2)); }
+#nv-hm .hm-rub i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+#nv-hm .hm-post-title { margin: 6px 0 0; font-size: 14.5px; font-weight: 650; letter-spacing: -.1px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-post-title img { width: 15px; height: 15px; object-fit: contain; vertical-align: -2px; margin-right: 7px; filter: drop-shadow(0 2px 5px rgba(120,70,255,0.35)); }
+#nv-hm .hm-post-text { margin: 5px 0 0; font-size: 13px; line-height: 1.55; color: var(--text-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#nv-hm .hm-post.is-post .hm-post-text { margin-top: 4px; font-size: 14.5px; line-height: 1.5; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-line-clamp: 3; }
+#nv-hm .hm-post-img { margin-top: 10px; width: 100%; max-width: 440px; height: 190px; border-radius: 14px; background: var(--panel-2) center/cover no-repeat; }
+#nv-hm .hm-post-doc { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--blue-soft); font-size: 13px; transition: background .15s; }
+#nv-hm .hm-post-doc:hover { background: rgba(122,167,255,0.18); }
+#nv-hm .hm-post-doc span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+#nv-hm .hm-post-doc small { font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+#nv-hm .hm-post-doc svg { width: 18px; height: 18px; color: var(--blue); }
+#nv-hm .hm-post-foot { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--text-3); }
+#nv-hm .hm-post-foot a, #nv-hm .hm-post-foot button { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font: inherit; color: var(--text-3); cursor: pointer; transition: color .15s; }
+#nv-hm .hm-post-foot a:hover, #nv-hm .hm-post-foot button:hover, #nv-hm .hm-post-foot .is-on { color: var(--blue); }
+#nv-hm .hm-post-foot svg { width: 13px; height: 13px; }
+#nv-hm .hm-post-foot .is-on svg { fill: currentColor; }
+#nv-hm .hm-post-foot .hm-save { margin-left: auto; }
+#nv-hm .hm-post.is-compact .hm-post-img, #nv-hm .hm-post.is-compact .hm-post-doc { display: none; }
 #nv-hm .hm-post.is-compact .hm-post-text { -webkit-line-clamp: 1; }
-#nv-hm .hm-post-sk { flex-shrink: 0; height: 104px; }
+#nv-hm .hm-post-sk { flex-shrink: 0; height: 128px; }
 #nv-hm .hm-feed-foot { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 30px; }
-#nv-hm .hm-feed-empty { padding: 30px 12px; text-align: center; }
+#nv-hm .hm-feed-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 16px; border-radius: var(--r); background: var(--panel); text-align: center; font-size: 12.5px; color: var(--text-3); line-height: 1.55; }
+#nv-hm .hm-feed-empty span { width: 54px; height: 54px; margin-bottom: 8px; background: center/contain no-repeat; }
+#nv-hm .hm-feed-empty b { font-size: 14px; color: #fff; }
+#nv-hm .hm-feed-empty .hm-btn { margin-top: 12px; }
 
 /* ================= ÉCRIRE UN ARTICLE / UNE ACTU ================= */
 #nv-hm .hm-modal { position: absolute; inset: 0; z-index: 45; display: none; align-items: flex-start; justify-content: center; padding: 60px 14px 14px; background: rgba(5,7,13,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -276,6 +317,16 @@
 #nv-hm .hm-bar { height: 5px; border-radius: 9px; background: var(--panel-2); margin-top: 6px; overflow: hidden; }
 #nv-hm .hm-bar i { position: relative; display: block; height: 100%; width: 0; border-radius: 9px; overflow: hidden; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width 1s var(--ease) .3s; }
 #nv-hm .hm-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent); animation: hm-sweep 2.2s ease-in-out infinite; }
+
+/* Accès rapides (profil ; sur téléphone, carte à part) */
+#nv-hm .hm-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin: 12px -6px -6px; }
+#nv-hm .hm-q { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px 7px; border-radius: 12px; font-size: 10.5px; font-weight: 600; color: var(--text-2); transition: background .15s, color .15s; }
+#nv-hm .hm-q:hover { background: var(--panel-2); color: #fff; }
+#nv-hm .hm-q span { width: 30px; height: 30px; background: center/contain no-repeat; transition: transform .35s var(--ease); }
+#nv-hm .hm-q:hover span { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
+#nv-hm .hm-quick-card { display: none; padding: 8px 10px; }
+#nv-hm .hm-quick-card .hm-quick { margin: 0; }
+#nv-hm.is-sm .hm-quick-card { display: flex; order: -1; }
 
 /* ================= DROITE : AGENDA (fond blanc, aperçus en verre) ================= */
 #nv-hm .hm-agenda { background: #fff; color: var(--ink); overflow: visible; }
@@ -490,6 +541,7 @@
     LIB_URL:        SITE + '/lib',        // ?doc=ID ouvre un cours
     QCM_URL:        SITE + '/qcm',
     FLASHCARDS_URL: SITE + '/flashcards',
+    FILES_URL:      SITE + '/files',
     PREPA_URL:      SITE + '/prepa',      // espace Prépa : devoirs, emploi du temps, copies
     SUBSCRIBE_URL:  SITE + '/subscribe',  // inscription Prép'AdJuris
     DISCORD_REQUIRED: false,              // true : écran de liaison Discord obligatoire par-dessus l'accueil
@@ -507,7 +559,7 @@
   try { token = localStorage.getItem('navire_token') || ''; } catch (e) {}
   var state = {
     data: null, calY: 0, calM: 0, pop: null, slide: 0, nSlides: 0, slideTimer: null,
-    feed: { offset: 0, shown: 0, items: null, hasMore: false, loading: false, req: 0, error: false, hist: [] },
+    feed: { type: '', offset: 0, shown: 0, items: null, hasMore: false, loading: false, req: 0, error: false, hist: [], fallback: false, soon: false },
     files: { image: null, document: null }
   };
 
@@ -635,6 +687,11 @@
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>',
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
     clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
@@ -666,9 +723,9 @@
   function render(d) {
     state.data = d;
     el('page').innerHTML = '<div class="hm-cols">' +
-      '<aside class="hm-left">' + renderMain(d) + renderAnnonces(d.annonces || []) + '</aside>' +
+      '<aside class="hm-left">' + '<div class="hm-card hm-quick-card">' + renderQuick() + '</div>' + renderMain(d) + renderAnnonces(d.annonces || []) + '</aside>' +
       '<section class="hm-feed">' + renderComposer(d) +
-        '<div class="hm-feed-head"><div class="hm-kick">Le fil</div></div>' +
+        '<div class="hm-feed-head" role="tablist">' + renderFeedTabs() + '</div>' +
         '<div class="hm-list" data-el="feed-list"></div>' +
         '<div class="hm-feed-foot" data-el="feed-foot"></div>' +
       '</section>' +
@@ -682,6 +739,12 @@
     });
     fit();
     loadFeed(state.feed.items ? state.feed.offset : 0, true);
+    // API sans can_publish_articles dans /home/dashboard : on le lit sur /auth/me
+    if (d.user.can_publish_articles === undefined) api('/auth/me').then(function (me) {
+      d.user.can_publish_articles = !!(me && me.can_publish_articles);
+      var c = el('comp');
+      if (c && canWrite() && !c.querySelector('.hm-write')) c.outerHTML = renderComposer(d);
+    }).catch(function () {});
   }
 
   function events() { return (state.data && state.data.calendrier) || []; }
@@ -711,7 +774,7 @@
         : 'Ouvre le ' + fmt(a.ouvre_le, { day: 'numeric', month: 'long' }) + ' à ' + heure(a.ouvre_le);
       var autres = (dv.nb_a_faire || 1) - 1;
       return '<div class="hm-card hm-main">' +
-        '<div class="hm-kick">' + I.pen + 'Prochain devoir' + (a.nouveau ? '<span class="hm-chip blue">Nouveau</span>' : ouverte ? '<span class="hm-chip">Ouvert</span>' : '') + '</div>' +
+        '<div class="hm-kick"><span style="' + asset('files-cristal.png') + '"></span>Prochain devoir' + (a.nouveau ? '<span class="hm-chip blue">Nouveau</span>' : ouverte ? '<span class="hm-chip">Ouvert</span>' : '') + '</div>' +
         '<h3>' + esc(a.titre) + '</h3>' +
         '<div class="hm-meta">' + esc([a.type_label, a.matiere, duree(a.duree_minutes)].filter(Boolean).join(' · ')) + '</div>' +
         '<div class="hm-due">' + esc(quand) + '</div>' +
@@ -741,6 +804,7 @@
   }
 
   // ---------- Gauche : annonces de la console (ou QCM / Flashcards) ----------
+  // Carte image : l'image en fond, un fondu en bas pour lire tout le texte.
   function renderAnnonces(list) {
     state.nSlides = list.length;
     if (!list.length) {
@@ -750,18 +814,16 @@
         '<a class="hm-tr" href="' + esc(CONFIG.FLASHCARDS_URL) + '" target="_top"><span style="' + asset('files-diamant.png') + '"></span><div><b>Flashcards</b><small>Révise tes notions en quelques minutes</small></div>' + I.arrow + '</a>' +
       '</div>';
     }
-    return '<div class="hm-card hm-ann' + (list.some(function (a) { return safeUrl(a.image_url); }) ? ' has-img' : '') + '"><div class="hm-ann-stack">' + list.map(function (a, i) {
-      var url = safeUrl(a.bouton_url);
-      return '<div class="hm-slide' + (i === 0 ? ' is-on' : '') + '">' +
-        (a.image_url ? '<div class="hm-slide-img" style="' + bg(a.image_url) + '"></div>' : '') +
-        '<div class="hm-slide-txt">' +
-          '<div class="hm-kick">Annonce</div>' +
-          '<h2>' + esc(a.titre) + '</h2>' +
-          (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
-          (url && a.bouton_label ? '<a class="hm-btn" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
-        '</div></div>';
+    return '<div class="hm-card hm-ann"><div class="hm-ann-stack">' + list.map(function (a, i) {
+      var url = safeUrl(a.bouton_url), img = safeUrl(a.image_url);
+      return '<div class="hm-slide' + (i === 0 ? ' is-on' : '') + (img ? ' has-img' : '') + '"' + (img ? ' style="' + bg(img) + '"' : '') + '>' +
+        '<span class="hm-slide-tag"><span style="' + asset('logo-navire-app.png') + '"></span>Annonce</span>' +
+        '<h2>' + esc(a.titre) + '</h2>' +
+        (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
+        (url && a.bouton_label ? '<a class="hm-btn" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
+      '</div>';
     }).join('') + '</div>' +
-    (list.length > 1 ? '<div class="hm-dots">' + list.map(function (_, i) { return '<button type="button" data-slide="' + i + '" class="' + (i === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
+    (list.length > 1 ? '<div class="hm-bars">' + list.map(function (_, i) { return '<button type="button" data-slide="' + i + '" class="' + (i === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
     '</div>';
   }
   function startSlides() {
@@ -774,7 +836,19 @@
     if (!n) return;
     state.slide = (i + n) % n;
     root.querySelectorAll('.hm-slide').forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
-    root.querySelectorAll('.hm-dots button').forEach(function (s, k) { s.classList.toggle('is-on', k === state.slide); });
+    root.querySelectorAll('.hm-bars button').forEach(function (s, k) { s.classList.toggle('is-on', k <= state.slide); });
+  }
+
+  // ---------- Accès rapides : Lib, Fichiers, QCM, Flashcards ----------
+  function renderQuick() {
+    return '<nav class="hm-quick">' + [
+      ['Lib', CONFIG.LIB_URL, 'home-cours.png'],
+      ['Fichiers', CONFIG.FILES_URL, 'home-fichiers.png'],
+      ['QCM', CONFIG.QCM_URL, 'profil-qcm.png'],
+      ['Flashcards', CONFIG.FLASHCARDS_URL, 'files-diamant.png']
+    ].map(function (q) {
+      return '<a class="hm-q" href="' + esc(q[1]) + '" target="_top"><span style="' + asset(q[2]) + '"></span>' + q[0] + '</a>';
+    }).join('') + '</nav>';
   }
 
   // ---------- Milieu : écrire ----------
@@ -786,7 +860,7 @@
       '<span class="hm-comp-n" data-el="comp-n">0/' + CONFIG.POST_MAX + '</span>' +
       '<label class="hm-ib" data-attach="image" title="Ajouter une image">' + I.image + '<input type="file" accept="image/png,image/jpeg,image/webp"></label>' +
       '<label class="hm-ib" data-attach="document" title="Joindre un PDF ou un Word">' + I.clip + '<input type="file" accept=".pdf,.doc,.docx,application/pdf"></label>' +
-      (canWrite() ? '<span class="hm-comp-sep"></span><button type="button" class="hm-ib" data-act="write-open" title="' + (d.user.can_publish_articles ? 'Écrire un article' : 'Publier une actu') + '">' + I.pen + '</button>' : '') +
+      (canWrite() ? '<button type="button" class="hm-write" data-act="write-open" title="' + (d.user.can_publish_articles ? 'Écrire un article' : 'Publier une actu') + '"><img src="' + API + '/assets/NAVIRE_Articles_icon.png" alt="" aria-hidden="true"><b>' + (d.user.can_publish_articles ? 'Article' : 'Actu') + '</b></button>' : '') +
       '<button type="submit" class="hm-btn">Publier</button>' +
     '</form>';
   }
@@ -894,10 +968,26 @@
     }).catch(function (e) { err.textContent = e.message || 'Publication impossible, réessaie.'; busy(btn, false); });
   }
 
-  // ---------- Milieu : le fil, des posts, page par page ----------
-  // Ordinateur : on charge jusqu'à 12 posts et on garde ceux qui tiennent
+  // ---------- Milieu : le fil (mi réseau social, mi veille) ----------
+  // Ordinateur : on charge jusqu'à 12 éléments et on garde ceux qui tiennent
   // entiers dans la hauteur ; « Voir + » reprend juste après le dernier affiché.
+  // API sans GET /home/feed (pas encore déployée) : le fil se replie sur la
+  // Veille (GET /veille/actus), actus et articles.
   var KINDS = { cours: 'Cours', fiche: 'Fiche', fiche_arret: 'Fiche d\'arrêt', commentaire: 'Commentaire', dissertation: 'Dissertation', cas_pratique: 'Cas pratique' };
+  var FTABS = [
+    { k: '', label: 'Tout', art: 'logo-navire-app.png' },
+    { k: 'post', label: 'Posts', pp: true },
+    { k: 'actu', label: 'Veille', art: 'home-veilles.png' },
+    { k: 'article', label: 'Articles', art: 'NAVIRE_Articles_icon.png' },
+    { k: 'cours', label: 'Cours', art: 'home-cours.png' }
+  ];
+  function renderFeedTabs() {
+    var u = state.data.user;
+    return FTABS.map(function (t) {
+      var ico = t.pp ? '<span class="pp" style="' + bg(u.avatar_url) + '"></span>' : '<span' + (t.k ? '' : ' class="logo"') + ' style="' + asset(t.art) + '"></span>';
+      return '<button type="button" class="hm-ftab' + (state.feed.type === t.k ? ' is-on' : '') + '" data-ftab="' + t.k + '">' + ico + t.label + '</button>';
+    }).join('');
+  }
   function feedLimit() { return isWide() ? 12 : root.classList.contains('is-sm') ? 5 : 6; }
   var lastListH = 0, syncT = null;
   function syncFeedSoon() {
@@ -907,56 +997,91 @@
       if (isWide() && Math.abs(box.clientHeight - lastListH) > 2) renderFeed();
     }, 150);
   }
+  function feedPath(f, lim) {
+    if (f.fallback) {
+      if (f.type === 'post' || f.type === 'cours') return null;
+      return '/veille/actus?limit=' + lim + '&offset=' + f.offset + (f.type ? '&kind=' + f.type : '');
+    }
+    return '/home/feed?offset=' + f.offset + '&limit=' + lim + (f.type ? '&type=' + f.type : '');
+  }
+  function fromVeille(h) { h.type = h.kind === 'article' ? 'article' : 'actu'; h.date = h.published_at; h.text = h.essentiel || ''; return h; }
   function loadFeed(offset, back) {
-    var f = state.feed, req = ++f.req;
+    var f = state.feed, req = ++f.req, lim = feedLimit();
     if (!back && offset === 0) f.hist = [];
     f.offset = Math.max(0, Math.min(500, offset));
     f.loading = true; renderFeed();
-    api('/home/feed?offset=' + f.offset + '&limit=' + feedLimit()).then(function (d) {
+    var path = feedPath(f, lim);
+    if (!path) { f.items = []; f.hasMore = false; f.loading = false; f.soon = true; f.error = false; renderFeed(); return; }
+    f.soon = false;
+    api(path).then(function (d) {
       if (req !== f.req) return;
-      f.items = d.items || []; f.hasMore = !!d.has_more; f.loading = false; f.error = false;
+      var items = d.items || [];
+      if (f.fallback) items = items.map(fromVeille);
+      f.items = items; f.hasMore = !!d.has_more; f.loading = false; f.error = false;
       renderFeed();
-    }).catch(function () {
+    }).catch(function (e) {
       if (req !== f.req) return;
-      f.loading = false; f.error = true; f.items = f.items || []; renderFeed();
+      f.loading = false;
+      if (!f.fallback && (e.status === 404 || e.status === 405)) { f.fallback = true; loadFeed(f.offset, true); return; }
+      f.error = true; f.items = f.items || []; renderFeed();
     });
   }
+  function profilUrl(id) { return CONFIG.PROFIL_URL + '?u=' + encodeURIComponent(id); }
   function feedHref(it) {
     if (it.type === 'actu') return CONFIG.ACTUS_URL + '?actu=' + it.id;
     if (it.type === 'article') return safeUrl(it.url) || CONFIG.ACTUS_URL + '?actu=NA' + it.id;
     if (it.type === 'cours') return CONFIG.LIB_URL + '?doc=' + it.id;
-    return CONFIG.PROFIL_URL + (it.author ? '?u=' + it.author.id : '');
+    return it.author ? profilUrl(it.author.id) : CONFIG.PROFIL_URL;
+  }
+  function isNew(iso) { var t = new Date(iso).getTime(); return !isNaN(t) && Date.now() - t < 48 * 3600000; }
+  function fmtSize(n) { if (!n) return ''; return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo'; }
+  function ppHtml(au, brand) {
+    if (!au) return '<span class="hm-post-pp is-brand" style="' + asset(brand) + '"></span>';
+    var u = safeUrl(au.avatar_url);
+    return '<a class="hm-post-pp" href="' + esc(profilUrl(au.id)) + '" target="_top" title="Voir le profil" style="' + bg(u) + '">' + (u ? '' : esc(cap((au.name || '?').charAt(0)))) + '</a>';
+  }
+  function whoHtml(au, fallback) {
+    return au ? '<a class="who" href="' + esc(profilUrl(au.id)) + '" target="_top"><b>' + esc(au.name) + '</b></a>' : '<b>' + esc(fallback) + '</b>';
+  }
+  function saveBtn(it) {
+    var n = it.type === 'post' ? (it.saves_count || 0) : 0;
+    return '<button type="button" class="hm-save' + (it.is_saved ? ' is-on' : '') + '" data-save="' + it.type + ':' + it.id + '" aria-pressed="' + !!it.is_saved + '">' +
+      I.save + (it.is_saved ? 'Enregistré' : 'Enregistrer') + (n ? ' · ' + n : '') + '</button>';
   }
   function feedPost(it, i) {
-    var au = it.author || null, pp, name, chip = '', sub = '', title = '', text = it.text || '', img = '', doc = '';
-    if (au) pp = '<span class="hm-post-pp" style="' + bg(au.avatar_url) + '"></span>';
+    var au = it.author || null, url = feedHref(it), when = '<span>· ' + esc(relTime(it.date)) + '</span>';
+    var pp, top, body, foot;
     if (it.type === 'post') {
-      name = au ? au.name : 'Un élève';
-      img = it.image_url;
-      if (it.document) doc = '<span class="hm-post-doc">' + I.clip + '<span>' + esc(it.document.name || 'Document') + '</span></span>';
+      pp = ppHtml(au);
+      top = whoHtml(au, 'Un élève') + (au && au.university ? '<span class="uni">· ' + esc(au.university) + '</span>' : '') + when;
+      body = (it.text ? '<p class="hm-post-text">' + esc(it.text) + '</p>' : '') +
+        (safeUrl(it.image_url) ? '<div class="hm-post-img" style="' + bg(it.image_url) + '"></div>' : '') +
+        (it.document ? '<a class="hm-post-doc" href="' + esc(safeUrl(it.document.url) || '#') + '" target="_blank" rel="noopener">' + I.doc + '<span>' + esc(it.document.name || 'Document') + '</span>' + (it.document.size ? '<small>' + fmtSize(it.document.size) + '</small>' : '') + '</a>' : '');
+      foot = '<a href="' + esc(url) + '" target="_top">' + I.user + 'Voir le profil</a>' + saveBtn(it);
     } else if (it.type === 'cours') {
-      pp = '<span class="hm-post-pp is-brand" style="' + asset('home-cours.png') + '"></span>';
-      name = 'NAVIRE Lib';
-      chip = KINDS[it.kind] || 'Cours';
-      sub = [it.matiere, it.niveau, it.minutes ? it.minutes + ' min de lecture' : ''].filter(Boolean).join(' · ');
-      title = it.title; img = it.image_url;
+      pp = ppHtml(null, 'home-cours.png');
+      top = '<b>NAVIRE Lib</b><span class="hm-tag">' + esc(KINDS[it.kind] || 'Cours') + '</span>' + (it.plus ? '<span class="hm-tag is-plus">Lib+</span>' : '') + when +
+        (it.matiere ? '<span class="hm-rub" style="--c:var(--blue-hi)"><i></i>' + esc(it.matiere) + '</span>' : '');
+      body = '<h3 class="hm-post-title">' + esc(it.title) + '</h3>' + (it.text ? '<p class="hm-post-text">' + esc(it.text) + '</p>' : '') +
+        (safeUrl(it.image_url) ? '<div class="hm-post-img" style="' + bg(it.image_url) + '"></div>' : '');
+      foot = '<a href="' + esc(url) + '" target="_top">' + I.book + 'Ouvrir dans la Lib' + (it.minutes ? ' · ' + it.minutes + ' min' : '') + '</a>' + (it.niveau ? '<span>' + esc(it.niveau) + '</span>' : '');
     } else {
-      if (!au) pp = '<span class="hm-post-pp is-brand" style="' + asset('home-veilles.png') + '"></span>';
-      name = au ? au.name : 'NAVIRE Veille';
-      chip = it.type === 'article' ? 'Article' : 'Actu';
-      sub = it.category_label || '';
-      title = it.title;
+      var art = it.type === 'article';
+      pp = ppHtml(au, art ? 'NAVIRE_Articles_icon.png' : 'home-veilles.png');
+      top = whoHtml(au, it.source_name || 'NAVIRE Veille') +
+        (au && au.role ? '<span class="hm-role' + (au.role === 'Équipe NAVIRE' ? ' is-team' : '') + '">' + esc(au.role) + '</span>' : '') + when +
+        (isNew(it.date) ? '<span class="hm-tag is-new">Nouveau</span>' : '') + (art ? '<span class="hm-tag is-article">Article</span>' : '') +
+        (it.category_label ? '<span class="hm-rub" data-cat="' + esc(it.category) + '"><i></i>' + esc(it.category_label) + '</span>' : '');
+      body = '<h3 class="hm-post-title">' + (art ? '<img src="' + API + '/assets/NAVIRE_Articles_icon.png" alt="" aria-hidden="true">' : '') + esc(it.title) + '</h3>' +
+        (it.text ? '<p class="hm-post-text">' + esc(it.text) + '</p>' : '');
+      foot = '<a href="' + esc(url) + '" target="_top">' + I.book + (art ? 'Lire l\'article' : 'Lire') + ' · ' + (it.reading_minutes || 1) + ' min</a>' +
+        (!art && safeUrl(it.source_url) ? '<a href="' + esc(safeUrl(it.source_url)) + '" target="_blank" rel="noopener">' + I.out + esc(it.source_name || 'Source') + '</a>' : '') + saveBtn(it);
     }
-    var url = feedHref(it);
-    return '<a class="hm-post is-' + esc(it.type) + '" href="' + esc(url) + '" ' + target(url) + ' style="animation-delay:' + (i * 0.03) + 's">' + pp +
-      '<div class="hm-post-main">' +
-        '<div class="hm-post-head"><b>' + esc(name) + '</b>' + (chip ? '<span class="hm-chip' + (it.plus ? ' blue' : '') + '">' + esc(chip) + (it.plus ? ' · Lib+' : '') + '</span>' : '') + '<small>' + esc(relTime(it.date)) + '</small></div>' +
-        (sub ? '<div class="hm-post-sub">' + esc(sub) + '</div>' : '') +
-        (title ? '<div class="hm-post-title">' + esc(title) + '</div>' : '') +
-        (text ? '<div class="hm-post-text">' + esc(text) + '</div>' : '') +
-        (safeUrl(img) ? '<div class="hm-post-img" style="' + bg(img) + '"></div>' : '') +
-        doc +
-      '</div></a>';
+    return '<article class="hm-post is-' + esc(it.type) + '" data-href="' + esc(url) + '" style="animation-delay:' + (i * 0.03) + 's">' + pp +
+      '<div class="hm-post-main"><div class="hm-post-top">' + top + '</div>' + body + '<div class="hm-post-foot">' + foot + '</div></div></article>';
+  }
+  function emptyHtml(art, title, text, btn) {
+    return '<div class="hm-feed-empty"><span style="' + asset(art) + '"></span><b>' + title + '</b>' + text + (btn || '') + '</div>';
   }
   function renderFeed() {
     var box = el('feed-list'), foot = el('feed-foot'), f = state.feed;
@@ -969,33 +1094,41 @@
       return;
     }
     if (f.loading) return;   // l'ancienne page reste affichée, estompée
+    f.shown = 0;
+    if (f.soon) {
+      box.innerHTML = f.type === 'post'
+        ? emptyHtml('logo-navire-app.png', 'Les posts arrivent dans ton fil', 'Écris le premier : il apparaît sur ton profil en attendant la mise à jour du fil.')
+        : emptyHtml('home-cours.png', 'Les cours arrivent dans ton fil', 'En attendant, retrouve tous les cours et fiches dans NAVIRE Lib.', '<a class="hm-btn ghost" href="' + esc(CONFIG.LIB_URL) + '" target="_top">Ouvrir la Lib ' + I.arrow + '</a>');
+      foot.innerHTML = '';
+      return;
+    }
     if (f.error && !f.items.length) {
-      box.innerHTML = '<div class="hm-feed-empty hm-empty">Le fil n\'a pas pu se charger.</div>';
-      foot.innerHTML = '<button type="button" class="hm-btn ghost" data-act="feed-retry">Réessayer</button>';
+      box.innerHTML = emptyHtml('home-veilles.png', 'Le fil n\'a pas pu se charger', 'Vérifie ta connexion puis réessaie.', '<button type="button" class="hm-btn ghost" data-act="feed-retry">Réessayer</button>');
+      foot.innerHTML = '';
       return;
     }
     if (!f.items.length) {
-      box.innerHTML = '<div class="hm-feed-empty hm-empty">' + (f.offset ? 'Tu as tout vu.' : 'Rien pour l\'instant. Lance la conversation avec un premier post.') + '</div>';
-      f.shown = 0;
+      box.innerHTML = f.offset ? emptyHtml('home-veilles.png', 'Tu as tout vu', 'Reviens plus tard pour la suite.')
+        : emptyHtml('logo-navire-app.png', 'Rien pour l\'instant', 'Lance la conversation avec un premier post.');
+    } else if (!isWide()) {
+      box.innerHTML = f.items.map(feedPost).join('');
+      f.shown = f.items.length;
     } else {
-      if (!isWide()) { box.innerHTML = f.items.map(feedPost).join(''); f.shown = f.items.length; }
-      else {
-        // Ordinateur : les posts entrent un par un tant qu'ils tiennent entiers ;
-        // un post trop grand passe en version courte (sans image), sinon on s'arrête.
-        box.innerHTML = '';
-        lastListH = box.clientHeight;
-        var bottom = box.getBoundingClientRect().bottom + 1;
-        var fits = function (x) { return x.getBoundingClientRect().bottom <= bottom; };
-        for (var j = 0; j < f.items.length; j++) {
-          box.insertAdjacentHTML('beforeend', feedPost(f.items[j], j));
-          var last = box.lastElementChild;
-          if (fits(last)) continue;
-          last.classList.add('is-compact');
-          if (fits(last) || j === 0) continue;
-          last.remove(); break;
-        }
-        f.shown = box.children.length;
+      // Ordinateur : les éléments entrent un par un tant qu'ils tiennent entiers ;
+      // un élément trop grand passe en version courte (sans image), sinon on s'arrête.
+      box.innerHTML = '';
+      lastListH = box.clientHeight;
+      var bottom = box.getBoundingClientRect().bottom + 1;
+      var fits = function (x) { return x.getBoundingClientRect().bottom <= bottom; };
+      for (var j = 0; j < f.items.length; j++) {
+        box.insertAdjacentHTML('beforeend', feedPost(f.items[j], j));
+        var last = box.lastElementChild;
+        if (fits(last)) continue;
+        last.classList.add('is-compact');
+        if (fits(last) || j === 0) continue;
+        last.remove(); break;
       }
+      f.shown = box.children.length;
     }
     var more = f.shown < f.items.length || f.hasMore;
     foot.innerHTML =
@@ -1003,6 +1136,21 @@
       (more && f.offset + f.shown <= 500 ? '<button type="button" class="hm-btn ghost" data-act="feed-more">Voir +</button>' : '');
     if (!isWide()) fit();
   }
+  function toggleSave(btn) {
+    var p = btn.getAttribute('data-save').split(':'), type = p[0], id = +p[1];
+    var it = (state.feed.items || []).filter(function (x) { return x.type === type && x.id === id; })[0];
+    if (!it) return;
+    var on = !it.is_saved;
+    btn.disabled = true;
+    api((type === 'post' ? '/social/posts/' : '/veille/actus/') + id + '/save', { method: on ? 'PUT' : 'DELETE' }).then(function () {
+      if (type === 'post' && !!it.is_saved !== on) it.saves_count = Math.max(0, (it.saves_count || 0) + (on ? 1 : -1));
+      it.is_saved = on;
+      var tmp = document.createElement('div'); tmp.innerHTML = saveBtn(it);
+      btn.replaceWith(tmp.firstChild);
+      toast(on ? (type === 'post' ? 'Post enregistré' : 'Gardé dans « À relire »') : 'Retiré des enregistrés');
+    }).catch(function (e) { btn.disabled = false; toast(e.message || 'Impossible d\'enregistrer.', true); });
+  }
+  function goTop(url) { try { window.top.location.href = url; } catch (e) { window.open(url, '_top'); } }
 
   // ---------- Droite : profil (pastilles neutres, chiffres à plat) ----------
   function renderCompte(d) {
@@ -1030,6 +1178,7 @@
           '<div class="hm-stat"><b>' + esc(u.streak || 0) + ' j</b><small>Série</small></div>' +
         '</div>' +
         '<div class="hm-tier">' + tier + '<div class="hm-bar"><i data-el="tier-bar"' + (u.next_tier ? '' : ' style="width:100%"') + '></i></div></div>' +
+        renderQuick() +
       '</div>' +
     '</div>';
   }
@@ -1209,6 +1358,17 @@
   root.addEventListener('click', function (e) {
     var day = e.target.closest('[data-day]');
     if (day) { openPop(day.getAttribute('data-day')); return; }
+    var sv = e.target.closest('[data-save]');
+    if (sv) { toggleSave(sv); return; }
+    var ft = e.target.closest('[data-ftab]');
+    if (ft) {
+      state.feed.type = ft.getAttribute('data-ftab');
+      root.querySelectorAll('.hm-ftab').forEach(function (b) { b.classList.toggle('is-on', b === ft); });
+      loadFeed(0);
+      return;
+    }
+    var card = e.target.closest('.hm-post');
+    if (card && !e.target.closest('a, button')) { goTop(card.getAttribute('data-href')); return; }
     var dot = e.target.closest('[data-slide]');
     if (dot) { goSlide(+dot.getAttribute('data-slide')); clearInterval(state.slideTimer); return; }
     var att = e.target.closest('[data-attach]');
