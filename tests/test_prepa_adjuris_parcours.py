@@ -560,3 +560,86 @@ def test_lien_paiement_cours_deja_suivis(env):
     assert r.status_code == 200, r.text
     assert faux.sessions[-1]["mode"] == "setup"
     assert r.json()["inscription"]["total_cents"] == 0
+
+
+def test_changement_de_matiere(env, monkeypatch):
+    """Console, Étudiants : une élève inscrite par erreur en L1 Introduction
+    au droit suit en fait M1 Distribution. L'inscription est reportée sur la
+    nouvelle matière, échéancier et phases Stripe recalculés sur son agenda."""
+    from app.core import prepa_adjuris_config as cfg
+    from app.db.models import PrepaAdjurisEnrollment
+    from app.services import prepa_adjuris_facturation as fa
+    from app.services.prepa_adjuris_billing import Echeancier
+    from sqlalchemy import select
+
+    c, faux = env.client, env.faux
+    now = datetime.now(timezone.utc)
+    l1, m1 = "L1_intro_au_droit", "M1_distribution"
+    for niveau, cle, jour, heure, jours in (("L1", l1, 3, "21:00", 100), ("M1", m1, 5, "09:00", 45)):
+        r = c.post("/prepa/adjuris/admin/agenda/serie", headers=ADMIN, json={
+            "niveau": niveau, "jour_semaine": jour, "heure": heure,
+            "du": (now + timedelta(days=1)).date().isoformat(),
+            "au": (now + timedelta(days=jours)).date().isoformat(), "matieres": [cle],
+        })
+        assert r.status_code == 200, r.text
+
+    r = c.post("/prepa/adjuris/checkout", json={
+        "prenom": "Carla", "nom": "B", "email": "carla@example.com",
+        "niveau": "L1", "matieres": [l1],
+    })
+    assert r.status_code == 200, r.text
+    env.subs._handle_prepa_adjuris_checkout(db := env.Session(), {
+        "id": "cs_carla", "mode": "payment", "payment_intent": "pi_ca", "subscription": None,
+        "customer": "cus_carla", "metadata": faux.sessions[-1]["metadata"],
+        "customer_email": "carla@example.com", "created": int(now.timestamp()),
+    }, [l1])
+    e = db.execute(select(PrepaAdjurisEnrollment).where(
+        PrepaAdjurisEnrollment.stripe_customer_id == "cus_carla")).scalar_one()
+    eid, sched_id, avant = e.id, e.stripe_schedule_id, Echeancier.from_dict(e.echeancier)
+    db.close()
+
+    # La liste des élèves expose l'identifiant de chaque inscription
+    fiche = next(i for i in c.get("/prepa/adjuris/admin/etudiants", headers=ADMIN).json()["items"]
+                 if i["email"] == "carla@example.com")
+    assert fiche["matieres"][0]["id"] == eid
+
+    url = f"/prepa/adjuris/admin/etudiants/inscriptions/{eid}/matiere"
+    # Prix Stripe M1 absents : refus explicite, rien ne bouge
+    monkeypatch.setitem(cfg.PREPA_PRICES, m1, {"recurring": "", "one_time": ""})
+    r = c.post(url, headers=ADMIN, json={"matiere_key": m1})
+    assert r.status_code == 400 and "prix Stripe" in r.json()["detail"]
+
+    monkeypatch.setitem(cfg.PREPA_PRICES, m1, {"recurring": "price_m1_rec", "one_time": "price_m1_one"})
+    assert c.post(url, headers=ADMIN, json={"matiere_key": l1}).status_code == 400
+
+    # Aperçu : écarts annoncés, base et Stripe intacts
+    nb_modifs = len(faux.modifs)
+    r = c.post(url + "?simulation=true", headers=ADMIN, json={"matiere_key": m1})
+    assert r.status_code == 200, r.text
+    ap = r.json()
+    assert ap["simulation"] is True and ap["apres"]["matiere_key"] == m1
+    assert ap["impacts"] and ap["resume"]["delta_total_cents"] < 0   # moins de séances en M1
+    assert len(faux.modifs) == nb_modifs
+    db = env.Session()
+    assert db.get(PrepaAdjurisEnrollment, eid).matiere_key == l1
+    db.close()
+
+    # Réel
+    r = c.post(url, headers=ADMIN, json={"matiere_key": m1})
+    assert r.status_code == 200, r.text
+    db = env.Session()
+    e = db.get(PrepaAdjurisEnrollment, eid)
+    apres = Echeancier.from_dict(e.echeancier)
+    assert e.matiere_key == m1 and apres.matiere_key == m1 and e.classe_id is None
+    attendu = [d for d in fa.dates_seances(db, m1) if fa._aware(d) > avant.inscrit_le]
+    assert apres.seance_prepayee == attendu[0]
+    # Les cours suivants, dans les mois encore facturés (fin du programme)
+    facturables = [d for d in attendu[1:] if d.astimezone(PARIS).strftime("%Y-%m") in apres.mois]
+    assert apres.total_seances == len(facturables)
+    db.close()
+    futures = faux.schedules[sched_id]["phases"][1:]
+    assert futures and all(i["price"] == "price_m1_rec" for p in futures for i in p["items"])
+
+    # Une seconde inscription M1 ne peut pas être créée par ce biais
+    r = c.post(url, headers=ADMIN, json={"matiere_key": m1})
+    assert r.status_code == 400
