@@ -91,7 +91,7 @@
 @keyframes hm-pop { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
 
 /* ================= STRUCTURE ================= */
-#nv-hm .hm-page { max-width: 1400px; margin: 0 auto; padding: 12px 0 14px; transition: filter .4s var(--ease); }
+#nv-hm .hm-page { max-width: 1500px; margin: 0 auto; padding: 12px 0 14px; transition: filter .4s var(--ease); }
 #nv-hm .hm-cols { display: grid; gap: 20px; align-items: start; }
 #nv-hm .hm-left, #nv-hm .hm-feed, #nv-hm .hm-side, #nv-hm .hm-wlist { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
 /* Ordinateur : trois colonnes à la hauteur de l'écran ; seul le fil défile */
@@ -655,7 +655,9 @@
     PREPA_IMAGE: '',                      // image de fond de l'encart Prép'AdJuris (URL), vide : sans image
     WIDE_MIN: 1100,                       // au-dessus : trois colonnes, tout tient dans l'écran
     SM_MAX: 760,                          // en dessous : téléphone, tout s'empile
-    POST_MAX: 100                         // caractères d'un post (POST_MAX_CHARS côté API)
+    POST_MAX: 100,                        // caractères d'un post (POST_MAX_CHARS côté API)
+    REF_W: 1380, REF_H: 800,              // écran de référence de l'accueil sur ordinateur (pixels utiles)
+    Z_MIN: 0.8, Z_MAX: 1.4                // mise à l'échelle permise selon l'écran
   };
   var TZ = 'Europe/Paris';
   var RUBRIQUES = { general: 'Général', civil: 'Droit civil', penal: 'Droit pénal', public: 'Droit public', affaires: 'Droit des affaires' };
@@ -697,12 +699,26 @@
   }
   function isWide() { return root.classList.contains('is-wide'); }
   var lastH = 0;
+  // Ordinateur : l'accueil est dessiné pour un écran de référence
+  // (CONFIG.REF_W x CONFIG.REF_H) et mis à l'échelle de l'écran réel : il
+  // grandit sur un grand écran et se resserre sur un petit. En dessous de
+  // CONFIG.Z_MIN, les versions serrées (is-short, is-tiny) prennent le relais.
+  var zoom = 1;
+  function zoomFor(w, sh) {
+    if (w < CONFIG.WIDE_MIN) return 1;
+    var z = Math.min(w / CONFIG.REF_W, sh / CONFIG.REF_H);
+    return Math.max(CONFIG.Z_MIN, Math.min(CONFIG.Z_MAX, Math.round(z * 100) / 100));
+  }
   function fit() {
     var sh = screenHeight();
+    zoom = zoomFor(root.clientWidth, sh);
+    var page = el('page');
+    if (page) page.style.zoom = zoom === 1 ? '' : String(zoom);
+    var lh = sh / zoom;   // hauteur disponible, en pixels de la mise en page
     // Écran bas (portable, zoom Windows) : version plus serrée
-    root.classList.toggle('is-short', isWide() && sh < 720);
-    root.classList.toggle('is-tiny', isWide() && sh < 580);
-    if (isWide()) root.style.setProperty('--fit-h', sh + 'px'); else root.style.removeProperty('--fit-h');
+    root.classList.toggle('is-short', isWide() && lh < 700);
+    root.classList.toggle('is-tiny', isWide() && lh < 600);
+    if (isWide()) root.style.setProperty('--fit-h', (Math.floor(lh * 100) / 100) + 'px'); else root.style.removeProperty('--fit-h');
     var h;
     if (root.classList.contains('is-locked') || root.classList.contains('is-writing')) { root.style.height = ''; h = Math.max(sh, Math.ceil(root.scrollHeight)); root.style.height = h + 'px'; }
     else { root.style.height = ''; h = Math.ceil(root.scrollHeight); }
@@ -1450,14 +1466,16 @@
       if (!item || item.parentNode !== list) return;
       e.preventDefault();
       var r = item.getBoundingClientRect(), dy = e.clientY - r.top, keep = item.getAttribute('style') || '';
+      // Dans l'accueil mis à l'échelle, les positions se donnent en pixels de mise en page
+      var z = list.closest('.hm-page') ? zoom : 1;
       var ph = document.createElement('div');
       ph.className = 'hm-ph';
-      ph.style.height = r.height + 'px';
+      ph.style.height = (r.height / z) + 'px';
       list.insertBefore(ph, item);
       item.classList.add('is-drag');
-      item.style.cssText = keep + ';position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;z-index:80;pointer-events:none;flex:none;margin:0';
+      item.style.cssText = keep + ';position:fixed;left:' + (r.left / z) + 'px;top:' + (r.top / z) + 'px;width:' + (r.width / z) + 'px;height:' + (r.height / z) + 'px;z-index:80;pointer-events:none;flex:none;margin:0';
       function move(ev) {
-        item.style.top = (ev.clientY - dy) + 'px';
+        item.style.top = ((ev.clientY - dy) / z) + 'px';
         var sibs = [].filter.call(list.children, function (x) { return x !== item && x !== ph && x.matches(itemSel); }), before = null;
         for (var i = 0; i < sibs.length; i++) {
           var b = sibs[i].getBoundingClientRect();
