@@ -73,9 +73,14 @@ from app.core.prepa_adjuris_config import (
     PREPA_NIVEAUX,
     PREPA_PRICES,
     PREPA_MATIERE_NAMES,
+    matiere_label,
     matiere_niveau,
 )
-from app.services.prepa_adjuris_facturation import resynchroniser_matieres
+from app.services.prepa_adjuris_facturation import (
+    ChangementMatiereErreur,
+    changer_matiere,
+    resynchroniser_matieres,
+)
 from app.services.professeurs import groupes_de_l_etudiant, ressource_visible
 from app.routers.auth import get_current_user
 from app.routers.admin import verify_admin_code
@@ -110,6 +115,10 @@ class AccesIn(BaseModel):
 
 class AccesRevokeIn(BaseModel):
     email: str
+    matiere_key: str
+
+
+class ChangementMatiereIn(BaseModel):
     matiere_key: str
 
 
@@ -898,6 +907,7 @@ def admin_list_etudiants(db: Session = Depends(get_db)):
             fiche["user_id"] = enr.user_id
         fiche["niveaux"].add(matiere_niveau(enr.matiere_key))
         fiche["matieres"].append({
+            "id": enr.id,
             "matiere_key": enr.matiere_key,
             "label": PREPA_MATIERE_NAMES.get(enr.matiere_key, enr.matiere_key),
             "niveau": matiere_niveau(enr.matiere_key),
@@ -943,4 +953,43 @@ def admin_list_etudiants(db: Session = Depends(get_db)):
         "total": len(items),
         "total_matieres_actives": sum(i["nb_actives"] for i in items),
         "items": items,
+    }
+
+
+@router.post(
+    "/admin/etudiants/inscriptions/{enrollment_id}/matiere",
+    dependencies=[Depends(verify_admin_code)],
+)
+def admin_changer_matiere(
+    enrollment_id: int,
+    payload: ChangementMatiereIn,
+    simulation: bool = False,
+    db: Session = Depends(get_db),
+):
+    """
+    Reporte une inscription sur une autre matière (élève inscrit dans la
+    mauvaise matière). Échéancier recalculé sur l'agenda de la nouvelle
+    matière, groupe par défaut, rôles Discord échangés.
+    ?simulation=true : aperçu sans rien enregistrer.
+    """
+    e = db.get(PrepaAdjurisEnrollment, enrollment_id)
+    if not e:
+        raise HTTPException(status_code=404, detail="Inscription introuvable.")
+    avant = e.matiere_key
+    try:
+        impacts = changer_matiere(db, e, payload.matiere_key, simulation=simulation)
+    except ChangementMatiereErreur as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {
+        "ok": True,
+        "simulation": simulation,
+        "enrollment_id": enrollment_id,
+        "avant": {"matiere_key": avant, "label": matiere_label(avant)},
+        "apres": {"matiere_key": payload.matiere_key, "label": matiere_label(payload.matiere_key)},
+        "facture": bool(e.stripe_subscription_id),
+        "impacts": impacts,
+        "resume": {
+            "delta_total_cents": sum(i.get("delta_cents", 0) for i in impacts),
+            "credits_cents": -sum(i["delta_cents"] for i in impacts if i.get("type") == "credit"),
+        },
     }

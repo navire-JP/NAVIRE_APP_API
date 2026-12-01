@@ -438,6 +438,98 @@ def resynchroniser_matieres(
 
 
 # ============================================================
+# Changement de matière (erreur d'inscription corrigée en console)
+# ============================================================
+
+class ChangementMatiereErreur(Exception):
+    """Changement refusé, message affichable tel quel dans la console."""
+
+
+def changer_matiere(
+    db: Session,
+    e: PrepaAdjurisEnrollment,
+    nouvelle: str,
+    simulation: bool = False,
+) -> list[dict]:
+    """
+    Reporte une inscription sur une autre matière : l'élève inscrit par
+    erreur en L1 Introduction au droit suit en fait M1 Distribution.
+
+    L'échéancier est recalculé sur l'agenda de la nouvelle matière avec les
+    règles d'une modification d'agenda : mois pas encore prélevés ajustés,
+    séance en moins sur un mois déjà prélevé créditée, séance en plus jamais
+    facturée a posteriori. Le groupe repasse au groupe par défaut de la
+    matière et les rôles Discord suivent.
+
+    simulation=True : rien n'est enregistré, renvoie seulement les écarts.
+    """
+    ancienne = e.matiere_key
+    if nouvelle not in PREPA_PRICES:
+        raise ChangementMatiereErreur("Matière inconnue.")
+    if nouvelle == ancienne:
+        raise ChangementMatiereErreur("L'élève est déjà inscrit dans cette matière.")
+    if e.status not in STATUTS_EN_COURS:
+        raise ChangementMatiereErreur("Cette inscription n'est plus en cours.")
+
+    meme_eleve = (
+        PrepaAdjurisEnrollment.user_id == e.user_id if e.user_id
+        else PrepaAdjurisEnrollment.email == e.email
+    )
+    doublon = db.execute(
+        select(PrepaAdjurisEnrollment.id).where(
+            meme_eleve,
+            PrepaAdjurisEnrollment.id != e.id,
+            PrepaAdjurisEnrollment.matiere_key == nouvelle,
+            PrepaAdjurisEnrollment.status.in_(STATUTS_EN_COURS),
+        )
+    ).first()
+    if doublon:
+        raise ChangementMatiereErreur(
+            f"L'élève a déjà une inscription en cours en {matiere_label(nouvelle)}."
+        )
+
+    facture = bool(e.stripe_subscription_id and e.echeancier)
+    if facture and not prices_configures(nouvelle):
+        raise ChangementMatiereErreur(
+            f"Les prix Stripe de {matiere_label(nouvelle)} ne sont pas configurés : "
+            "la facturation ne peut pas être reportée sur cette matière."
+        )
+
+    e.matiere_key = nouvelle
+    e.classe_id = None
+    if e.echeancier:
+        e.echeancier = {**e.echeancier, "matiere_key": nouvelle}
+
+    impacts = (
+        synchroniser_abonnement(
+            db, e.stripe_subscription_id, simulation=simulation, forcer_stripe=True
+        )
+        if facture else []
+    )
+    if simulation:
+        db.rollback()
+        return impacts
+
+    user = _user_de(db, e)
+    if user and user.plan == "prepa":
+        niveaux = {
+            matiere_niveau(k) for k in db.execute(
+                select(PrepaAdjurisEnrollment.matiere_key).where(
+                    PrepaAdjurisEnrollment.user_id == user.id,
+                    PrepaAdjurisEnrollment.status == "active",
+                )
+            ).scalars().all()
+        }
+        if niveaux == {matiere_niveau(nouvelle)}:
+            user.prepa_annee = matiere_niveau(nouvelle)
+    db.commit()
+    _roles(user, [ancienne], ajouter=False)
+    _roles(user, [nouvelle], ajouter=True)
+    logger.info("Inscription %s : %s -> %s", e.id, ancienne, nouvelle)
+    return impacts
+
+
+# ============================================================
 # Impayés
 # ============================================================
 

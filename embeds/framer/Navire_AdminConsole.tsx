@@ -265,6 +265,7 @@ interface PlanView {
 }
 
 interface MatiereRow {
+    id?: number
     matiere_key: string
     label: string
     niveau: string
@@ -3410,7 +3411,142 @@ const VIDE: React.CSSProperties = {
     color: t2,
 }
 
-function EtudiantRow({ e }: { e: Etudiant }) {
+// Élève inscrite dans la mauvaise matière : la console reporte l'inscription
+// sur la bonne. Aperçu de l'effet sur l'échéancier avant de confirmer.
+const EN_COURS = ["active", "payment_failed", "suspendu"]
+
+function ChangerMatiere({
+    m,
+    autres,
+    onDone,
+    onCancel,
+}: {
+    m: MatiereRow
+    autres: string[]
+    onDone: (msg: string) => void
+    onCancel: () => void
+}) {
+    const choix = MATIERES_FLAT.filter((x) => x.key !== m.matiere_key && !autres.includes(x.key))
+    const [cible, setCible] = React.useState(choix[0]?.key || "")
+    const [apercu, setApercu] = React.useState<any>(null)
+    const [busy, setBusy] = React.useState(false)
+    const [err, setErr] = React.useState("")
+    const url = `/prepa/adjuris/admin/etudiants/inscriptions/${m.id}/matiere`
+    const appel = (simulation: boolean) =>
+        apiFetch(url + (simulation ? "?simulation=true" : ""), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ matiere_key: cible }),
+        })
+
+    async function previsualiser() {
+        setBusy(true)
+        setErr("")
+        try {
+            setApercu(await appel(true))
+        } catch (e: any) {
+            setErr(e.message)
+        }
+        setBusy(false)
+    }
+    async function confirmer() {
+        setBusy(true)
+        setErr("")
+        try {
+            const r = await appel(false)
+            onDone(`Inscription reportée sur ${r.apres.label}.`)
+        } catch (e: any) {
+            setErr(e.message)
+            setBusy(false)
+        }
+    }
+    const euros = (c: number) => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })
+    const r = apercu?.resume
+    const aVenir = (apercu?.impacts || [])
+        .filter((i: any) => i.type === "ajustement")
+        .reduce((t: number, i: any) => t + (i.delta_cents || 0), 0)
+
+    return (
+        <div
+            onClick={(ev) => ev.stopPropagation()}
+            style={{ padding: "10px", display: "flex", flexDirection: "column", gap: 8, background: sH }}
+        >
+            <div style={{ fontSize: 11, color: t1, fontFamily: mono }}>
+                Reporter <b style={{ color: t0 }}>{m.niveau} – {m.label}</b> sur :
+            </div>
+            <select
+                value={cible}
+                onChange={(ev) => {
+                    setCible(ev.target.value)
+                    setApercu(null)
+                }}
+                style={{
+                    height: 30,
+                    borderRadius: 10,
+                    border: `1px solid ${b1}`,
+                    background: FIELD,
+                    color: t0,
+                    fontSize: 12,
+                    fontFamily: mono,
+                    padding: "0 8px",
+                }}
+            >
+                {choix.map((x) => (
+                    <option key={x.key} value={x.key}>
+                        {x.label}
+                    </option>
+                ))}
+            </select>
+            {apercu && (
+                <div
+                    style={{
+                        fontSize: 11,
+                        fontFamily: mono,
+                        color: t1,
+                        lineHeight: 1.5,
+                        padding: "8px 10px",
+                        border: `1px solid ${b0}`,
+                        borderRadius: 10,
+                    }}
+                >
+                    {!apercu.facture
+                        ? "Accès sans paiement Stripe : seuls la matière, le groupe et les rôles Discord changent."
+                        : apercu.impacts.length === 0
+                          ? "Même nombre de séances à facturer : aucun prélèvement ne change."
+                          : (
+                              <>
+                                  Prélèvements à venir : {aVenir >= 0 ? "+" : ""}
+                                  {euros(aVenir)}
+                                  {r.credits_cents > 0 && <> · crédit de {euros(r.credits_cents)} sur les mois déjà prélevés</>}
+                              </>
+                          )}
+                    <div style={{ color: t2, marginTop: 4 }}>
+                        Groupe : celui par défaut de la nouvelle matière. Rôles Discord échangés.
+                    </div>
+                </div>
+            )}
+            {err && <div style={{ fontSize: 11, color: BAD, fontFamily: mono }}>{err}</div>}
+            <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
+                <Btn onClick={onCancel} disabled={busy}>
+                    Annuler
+                </Btn>
+                {apercu ? (
+                    <Btn primary onClick={confirmer} disabled={busy}>
+                        Confirmer
+                    </Btn>
+                ) : (
+                    <Btn primary onClick={previsualiser} disabled={busy || !cible}>
+                        Aperçu
+                    </Btn>
+                )}
+            </div>
+        </div>
+    )
+}
+
+function EtudiantRow({ e, onChanged }: { e: Etudiant; onChanged?: () => void }) {
+    const [change, setChange] = React.useState<number | null>(null)
+    const [msg, setMsg] = React.useState("")
     const [open, setOpen] = React.useState(false)
     const [hov, setHov] = React.useState(false)
     const nom = [e.prenom, e.nom].filter(Boolean).join(" ") || e.username || "—"
@@ -3568,8 +3704,8 @@ function EtudiantRow({ e }: { e: Etudiant }) {
                         }}
                     >
                         {e.matieres.map((m, i) => (
+                            <React.Fragment key={m.matiere_key + i}>
                             <div
-                                key={m.matiere_key + i}
                                 style={{
                                     display: "flex",
                                     alignItems: "center",
@@ -3606,9 +3742,49 @@ function EtudiantRow({ e }: { e: Etudiant }) {
                                     {fmtDate(m.created_at)}
                                 </span>
                                 <StatusTag status={m.status} />
+                                {m.id != null && EN_COURS.includes(m.status) && change !== m.id && (
+                                    <button
+                                        onClick={(ev) => {
+                                            ev.stopPropagation()
+                                            setChange(m.id!)
+                                            setMsg("")
+                                        }}
+                                        title="Inscrit dans la mauvaise matière ? La reporter sur la bonne."
+                                        style={{
+                                            border: `1px solid ${b1}`,
+                                            background: "transparent",
+                                            color: t1,
+                                            borderRadius: 99,
+                                            padding: "2px 8px",
+                                            fontSize: 10,
+                                            fontFamily: mono,
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        Changer
+                                    </button>
+                                )}
                             </div>
+                            {change === m.id && (
+                                <ChangerMatiere
+                                    m={m}
+                                    autres={e.matieres
+                                        .filter((x) => x.id !== m.id && EN_COURS.includes(x.status))
+                                        .map((x) => x.matiere_key)}
+                                    onCancel={() => setChange(null)}
+                                    onDone={(t) => {
+                                        setChange(null)
+                                        setMsg(t)
+                                        onChanged?.()
+                                    }}
+                                />
+                            )}
+                            </React.Fragment>
                         ))}
                     </div>
+                    {msg && (
+                        <div style={{ fontSize: 11, color: OK, fontFamily: mono, marginTop: 6 }}>{msg}</div>
+                    )}
                 </div>
             )}
         </div>
@@ -7197,7 +7373,7 @@ export function AdjurisSection() {
                 ) : (
                     <div style={{ flex: 1, overflowY: "auto" }}>
                         {etuFiltres.map((e) => (
-                            <EtudiantRow key={e.email} e={e} />
+                            <EtudiantRow key={e.email} e={e} onChanged={load} />
                         ))}
                     </div>
                 )

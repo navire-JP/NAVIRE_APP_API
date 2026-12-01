@@ -69,7 +69,7 @@ PREPA_CRENEAUX: dict[str, tuple[int, str, int]] = {
     "L1": (3, "21:00", 60),   # jeudi
     "L2": (0, "21:00", 60),   # lundi
     "L3": (1, "21:00", 60),   # mardi
-    "M1": (5, "15:30", 60),   # samedi
+    "M1": (5, "09:00", 60),   # samedi matin
 }
 
 # ── Prices Stripe ─────────────────────────────────────────────
