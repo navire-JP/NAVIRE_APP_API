@@ -46,6 +46,7 @@ import { MailsSection } from "./Navire_Mails.tsx"
 import { CategoriesSection } from "./Navire_Categories.tsx"
 import { AvisSection } from "./Navire_Avis.tsx"
 import { AccueilSection } from "./Navire_Accueil.tsx"
+import { AgendaSection } from "./Navire_Agenda.tsx"
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
@@ -245,6 +246,7 @@ type View =
     | "parrainage"
     | "ambassadeurs"
     | "accueil"
+    | "agenda"
     | "actus"
     | "lib"
     | "avis"
@@ -278,6 +280,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     {
         group: "Contenu",
         items: [
+            { id: "agenda", label: "Agenda", icon: "cal", hint: "Cours Prép'AdJuris et événements" },
             { id: "accueil", label: "Accueil", icon: "home", hint: "Annonces et événements de l'accueil élève" },
             { id: "actus", label: "Actus", icon: "news", hint: "Veille juridique" },
             { id: "lib", label: "Lib", icon: "book", hint: "Import des cours NAVIRE Lib" },
@@ -339,6 +342,12 @@ function Icon({ name, size = 16, color = "currentColor" }: { name: string; size?
             </>
         ),
         star: <path d="m8 2 1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5L8 2Z" />,
+        cal: (
+            <>
+                <rect x="2.5" y="3.5" width="11" height="10" rx="1.8" />
+                <path d="M2.5 6.8h11M5.5 2v3M10.5 2v3" />
+            </>
+        ),
         home: (
             <>
                 <path d="M2.5 7.2 8 2.5l5.5 4.7" />
@@ -1664,6 +1673,7 @@ export default function Navire_ConsoleDashboard(props: Props) {
                             {view === "prepa" && <PrepaSection />}
                             {view === "parrainage" && <ParrainageSection />}
                             {view === "ambassadeurs" && <AmbassadeursSection />}
+                            {view === "agenda" && <AgendaSection />}
                             {view === "accueil" && <AccueilSection />}
                             {view === "actus" && <ActusSection />}
                             {view === "lib" && <LibSection />}
