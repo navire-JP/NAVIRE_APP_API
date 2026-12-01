@@ -846,7 +846,6 @@ export default function Navire_Dashboard(props: Props) {
                                             WebkitLineClamp: 3,
                                             WebkitBoxOrient: "vertical",
                                             overflow: "hidden",
-                                            textWrap: "pretty" as any,
                                         }}
                                     >
                                         {card.title}
@@ -1067,6 +1066,7 @@ function darken(hex: string) {
 }
 
 const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 .nvd-stage:focus-visible { outline: none; }
 .nvd-veil { position: absolute; top: 0; bottom: 0; width: 12%; pointer-events: none; z-index: 2000;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
