@@ -166,9 +166,10 @@
 #nv-hm .hm-slide.has-img { box-shadow: none; }
 #nv-hm .hm-slide.has-img::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: linear-gradient(180deg, rgba(5,7,13,0.05) 20%, rgba(5,7,13,0.7) 55%, rgba(5,7,13,0.97) 82%, rgb(5,7,13)); }
 #nv-hm .hm-slide > * { position: relative; }
-#nv-hm .hm-slide-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 20px; margin-bottom: 12px; padding: 0 9px 0 6px; border-radius: 99px; background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 9.5px; font-weight: 650; }
+#nv-hm .hm-slide-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 20px; margin-bottom: auto; padding: 0 9px 0 6px; border-radius: 99px; background: rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 9.5px; font-weight: 650; }
 #nv-hm .hm-slide-tag span { width: 13px; height: 13px; background: center/contain no-repeat; }
-#nv-hm .hm-slide-medal { width: clamp(36px, 22cqw, 60px); height: clamp(36px, 22cqw, 60px); margin-bottom: auto; background: center/contain no-repeat; }
+#nv-hm .hm-slide-medal { width: clamp(36px, 22cqw, 60px); height: clamp(36px, 22cqw, 60px); margin: 0 0 14px; background: center/contain no-repeat; }
+#nv-hm .hm-ann.has-bars .hm-slide { padding-top: 30px; }
 #nv-hm .hm-slide h2 { margin: 0; font-size: clamp(16px, 10cqw, 26px); font-weight: 650; letter-spacing: -.03em; line-height: 1.15; }
 #nv-hm .hm-slide p { margin: 8px 0 0; font-size: clamp(11px, 5.4cqw, 13.5px); line-height: 1.5; color: rgba(255,255,255,0.8); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 #nv-hm .hm-slide .hm-cta { align-self: stretch; justify-content: center; margin-top: 16px; height: 34px; }
@@ -177,7 +178,7 @@
 #nv-hm .hm-bars button.is-on { background: #fff; }
 
 /* ================= FENÊTRE « PERSONNALISER » ================= */
-#nv-hm .hm-modal { position: absolute; inset: 0; z-index: 45; display: none; align-items: flex-start; justify-content: center; padding: 60px 14px 14px; background: rgba(5,7,13,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#nv-hm .hm-modal { position: absolute; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; padding: 24px 14px; background: rgba(5,7,13,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 #nv-hm.is-writing .hm-modal { display: flex; }
 #nv-hm.is-writing .hm-page { filter: blur(6px); pointer-events: none; user-select: none; }
 #nv-hm .hm-mcard { position: relative; width: 100%; max-width: 480px; padding: 20px; border-radius: 22px; background: #0d1120; box-shadow: 0 30px 90px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.06); animation: hm-rise .35s var(--ease) both; }
@@ -190,6 +191,16 @@
 #nv-hm .hm-mlbl { margin: 14px 0 8px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-4); }
 #nv-hm .hm-olist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 #nv-hm.is-sm .hm-olist { grid-template-columns: minmax(0, 1fr); }
+#nv-hm .hm-mcard.is-wide { max-width: 980px; max-height: 100%; display: flex; flex-direction: column; padding: 22px 24px; }
+#nv-hm .hm-mcols { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 28px; min-height: 0; }
+#nv-hm .hm-mcols .hm-mlbl { margin-top: 2px; }
+#nv-hm .hm-mcard.is-wide .hm-olist { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+#nv-hm .hm-mcard.is-wide .hm-orow { height: 40px; }
+#nv-hm .hm-mcard.is-wide .hm-ogrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+#nv-hm .hm-mcard.is-wide .hm-oadd { height: 38px; }
+#nv-hm.is-sm .hm-mcard.is-wide { max-height: none; padding: 18px; }
+#nv-hm.is-sm .hm-mcols { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+#nv-hm.is-sm .hm-mcard.is-wide .hm-ogrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #nv-hm .hm-orow { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 6px 0 2px; border-radius: 12px; background: rgba(255,255,255,0.05); }
 #nv-hm .hm-orow.is-drag { background: #1b2238; box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
 #nv-hm .hm-og { width: 24px; height: 32px; border: 0; background: transparent; color: var(--text-4); display: inline-flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
@@ -347,6 +358,24 @@
 #nv-hm .hm-agenda .hm-dow { font-size: clamp(7.5px, 3.6cqw, 9.5px); }
 #nv-hm .hm-agenda p.hm-empty { display: none; }
 @container (max-width: 210px) { #nv-hm .hm-agenda .hm-link { display: none; } }
+
+
+/* ================= PARRAINAGE, AMBASSADEUR, LINKEDIN, NOTES ================= */
+#nv-hm .hm-tile { display: inline-flex; align-items: center; justify-content: center; border-radius: 28%; color: #fff; }
+#nv-hm i.hm-tile { width: 22px; height: 22px; }
+#nv-hm .hm-tile svg { width: 56%; height: 56%; }
+#nv-hm .hm-reflink { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding: 4px 4px 4px 11px; border-radius: 99px; background: var(--panel-2); }
+#nv-hm .hm-reflink span { flex: 1; min-width: 0; font-family: var(--mono); font-size: clamp(9.5px, 4.4cqw, 11px); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nv-hm .hm-reflink button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px; border: 0; border-radius: 99px; background: #fff; color: var(--ink); font-size: 11px; font-weight: 650; flex-shrink: 0; }
+#nv-hm .hm-reflink button svg { width: 11px; height: 11px; }
+#nv-hm .hm-mini { align-self: flex-start; margin-top: 10px; font-size: 11px; color: var(--text-4); text-decoration: underline; text-underline-offset: 2px; transition: color .15s; }
+#nv-hm .hm-mini:hover { color: #fff; }
+#nv-hm .hm-w.is-note { cursor: default; background: linear-gradient(160deg, rgba(255,209,102,0.09), rgba(255,209,102,0.015) 60%); }
+#nv-hm .hm-w.is-note:hover { transform: none; }
+#nv-hm .hm-w.is-note .hm-wb { flex: 1; margin-top: 12px; }
+#nv-hm .hm-note { flex: 1; width: 100%; min-height: 0; padding: 0; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font: inherit; font-size: clamp(12px, 5.6cqw, 14.5px); line-height: 1.5; }
+#nv-hm .hm-note::placeholder { color: var(--text-4); }
+#nv-hm .hm-note-st { flex-shrink: 0; margin-top: 4px; height: 14px; font-size: 10px; color: var(--text-4); text-align: right; }
 
 /* ================= VISITEUR ================= */
 #nv-hm .hm-guest { margin: 0 auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; animation: hm-rise .45s var(--ease) both; }
@@ -519,6 +548,10 @@
     SUBSCRIBE_URL:  SITE + '/subscribe',
     AI_URL:         SITE + '/navire-ai',  // ?q= pose la question
     HOME_URL:       SITE + '/',           // fil complet (posts) : page d'accueil complète
+    PARRAINAGE_URL: SITE + '/parrainage',
+    AMBASSADEUR_URL: SITE + '/ambassadeur',
+    LINKEDIN_URL:   'https://www.linkedin.com/company/navire-ai/',   // page LinkedIn de NAVIRE
+    NOTE_MAX: 2000,                       // caractères de la carte Notes
     DISCORD_REQUIRED: false,
     ANNONCE_DELAI: 7000,                  // ms entre deux annonces
     CARROUSEL_DELAI: 6000,                // ms entre les deux encarts d'un carrousel
@@ -530,7 +563,7 @@
   function el(n) { return root.querySelector('[data-el="' + n + '"]'); }
   var token = '';
   try { token = localStorage.getItem('navire_token') || ''; } catch (e) {}
-  var state = { data: null, widgets: null, draft: [], slide: 0, nSlides: 0, slideTimer: null, carTimer: null, podium: null, veille: null, posts: null,
+  var state = { parrain: null, amb: null, data: null, widgets: null, draft: [], slide: 0, nSlides: 0, slideTimer: null, carTimer: null, podium: null, veille: null, posts: null,
     calY: 0, calM: 0, pop: null, catalogue: null, favDraft: [], choiceOver: null, dragAt: 0 };
 
   // ================= TAILLE : beaucoup de vide autour =================
@@ -697,6 +730,9 @@
   I.split = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg>';
   I.swap = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
   I.merge = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M21 8v8"/><circle cx="8" cy="21" r=".6"/><circle cx="12" cy="21" r=".6"/></svg>';
+  I.gift = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
+  I.star = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+  I.linkedin = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.9 8.6H3.4V20h3.5V8.6ZM5.2 3a2 2 0 1 0 0 4.1A2 2 0 0 0 5.2 3ZM20.6 13.7c0-3.1-.7-5.4-4.3-5.4-1.7 0-2.9.9-3.3 1.8h-.1V8.6H9.6V20h3.5v-5.6c0-1.5.3-2.9 2.1-2.9 1.8 0 1.8 1.7 1.8 3V20h3.5v-6.3Z"/></svg>';
   I.send = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 
   // ================= VISITEUR / CHARGEMENT =================
@@ -739,6 +775,8 @@
     if (all.indexOf('classement') >= 0) loadClassement();
     if (all.indexOf('series') >= 0) loadVeille();
     if (all.indexOf('posts') >= 0) loadPosts();
+    if (all.indexOf('parrainage') >= 0) loadParrain();
+    if (all.indexOf('ambassadeur') >= 0) loadAmb();
     if (all.indexOf('favori') >= 0 && loadFavs().length && !state.catalogue) loadCatalogue(function () { renderGrid(); });
     requestAnimationFrame(function () {
       var bar = el('tier-bar');
@@ -782,14 +820,14 @@
         : [{ titre: 'Fais-toi encadrer toute l\'année', sous_titre: 'Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.', bouton_label: 'Rejoindre la Prép\'AdJuris', bouton_url: CONFIG.SUBSCRIBE_URL, medal: 'certification.png', tag: 'Prép\'AdJuris' }];
     }
     state.nSlides = slides.length;
-    return '<div class="hm-ann">' + slides.map(function (a, k) {
+    return '<div class="hm-ann' + (slides.length > 1 ? ' has-bars' : '') + '">' + slides.map(function (a, k) {
       var url = safeUrl(a.bouton_url), img = safeUrl(a.image_url);
       return '<div class="hm-slide' + (k === 0 ? ' is-on' : '') + (img ? ' has-img' : '') + '"' + (img ? ' style="' + bg(img) + '"' : '') + '>' +
-        (a.medal ? '<span class="hm-slide-medal" style="' + asset(a.medal) + '"></span>' : '') +
         '<span class="hm-slide-tag"><span style="' + asset('logo-navire-app.png') + '"></span>' + esc(a.tag || 'Annonce') + '</span>' +
+        (a.medal ? '<span class="hm-slide-medal" style="' + asset(a.medal) + '"></span>' : '') +
         '<h2>' + esc(a.titre) + '</h2>' +
         (a.sous_titre ? '<p>' + esc(a.sous_titre) + '</p>' : '') +
-        (url && a.bouton_label ? '<a class="hm-cta" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + ' ' + I.arrow + '</a>' : '') +
+        (url && a.bouton_label ? '<a class="hm-cta" href="' + esc(url) + '" ' + target(url) + '>' + esc(a.bouton_label) + '</a>' : '') +
       '</div>';
     }).join('') +
     (slides.length > 1 ? '<div class="hm-bars">' + slides.map(function (_, k) { return '<button type="button" data-slide="' + k + '" class="' + (k === 0 ? 'is-on' : '') + '" aria-label="Annonce ' + (k + 1) + '"></button>'; }).join('') + '</div>' : '') +
@@ -829,7 +867,11 @@
     flashcards: { label: 'Flashcards', art: 'files-diamant.png' },
     discord:    { label: 'Discord' },
     ai:         { label: 'NAVIRE AI', art: 'logo-navire-app.png' },
-    posts:      { label: 'Derniers posts', art: 'logo-navire-app.png' }
+    posts:      { label: 'Derniers posts', art: 'logo-navire-app.png' },
+    parrainage: { label: 'Parrainage', tile: ['#1F8A5B', 'gift'] },
+    ambassadeur:{ label: 'Ambassadeur', tile: ['#4F7DFF', 'star'] },
+    linkedin:   { label: 'LinkedIn', tile: ['#0A66C2', 'linkedin'] },
+    notes:      { label: 'Notes', tile: ['#B8860B', 'pen'] }
   };
   function flat(list) { var o = []; (list || []).forEach(function (s) { o = o.concat(Array.isArray(s) ? s : [s]); }); return o; }
   function cleanSlots(v) {
@@ -855,7 +897,13 @@
   }
   function saveFavs(list) { try { localStorage.setItem(FAV_KEY, JSON.stringify(list.slice(0, FAV_MAX))); } catch (e) {} }
   function slotLabel(s) { return Array.isArray(s) ? s.map(function (k) { return WIDGETS[k].label; }).join(' + ') : WIDGETS[s].label; }
+  // Visuel en pastille de couleur (cartes sans asset : parrainage, ambassadeur, LinkedIn, notes)
+  function tile(k, cls) {
+    var tl = WIDGETS[k].tile;
+    return '<' + (cls ? 'span class="' + cls + ' hm-tile"' : 'i class="hm-tile"') + ' style="background:' + tl[0] + '">' + I[tl[1]] + '</' + (cls ? 'span' : 'i') + '>';
+  }
   function wIcon(k) {
+    if (WIDGETS[k].tile) return tile(k);
     if (k === 'profil') return '<i style="' + bg(state.data.user.avatar_url) + ';border-radius:50%;background-size:cover;background-color:#1a2133"></i>';
     if (k === 'discord') return '<i style="border-radius:7px;background:#5865F2;display:inline-flex;align-items:center;justify-content:center;color:#fff">' + I.discord.replace('<svg', '<svg style="width:13px;height:13px"') + '</i>';
     return '<i style="' + asset(WIDGETS[k].art) + '"></i>';
@@ -864,7 +912,7 @@
   // i < 0 : encart dans un carrousel (la case porte data-slot et la poignée).
   function shell(k, i, href, body, opts) {
     opts = opts || {};
-    var ico = opts.ico != null ? opts.ico : '<span class="hm-ico" style="' + asset(WIDGETS[k].art) + '"></span>';
+    var ico = opts.ico != null ? opts.ico : WIDGETS[k].tile ? tile(k, 'hm-ico') : '<span class="hm-ico" style="' + asset(WIDGETS[k].art) + '"></span>';
     return '<div class="hm-w' + (opts.cls || '') + '" data-w="' + k + '"' + (i >= 0 ? ' data-slot="' + i + '"' : '') + (href ? ' data-href="' + esc(href) + '"' : '') +
       (opts.act ? ' data-act="' + opts.act + '"' : '') +
       ' style="' + (i >= 0 ? 'animation-delay:' + (i * 0.04 + 0.06) + 's' : 'animation:none') + (opts.style ? ';' + opts.style : '') + '">' +
@@ -979,6 +1027,17 @@
         return shell(k, i, CONFIG.AI_URL, '<div class="hm-t">Une question ?</div><form class="hm-ai" data-el="ai" autocomplete="off"><input name="q" type="text" placeholder="Demande à NAVIRE AI…" maxlength="400" aria-label="Demander à NAVIRE AI"><button type="submit" aria-label="Envoyer">' + I.send + '</button></form>');
       case 'posts':
         return shell(k, i, CONFIG.HOME_URL, '<div data-el="posts"><div class="hm-s">Chargement…</div></div>');
+      case 'parrainage':
+        return shell(k, i, CONFIG.PARRAINAGE_URL, '<div data-el="parr"><div class="hm-t">Parraine un ami</div><div class="hm-s">Chargement…</div></div>');
+      case 'ambassadeur':
+        return shell(k, i, CONFIG.AMBASSADEUR_URL, '<div data-el="amb"><div class="hm-t">Deviens ambassadeur</div><div class="hm-s">Chargement…</div></div>');
+      case 'linkedin':
+        return shell(k, i, CONFIG.LINKEDIN_URL, '<div class="hm-t">Suis NAVIRE sur LinkedIn</div><div class="hm-s">Les nouveautés, les réussites et les conseils de la team.</div>' +
+          '<a class="hm-mini" href="' + esc(CONFIG.PROFIL_URL) + '" target="_top">Ajoute ton LinkedIn à ton profil</a>');
+      case 'notes':
+        // Un pense-bête, gardé dans le navigateur (enregistrement automatique)
+        return shell(k, i, null, '<textarea class="hm-note" data-el="note" maxlength="' + CONFIG.NOTE_MAX + '" placeholder="Écris une note : un article à revoir, une date, une idée…">' + esc(loadNote()) + '</textarea>' +
+          '<div class="hm-note-st" data-el="note-st"></div>', { cls: ' is-note' });
     }
     return '';
   }
@@ -1107,11 +1166,50 @@
   }
 
 
+
+  // ---------- Parrainage, ambassadeur, notes ----------
+  function linkRow(link, label) {
+    return '<div class="hm-reflink"><span>' + esc(String(link).replace(/^https?:\/\//, '')) + '</span><button type="button" data-clip="' + esc(link) + '">' + I.copy + esc(label || 'Copier') + '</button></div>';
+  }
+  function loadParrain() {
+    var paint = function () {
+      var box = el('parr'), p = state.parrain; if (!box || !p) return;
+      if (p.status === 'active' && p.link) box.innerHTML = '<div class="hm-t">Ton lien de parrainage</div><div class="hm-s">Ton ami économise sur sa facture, toi aussi.</div>' + linkRow(p.link);
+      else if (p.status === 'suspended') box.innerHTML = '<div class="hm-t">Parrainage en pause</div><div class="hm-s">Écris-nous pour le réactiver.</div>';
+      else if (p.eligible) box.innerHTML = '<div class="hm-t">Parraine un ami</div><div class="hm-s">Active ton lien en un clic : une réduction pour lui et pour toi.</div><a class="hm-cta" href="' + esc(CONFIG.PARRAINAGE_URL) + '" target="_top">Activer mon lien</a>';
+      else box.innerHTML = '<div class="hm-t">Parraine un ami</div><div class="hm-s">Le parrainage est ouvert aux élèves de la Prép\'AdJuris.</div>';
+    };
+    if (state.parrain) return paint();
+    api('/parrainage/me').then(function (d) { state.parrain = d || {}; paint(); })
+      .catch(function () { state.parrain = { status: 'none' }; paint(); });
+  }
+  function loadAmb() {
+    var paint = function () {
+      var box = el('amb'), a = state.amb; if (!box || !a) return;
+      if (a.status === 'approved' && a.link) box.innerHTML = '<div class="hm-t">Ton lien ambassadeur</div><div class="hm-s">Une commission sur chaque inscription.</div>' + linkRow(a.link);
+      else if (a.status === 'pending') box.innerHTML = '<div class="hm-t">Candidature envoyée</div><div class="hm-s">L\'équipe la regarde, tu reçois la réponse par mail.</div>';
+      else box.innerHTML = '<div class="hm-t">Deviens ambassadeur</div><div class="hm-s">Fais connaître NAVIRE dans ta fac et touche une commission.</div><a class="hm-cta" href="' + esc(CONFIG.AMBASSADEUR_URL) + '" target="_top">Je candidate</a>';
+    };
+    if (state.amb) return paint();
+    api('/ambassadors/me').then(function (d) { state.amb = d || {}; paint(); })
+      .catch(function () { state.amb = { status: 'none' }; paint(); });
+  }
+  var NOTE_KEY = 'nv_home_min_note', noteT = null;
+  function loadNote() { try { return localStorage.getItem(NOTE_KEY) || ''; } catch (e) { return ''; } }
+  function saveNote(v) {
+    clearTimeout(noteT);
+    var st = el('note-st'); if (st) st.textContent = '…';
+    noteT = setTimeout(function () {
+      try { localStorage.setItem(NOTE_KEY, v); } catch (e) {}
+      var s2 = el('note-st'); if (s2) s2.textContent = 'Enregistré';
+    }, 500);
+  }
+
   // ---------- Fenêtre « Personnaliser » ----------
   function openModal(html) {
     el('modal').innerHTML = html;
     root.classList.add('is-writing');
-    el('modal').style.paddingTop = (isSm() ? 30 : 60) + 'px';
+    el('modal').style.alignItems = isSm() ? 'flex-start' : '';
     lastH = 0; fit();
   }
   function closeModal() {
@@ -1125,21 +1223,21 @@
   }
   function paintCustom() {
     var dft = state.draft, used = flat(dft), others = Object.keys(WIDGETS).filter(function (k) { return used.indexOf(k) < 0; });
-    openModal('<div class="hm-mcard">' +
+    openModal('<div class="hm-mcard is-wide">' +
       '<div class="hm-mhead"><b>Ton accueil</b><button type="button" class="hm-mx" data-act="modal-close" aria-label="Fermer">' + I.close + '</button></div>' +
       '<p class="hm-msub">Six cases au plus. Range-les en les glissant. Sur l\'accueil, glisse un encart sur un autre (poignée en haut) pour les échanger ou les fusionner en carrousel.</p>' +
-      '<div class="hm-mlbl">Sur ton accueil · ' + dft.length + '/' + W_MAX + '</div>' +
+      '<div class="hm-mcols"><div><div class="hm-mlbl">Sur ton accueil · ' + dft.length + '/' + W_MAX + '</div>' +
       '<div class="hm-olist" data-el="olist">' + dft.map(function (s, j) {
         var ks = Array.isArray(s) ? s : [s];
         return '<div class="hm-orow' + (ks.length > 1 ? ' is-car' : '') + '" data-j="' + j + '"><button type="button" class="hm-og" aria-label="Déplacer">' + I.grip2 + '</button>' +
           ks.map(wIcon).join('') + '<b>' + esc(slotLabel(s)) + '</b>' +
           (ks.length > 1 ? '<button type="button" class="hm-mx" data-act="cust-split" data-j="' + j + '" title="Séparer" aria-label="Séparer">' + I.split + '</button>' : '') +
           '<button type="button" class="hm-mx" data-act="cust-del" data-j="' + j + '" aria-label="Retirer">' + I.close + '</button></div>';
-      }).join('') + '</div>' +
-      '<div class="hm-mlbl">À ajouter</div>' +
+      }).join('') + '</div></div>' +
+      '<div><div class="hm-mlbl">À ajouter</div>' +
       '<div class="hm-ogrid">' + others.map(function (k) {
         return '<button type="button" class="hm-oadd" data-act="cust-add" data-k="' + k + '"' + (dft.length >= W_MAX ? ' disabled' : '') + '>' + wIcon(k) + '<span>' + esc(WIDGETS[k].label) + '</span>' + I.plus + '</button>';
-      }).join('') + '</div>' +
+      }).join('') + '</div></div></div>' +
       '<div class="hm-mfoot"><button type="button" class="hm-btn ghost" data-act="cust-reset">Par défaut</button><button type="button" class="hm-btn" data-act="cust-save">Enregistrer</button></div>' +
     '</div>');
     listSortable(el('olist'));
@@ -1385,6 +1483,8 @@
     if (dot) { goSlide(+dot.getAttribute('data-slide')); clearInterval(state.slideTimer); return; }
     var cd = e.target.closest('[data-cslide]');
     if (cd) { goCar(cd.closest('.hm-car'), +cd.getAttribute('data-cslide')); return; }
+    var clip = e.target.closest('[data-clip]');
+    if (clip) { copyText(clip.getAttribute('data-clip')).then(function () { toast('Lien copié'); }).catch(function () { toast('Copie impossible : sélectionne le lien.', true); }); return; }
     var fv = e.target.closest('[data-fav]');
     if (fv) { toggleFav(+fv.getAttribute('data-fav')); return; }
     var cp = e.target.closest('[data-copy]');
@@ -1429,7 +1529,7 @@
     if (e.target === el('modal')) { closeModal(); return; }
     // Un encart entier est un lien (sauf ses champs et boutons)
     var w = e.target.closest('.hm-grid .hm-w[data-href]');
-    if (w && !e.target.closest('a, button, input, form')) {
+    if (w && !e.target.closest('a, button, input, textarea, form')) {
       var url = w.getAttribute('data-href');
       if (url.indexOf(SITE) === 0 || url.charAt(0) === '/') { try { window.top.location.href = url; } catch (x) { window.open(url, '_top'); } }
       else window.open(url, '_blank', 'noopener');
@@ -1437,6 +1537,7 @@
   });
   root.addEventListener('input', function (e) {
     if (e.target.matches && e.target.matches('[data-el="fav-q"]')) paintFavList(e.target.value);
+    if (e.target.matches && e.target.matches('[data-el="note"]')) saveNote(e.target.value);
   });
   root.addEventListener('submit', function (e) {
     var f = e.target.closest('[data-el="ai"]');
