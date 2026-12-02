@@ -11,7 +11,8 @@
 // traits de séparation, cartes en aplat gris très clair sur fond blanc.
 //
 // - Barre latérale groupée (Pilotage, Clients, Contenu, Équipe, Outils),
-//   repliable sur ordinateur, tiroir sur téléphone.
+//   repliable sur ordinateur ; sur téléphone, overlay glass plein écran
+//   (même verre clair que le menu du header).
 // - « Vue d'ensemble » : comptes, abonnés, élèves Prép'AdJuris, paiements à
 //   surveiller, parrainage, ambassadeurs, inscriptions sur 30 jours,
 //   répartition des offres, prochaines séances, alertes de facturation,
@@ -28,6 +29,7 @@
 // Navire_Avis, Navire_Accueil.
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { addPropertyControls, ControlType } from "framer"
 import {
     UsersSection,
@@ -1480,38 +1482,27 @@ export default function Navire_ConsoleDashboard(props: Props) {
     const current = ALL_ITEMS.find((i) => i.id === view) || ALL_ITEMS[0]
     const sideCollapsed = !mobile && collapsed
     const sideW = sideCollapsed ? 68 : 224
+    function lock() {
+        try {
+            sessionStorage.removeItem(SESSION_KEY)
+        } catch {}
+        setDrawer(false)
+        setAuthed(false)
+    }
 
+    // Ordinateur et tablette : barre latérale fixe. Téléphone : GlassMenu.
     const sidebar = (
         <aside
             style={{
-                width: mobile ? 264 : sideW,
+                width: sideW,
                 flexShrink: 0,
                 height: "100%",
                 background: C.bg,
                 display: "flex",
                 flexDirection: "column",
                 transition: "width .18s ease",
-                ...(mobile
-                    ? {
-                          position: "absolute",
-                          top: 0,
-                          left: 0,
-                          bottom: 0,
-                          zIndex: 30,
-                          transform: drawer ? "translateX(0)" : "translateX(-100%)",
-                          transition: "transform .2s ease",
-                          boxShadow: drawer ? "0 10px 40px rgba(15,23,42,0.18)" : "none",
-                      }
-                    : {}),
             }}
         >
-            {mobile && (
-                <div style={{ display: "flex", justifyContent: "flex-end", padding: "12px 12px 0" }}>
-                    <IconBtn label="Fermer le menu" onClick={() => setDrawer(false)}>
-                        <Icon name="close" />
-                    </IconBtn>
-                </div>
-            )}
             <nav style={{ flex: 1, overflowY: "auto", padding: "14px 12px 16px" }}>
                 {NAV.map((g) => (
                     <div key={g.group} style={{ marginBottom: 10 }}>
@@ -1546,25 +1537,13 @@ export default function Navire_ConsoleDashboard(props: Props) {
             </nav>
 
             <div style={{ padding: "8px 12px 14px", display: "flex", flexDirection: "column", gap: 2, flexShrink: 0 }}>
-                {!mobile && (
-                    <SideAction
-                        icon="collapse"
-                        label={sideCollapsed ? "Déplier" : "Replier le menu"}
-                        collapsed={sideCollapsed}
-                        onClick={toggleCollapse}
-                    />
-                )}
                 <SideAction
-                    icon="out"
-                    label="Verrouiller"
+                    icon="collapse"
+                    label={sideCollapsed ? "Déplier" : "Replier le menu"}
                     collapsed={sideCollapsed}
-                    onClick={() => {
-                        try {
-                            sessionStorage.removeItem(SESSION_KEY)
-                        } catch {}
-                        setAuthed(false)
-                    }}
+                    onClick={toggleCollapse}
                 />
+                <SideAction icon="out" label="Verrouiller" collapsed={sideCollapsed} onClick={lock} />
             </div>
         </aside>
     )
@@ -1574,12 +1553,17 @@ export default function Navire_ConsoleDashboard(props: Props) {
 
     return (
         <div ref={rootRef} className="nv-dash" style={rootStyle}>
-            {sidebar}
-            {mobile && drawer && (
-                <div
-                    onClick={() => setDrawer(false)}
-                    style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.28)", zIndex: 20 }}
+            {mobile ? (
+                <GlassMenu
+                    open={drawer}
+                    view={view}
+                    badges={badges}
+                    onPick={setView}
+                    onClose={() => setDrawer(false)}
+                    onLock={lock}
                 />
+            ) : (
+                sidebar
             )}
 
             <main style={{ flex: 1, minWidth: 0, height: "100%", display: "flex", flexDirection: "column" }}>
@@ -1688,6 +1672,226 @@ export default function Navire_ConsoleDashboard(props: Props) {
                 </div>
             </main>
         </div>
+    )
+}
+
+// ── Menu téléphone : overlay glass ──
+// Même verre que le menu du header en version claire (#navire-glass-menu) :
+// plein écran, flou 28 px, fond crème translucide, rubriques qui apparaissent
+// en cascade. Rendu dans <body> : un ancêtre transformé (effet d'apparition
+// de la page) ferait sinon de position: fixed un simple absolu.
+const GLASS = {
+    bg: "rgba(246, 245, 241, 0.6)",
+    blur: "blur(28px) saturate(160%)",
+    ink: "#090914",
+    ink2: "rgba(9, 9, 20, 0.55)",
+    ink3: "rgba(9, 9, 20, 0.4)",
+    on: "rgba(9, 9, 20, 0.05)",
+    glow: "0 0 14px rgba(91, 111, 255, 0.3)",
+}
+const GLASS_CSS = `.nv-gm-row:hover,.nv-gm-row:focus-visible{color:${GLASS.ink}!important}.nv-gm-row:focus-visible,.nv-gm-x:focus-visible{outline:2px solid #5B6FFF;outline-offset:2px}.nv-gm-x:hover{opacity:1!important}@media (prefers-reduced-motion: reduce){.nv-gm,.nv-gm *{transition:none!important}}`
+
+function GlassMenu({
+    open,
+    view,
+    badges,
+    onPick,
+    onClose,
+    onLock,
+}: {
+    open: boolean
+    view: View
+    badges: Partial<Record<View, { n: number; tone: "warn" | "bad" }>>
+    onPick: (v: View) => void
+    onClose: () => void
+    onLock: () => void
+}) {
+    const [mounted, setMounted] = React.useState(false)
+    const closeRef = React.useRef(onClose)
+    closeRef.current = onClose
+    React.useEffect(() => setMounted(true), [])
+
+    // Échap ferme ; la page ne défile pas derrière le menu ouvert.
+    React.useEffect(() => {
+        if (!open) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") closeRef.current()
+        }
+        const html = document.documentElement
+        const prev = html.style.overflow
+        html.style.overflow = "hidden"
+        document.addEventListener("keydown", onKey)
+        return () => {
+            html.style.overflow = prev
+            document.removeEventListener("keydown", onKey)
+        }
+    }, [open])
+
+    if (!mounted || typeof document === "undefined") return null
+
+    let step = 0
+    const appear = (): React.CSSProperties => {
+        const delay = 40 + step++ * 22
+        return {
+            opacity: open ? 1 : 0,
+            transform: open ? "none" : "translateY(6px)",
+            transition: `color .15s, opacity .3s ease ${open ? delay : 0}ms, transform .3s ease ${open ? delay : 0}ms`,
+        }
+    }
+    const row = (active: boolean): React.CSSProperties => ({
+        width: "100%",
+        display: "flex",
+        alignItems: "center",
+        gap: 14,
+        padding: "9px 14px",
+        borderRadius: 12,
+        border: "none",
+        background: active ? GLASS.on : "transparent",
+        color: active ? GLASS.ink : GLASS.ink2,
+        textShadow: active ? GLASS.glow : "none",
+        fontFamily: FONT,
+        fontSize: 17,
+        fontWeight: 600,
+        letterSpacing: -0.3,
+        textAlign: "left",
+        cursor: "pointer",
+        WebkitTapHighlightColor: "transparent",
+        ...appear(),
+    })
+
+    return createPortal(
+        <div
+            className="nv-gm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu de la console"
+            aria-hidden={!open}
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onClose()
+            }}
+            style={{
+                position: "fixed",
+                inset: 0,
+                zIndex: 2147483646,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                overflowY: "auto",
+                boxSizing: "border-box",
+                padding: "calc(68px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom))",
+                background: GLASS.bg,
+                WebkitBackdropFilter: GLASS.blur,
+                backdropFilter: GLASS.blur,
+                fontFamily: FONT,
+                WebkitFontSmoothing: "antialiased",
+                colorScheme: "light",
+                opacity: open ? 1 : 0,
+                visibility: open ? "visible" : "hidden",
+                transition: open ? "opacity .25s ease" : "opacity .25s ease, visibility 0s linear .25s",
+            }}
+        >
+            <style>{GLASS_CSS}</style>
+            <button
+                className="nv-gm-x"
+                type="button"
+                aria-label="Fermer le menu"
+                onClick={onClose}
+                style={{
+                    position: "fixed",
+                    top: "calc(18px + env(safe-area-inset-top))",
+                    right: 18,
+                    width: 40,
+                    height: 40,
+                    padding: 0,
+                    border: "none",
+                    borderRadius: 99,
+                    background: "transparent",
+                    color: GLASS.ink,
+                    opacity: 0.8,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                }}
+            >
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path d="M3 3l12 12M15 3 3 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+            </button>
+
+            <nav style={{ width: "100%", maxWidth: 300, margin: "auto 0", display: "flex", flexDirection: "column", gap: 2 }}>
+                {NAV.map((g) => (
+                    <React.Fragment key={g.group}>
+                        <div
+                            style={{
+                                padding: "14px 14px 4px",
+                                fontSize: 11,
+                                fontWeight: 600,
+                                letterSpacing: 0.8,
+                                textTransform: "uppercase",
+                                color: GLASS.ink3,
+                                ...appear(),
+                            }}
+                        >
+                            {g.group}
+                        </div>
+                        {g.items.map((it) => {
+                            const active = view === it.id
+                            const b = badges[it.id]
+                            return (
+                                <button
+                                    key={it.id}
+                                    className="nv-gm-row"
+                                    type="button"
+                                    aria-current={active ? "page" : undefined}
+                                    tabIndex={open ? 0 : -1}
+                                    onClick={() => onPick(it.id)}
+                                    style={row(active)}
+                                >
+                                    <Icon name={it.icon} size={19} />
+                                    <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                        {it.label}
+                                    </span>
+                                    {b && (
+                                        <span
+                                            style={{
+                                                minWidth: 22,
+                                                height: 20,
+                                                padding: "0 7px",
+                                                borderRadius: 99,
+                                                background: b.tone === "bad" ? C.badSoft : C.warnSoft,
+                                                color: b.tone === "bad" ? C.bad : C.warn,
+                                                fontSize: 11.5,
+                                                fontWeight: 650,
+                                                textShadow: "none",
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                fontVariantNumeric: "tabular-nums",
+                                            }}
+                                        >
+                                            {b.n}
+                                        </span>
+                                    )}
+                                </button>
+                            )
+                        })}
+                    </React.Fragment>
+                ))}
+                <div style={{ height: 1, margin: "14px 14px 6px", background: "rgba(9, 9, 20, 0.08)", ...appear() }} />
+                <button
+                    className="nv-gm-row"
+                    type="button"
+                    tabIndex={open ? 0 : -1}
+                    onClick={onLock}
+                    style={{ ...row(false), fontSize: 15, color: GLASS.ink3 }}
+                >
+                    <Icon name="out" size={17} />
+                    <span style={{ flex: 1 }}>Verrouiller</span>
+                </button>
+            </nav>
+        </div>,
+        document.body
     )
 }
 

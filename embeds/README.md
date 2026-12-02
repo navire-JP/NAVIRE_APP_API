@@ -29,6 +29,7 @@
 | `classement.html` | page `/classement` | Classement en cartes profil : bannière, photo qui la chevauche, place, nom, fac, Elo et gain sur 7 jours ; top 3 en grandes cartes, puis 5 cartes par ligne sur PC (4 puis 3 sur téléphone) ; Général / 30 jours / 7 jours, Tous / Ma fac ; ta place rappelée en haut ; « Voir plus ». Un clic ouvre le profil (`PROFIL_URL?u=<id>`). Données : `GET /leaderboard/classement` (bannière comprise) |
 | `fichiers.html` | onglet Fichiers | Tous les fichiers de l'élève dans un seul embed : panneau latéral rabattable, vue Lecture (arborescence + lecteur à onglets) ou vue Classeur (dossiers en grille). Ajout / suppression de PDF uniquement |
 | `framer/Navire_AdjurisBanner.tsx` | au-dessus du header (tout le site) | Bannière fine Prép'AdJuris : prochaine séance et Espace Prépa pour les inscrits, « Rejoindre la séance » juste avant le début, paiement en échec en rouge, « S'abonner » pour les autres. Code File `Navire_AdjurisBanner`, largeur Fill, hauteur Fit content |
+| `framer/Navire_Header.tsx` | header du site (toutes les pages) | Code File `Navire_Header` : header invité en verre (composant par défaut) et override `withLoggedHeader` du header connecté. Le ton (clair ou sombre) suit le fond sous le header ; sur `/console`, toujours clair, téléphone compris (`forcedLight()`) |
 | `framer/NavireEmbed.tsx` | (repli) | Composant Framer qui affiche les pages servies par l'API |
 | `framer/Navire_AdminConsole.tsx` | `/console` | Console admin complète, avec l'onglet « Amb. » |
 | `framer/Navire_Ambassadeurs.tsx` | `/console` | Section « Ambassadeurs » importée par la console |
@@ -185,8 +186,15 @@ header (ou réglage « Plein écran » = 100vh). Remplace le cadre
 - Barre latérale sans logo ni séparateurs : Vue d'ensemble · Clients
   (Utilisateurs, Prép'AdJuris, Prépa, Parrainage, Ambassadeurs) · Contenu
   (Accueil, Actus, Lib, Avis) · Équipe (Professeurs) · Outils (Mails, Promos,
-  Catégories, Terminal). Repliable, tiroir sur téléphone, pastilles (alertes
-  de facturation, vérifications, candidatures).
+  Catégories, Terminal). Repliable sur ordinateur, pastilles (alertes
+  de facturation, vérifications, candidatures). Sur téléphone (< 760 px),
+  le bouton ≡ ouvre un overlay glass plein écran, le même verre clair que le
+  menu du header (flou 28 px, fond crème translucide, rubriques en cascade,
+  Échap ou ✕ pour fermer).
+- Header du site sur `/console` : toujours en ton clair, téléphone compris
+  (`forcedLight()` dans le Code File Framer `Navire_Header`, qui neutralise
+  aussi le dégradé sombre posé par `Navire_auth`). Sur la page, l'ancien
+  embed HTML « console version téléphone » (cadre `Wrapper`) est masqué.
 - Vue d'ensemble : comptes (+7 jours), abonnés payants, élèves Prép'AdJuris,
   paiements à surveiller, parrainage, ambassadeurs, inscriptions sur 30 jours,
   offres, élèves par niveau, prochaines séances, alertes de facturation,
