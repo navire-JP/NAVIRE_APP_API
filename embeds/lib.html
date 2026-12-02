@@ -41,9 +41,15 @@
   Pass admin : « Voir comme » L1, L2, L3, M1 (bas du menu, comptes admin
   seulement) : la bibliothèque d'un étudiant de ce niveau.
 
-  Visiteur (sans compte) : la bibliothèque Lib se parcourt ; chaque document
-  s'ouvre en aperçu (le début du document), la suite floutée sous une carte
-  « Crée ton compte ». Lib+, la vue Prépa et Mes fichiers demandent un compte.
+  Visiteur (sans compte) : la bibliothèque Lib se parcourt. Accès de chaque
+  document, réglé dans la console (onglet Lib) :
+    libre  → lisible en entier sans compte ;
+    compte → le début du document ; après quelques secondes de lecture
+             (CONFIG.GUEST_DELAY), la page se floute et une petite fenêtre
+             en verre, au centre de l'écran, propose de créer son compte
+             gratuit ou de se connecter ;
+    membre → Lib+ (Prép'AdJuris, NAVIRE AI, NAVIRE AI+) : page d'offre.
+  Lib+, la vue Prépa et Mes fichiers demandent un compte.
 
   Articles : les articles NAVIRE (rédigés par les doctorants vérifiés et
   l'équipe, GET /veille/actus?kind=article) apparaissent dans la
@@ -1005,7 +1011,15 @@ html.nl-fs body { overflow: visible !important; }
     AI_URL: "https://navire-ai.com/navire",       // page NAVIRE AI
     ACTUS_URL: "https://navire-ai.com/actus",        // page actus / veille
     OFFRES_URL: "https://navire-ai.com/subscribe",      // abonnements (accès Lib+)
-    PREPA_URL: "https://navire-ai.com/prepa"           // onglet Prépa (inscrits Prép'AdJuris)
+    PREPA_URL: "https://navire-ai.com/prepa",          // onglet Prépa (inscrits Prép'AdJuris)
+    // Visiteur sur un document « compte » (console : Accès) : au bout de
+    // GUEST_DELAY secondes de lecture (GUEST_DELAY_AGAIN s'il a déjà vu la
+    // fenêtre), ou dès qu'il descend de GUEST_SCROLL écrans, la page se
+    // floute et une petite fenêtre propose de créer un compte ou de se
+    // connecter. Documents « libre » : lisibles en entier, sans fenêtre.
+    GUEST_DELAY: 6,
+    GUEST_DELAY_AGAIN: 1.5,
+    GUEST_SCROLL: 0.8
   };
   var LOGO = "https://navire-app-api.onrender.com/assets/logo-navire-app.png";
   // perso : les PDF de « Mes fichiers » de l'élève (visibles par lui seul).
@@ -1434,6 +1448,7 @@ html.nl-fs body { overflow: visible !important; }
     });
   }
   function setPage(html, solo) {
+    guestOff();
     root.classList.toggle("is-solo", !!solo);
     root.classList.toggle("is-doc", S.view === "doc");
     closePop();
@@ -1784,6 +1799,7 @@ html.nl-fs body { overflow: visible !important; }
     html += '</article>';
     setPage(html);
     bindReader(opts || {});
+    if (visitor() && gate && gate.type === "compte") guestArm();
     (d.checkpoints || []).forEach(function (c) { if (needsQuestion(c)) loadQuestion(c.id); });
   }
 
@@ -2357,6 +2373,90 @@ html.nl-fs body { overflow: visible !important; }
     }
     e.preventDefault();
   }, { passive: false });
+  // ================= VISITEUR : FLOU + FENÊTRE « CRÉE TON COMPTE » =================
+  // Document « compte » lu sans compte : après quelques secondes (ou dès qu'on
+  // descend), l'embed se floute et une petite fenêtre en verre s'ouvre au
+  // centre de l'écran. Posée sur la page du site (comme le dock) pour rester
+  // centrée quel que soit le défilement.
+  var GUEST_CSS =
+    ".nl-guest{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,14,24,0.16);opacity:0;transition:opacity .35s ease;font-family:'Inter','DM Sans',system-ui,-apple-system,sans-serif}" +
+    ".nl-guest.is-on{opacity:1}" +
+    ".nl-guest-card{position:relative;width:100%;max-width:340px;box-sizing:border-box;padding:24px 22px 18px;border-radius:22px;text-align:center;color:#15171f;background:rgba(255,255,255,0.58);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:0 24px 60px rgba(20,24,40,0.22),inset 0 0 0 1px rgba(255,255,255,0.75),inset 0 1px 0 rgba(255,255,255,0.9);transform:translateY(10px) scale(.97);transition:transform .4s cubic-bezier(.2,.8,.2,1)}" +
+    ".nl-guest.is-on .nl-guest-card{transform:none}" +
+    ".nl-guest-ico{width:46px;height:46px;margin:0 auto 12px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(47,98,232,0.12);color:#2F62E8}" +
+    ".nl-guest-ico svg{width:22px;height:22px;display:block}" +
+    ".nl-guest small{display:block;font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#2F62E8}" +
+    ".nl-guest h3{margin:6px 0 6px;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.3px;color:#15171f}" +
+    ".nl-guest p{margin:0 0 16px;font-size:13px;line-height:1.5;color:rgba(21,23,31,0.66)}" +
+    ".nl-guest button{display:flex;align-items:center;justify-content:center;width:100%;height:42px;margin:0 0 8px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .15s,box-shadow .15s}" +
+    ".nl-guest button:active{transform:scale(.98)}" +
+    ".nl-guest button:focus{outline:none}" +
+    ".nl-guest button:focus-visible{box-shadow:0 0 0 3px rgba(47,98,232,0.35)}" +
+    ".nl-guest .is-main{background:#2F62E8;color:#fff;box-shadow:0 8px 20px rgba(47,98,232,0.32)}" +
+    ".nl-guest .is-main:hover{background:#2756d4}" +
+    ".nl-guest .is-alt{background:rgba(255,255,255,0.7);color:#15171f;box-shadow:inset 0 0 0 1px rgba(20,24,40,0.1)}" +
+    ".nl-guest .is-alt:hover{background:#fff}" +
+    ".nl-guest .is-link{height:auto;margin:6px 0 0;padding:4px;background:none;color:rgba(21,23,31,0.5);font-size:12px;font-weight:500}" +
+    ".nl-guest .is-link:hover{color:#15171f}" +
+    ".nl-guest-blur{filter:blur(7px) saturate(.9);pointer-events:none;user-select:none;-webkit-user-select:none;transition:filter .45s ease}";
+  var guest = { timer: null, poll: null, watch: null, box: null, blurred: null, seen: false };
+  function guestHome() { return HOST ? HOST.document : document; }
+  function guestArm() {
+    guestOff();
+    var delay = (guest.seen ? CONFIG.GUEST_DELAY_AGAIN : CONFIG.GUEST_DELAY) * 1000;
+    var y0 = FLOW.y();
+    guest.timer = setTimeout(guestOn, Math.max(0, delay));
+    // Descendre dans le cours ouvre la fenêtre sans attendre.
+    guest.poll = setInterval(function () {
+      var vh = (HOST || window).innerHeight || 800;
+      if (FLOW.y() - y0 > vh * CONFIG.GUEST_SCROLL) guestOn();
+    }, 400);
+  }
+  function guestOn() {
+    clearTimeout(guest.timer); clearInterval(guest.poll); guest.timer = guest.poll = null;
+    if (guest.box || !visitor() || S.view !== "doc") return;
+    guest.seen = true;
+    var home = guestHome();
+    try {
+      if (!home.getElementById("nl-guest-css")) { var st = home.createElement("style"); st.id = "nl-guest-css"; st.textContent = GUEST_CSS; home.head.appendChild(st); }
+      if (home !== document && !document.getElementById("nl-guest-css")) { var st2 = document.createElement("style"); st2.id = "nl-guest-css"; st2.textContent = GUEST_CSS; document.head.appendChild(st2); }
+    } catch (e) {}
+    guest.blurred = frameEl || root;
+    guest.blurred.classList.add("nl-guest-blur");
+    if (dock) dock.style.visibility = "hidden";
+    var box = home.createElement("div");
+    box.className = "nl-guest";
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nl-guest-t");
+    box.innerHTML =
+      '<div class="nl-guest-card"><div class="nl-guest-ico">' + ICON.book + '</div>' +
+      '<small>Gratuit</small><h3 id="nl-guest-t">Continue ta lecture</h3>' +
+      '<p>Crée ton compte NAVIRE gratuitement pour lire ce cours en entier et toute la bibliothèque.</p>' +
+      '<button type="button" class="is-main" data-g="signup">Créer mon compte gratuit</button>' +
+      '<button type="button" class="is-alt" data-g="login">Se connecter</button>' +
+      '<button type="button" class="is-link" data-g="library">Retour à la bibliothèque</button></div>';
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-g]") : null;
+      if (!b) return;
+      var g = b.getAttribute("data-g");
+      if (g === "signup") return go(CONFIG.SIGNUP_URL);
+      guestOff();
+      if (g === "login") { root.classList.remove("is-drawer"); viewLogin(); }
+      else goLibrary();
+    });
+    home.body.appendChild(box);
+    guest.box = box;
+    // L'embed quitte la page (navigation du site) : la fenêtre part avec lui.
+    guest.watch = setInterval(function () { if (!root.isConnected || (frameEl && !frameEl.isConnected)) guestOff(); }, 1000);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add("is-on"); }); });
+    var main = box.querySelector(".is-main"); try { main.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function guestOff() {
+    clearTimeout(guest.timer); clearInterval(guest.poll); clearInterval(guest.watch); guest.timer = guest.poll = guest.watch = null;
+    if (guest.blurred) { guest.blurred.classList.remove("nl-guest-blur"); guest.blurred = null; }
+    if (guest.box) { try { guest.box.remove(); } catch (e) {} guest.box = null; }
+    if (dock) dock.style.visibility = "";
+  }
+
   // ================= DOCK : boutons fixes en bas de l'écran =================
   // Remplace la barre du haut. Il est posé sur la page du site en position fixe :
   // il ne bouge pas pendant le défilement. Menu, retour, surlignage, plein écran.

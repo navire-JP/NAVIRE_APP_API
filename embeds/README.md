@@ -78,7 +78,7 @@ chaque embed). Limite côté affichage uniquement : l'API reste inchangée.
 | Page | Ce que voit le visiteur |
 |---|---|
 | Actus (`veille.html`) | Les 8 premières actus (`GUEST_SIZE`), puis « Encore N actus à découvrir ». Une actu : « L'essentiel » seul (pas l'impact, les textes cités, la source, les cours Lib). Un article : le début, en fondu |
-| Lib (`lib.html`) | Inchangé : bibliothèque parcourable, aperçu de chaque document |
+| Lib (`lib.html`) | Bibliothèque parcourable. Selon l'**accès** du document (console, onglet Lib) : « Gratuit sans compte » → lu en entier ; « Gratuit avec compte » → le début, puis au bout de quelques secondes (`CONFIG.GUEST_DELAY`, 6 s ; 1,5 s s'il l'a déjà vue) ou dès qu'il descend, la page se floute et une petite fenêtre en verre, au centre de l'écran, propose « Créer mon compte gratuit » / « Se connecter » ; « Prép'AdJuris / membres » → page Lib+ |
 | Classement | Podium + 2 rangées (13 élèves, `GUEST`), pas de « Voir plus » ni « Ma fac » |
 | Profil | Sans `?u=` : présentation du profil NAVIRE. Profil d'un élève : visible, « Suivre » mène à l'inscription, pas de « Voir plus » sur les posts |
 | Prépa | Aperçu des quatre rubriques de l'espace, puis connexion / compte / Prép'AdJuris |
@@ -430,6 +430,19 @@ Un curseur en haut à droite passe de l'un à l'autre :
 
 - **Lib** (tout compte) : consultation. Le cours entier, sans point de
   passage ni Elo. Les documents réservés à Lib+ n'y figurent pas.
+- **Accès d'un document** (console, onglet Lib, fiche du document, et à
+  l'import ; filtre « Accès » au-dessus de la liste) :
+  - **Gratuit sans compte** : lisible en entier par un visiteur ;
+  - **Gratuit avec compte** (par défaut) : le visiteur reçoit le début
+    (`LIB_VISITEUR_PCT` %, 15 par défaut, au moins `LIB_VISITEUR_MIN` blocs,
+    4) ; après quelques secondes de lecture, la page se floute et une petite
+    fenêtre en verre propose de créer son compte gratuitement ou de se
+    connecter ;
+  - **Prép'AdJuris / membres** : Lib+ (inscrits Prép'AdJuris actifs, abonnés
+    NAVIRE AI et NAVIRE AI+).
+  API : `acces` (`libre` | `compte` | `membre`) dans `/lib/catalogue`,
+  `/lib/admin/documents*` ; `PATCH /lib/admin/documents/{id}` avec
+  `{"acces": "libre"}` ; champ `acces` à l'import.
 - **Lib+** (abonnés NAVIRE AI, NAVIRE AI+, ou inscrits AdJuris actifs ; les
   comptes gratuits voient la page d'offre) : tous les documents, et les points
   de passage intégrés au cours, sans fenêtre. Chaque point de passage pose
