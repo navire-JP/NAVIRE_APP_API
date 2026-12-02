@@ -194,7 +194,8 @@
     if (h < 48) return "Hier";
     return d.getDate() + " " + MOIS[d.getMonth()];
   }
-  function actuUrl(it) { return CONFIG.ACTUS_URL + "?actu=" + (it.kind === "article" ? "NA" : "") + it.id; }
+  // Page publique de l'actu (navire-ai.com/actus/<slug>, indexable), sinon l'embed Actus
+  function actuUrl(it) { return it.page_url || CONFIG.ACTUS_URL + "?actu=" + (it.kind === "article" ? "NA" : "") + it.id; }
 
   // ---- La veille
   api("/veille/actus?limit=4").then(function (d) {

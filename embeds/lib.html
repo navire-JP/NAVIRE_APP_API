@@ -51,7 +51,10 @@
   NAVIRE_Articles_icon) ; un article s'ouvre dans Actus,
   navire-ai.com/actus/NA<id>.
 
-  Un lien vers un cours précis : /lib?doc=12 (et &mode=lib pour forcer Lib)
+  Un lien vers un cours précis : /lib?doc=12 ou /lib?doc=<slug> (et &mode=lib
+  pour forcer Lib). Chaque document publié a aussi sa page publique,
+  navire-ai.com/lib/<slug> (champ `page_url` du catalogue) : page CMS Framer
+  indexable dont le bouton « Lire le cours » ramène ici
   Anciens liens /lib?prepa=edt|cours|devoirs : redirigés vers /prepa.
   Réglages : bloc CONFIG du script (liens QCM, NAVIRE AI, actus, offres).
 -->
@@ -972,6 +975,15 @@ html.nl-fs body { overflow: visible !important; }
     var q = "";
     try { q = window.top.location.search; } catch (e) { q = window.location.search; }
     try { return new URLSearchParams(q || window.location.search).get(name); } catch (e) { return null; }
+  }
+  // ?doc=12 ou ?doc=<slug> (page /lib/<slug> pas encore créée sur Framer :
+  // la page 404 renvoie ici) → id du document, d'après le catalogue.
+  function docParam() {
+    var v = String(pageParam("doc") || "").trim();
+    if (/^\d+$/.test(v)) return +v;
+    if (!v || !S.cat) return 0;
+    var d = (S.cat.items || []).filter(function (x) { return x.slug && x.slug === v.toLowerCase(); })[0];
+    return d ? d.id : 0;
   }
   function setPageParam(name, value) {
     try {
@@ -2338,7 +2350,7 @@ html.nl-fs body { overflow: visible !important; }
   try {
     window.top.addEventListener("popstate", function () {
       if (!S.cat) return;
-      var want = +(pageParam("doc") || 0);
+      var want = docParam();
       if (want && want !== S.docId) return openDoc(want, { pop: true });
       if (!want && S.view === "doc") backToLibrary();
     });
@@ -2382,7 +2394,7 @@ html.nl-fs body { overflow: visible !important; }
       var m = pageParam("mode") || (S.user ? load("navire_lib_mode") : null);
       S.mode = m === "lib" || m === "plus" ? m : (hasPlus() ? "plus" : "lib");
       renderMode();
-      var want = +(pageParam("doc") || 0), ptab = pageParam("prepa");
+      var want = docParam(), ptab = pageParam("prepa");
       loadPrepa();
       if (ptab && hasPrepa() && !want) return viewPrepa(ptab);
       viewLibrary();

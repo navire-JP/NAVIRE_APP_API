@@ -731,6 +731,10 @@ class VeilleItem(Base):
     body_html: Mapped[str | None] = mapped_column(Text, nullable=True)
     updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+    # Adresse lisible : navire-ai.com/actus/<slug> (page CMS Framer). Posé à
+    # la création à partir du titre, puis figé (app/services/seo.py).
+    slug: Mapped[str | None] = mapped_column(String(120), unique=True, nullable=True)
+
     # Relation
     source: Mapped["VeilleSource | None"] = relationship("VeilleSource")
     author: Mapped["User | None"] = relationship("User", foreign_keys=[author_id])
@@ -2146,6 +2150,11 @@ class LibDocument(Base):
 
     ordre: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     is_published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+
+    # Adresse lisible : navire-ai.com/lib/<slug> (page CMS Framer). Documents
+    # de la bibliothèque commune seulement ; suit le titre tant que le
+    # document est en brouillon, figé ensuite (app/services/seo.py).
+    slug: Mapped[str | None] = mapped_column(String(120), unique=True, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False

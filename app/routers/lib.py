@@ -98,6 +98,7 @@ from app.db.models import (
 from app.routers.admin import verify_admin_code
 from app.routers.auth import get_current_user, get_current_user_optional
 from app.services import lib_parser as parser
+from app.services import seo
 from app.services.elo import apply_elo_delta, tier_from_elo
 
 logger = logging.getLogger(__name__)
@@ -261,6 +262,9 @@ def _summary(doc: LibDocument, prog: dict[int, LibProgress] | None = None, elo: 
         "minutes": stats.get("minutes"),
         "mots": stats.get("words"),
         "updated_at": doc.updated_at.isoformat() if doc.updated_at else None,
+        # Page publique du document : navire-ai.com/lib/<slug> (app/services/seo.py)
+        "slug": doc.slug,
+        "page_url": seo.lib_page_url(doc.slug) if doc.is_published else None,
     }
 
 
@@ -519,6 +523,21 @@ def adjuris(db: Session = Depends(get_db), user: User = Depends(get_current_user
             for r in rows if ressource_visible(r, groupes)
         ]
     }
+
+
+@router.get("/par-slug/{slug}")
+def document_par_slug(slug: str, db: Session = Depends(get_db)):
+    """
+    Document publié de la bibliothèque commune d'après son slug : l'embed
+    ouvre ainsi /lib?doc=<slug> (lien d'une page /lib/<slug> pas encore créée
+    sur Framer, renvoyée par la page 404).
+    """
+    doc = db.execute(
+        select(LibDocument).where(LibDocument.slug == (slug or "").strip().lower())
+    ).scalar_one_or_none()
+    if not doc or not doc.is_published or not seo.lib_public(doc):
+        raise HTTPException(404, detail="Document introuvable.")
+    return {"id": doc.id, "slug": doc.slug, "page_url": seo.lib_page_url(doc.slug)}
 
 
 @router.get("/documents/{doc_id}")
@@ -1021,12 +1040,23 @@ class DocPatch(BaseModel):
     ordre: int | None = None
     is_published: bool | None = None
     is_plus: bool | None = None
+    # Fin de l'adresse navire-ai.com/lib/<slug>. À changer avec prudence une
+    # fois le document publié : l'ancienne adresse ne mènera plus nulle part.
+    slug: str | None = Field(None, max_length=120)
 
 
 @router.patch("/admin/documents/{doc_id}", dependencies=[Depends(verify_admin_code)])
 def admin_patch(doc_id: int, payload: DocPatch, db: Session = Depends(get_db)):
     doc = _admin_get(db, doc_id)
-    for k, v in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    if data.get("slug") is not None:
+        slug = data["slug"].strip().lower()
+        if not seo.slug_valide(slug):
+            raise HTTPException(400, detail="Adresse invalide : lettres minuscules, chiffres et tirets seulement.")
+        if not seo.slug_disponible(db, LibDocument, slug, doc.id):
+            raise HTTPException(409, detail="Cette adresse est déjà prise par un autre document.")
+        data["slug"] = slug
+    for k, v in data.items():
         if v is not None:
             setattr(doc, k, v.strip() if isinstance(v, str) else v)
     db.commit()
