@@ -1358,7 +1358,7 @@ html.nl-fs body { overflow: visible !important; }
   }
   // Header du site en lecture : fond sombre opaque, peint dès qu'il est trouvé
   // (le header collant est pensé pour un fond sombre, presque transparent).
-  var BAR_BG = "rgb(9, 9, 20)", barsLit = [];
+  var BAR_BG = "rgba(246, 245, 241, 0.94)", barsLit = [];
   function paintBars() {
     var on = root.classList.contains("is-doc") || root.classList.contains("is-pdf");
     if (on && frameEl) {
@@ -1373,10 +1373,12 @@ html.nl-fs body { overflow: visible !important; }
     }
   }
   // Lecture en clair (cours ou PDF) : les blocs du site qui ne contiennent que
-  // l'embed prennent le même fond clair, bord à bord ; le header collant du
-  // site (pensé pour un fond sombre, presque transparent) prend un fond sombre
-  // opaque pour rester lisible au-dessus de la page claire. Tout est rendu en
-  // revenant à la bibliothèque. Le footer du site ne change pas.
+  // l'embed prennent le même fond clair, bord à bord, et le header du site
+  // passe en version claire : la classe nv-host-light sur <html> de la page
+  // fait basculer NavireGlassHeader et withLoggedHeader (Navire_Header.tsx) en
+  // ton clair (texte sombre, verre blanc), et la bande du header prend le fond
+  // du lecteur. Tout est rendu en revenant à la bibliothèque. Le footer du
+  // site ne change pas.
   var LIGHT_BG = "#F6F5F1", lit = null;
   function hostLight() {
     var on = root.classList.contains("is-doc") || root.classList.contains("is-pdf");
@@ -1394,6 +1396,11 @@ html.nl-fs body { overflow: visible !important; }
       lit.forEach(function (p) { if (p[1][0]) p[0].style.setProperty("background", p[1][0], p[1][1]); else p[0].style.removeProperty("background"); });
       lit = null;
     }
+    try {
+      var hh = HOST.document.documentElement;
+      if (on && frameEl) { hh.classList.add("nv-host-light"); HOST.__nvLightFrame = frameEl; }
+      else if (HOST.__nvLightFrame === frameEl) { hh.classList.remove("nv-host-light"); HOST.__nvLightFrame = null; }
+    } catch (e) {}
     paintBars();
     if (typeof paintUp === "function") paintUp();
   }
