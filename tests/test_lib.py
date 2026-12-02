@@ -322,6 +322,21 @@ def test_lib_et_lib_plus(client, monkeypatch):
     assert client.get(f"/lib/documents/{plus['id']}?mode=lib").status_code == 403
     assert client.get(f"/lib/checkpoints/{cp1['id']}/question").status_code == 401
 
+    # Accès réglé dans la console : libre (sans compte), compte, membre (Lib+)
+    assert doc["acces"] == "compte" and plus["acces"] == "membre"
+    r = client.patch(f"/lib/admin/documents/{doc['id']}", headers=ADMIN, json={"acces": "libre"}).json()
+    assert r["acces"] == "libre" and r["is_plus"] is False
+    v = client.get(f"/lib/documents/{doc['id']}?mode=lib").json()
+    assert v["gate"] is None and len(v["blocks"]) == doc["nb_blocs"]
+    assert next(i for i in client.get("/lib/catalogue").json()["items"] if i["id"] == doc["id"])["acces"] == "libre"
+    r = client.patch(f"/lib/admin/documents/{doc['id']}", headers=ADMIN, json={"acces": "membre"}).json()
+    assert r["acces"] == "membre" and r["is_plus"] is True
+    assert client.get(f"/lib/documents/{doc['id']}?mode=lib").status_code == 403
+    assert client.patch(f"/lib/admin/documents/{doc['id']}", headers=ADMIN, json={"acces": "x"}).status_code == 422
+    r = client.patch(f"/lib/admin/documents/{doc['id']}", headers=ADMIN, json={"acces": "compte"}).json()
+    assert r["acces"] == "compte" and r["is_plus"] is False
+    assert client.get(f"/lib/documents/{doc['id']}?mode=lib").json()["gate"]["type"] == "compte"
+
     # Lib+ : fermé au compte gratuit
     for url in (f"/lib/documents/{doc['id']}", f"/lib/checkpoints/{cp1['id']}/question"):
         r = client.get(url, headers=gratuit)

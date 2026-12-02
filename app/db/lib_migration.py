@@ -12,6 +12,8 @@ from app.db.database import engine
 
 _COLONNES = {
     ("lib_documents", "is_plus"): "BOOLEAN NOT NULL DEFAULT FALSE",
+    # Accès « libre » : lisible en entier sans compte (console, onglet Lib)
+    ("lib_documents", "sans_compte"): "BOOLEAN NOT NULL DEFAULT FALSE",
     ("lib_progress", "skipped"): "BOOLEAN NOT NULL DEFAULT FALSE",
     ("lib_documents", "owner_id"): "INTEGER REFERENCES users(id) ON DELETE CASCADE",
     ("lib_documents", "source_file_id"): "INTEGER REFERENCES files(id) ON DELETE CASCADE",

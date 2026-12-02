@@ -2130,6 +2130,11 @@ class LibDocument(Base):
     # Réservé à NAVIRE Lib+ (abonnés NAVIRE AI, NAVIRE AI+ ou AdJuris) : absent
     # de NAVIRE Lib, la version en simple consultation.
     is_plus: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # Lisible en entier sans compte (visiteur). Faux : le visiteur lit le
+    # début, puis l'embed floute la page et propose de créer un compte.
+    # Accès d'un document (console) : « libre » (sans_compte), « compte »
+    # (par défaut), « membre » (is_plus). Voir lib.acces_doc().
+    sans_compte: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # Document personnel : un PDF de « Mes fichiers » (files.id), lu dans Lib
     # par son propriétaire seul. Créé vide à la synchronisation, découpé en

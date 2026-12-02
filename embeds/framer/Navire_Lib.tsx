@@ -4,7 +4,8 @@
 // Import d'un cours (.docx ou .pdf) → le serveur le découpe en blocs, refait
 // le plan, surligne les références et place les points de passage. Chaque
 // point de passage garde une réserve de questions : l'élève en reçoit une par
-// essai (Lib+). Ici : publier, réserver un document à Lib+, régler l'Elo
+// essai (Lib+). Ici : publier, régler l'accès (sans compte / avec compte /
+// Prép'AdJuris et membres = Lib+), régler l'Elo
 // demandé et gagné à chaque point de passage, corriger les questions, en
 // faire générer par l'IA, ajouter un point de passage à la main, déposer une
 // nouvelle version.
@@ -110,6 +111,21 @@ const KINDS: { id: Kind; label: string }[] = [
 ]
 const NIVEAUX = ["L1", "L2", "L3", "M1", "M2", "CRFPA"]
 
+// Accès d'un document (lib.html) :
+//   libre  → gratuit, lisible en entier sans compte ;
+//   compte → gratuit avec un compte : le visiteur lit le début, puis la page
+//            se floute et une fenêtre propose de créer un compte ;
+//   membre → Lib+ : inscrits Prép'AdJuris et abonnés NAVIRE AI / AI+.
+type Acces = "libre" | "compte" | "membre"
+const ACCES: { id: Acces; label: string; court: string; aide: string }[] = [
+    { id: "libre", label: "Gratuit sans compte", court: "SANS COMPTE", aide: "Lisible en entier par tout le monde, sans compte." },
+    { id: "compte", label: "Gratuit avec compte", court: "COMPTE", aide: "Visiteur : le début, puis flou et fenêtre « Crée ton compte »." },
+    { id: "membre", label: "Prép'AdJuris / membres", court: "MEMBRES", aide: "Lib+ : inscrits Prép'AdJuris et abonnés NAVIRE AI, NAVIRE AI+." },
+]
+function accesDe(d: { acces?: Acces; is_plus: boolean }): Acces {
+    return d.acces || (d.is_plus ? "membre" : "compte")
+}
+
 interface Question {
     id: string
     type: "qcm" | "courte"
@@ -151,6 +167,7 @@ interface Doc {
     elo_requis: number
     is_published: boolean
     is_plus: boolean
+    acces?: Acces
     ordre: number
     source_filename: string
     size_bytes: number
@@ -392,6 +409,31 @@ function Toggle({ on, onClick, label }: any) {
     )
 }
 
+function AccesPicker({ value, onChange, disabled }: { value: Acces; onChange: (a: Acces) => void; disabled?: boolean }) {
+    const cur = ACCES.find((a) => a.id === value) || ACCES[1]
+    return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" as const, alignItems: "center" }}>
+                <span style={{ fontSize: 10, fontFamily: code, fontWeight: 600, color: t2, textTransform: "uppercase" as const, letterSpacing: 0.6, marginRight: 2 }}>
+                    Accès
+                </span>
+                {ACCES.map((a) => (
+                    <MiniBtn key={a.id} actif={value === a.id} onClick={() => !disabled && value !== a.id && onChange(a.id)}>
+                        {a.label}
+                    </MiniBtn>
+                ))}
+            </div>
+            <div style={{ fontSize: 10, fontFamily: mono, color: t2 }}>{cur.aide}</div>
+        </div>
+    )
+}
+
+function AccesTag({ acces }: { acces: Acces }) {
+    if (acces === "libre") return <Tag color={OK} border="rgba(91,227,163,0.4)">SANS COMPTE</Tag>
+    if (acces === "membre") return <Tag color={t0} border={b0}>MEMBRES</Tag>
+    return <Tag color={t2} border={b0}>COMPTE</Tag>
+}
+
 const VIDE: React.CSSProperties = {
     padding: "32px 14px",
     textAlign: "center",
@@ -424,7 +466,7 @@ function ImportForm({ onDone }: { onDone: (d: Doc) => void }) {
     const [palier, setPalier] = React.useState("10")
     const [recompense, setRecompense] = React.useState("10")
     const [publier, setPublier] = React.useState(false)
-    const [plus, setPlus] = React.useState(false)
+    const [acces, setAcces] = React.useState<Acces>("compte")
     const [busy, setBusy] = React.useState(false)
     const [msg, setMsg] = React.useState("")
     const ref = React.useRef<HTMLInputElement>(null)
@@ -445,7 +487,8 @@ function ImportForm({ onDone }: { onDone: (d: Doc) => void }) {
             fd.append("elo_palier", palier || "0")
             fd.append("recompense_elo", recompense || "0")
             fd.append("publier", String(publier))
-            fd.append("plus", String(plus))
+            fd.append("acces", acces)
+            fd.append("plus", String(acces === "membre"))
             const d: Doc = await api("/lib/admin/documents", "POST", fd)
             setFile(null)
             setTitre("")
@@ -565,12 +608,8 @@ function ImportForm({ onDone }: { onDone: (d: Doc) => void }) {
                     onClick={() => setPublier((v) => !v)}
                     label="Publier tout de suite"
                 />
-                <Toggle
-                    on={plus}
-                    onClick={() => setPlus((v) => !v)}
-                    label="Réservé à Lib+"
-                />
             </div>
+            <AccesPicker value={acces} onChange={setAcces} />
             {auto && (
                 <div
                     style={{
@@ -1318,14 +1357,6 @@ function DocDetail({
                 >
                     {doc.is_published ? "Dépublier" : "Publier"}
                 </Btn>
-                <Btn
-                    onClick={() => patch({ is_plus: !doc.is_plus }, doc.is_plus ? "Visible dans Lib" : "Réservé à Lib+")}
-                    disabled={busy}
-                    style={{ fontSize: 10 }}
-                    title="Lib+ : abonnés NAVIRE AI, NAVIRE AI+ et AdJuris. Lib : tout compte, en simple consultation."
-                >
-                    {doc.is_plus ? "Ouvrir à Lib" : "Réserver à Lib+"}
-                </Btn>
                 {doc.is_published && (
                     <Btn onClick={() => window.open(`${LIB_PAGE}?doc=${doc.id}`, "_blank")} style={{ fontSize: 10 }}>
                         Ouvrir ↗
@@ -1353,6 +1384,11 @@ function DocDetail({
                     Suppr.
                 </Btn>
             </div>
+            <AccesPicker
+                value={accesDe(doc)}
+                disabled={busy}
+                onChange={(a) => patch({ acces: a }, `Accès : ${ACCES.find((x) => x.id === a)?.label}`)}
+            />
             <Msg text={msg} />
 
             <div style={{ display: "flex", gap: 5 }}>
@@ -1543,11 +1579,7 @@ function DocRow({
                         {d.elo_requis} ELO
                     </Tag>
                 )}
-                {d.is_plus && (
-                    <Tag color={t0} border={b0}>
-                        LIB+
-                    </Tag>
-                )}
+                <AccesTag acces={accesDe(d)} />
                 <Tag color={d.is_published ? OK : t2} border={d.is_published ? "rgba(91,227,163,0.4)" : b0}>
                     {d.is_published ? "PUBLIÉ" : "BROUILLON"}
                 </Tag>
@@ -1579,6 +1611,7 @@ export function LibSection() {
     const [showImport, setShowImport] = React.useState(false)
     const [openId, setOpenId] = React.useState<number | null>(null)
     const [filtre, setFiltre] = React.useState<"tous" | Kind>("tous")
+    const [filtreAcces, setFiltreAcces] = React.useState<"tous" | Acces>("tous")
     const [search, setSearch] = React.useState("")
 
     function load() {
@@ -1598,6 +1631,7 @@ export function LibSection() {
     const liste = docs.filter(
         (d) =>
             (filtre === "tous" || d.kind === filtre) &&
+            (filtreAcces === "tous" || accesDe(d) === filtreAcces) &&
             (!q || [d.titre, d.matiere, d.niveau].some((v) => (v || "").toLowerCase().includes(q)))
     )
     const publies = docs.filter((d) => d.is_published).length
@@ -1644,6 +1678,29 @@ export function LibSection() {
                 {KINDS.map((k) => (
                     <MiniBtn key={k.id} actif={filtre === k.id} onClick={() => setFiltre(k.id)}>
                         {k.label}
+                    </MiniBtn>
+                ))}
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    gap: 5,
+                    padding: "7px 14px",
+                    borderBottom: `1px solid ${b0}`,
+                    flexShrink: 0,
+                    flexWrap: "wrap" as const,
+                    alignItems: "center",
+                }}
+            >
+                <span style={{ fontSize: 10, fontFamily: code, fontWeight: 600, color: t2, textTransform: "uppercase" as const, letterSpacing: 0.6, marginRight: 2 }}>
+                    Accès
+                </span>
+                <MiniBtn actif={filtreAcces === "tous"} onClick={() => setFiltreAcces("tous")}>
+                    Tous
+                </MiniBtn>
+                {ACCES.map((a) => (
+                    <MiniBtn key={a.id} actif={filtreAcces === a.id} onClick={() => setFiltreAcces(a.id)}>
+                        {a.label} ({docs.filter((d) => accesDe(d) === a.id).length})
                     </MiniBtn>
                 ))}
             </div>

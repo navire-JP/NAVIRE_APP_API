@@ -118,14 +118,34 @@ SEUIL_PCT = int(os.getenv("LIB_SEUIL_PCT", "60"))
 ESSAIS_MAX = int(os.getenv("LIB_ESSAIS_MAX", "3"))
 PERSO_MOTS = int(os.getenv("LIB_PERSO_MOTS", "1200"))  # Mes fichiers : un point de passage tous les N mots
 TEASER_BLOCKS = 4
-VISITEUR_PCT = int(os.getenv("LIB_VISITEUR_PCT", "30"))  # visiteur : part du document lisible sans compte
-VISITEUR_MIN = int(os.getenv("LIB_VISITEUR_MIN", "6"))
+# Visiteur sur un document « compte » : part du document envoyée (le début ;
+# l'embed floute la page au bout de quelques secondes et propose un compte).
+VISITEUR_PCT = int(os.getenv("LIB_VISITEUR_PCT", "15"))
+VISITEUR_MIN = int(os.getenv("LIB_VISITEUR_MIN", "4"))
 
 ELO_ADMIN = 10**9                   # pass admin : aucun verrou d'Elo
 PLANS_PLUS = ("membre", "membre+")  # NAVIRE AI, NAVIRE AI+
 REFUS_PLUS = "NAVIRE Lib+ est réservé aux abonnés NAVIRE AI, NAVIRE AI+ et AdJuris."
 
 KINDS = ("cours", "fiche", "fiche_arret", "commentaire", "dissertation", "cas_pratique")
+
+# Accès d'un document de la bibliothèque, réglé dans la console :
+#   libre  → gratuit, lisible en entier sans compte ;
+#   compte → gratuit avec un compte (visiteur : le début, puis la page se
+#            floute et une fenêtre propose de créer un compte) ;
+#   membre → Lib+ : abonnés NAVIRE AI / NAVIRE AI+ et inscrits Prép'AdJuris.
+ACCES = ("libre", "compte", "membre")
+
+
+def acces_doc(doc: LibDocument) -> str:
+    if doc.is_plus:
+        return "membre"
+    return "libre" if doc.sans_compte else "compte"
+
+
+def _set_acces(doc: LibDocument, acces: str) -> None:
+    doc.is_plus = acces == "membre"
+    doc.sans_compte = acces == "libre"
 
 
 # ============================================================
@@ -251,6 +271,7 @@ def _summary(doc: LibDocument, prog: dict[int, LibProgress] | None = None, elo: 
         "description": doc.description,
         "image_url": doc.image_url or None,
         "plus": doc.is_plus,
+        "acces": acces_doc(doc),
         "perso": doc.owner_id is not None,
         "prepa": doc.prepa_ressource_id is not None,
         "elo_requis": doc.elo_requis,
@@ -631,6 +652,18 @@ def _document_visiteur(db: Session, doc_id: int, mode: str) -> dict:
         raise HTTPException(403, detail="Ce document est réservé à NAVIRE Lib+.")
     blocks = _blocks(doc)
     plan_all = (doc.content or {}).get("plan") or parser.build_plan(blocks)
+    if doc.sans_compte:
+        # Accès « libre » : tout le document, sans compte.
+        return {
+            "mode": "lib",
+            "document": _summary(doc),
+            "plan": [{**h, "locked": False} for h in plan_all],
+            "blocks": blocks,
+            "teaser": [],
+            "checkpoints": [],
+            "gate": None,
+            "user": None,
+        }
     k = _coupe_visiteur(blocks)
     return {
         "mode": "lib",
@@ -983,10 +1016,14 @@ async def admin_import(
     recompense_elo: int = Form(RECOMPENSE),
     publier: bool = Form(False),
     plus: bool = Form(False),
+    acces: str = Form(""),
     db: Session = Depends(get_db),
 ):
     if kind not in KINDS:
         raise HTTPException(400, detail=f"Type inconnu : {kind}.")
+    acces = (acces or "").strip() or ("membre" if plus else "compte")
+    if acces not in ACCES:
+        raise HTTPException(400, detail=f"Accès inconnu : {acces}.")
     data = await _read_upload(file)
     parsed = _parse(data, file.filename or "")
     meta = parsed["meta"]
@@ -1006,7 +1043,8 @@ async def admin_import(
         size_bytes=len(data),
         ordre=int(count or 0) + 1,
         is_published=publier,
-        is_plus=plus,
+        is_plus=acces == "membre",
+        sans_compte=acces == "libre",
     )
     db.add(doc)
     db.flush()
@@ -1040,6 +1078,9 @@ class DocPatch(BaseModel):
     ordre: int | None = None
     is_published: bool | None = None
     is_plus: bool | None = None
+    # libre (sans compte) | compte (gratuit avec compte) | membre (Lib+ :
+    # Prép'AdJuris, NAVIRE AI, NAVIRE AI+). Prend le pas sur is_plus.
+    acces: Literal["libre", "compte", "membre"] | None = None
     # Fin de l'adresse navire-ai.com/lib/<slug>. À changer avec prudence une
     # fois le document publié : l'ancienne adresse ne mènera plus nulle part.
     slug: str | None = Field(None, max_length=120)
@@ -1056,9 +1097,12 @@ def admin_patch(doc_id: int, payload: DocPatch, db: Session = Depends(get_db)):
         if not seo.slug_disponible(db, LibDocument, slug, doc.id):
             raise HTTPException(409, detail="Cette adresse est déjà prise par un autre document.")
         data["slug"] = slug
+    acces = data.pop("acces", None)
     for k, v in data.items():
         if v is not None:
             setattr(doc, k, v.strip() if isinstance(v, str) else v)
+    if acces:
+        _set_acces(doc, acces)
     db.commit()
     db.refresh(doc)
     _reindex_lib(doc.id)   # publication, dépublication, titre, Lib+…
