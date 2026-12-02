@@ -1103,7 +1103,7 @@ html.nl-fs body { overflow: visible !important; }
     try { base = window.top.location.origin + libBase(window.top.location.pathname); } catch (e) { base = location.origin + "/lib"; }
     return slug ? base + "/" + slug : base + "?doc=" + id;
   }
-  var TITRE_LIB = null;
+  var TITRE_LIB = null, SHOWN = 0;
   function setDocTitle(d) {
     try {
       var doc = window.top.document;
@@ -1114,7 +1114,15 @@ html.nl-fs body { overflow: visible !important; }
   function setPageParam(name, value) {
     try {
       var w = window.top, u = new URL(w.location.href);
-      if (name === "doc") { docUrl(u, value); if (value == null) setDocTitle(null); }
+      if (name === "doc") {
+        // Tant que l'embed n'a pas affiché de cours (démarrage, liste
+        // rechargée), on ne touche pas au chemin /lib/<slug> : Framer change
+        // de page dès que le chemin change, réécrire /lib ici ramènerait à la
+        // page /lib au lieu d'ouvrir le cours.
+        if (value == null && !SHOWN) u.searchParams.delete("doc");
+        else { docUrl(u, value); if (value == null) setDocTitle(null); }
+        SHOWN = value || 0;
+      }
       else if (value == null) u.searchParams.delete(name); else u.searchParams.set(name, value);
       if (u.toString() !== w.location.href) w.history.replaceState(w.history.state, "", u.toString());
     } catch (e) {}
