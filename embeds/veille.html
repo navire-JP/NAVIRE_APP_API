@@ -22,10 +22,11 @@
   ouvre son profil (PROFIL_URL?u=ID). Les actus importées
   automatiquement n'ont pas d'auteur : on affiche alors leur source.
 
-  Lien direct vers une actu : ajoute ?actu=ID (ou ?actu=<slug>) à l'adresse
-  de la page. « Copier le lien » donne la page publique de l'actu,
-  navire-ai.com/actus/<slug> (champ `page_url` de l'API) : une page CMS
-  Framer indexable, avec le titre dans l'adresse.
+  Lien direct vers une actu : navire-ai.com/actus/<slug> (page CMS Framer
+  copiée de /actus : l'embed y ouvre l'actu) ; ?actu=ID et ?actu=<slug>
+  marchent aussi. Ouvrir une actu écrit son adresse dans la barre du
+  navigateur et son titre dans l'onglet ; « Copier le lien » la donne aussi
+  (champ `page_url` de l'API).
 
   Articles : format rédigé sur NAVIRE par les doctorants vérifiés et l'équipe
   (icône NAVIRE_Articles_icon). Menu « Articles », lecture du texte mis en
@@ -1079,8 +1080,41 @@
     var k = navKey();
     root.querySelectorAll('.nv-nav[data-nav]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-nav') === k); });
   }
+  // ================= ADRESSE DE L'ACTU : /actus/<slug> =================
+  // Ouvrir une actu écrit navire-ai.com/actus/<slug> dans la barre d'adresse
+  // (page CMS Framer copiée de /actus, qui rouvre l'actu) et son titre dans
+  // l'onglet ; revenir à la liste redonne /actus. L'adresse ne change que
+  // pour une actu que l'embed a lui-même affichée : Framer change de page dès
+  // que le chemin change. L'éditeur garde l'adresse telle quelle.
+  var SHOWN_ACTU = 0, TITRE_ACTUS = null;
+  function actusBase(p) { return String(p || '').replace(/\/actus\/[^\/]+\/?$/, '/actus'); }
+  function setActuUrl(it, push) {
+    try {
+      var w = HOST || window, u = new URL(w.location.href);
+      u.searchParams.delete('actu');
+      u.pathname = actusBase(u.pathname);
+      if (it && it.slug) u.pathname = u.pathname.replace(/\/?$/, '/' + it.slug);
+      else if (it) u.searchParams.set('actu', (it.kind === 'article' ? 'NA' : '') + it.id);
+      if (u.toString() === w.location.href) return;
+      w.history[push ? 'pushState' : 'replaceState'](w.history.state, '', u.toString());
+    } catch (e) {}
+  }
+  function setActuTitle(it) {
+    try {
+      var d = (HOST || window).document;
+      if (TITRE_ACTUS == null) TITRE_ACTUS = /\/actus\/[^\/]+\/?$/.test(pageLocation().pathname) ? 'Veille juridique pour étudiants en droit | NAVIRE' : d.title;
+      d.title = it ? it.title + ' | Actus NAVIRE' : TITRE_ACTUS;
+    } catch (e) {}
+  }
+  function leaveActu() {
+    if (!SHOWN_ACTU) return;
+    SHOWN_ACTU = 0;
+    setActuUrl(null, false);
+    setActuTitle(null);
+  }
   function setTitle(t) { el('title').textContent = t; }
   function show(view, html) {
+    if (view !== 'article' && view !== 'editor' && view !== 'apply') leaveActu();
     state.view = view;
     content.innerHTML = '<div class="nv-inner' + (view === 'list' ? ' is-list' : '') + '">' + html + '</div>';
     content.scrollTop = 0;
@@ -1320,6 +1354,7 @@
   // ================= ARTICLE =================
   function openArticle(id) {
     id = +id;
+    var pushUrl = state.view !== 'article';
     if (state.view !== 'article' && state.view !== 'editor') state.back = { view: state.view, filters: state.filters, items: state.items, total: state.total, hasMore: state.hasMore, start: state.start, starts: state.starts.slice() };
     lastRetry = function () { openArticle(id); };
     var known = state.known[id];
@@ -1329,6 +1364,7 @@
       if (state.view !== 'article') return;
       remember([d.item]); remember(d.related);
       state.article = d;
+      setActuUrl(d.item, pushUrl); SHOWN_ACTU = id; setActuTitle(d.item);
       setTitle(d.item.category_label);
       var keep = content.scrollTop;
       content.querySelector('.nv-inner').innerHTML = articleHtml(d.item, d.related, d.cours || []);
@@ -1849,6 +1885,7 @@
     start = new URLSearchParams(loc.search).get('actu');
     var pm = loc.pathname.match(/\/NA(\d+)\/?$/i);
     if (pm) start = pm[1];
+    else if (!start) { var ps = loc.pathname.match(/\/actus\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i); if (ps) start = ps[1]; }
   } catch (e) {}
   if (start) start = String(start).replace(/^NA(?=\d+$)/i, '');
   if (start && /^\d+$/.test(start)) { state.back = { view: 'home' }; openArticle(start); }
@@ -1859,6 +1896,18 @@
     }).catch(function () {});
   }
   else renderHome();
+  // Bouton retour / suivant du navigateur : l'actu de l'adresse, ou la liste.
+  try {
+    (HOST || window).addEventListener('popstate', function () {
+      var l = pageLocation(), a = new URLSearchParams(l.search).get('actu'), m = l.pathname.match(/\/actus\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
+      var want = a ? String(a).replace(/^NA(?=\d+$)/i, '') : (m ? m[1].replace(/^NA(?=\d+$)/i, '') : '');
+      if (!want) { if (state.view === 'article') { SHOWN_ACTU = 0; setActuTitle(null); goBack(); } return; }
+      if (/^\d+$/.test(want)) { if (+want !== SHOWN_ACTU) openArticle(want); return; }
+      var cur = SHOWN_ACTU && state.known[SHOWN_ACTU];
+      if (cur && cur.slug === want.toLowerCase()) return;
+      api('/veille/actus/par-slug/' + encodeURIComponent(want.toLowerCase())).then(function (r) { if (r && r.id) openArticle(r.id); }).catch(function () {});
+    });
+  } catch (e) {}
   // Rédaction d'articles : doctorants vérifiés et admins
   function loadWriter() {
     if (!token) return;
