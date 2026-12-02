@@ -24,6 +24,7 @@ from app.db.models import (
 )
 from app.routers.auth import get_current_user, get_current_user_optional
 from app.services import articles as articles_svc
+from app.services import seo
 
 router = APIRouter(prefix="/veille", tags=["veille"])
 
@@ -517,6 +518,9 @@ def _hub_item(it: VeilleItem, read_ids: set[int], saved_ids: set[int]) -> dict:
         "kind":            it.kind or "actu",
         "url":             articles_svc.article_url(it.id) if it.kind == articles_svc.ARTICLE_KIND else None,
         "updated_at":      it.updated_at.isoformat() if it.updated_at else None,
+        # Page publique (indexable) : navire-ai.com/actus/<slug> (app/services/seo.py)
+        "slug":            it.slug,
+        "page_url":        seo.actu_page_url(it.slug),
     }
 
 
@@ -659,6 +663,21 @@ def list_actus(
         "has_more": offset + len(items) < total,
         "items":    [_hub_item(it, read_ids, saved_ids) for it in items],
     }
+
+
+@router.get("/actus/par-slug/{slug}")
+def get_actu_par_slug(slug: str, db: Session = Depends(get_db)):
+    """
+    Actu d'après son slug : l'embed Actus ouvre ainsi /actus?actu=<slug>
+    (lien d'une page /actus/<slug> pas encore créée sur Framer, renvoyée par
+    la page 404).
+    """
+    item = db.execute(
+        select(VeilleItem).where(VeilleItem.slug == (slug or "").strip().lower())
+    ).scalar_one_or_none()
+    if not item:
+        raise HTTPException(404, detail="Actu introuvable.")
+    return {"id": item.id, "kind": item.kind or "actu", "slug": item.slug, "page_url": seo.actu_page_url(item.slug)}
 
 
 @router.get("/actus/{item_id}")

@@ -20,6 +20,7 @@ from app.db.prepa_adjuris_migration import run_prepa_adjuris_migration
 from app.db.lib_migration import run_lib_migration
 from app.db.categories_migration import run_categories_migration
 from app.db.articles_migration import run_articles_migration
+from app.db.seo_migration import run_seo_migration
 from app.db.navire_migration import run_navire_migration, ensure_vector_extension
 from app.routers.auth import router as auth_router
 from app.routers.admin import router as admin_router
@@ -58,6 +59,7 @@ from app.routers.prof_profils import router as prof_profils_router
 from app.routers.presences import router as presences_router
 from app.routers.mailing import router as mailing_router
 from app.routers.landing import router as landing_router
+from app.routers.seo import router as seo_router
 from app.routers.social import router as social_router
 from app.routers.home import router as home_router
 # ============================================================
@@ -357,6 +359,9 @@ async def lifespan(app: FastAPI):
     print("🚀 Startup: running articles migration...")
     run_articles_migration()
 
+    print("🚀 Startup: running seo migration (slugs actus / Lib)...")
+    run_seo_migration()
+
     # NAVIRE AI : indexe en tâche de fond les cours Lib, articles et actus qui
     # n'ont pas encore de chunks (après un déploiement, sans action manuelle).
     if not engine.url.get_backend_name().startswith("sqlite"):
@@ -433,6 +438,7 @@ app.include_router(presences_router)
 app.include_router(professeurs_router)
 app.include_router(mailing_router)
 app.include_router(landing_router)
+app.include_router(seo_router)
 app.include_router(social_router)
 app.include_router(home_router)
 

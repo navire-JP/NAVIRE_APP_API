@@ -21,7 +21,7 @@
 | `ambassadeur.html` | page `/ambassadeur` | Présentation + connexion, candidature, attente, tableau de bord (lien, stats, filleuls, gains, simulateur) |
 | `parrainage.html` | page `/parrainage` | Parrainage étudiant, même DA que `/ambassadeur` : présentation + connexion, simulateur ; élève Prép'AdJuris → activation du lien en un clic (pas de candidature) ; tableau de bord (lien `/rejoindre?ref=CODE`, stats, filleuls, récompenses, réglages). La récompense est créditée automatiquement sur Stripe (voir « `/parrainage` » plus bas) |
 | `profil.html` | page profil | Profil, classement, Discord, et paramètres du compte : abonnement (carte, prochain prélèvement, résiliation), factures, mot de passe. Réseau entre élèves : abonnés / abonnements (liste cliquable), bouton « Suivre » sur le profil d'un autre ; onglets Posts (100 caractères, une image et un document PDF / Word pour partager un devoir, zone « Quoi de neuf ? » sur son profil), Veille et articles, Enregistrés (le sien). Routes `/social/*` (`app/routers/social.py`) ; le fil `/feed` viendra ensuite |
-| `lib.html` | page `/lib` | NAVIRE Lib : bibliothèque, lecture des cours avec plan, Lib (consultation) et Lib+ (une question par point de passage, chat NAVIRE AI). Pour les inscrits Prép'AdJuris : documents à pastille « Prépa », bouton « Suivre dans Prépa », bandeau vers l'onglet Prépa |
+| `lib.html` | pages `/lib` et `/lib/<slug>` | NAVIRE Lib : bibliothèque, lecture des cours avec plan, Lib (consultation) et Lib+ (une question par point de passage, chat NAVIRE AI). Pour les inscrits Prép'AdJuris : documents à pastille « Prépa », bouton « Suivre dans Prépa », bandeau vers l'onglet Prépa. **Chaque cours a son adresse** : ouvrir un cours écrit `navire-ai.com/lib/<slug>` dans la barre (ex. `/lib/droit-des-societes`), le titre du cours passe dans l'onglet, le bouton « Partager » (icône lien, barre du lecteur) copie l'adresse. Voir « Pages indexables » plus bas |
 | `prepa.html` | page `/prepa` | Onglet Prépa des inscrits Prép'AdJuris : calendrier (semaine / mois) tel que prévu ou déplacé dans la console, copies mises en forme avec révisions et commentaires du correcteur (photo de profil, marge), téléchargement .docx / .pdf, dépôt de copie (.docx ou .pdf), cours suivis, facturation, Discord |
 | `professeurs.html` | page `/professeurs` | Non connecté ou compte étudiant : **Nos professeurs**, cartes et fiches publiques (`#slug` dans l'adresse), bouton « S'inscrire à la Prép'AdJuris » (`CONFIG.INSCRIPTION_URL`, `/subscribe` par défaut). Professeur : espace des chargés de TD, DA de Lib : groupes (Discord, liens), étudiants, dépôt de PDF, **À corriger** avec le mode correction plein écran (fond blanc, révisions et commentaires), **Présences** (relevé du salon vocal, correction 48 h), rémunération prévisionnelle, **Profil public** (sa fiche, validée par la console) |
 | `profil_badge.html` | header du site | Badge profil : photo, pseudo, pastilles (Elo, offre, rôles admin / chargé de TD / ambassadeur), rang, petit « v » « Aller au profil » ; tout le badge mène au profil. Le texte tient dans la hauteur du rond de la photo ; plus grand sur téléphone ; une pastille qui ne tient pas est masquée, jamais coupée |
@@ -38,8 +38,35 @@
 | `framer/Navire_Mails.tsx` | `/console` | Section « Mails » importée par la console : rédaction, destinataires par catégorie, PJ, aperçu signé, test, envoi Brevo |
 | `framer/Navire_Categories.tsx` | `/console` | Section « Catég. » importée par la console : universités et niveaux d'études de l'inscription, niveaux « à vérifier » (badge Doctorant), file des demandes de statut |
 | `framer/Navire_Avis.tsx` | `/console` | Section « Avis » importée par la console : avis de la page d'accueil, chacun relié à un compte (recherche pseudo / email), note, sous-titre, ordre, masquer, supprimer. Routes `/admin/avis` |
-| `framer/redirection_articles.html` | Site Settings → Custom Code | Renvoie les liens d'articles `/actus/NA<id>` (sinon en 404) vers `/actus?actu=NA<id>` |
+| `framer/redirection_articles.html` | Site Settings → Custom Code | Renvoie les liens d'articles `/actus/NA<id>` vers `/actus?actu=NA<id>` ; sur la page 404 seulement, `/actus/<slug>` et `/lib/<slug>` pas encore synchronisés vers `/actus?actu=<slug>` et `/lib?doc=<slug>` |
 | `framer/FlashcardsApp.tsx` | page Flashcards | Decks, cartes, révision, génération depuis un PDF ; charte bleu et blanc. Code File `FlashcardsApp`, le composant remplit son cadre |
+
+## Pages indexables : une adresse par actu et par cours
+
+Les embeds sont rendus dans le navigateur (dans une iframe) : Google y voit
+peu de chose. Chaque actu et chaque document Lib public a donc aussi une
+page CMS Framer, rendue côté serveur, avec son titre dans l'adresse :
+
+| Adresse | Collection Framer | Contenu de la page |
+|---|---|---|
+| `navire-ai.com/actus/<slug>` | « Actus » | Page article (titre, catégorie, date, texte, source, « Continue sur NAVIRE ») |
+| `navire-ai.com/lib/<slug>` | « Lib » | Copie de la page `/lib` : l'embed Lib ouvre le cours (même lecteur) ; dessous, en texte rendu par Framer, type, titre, présentation et plan (« Au programme ») ; titre d'onglet, description et image de partage tirés du CMS |
+
+- **Slug** : posé par l'API (`app/services/seo.py`) à partir du titre — sans
+  accents, minuscules, tirets, 75 caractères au plus, sans mot vide final,
+  `-<id>` s'il est pris. Figé une fois publié (une adresse indexée ne bouge
+  plus) ; un brouillon Lib suit son titre. Modifiable dans la console
+  (`PATCH /lib/admin/documents/{id}` avec `slug`). `slug` et `page_url` sont
+  renvoyés par `/veille/actus`, `/home/feed` et `/lib/catalogue`.
+- **Synchronisation** : l'automatisation Framer « Synchro Actus et Lib
+  NAVIRE » (7 h 17 et 19 h 17, heure de Paris) lit `GET /seo/actus` et
+  `GET /seo/lib` (valeurs prêtes à recopier : slug, texte riche, liens),
+  crée et met à jour les items, puis publie.
+- **Avant la synchro** : une actu ou un cours tout neuf n'a pas encore sa
+  page ; la page 404 renvoie vers `/actus?actu=<slug>` / `/lib?doc=<slug>`,
+  que les embeds ouvrent (`GET /veille/actus/par-slug/{slug}`, catalogue Lib).
+- **Partage** : « Copier le lien » d'une actu donne `/actus/<slug>` ; le
+  bouton « Partager » du lecteur Lib donne `/lib/<slug>`.
 
 ## Vue visiteur (sans compte)
 

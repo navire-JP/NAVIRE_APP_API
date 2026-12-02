@@ -22,7 +22,10 @@
   ouvre son profil (PROFIL_URL?u=ID). Les actus importées
   automatiquement n'ont pas d'auteur : on affiche alors leur source.
 
-  Lien direct vers une actu : ajoute ?actu=ID à l'adresse de la page.
+  Lien direct vers une actu : ajoute ?actu=ID (ou ?actu=<slug>) à l'adresse
+  de la page. « Copier le lien » donne la page publique de l'actu,
+  navire-ai.com/actus/<slug> (champ `page_url` de l'API) : une page CMS
+  Framer indexable, avec le titre dans l'adresse.
 
   Articles : format rédigé sur NAVIRE par les doctorants vérifiés et l'équipe
   (icône NAVIRE_Articles_icon). Menu « Articles », lecture du texte mis en
@@ -838,6 +841,7 @@
   function pageLocation() { try { return (HOST || window).location; } catch (e) { return window.location; } }
   function actuLink(id) {
     var it = state.known[id];
+    if (it && it.page_url) return it.page_url;   // navire-ai.com/actus/<slug>
     if (it && it.kind === 'article') return it.url || ARTICLE_URL + id;
     var l = pageLocation(); return l.origin + l.pathname.replace(/\/NA\d+\/?$/, '') + '?actu=' + id;
   }
@@ -1836,7 +1840,9 @@
   renderSideRubs();
   renderGoal();
   updateCounts();
-  // Lien direct : ?actu=ID, ?actu=NA<id> ou /actus/NA<id> (articles)
+  // Lien direct : ?actu=ID, ?actu=NA<id>, /actus/NA<id> (articles) ou
+  // ?actu=<slug> (page /actus/<slug> pas encore créée sur Framer : la page
+  // 404 renvoie ici)
   var start = null;
   try {
     var loc = pageLocation();
@@ -1844,8 +1850,14 @@
     var pm = loc.pathname.match(/\/NA(\d+)\/?$/i);
     if (pm) start = pm[1];
   } catch (e) {}
-  if (start) start = String(start).replace(/^NA/i, '');
+  if (start) start = String(start).replace(/^NA(?=\d+$)/i, '');
   if (start && /^\d+$/.test(start)) { state.back = { view: 'home' }; openArticle(start); }
+  else if (start && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(start)) {
+    renderHome();
+    api('/veille/actus/par-slug/' + encodeURIComponent(start.toLowerCase())).then(function (r) {
+      if (r && r.id) { state.back = { view: 'home' }; openArticle(r.id); }
+    }).catch(function () {});
+  }
   else renderHome();
   // Rédaction d'articles : doctorants vérifiés et admins
   function loadWriter() {

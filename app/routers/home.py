@@ -140,6 +140,7 @@ def _actu(it: VeilleItem | None) -> dict | None:
         return None
     from app.routers.veille import RUBRIQUES
     from app.services import articles as articles_svc
+    from app.services import seo
 
     when = aware(it.published_at or it.created_at)
     return {
@@ -153,6 +154,8 @@ def _actu(it: VeilleItem | None) -> dict | None:
         "published_at": iso(when),
         "today": bool(when and when.date() == utcnow().date()),
         "url": articles_svc.article_url(it.id) if it.kind == articles_svc.ARTICLE_KIND else None,
+        "slug": it.slug,
+        "page_url": seo.actu_page_url(it.slug),
     }
 
 
