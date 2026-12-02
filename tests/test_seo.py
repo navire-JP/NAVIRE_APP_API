@@ -188,13 +188,9 @@ def test_flux_lib(env):
     assert pub["lien_navire"].endswith(f"/lib?doc={env.tag_doc}")
     html = pub["contenu_html"]
     assert "<h2>Au programme</h2><ul><li><p>Étape 1. Notions</p><ul><li><p>Titre 1. La distribution</p></li></ul></li>" in html
-    assert "<h2>Extrait</h2><h3>Étape 1. Notions</h3>" in html
-    assert "<strong>0. Distribution.- </strong>Texte art. 1240" in html   # gras gardé, surlignage retiré
-    assert "Suite secrète" not in html and "POINTS DE PASSAGE" not in html  # jamais plus que l'aperçu visiteur
+    assert "Paragraphe" not in html and "Suite secrète" not in html   # le texte reste dans le lecteur
     assert pub["description"] and len(pub["description"]) <= 160
-    # Lib+ : présentation et plan, sans extrait
     assert "<h2>Au programme</h2>" in items[plus.id]["contenu_html"]
-    assert "Extrait" not in items[plus.id]["contenu_html"]
 
     r = env.c.get(f"/lib/par-slug/{pub['slug']}").json()
     assert r["id"] == env.tag_doc

@@ -17,8 +17,10 @@ Public, sans compte :
   GET /seo/actus?limit=&offset=   → actus et articles (champs de la collection Actus)
   GET /seo/lib                    → documents Lib publiés (champs de la collection Lib)
 
-Un document Lib+ ne donne que sa présentation et son plan ; un document Lib
-donne en plus l'aperçu déjà lisible sans compte dans l'embed (jamais plus).
+La page /lib/<slug> est une copie de la page /lib : l'embed Lib y ouvre le
+cours (même lecteur, même DA). Sous le lecteur, Framer affiche en texte
+rendu côté serveur le titre, la description et le plan (« Au programme ») :
+c'est ce que lit Google. Le texte du cours, lui, reste dans le lecteur.
 """
 
 from __future__ import annotations
@@ -39,7 +41,6 @@ from app.services import seo
 router = APIRouter(prefix="/seo", tags=["seo"])
 
 PAGE_MAX = 100
-EXTRAIT_MOTS_MAX = 1200     # aperçu d'un cours sur sa page : plafond en mots
 PLAN_MAX = 80               # entrées du plan « Au programme »
 DESCRIPTION_MAX = 160       # balise meta description
 
@@ -161,35 +162,6 @@ def actus_cms(
 # Lib
 # ============================================================
 
-_INLINE_OK = re.compile(r"<(/?)(strong|em)\b[^>]*>", re.I)
-
-
-def _inline(bloc: dict) -> str:
-    """HTML d'un bloc réduit au gras et à l'italique (le parseur échappe déjà le texte)."""
-    h = bloc.get("html")
-    if not h:
-        return _e(bloc.get("text"))
-    h = _INLINE_OK.sub(lambda m: f"<{m.group(1)}{m.group(2).lower()}>", h)
-    return re.sub(r"<(?!/?(?:strong|em)>)[^>]+>", "", h)
-
-
-_TITRES = {"h1": "h3", "h2": "h4", "h3": "h5", "h4": "h5"}
-
-
-def _blocs_html(blocs: list[dict]) -> str:
-    out = []
-    for b in blocs:
-        t = b.get("t")
-        if t in _TITRES:
-            out.append(f"<{_TITRES[t]}>{_e(smart_case(b.get('text')))}</{_TITRES[t]}>")
-        elif t in ("p", "goal"):
-            out.append(f"<p>{_inline(b)}</p>")
-        elif t == "quote":
-            out.append(f"<blockquote><p>{_inline(b)}</p></blockquote>")
-        # pdp (marqueur interne) et table : absents de la page
-    return "".join(out)
-
-
 def smart_case(t: str | None) -> str:
     """« TITRE 1. LES MODES » → « Titre 1. Les modes » (comme le plan de l'embed
     Lib) ; un titre déjà en casse mixte reste tel quel."""
@@ -229,19 +201,6 @@ def _plan_html(plan: list[dict]) -> str:
     return "".join(out)
 
 
-def _extrait(blocs: list[dict]) -> list[dict]:
-    """Aperçu lisible sans compte dans l'embed, plafonné en mots."""
-    from app.routers.lib import _coupe_visiteur
-
-    pris, mots = [], 0
-    for b in blocs[: _coupe_visiteur(blocs)]:
-        mots += len((b.get("text") or "").split())
-        if pris and mots > EXTRAIT_MOTS_MAX:
-            break
-        pris.append(b)
-    return pris
-
-
 def lib_description(doc: LibDocument) -> str:
     if (doc.description or "").strip():
         return _court(doc.description)
@@ -250,7 +209,7 @@ def lib_description(doc: LibDocument) -> str:
     kind = KIND_LABELS.get(doc.kind, "Cours")
     niveau = NIVEAU_LABELS.get(doc.niveau, doc.niveau)
     sur = f" ({niveau})" if niveau else ""
-    return _court(f"{kind} de droit : {doc.titre}{sur}. Plan détaillé et aperçu sur NAVIRE Lib.")
+    return _court(f"{kind} de droit : {doc.titre}{sur}, à lire sur NAVIRE Lib.")
 
 
 def lib_html(doc: LibDocument) -> str:
@@ -265,10 +224,6 @@ def lib_html(doc: LibDocument) -> str:
     plan_html = _plan_html(plan)
     if plan_html:
         out.append("<h2>Au programme</h2>" + plan_html)
-    if not doc.is_plus:
-        extrait = _blocs_html(_extrait(blocs))
-        if extrait:
-            out.append("<h2>Extrait</h2>" + extrait)
     return "".join(out)
 
 

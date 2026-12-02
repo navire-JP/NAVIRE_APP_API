@@ -51,10 +51,11 @@
   NAVIRE_Articles_icon) ; un article s'ouvre dans Actus,
   navire-ai.com/actus/NA<id>.
 
-  Un lien vers un cours précis : /lib?doc=12 ou /lib?doc=<slug> (et &mode=lib
-  pour forcer Lib). Chaque document publié a aussi sa page publique,
-  navire-ai.com/lib/<slug> (champ `page_url` du catalogue) : page CMS Framer
-  indexable dont le bouton « Lire le cours » ramène ici
+  Un lien vers un cours précis : navire-ai.com/lib/<slug>, ex.
+  /lib/droit-des-societes (page CMS Framer copiée de /lib, avec le titre du
+  cours dans l'adresse et dans l'onglet). Ouvrir un cours écrit cette adresse
+  dans la barre du navigateur ; le bouton « Partager » du lecteur la copie.
+  /lib?doc=12 et /lib?doc=<slug> marchent aussi (et &mode=lib pour forcer Lib)
   Anciens liens /lib?prepa=edt|cours|devoirs : redirigés vers /prepa.
   Réglages : bloc CONFIG du script (liens QCM, NAVIRE AI, actus, offres).
 -->
@@ -851,6 +852,85 @@ html.nl-fs body { overflow: visible !important; }
 #nv-lib.is-compact .nl-pop-card { border-radius: 22px; padding: 8px 6px 10px; animation: nl-sheet .26s var(--ease) both; }
 #nv-lib.is-compact .nl-pop-card::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 9px; margin: 2px auto 4px; background: var(--line-2); }
 @keyframes nl-sheet { from { opacity: 0; transform: translateY(28px); } }
+/* ================= ÉPURÉ : MÊME DA QUE HOME MINIMAL ================= */
+/* Aucun trait de contour : les encarts se détachent par un fond très léger,
+   de grands arrondis et du vide. Le survol éclaircit le fond et soulève
+   l'encart. Pas de halo coloré dans les cartes, chiffres en graisse fine. */
+#nv-lib { --r: 22px; --panel: rgba(255,255,255,0.03); --hover: rgba(255,255,255,0.05); }
+#nv-lib.is-doc, #nv-lib.is-pdf { --hover: rgba(20,24,40,0.06); }
+
+/* Cartes de la bibliothèque */
+#nv-lib .nl-book, #nv-lib .nl-book.is-plus { border: 0; border-radius: var(--r); padding: 18px; gap: 8px; background: var(--panel); transition: background .25s, transform .3s var(--ease); }
+#nv-lib .nl-book:hover { background: var(--hover); border-color: transparent; transform: translateY(-2px); }
+#nv-lib .nl-book::after, #nv-lib .nl-book.is-article::after { display: none; }
+#nv-lib .nl-book h3 { font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+#nv-lib .nl-book p { color: var(--text-3); }
+#nv-lib .nl-book-foot { color: var(--text-4); }
+#nv-lib .nl-book .nl-bar, #nv-lib .nl-bar { height: 3px; background: rgba(255,255,255,0.08); }
+#nv-lib.is-compact .nl-book { border-radius: 18px; padding: 14px; }
+/* Pastilles plus discrètes */
+#nv-lib .nl-book .nv-tag { background: transparent; padding: 0; font-size: 9.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--text-4); }
+#nv-lib .nl-book .nv-tag.blue, #nv-lib .nl-book .nv-tag.solid { color: var(--blue); background: transparent; }
+#nv-lib .nl-book .nv-tag.art { color: #CDB8FF; background: transparent; }
+#nv-lib .nl-book .nv-tag.white { color: var(--text-2); background: transparent; }
+#nv-lib .nl-book .nl-book-top { gap: 4px 10px; }
+#nv-lib .nl-book .nl-lockbadge { padding: 2px 8px; background: rgba(255,255,255,0.08); color: var(--text-2); text-transform: none; letter-spacing: 0; }
+#nv-lib.is-compact .nl-book .nv-tag { font-size: 8.5px; padding: 0; }
+
+/* En-tête, chiffres, recherche, bandeaux */
+#nv-lib .nv-page-head h2 { font-size: 26px; font-weight: 300; letter-spacing: -.03em; color: var(--text); }
+#nv-lib .nv-page-head p { color: var(--text-4); }
+#nv-lib .nl-stats { gap: 12px; }
+#nv-lib .nl-stat { border: 0; border-radius: var(--r); padding: 18px; background: var(--panel); }
+#nv-lib .nl-stat small { font-size: 9.5px; letter-spacing: 1.3px; color: var(--text-4); }
+#nv-lib .nl-stat b { font-size: 30px; font-weight: 300; letter-spacing: -.04em; line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+#nv-lib.is-compact .nl-stat { border-radius: 16px; padding: 12px; }
+#nv-lib.is-compact .nl-stats b { font-size: 20px; }
+#nv-lib .nl-search { border: 0; border-radius: 14px; background: rgba(255,255,255,0.05); }
+#nv-lib .nl-search:focus-within { background: rgba(255,255,255,0.08); }
+#nv-lib .nl-mode { border: 0; background: rgba(255,255,255,0.05); }
+#nv-lib .nl-banner { border: 0; border-radius: var(--r); padding: 18px; background: linear-gradient(170deg, rgba(79,125,255,0.16), rgba(79,125,255,0) 65%), var(--panel); transition: background .25s, transform .3s var(--ease); }
+#nv-lib .nl-banner:hover { background: linear-gradient(170deg, rgba(79,125,255,0.2), rgba(79,125,255,0) 65%), var(--hover); transform: translateY(-2px); }
+#nv-lib .nl-banner .nl-qico { border: 0; }
+#nv-lib.is-compact .nl-banner { border-radius: 18px; }
+
+/* Boutons secondaires, champs : sans contour */
+#nv-lib .nv-chip { border-color: transparent; background: var(--panel-2); }
+#nv-lib .nv-chip:hover { background: var(--panel-3); }
+#nv-lib .nv-input { border-color: transparent; background: var(--panel-2); }
+#nv-lib .nv-input:focus { border-color: transparent; background: var(--panel-3); }
+#nv-lib .nl-form textarea, #nv-lib .nl-form select { border-color: transparent; background: var(--panel-2); }
+#nv-lib .nl-chat-form input { border-color: transparent; background: var(--panel-2); }
+
+/* Autres encarts (accueil, offre, Prépa, devoirs) */
+#nv-lib .nv-card, #nv-lib .nv-step, #nv-lib .nl-compare > div, #nv-lib .nl-row, #nv-lib .nl-slot, #nv-lib .nl-devoir, #nv-lib .nl-phero, #nv-lib .nl-ps, #nv-lib .nl-elo-need { border: 0; border-radius: 18px; }
+#nv-lib .nl-compare > div.is-plus { background: linear-gradient(170deg, rgba(79,125,255,0.16), rgba(79,125,255,0) 65%), var(--panel); }
+#nv-lib .nl-row:hover { background: var(--hover); }
+#nv-lib .nl-row .nl-row-ico, #nv-lib .nl-qico, #nv-lib .nl-gate-ico { border: 0; }
+#nv-lib .nl-admin { border: 0; background: var(--panel); }
+#nv-lib .nl-drop { border: 0; background: var(--panel); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.08); }
+#nv-lib .nl-drop:hover, #nv-lib .nl-drop.is-over { box-shadow: inset 0 0 0 1.5px rgba(122,167,255,0.45); }
+
+/* Lecture : moins de traits */
+#nv-lib .nl-cover { border-bottom: 0; padding-bottom: 18px; }
+#nv-lib .nl-goal { border: 0; border-radius: 16px; }
+#nv-lib .nl-table { border: 0; border-radius: 16px; background: var(--panel); }
+#nv-lib .nl-table th { background: transparent; }
+#nv-lib .nl-qcard, #nv-lib .nl-gate-card { border: 0; border-radius: var(--r); }
+#nv-lib:not(.is-doc) .nl-qcard, #nv-lib:not(.is-doc) .nl-gate-card { background: rgba(255,255,255,0.04); box-shadow: none; }
+#nv-lib .nl-choice { border: 0; border-radius: 14px; background: var(--panel-2); }
+#nv-lib .nl-choice kbd { border: 0; }
+#nv-lib .nl-choice.is-on { background: var(--blue-soft); box-shadow: inset 0 0 0 1.5px var(--blue); }
+#nv-lib .nl-choice.is-wrong { background: transparent; }
+#nv-lib .nl-choice.is-right { box-shadow: inset 0 0 0 1.5px var(--text); }
+#nv-lib .nl-qfb, #nv-lib .nl-done, #nv-lib .nl-end, #nv-lib .nl-com { border: 0; border-radius: 16px; }
+#nv-lib .nl-chat { border: 0; border-radius: var(--r); background: var(--panel); }
+#nv-lib.is-doc .nl-chat { background: #fff; box-shadow: 0 1px 2px rgba(20,24,40,0.05), 0 8px 24px rgba(20,24,40,0.05); }
+#nv-lib .nl-chat-head, #nv-lib .nl-chat-form { border: 0; }
+#nv-lib .nl-msg.ai .nl-txt { border: 0; }
+#nv-lib .nl-plan-cp { border: 0; background: var(--panel); }
+#nv-lib .nl-plan-cp.passed, #nv-lib .nl-plan-cp.open { background: var(--blue-soft); }
+#nv-lib .nl-elo, #nv-lib .nl-visit { border-top: 0; }
 </style>
 
 <div id="nv-lib" class="is-solo">
@@ -886,6 +966,9 @@ html.nl-fs body { overflow: visible !important; }
       </button>
       <button class="nv-icon-btn" data-act="toggle-hl" data-el="hl-btn" aria-label="Surlignage" title="Surlignage des références">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+      </button>
+      <button class="nv-icon-btn" data-act="share" data-el="share-btn" aria-label="Partager ce cours" title="Copier le lien du cours" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       </button>
       <span class="nl-pill" data-el="pill"></span>
       <button class="nv-icon-btn nl-m-btn nl-m-admin" data-act="admin-pop" aria-label="Pass admin" title="Pass admin · voir comme">
@@ -976,20 +1059,64 @@ html.nl-fs body { overflow: visible !important; }
     try { q = window.top.location.search; } catch (e) { q = window.location.search; }
     try { return new URLSearchParams(q || window.location.search).get(name); } catch (e) { return null; }
   }
-  // ?doc=12 ou ?doc=<slug> (page /lib/<slug> pas encore créée sur Framer :
-  // la page 404 renvoie ici) → id du document, d'après le catalogue.
+  // ================= ADRESSE DU COURS : /lib/<slug> =================
+  // Un document de la bibliothèque commune s'ouvre à navire-ai.com/lib/<slug>
+  // (slug donné par l'API, app/services/seo.py ; à défaut, tiré du titre avec
+  // les mêmes règles). Mes fichiers et Prépa gardent /lib?doc=ID.
+  var SLUG_STOP = {};
+  "de du des la le les l d a au aux et est en un une pour par sur sans ne n qui que se s ou dans".split(" ").forEach(function (w) { SLUG_STOP[w] = 1; });
+  function slugify(t) {
+    var s = String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    var mots = s.split(/[^a-z0-9]+/).filter(Boolean), out = [];
+    for (var i = 0; i < mots.length; i++) { if (out.concat(mots[i]).join("-").length > 75) break; out.push(mots[i]); }
+    if (!out.length && mots.length) out = [mots[0].slice(0, 75)];
+    while (out.length && SLUG_STOP[out[out.length - 1]]) out.pop();
+    return out.join("-");
+  }
+  function docSlug(d) {
+    if (!d || d.perso || d.prepa || d.brouillon) return "";
+    return d.slug || slugify(d.titre);
+  }
+  function catDoc(id) { return ((S.cat && S.cat.items) || []).filter(function (x) { return x.id === id; })[0]; }
+  function libBase(path) { return String(path || "").replace(/\/lib\/[^\/]+\/?$/, "/lib"); }
+  function pathSlug() {
+    try { var m = /\/lib\/([a-z0-9-]+)\/?$/i.exec(window.top.location.pathname); return m ? m[1].toLowerCase() : ""; } catch (e) { return ""; }
+  }
+  // Document demandé par l'adresse : ?doc=12, ?doc=<slug> ou /lib/<slug>.
   function docParam() {
-    var v = String(pageParam("doc") || "").trim();
+    var v = String(pageParam("doc") || "").trim().toLowerCase() || pathSlug();
     if (/^\d+$/.test(v)) return +v;
     if (!v || !S.cat) return 0;
-    var d = (S.cat.items || []).filter(function (x) { return x.slug && x.slug === v.toLowerCase(); })[0];
+    var d = (S.cat.items || []).filter(function (x) { return docSlug(x) === v; })[0];
     return d ? d.id : 0;
+  }
+  function docUrl(u, id) {
+    var slug = id ? docSlug(catDoc(id)) : "";
+    u.searchParams.delete("doc");
+    u.pathname = libBase(u.pathname);
+    if (slug) u.pathname = u.pathname.replace(/\/?$/, "/" + slug);
+    else if (id) u.searchParams.set("doc", id);
+    return u;
+  }
+  function docShareUrl(id) {
+    var slug = docSlug(catDoc(id)), base = "";
+    try { base = window.top.location.origin + libBase(window.top.location.pathname); } catch (e) { base = location.origin + "/lib"; }
+    return slug ? base + "/" + slug : base + "?doc=" + id;
+  }
+  var TITRE_LIB = null;
+  function setDocTitle(d) {
+    try {
+      var doc = window.top.document;
+      if (TITRE_LIB == null) TITRE_LIB = pathSlug() ? "NAVIRE Lib — cours de droit et fiches de révision" : doc.title;
+      doc.title = d ? d.titre + " | NAVIRE Lib" : TITRE_LIB;
+    } catch (e) {}
   }
   function setPageParam(name, value) {
     try {
       var w = window.top, u = new URL(w.location.href);
-      if (value == null) u.searchParams.delete(name); else u.searchParams.set(name, value);
-      w.history.replaceState(w.history.state, "", u.toString());
+      if (name === "doc") { docUrl(u, value); if (value == null) setDocTitle(null); }
+      else if (value == null) u.searchParams.delete(name); else u.searchParams.set(name, value);
+      if (u.toString() !== w.location.href) w.history.replaceState(w.history.state, "", u.toString());
     } catch (e) {}
   }
   // Ouvrir un cours ajoute une entrée à l'historique : le bouton retour du
@@ -997,10 +1124,23 @@ html.nl-fs body { overflow: visible !important; }
   function pushPageParam(name, value) {
     try {
       var w = window.top, u = new URL(w.location.href);
-      u.searchParams.set(name, value);
+      if (name === "doc") docUrl(u, value); else u.searchParams.set(name, value);
       w.history.pushState(w.history.state, "", u.toString());
       return true;
     } catch (e) { return false; }
+  }
+  function shareDoc() {
+    var url = docShareUrl(S.docId), titre = S.doc && S.doc.document ? S.doc.document.titre : "NAVIRE Lib";
+    var copy = function () {
+      var done = function () { toast("Lien du cours copié"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt("Copie ce lien :", url); });
+      else window.prompt("Copie ce lien :", url);
+    };
+    try {
+      var nav = window.top.navigator;
+      if (nav.share && /Android|iPhone|iPad|Mobile/i.test(nav.userAgent || "")) return nav.share({ title: titre, url: url }).catch(function () {});
+    } catch (e) {}
+    copy();
   }
   function stepNum(text) { var m = /^(?:ÉTAPE|ETAPE|PARTIE)\s+(\d+)/i.exec(text || ""); return m ? m[1] : null; }
   function cleanTitle(text) {
@@ -1356,7 +1496,7 @@ html.nl-fs body { overflow: visible !important; }
     S.view = "upsell";
     root.classList.remove("is-solo");
     setTitle("NAVIRE Lib+");
-    el("hl-btn").style.display = "none";
+    el("hl-btn").style.display = "none"; el("share-btn").style.display = "none";
     el("readbar").style.width = "0";
     sideLibrary();
     var n = ((S.cat && S.cat.items) || []).filter(function (d) { return d.plus; }).length;
@@ -1419,7 +1559,7 @@ html.nl-fs body { overflow: visible !important; }
     S.view = "library";
     root.classList.remove("is-solo");
     setTitle(plus() ? "Bibliothèque Lib+" : "Bibliothèque");
-    el("hl-btn").style.display = "none";
+    el("hl-btn").style.display = "none"; el("share-btn").style.display = "none";
     el("readbar").style.width = "0";
     sideLibrary();
     var items = visibleItems();
@@ -1517,7 +1657,7 @@ html.nl-fs body { overflow: visible !important; }
     setPageParam("prepa", null);
     if (S.view !== "doc") {
       S.libY = S.view === "library" ? FLOW.y() : 0;
-      if (!opts.pop && String(pageParam("doc") || "") !== String(id) && pushPageParam("doc", id)) S.pushed = true;
+      if (!opts.pop && docParam() !== id && pushPageParam("doc", id)) S.pushed = true;
     }
     S.docId = id; setPageParam("doc", id);
     S.view = "doc";
@@ -1526,12 +1666,13 @@ html.nl-fs body { overflow: visible !important; }
     root.classList.remove("is-drawer");
     el("hl-btn").style.display = "";
     el("hl-btn").classList.toggle("is-on", !S.plain);
+    el("share-btn").style.display = "";
     var page = el("page"), keepTop = opts.keep ? FLOW.y() : null;
     if (!opts.keep) page.innerHTML = '<div class="nv-page-inner"><div class="nv-skel" style="height:160px;margin-top:20px"></div><div class="nv-skel"></div><div class="nv-skel"></div><div class="nv-skel"></div></div>';
     return api("GET", "/lib/documents/" + id + "?mode=" + S.mode).then(function (d) {
       // La carte de /lib/documents ne porte pas la Prépa : on la garde du catalogue.
       if (d.user && S.user) { d.user.prepa = S.user.prepa; d.user.apercu = S.user.apercu; }
-      S.doc = d; S.user = d.user || S.user; renderElo();
+      S.doc = d; S.user = d.user || S.user; renderElo(); setDocTitle(d.document);
       renderReader(opts);
       if (keepTop != null && !opts.scrollTo) { sizeApp(); FLOW.to(keepTop); }
     }).catch(function (x) {
@@ -2148,6 +2289,7 @@ html.nl-fs body { overflow: visible !important; }
     else if (act === "plan-pop") openPop("plan");
     else if (act === "admin-pop") openPop("admin");
     else if (act === "library") goLibrary();
+    else if (act === "share") shareDoc();
     else if (act === "toggle-hl") { S.plain = !S.plain; root.classList.toggle("is-plain", S.plain); t.classList.toggle("is-on", !S.plain); el("hl-btn").classList.toggle("is-on", !S.plain); store("navire_lib_plain", S.plain ? "1" : null); toast(S.plain ? "Surlignage masqué" : "Surlignage affiché"); }
     else if (act === "prepa") viewPrepa();
     else if (act === "pdf-close") closePdf();
