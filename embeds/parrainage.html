@@ -284,6 +284,11 @@
 #nv-parr.is-compact .nv-btn { height: 42px; }
 #nv-parr.is-compact .nv-chip { height: 38px; padding: 0 14px; }
 #nv-parr.is-compact .nv-check { width: 22px; height: 22px; }
+/* nv-pill-wrap-fix : la pastille du hero et les toasts restent dans l'écran */
+#nv-parr.is-compact .nv-pill { white-space: normal; max-width: 100%; text-align: left; line-height: 1.45; font-size: 12.5px; padding: 8px 14px 8px 8px; border-radius: 16px; }
+#nv-parr.is-compact .nv-pill b { white-space: nowrap; }
+#nv-parr.is-compact .nv-hero { padding-left: 0; padding-right: 0; }
+#nv-parr .nv-toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
   #nv-parr *, #nv-parr *::before, #nv-parr *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -528,9 +533,38 @@
   function simCard() {
     return '<div class="nv-card">' +
       '<label class="nv-field"><span>Amis qui s\'inscrivent : <b style="color:#fff" data-el="sim-n">' + S.sim + '</b></span><input class="nv-range" type="range" min="1" max="20" value="' + S.sim + '" data-el="sim"></label>' +
-      '<label class="nv-field"><span>Matières par ami : <b style="color:#fff" data-el="sim-m">' + S.simMat + '</b></span><input class="nv-range" type="range" min="1" max="3" value="' + S.simMat + '" data-el="simm"></label>' +
+      '<label class="nv-field"><span>Matières par ami : <b style="color:#fff" data-el="sim-m">' + S.simMat + '</b></span><input class="nv-range" type="range" min="1" max="' + maxMat() + '" value="' + S.simMat + '" data-el="simm"></label>' +
       '<div class="nv-sim-total"><span style="color:var(--text-3);font-size:13px">Tu gagnerais</span><b class="nv-grad" data-el="sim-v">' + eur(S.sim * S.simMat * credit()) + '</b></div>' +
       '<div style="font-size:12px;color:var(--text-3);margin-top:6px">Et chacun de tes amis économise ' + eur(creditAmi()) + '.</div></div>';
+  }
+  // Offre Prép'AdJuris du moment (console, onglet AdJuris → Cours) :
+  // GET /prepa/adjuris/catalogue. Matières ouvertes, semestre et période.
+  var MOIS_C = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  function maxMat() {
+    var m = (S.cat && S.cat.par_niveau) || {}, n = 0;
+    Object.keys(m).forEach(function (k) { n = Math.max(n, m[k].length); });
+    n = Math.max(1, Math.min(n || 3, 8));
+    if (S.simMat > n) S.simMat = n;
+    return n;
+  }
+  function coursCard(titre) {
+    var items = (S.cat && S.cat.matieres) || [];
+    if (!items.length) return "";
+    var head = '<div class="nv-group-label">' + esc(titre || "Cours ouverts à l'inscription") + '</div>';
+    return head + items.map(function (m, i) {
+      var meta = [];
+      if (m.periode) meta.push('<span>' + esc(m.periode) + '</span>');
+      if (m.a_venir && m.prochaine_seance) {
+        var d = new Date(m.prochaine_seance);
+        meta.push('<span class="nv-tag warn"><i></i>1er cours le ' + (d.getDate() === 1 ? "1er" : d.getDate()) + ' ' + MOIS_C[d.getMonth()] + '</span>');
+      } else if (m.prochaine_seance) {
+        meta.push('<span class="nv-tag ok"><i></i>en cours</span>');
+      }
+      return '<div class="nv-row" style="animation-delay:' + (i * 0.03) + 's"><div class="nv-row-ico">' + esc(m.niveau) + '</div>' +
+        '<div class="nv-row-body"><div class="nv-row-title">' + esc(m.nom) + '</div>' +
+        (meta.length ? '<div class="nv-row-meta">' + meta.join("") + '</div>' : '') + '</div>' +
+        '<div class="nv-row-amount">' + esc(eur((S.cat && S.cat.prix_seance_cents) || 2000)) + '<span style="font-size:11px;font-weight:500;color:var(--text-3)"> /séance</span></div></div>';
+    }).join("");
   }
   function bindSim() {
     var sim = el("sim"), simm = el("simm"); if (!sim || !simm) return;
@@ -552,7 +586,8 @@
       '<button class="nv-chip" style="width:100%;justify-content:center;height:42px" data-act="google">Continuer avec Google</button>' +
       '<div class="nv-err" data-el="err"></div>' +
       '</div>' +
-      '<div class="nv-group-label">Combien tu peux économiser</div>' + simCard() + termsCard(), true);
+      '<div class="nv-group-label">Combien tu peux économiser</div>' + simCard() +
+      coursCard("Les cours Prép'AdJuris ouverts") + termsCard(), true);
     bindSim();
   }
 
@@ -562,7 +597,7 @@
       '<button class="nv-solid" data-act="subscribe">S\'inscrire à Prép\'AdJuris<i>' + CHEVRON + '</i></button>') +
       '<div class="nv-notice">Le parrainage est réservé aux élèves inscrits à Prép\'AdJuris : ta récompense est déduite de tes prélèvements. ' +
       'Inscris-toi à une matière, puis reviens sur cette page pour activer ton lien.</div>' +
-      steps() + termsCard(), true);
+      steps() + coursCard("Cours ouverts à l'inscription") + termsCard(), true);
   }
 
   // ----- Inscription au parrainage -----
@@ -636,6 +671,7 @@
   function viewLink() {
     setPage('<div class="nv-page-head"><h2>Partager</h2><p>Ton lien ouvre une page d\'inscription à ton nom : « ' + esc(S.dash.parrain.display_name) + ' t\'invite sur NAVIRE ».</p></div>' +
       linkCard(true) +
+      coursCard("Les cours que tes amis peuvent rejoindre") +
       '<div class="nv-group-label">Bon à savoir</div>' +
       '<div class="nv-card"><ol class="nv-terms">' +
       '<li>Ton ami doit créer son compte NAVIRE ou payer avec ton lien : il reste rattaché au premier lien qu\'il utilise.</li>' +
@@ -783,7 +819,10 @@
     return loadDash().then(renderApp).catch(function (x) { setPage('<div class="nv-empty"><b>Tableau de bord indisponible</b>' + esc(x.message) + '</div>', true); });
   }
 
-  var terms = api("GET", "/parrainage/terms").then(function (t) { S.terms = t; }).catch(function () {});
+  var terms = Promise.all([
+    api("GET", "/parrainage/terms").then(function (t) { S.terms = t; }).catch(function () {}),
+    api("GET", "/prepa/adjuris/catalogue").then(function (c) { S.cat = c; }).catch(function () {})
+  ]);
   function boot() {
     if (!S.token) { terms.then(viewLoggedOut); return; }
     setPage('<div class="nv-skel" style="margin-top:20px"></div><div class="nv-skel"></div>', true);

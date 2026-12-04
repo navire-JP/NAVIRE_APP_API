@@ -173,4 +173,4 @@ def test_agenda_public(client):
     assert vus["d"]["en_cours"] is True and vus["a"]["en_cours"] is False
     assert vus["a"]["matiere"] and "lien" not in vus["a"]
     assert "secret" not in r.text
-    assert data["niveaux"] == ["L1", "L2", "L3", "M1"]
+    assert data["niveaux"] == ["L1", "L2", "L3", "M1", "M2"]

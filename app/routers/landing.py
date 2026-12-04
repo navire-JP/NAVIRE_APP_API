@@ -37,7 +37,7 @@ from sqlalchemy.orm import Session
 
 from app.core.cloudinary_client import resolve_avatar_url
 from app.db.database import get_db
-from app.core.prepa_adjuris_config import PREPA_MATIERE_NAMES, PREPA_NIVEAUX, PREPA_PRICES, matiere_niveau
+from app.core.prepa_adjuris_config import PREPA_MATIERE_NAMES, PREPA_NIVEAUX, PREPA_PRICES, matiere_niveau, meta_matiere
 from app.db.models import LandingAvis, PrepaAdjurisProfesseur, PrepaAdjurisSeance, User
 from app.routers.admin_console import require_admin
 
@@ -233,6 +233,8 @@ def landing_agenda(jours: int = Query(default=28, ge=1, le=90), db: Session = De
             "id": s.id,
             "niveau": s.niveau,
             "matiere": PREPA_MATIERE_NAMES.get(s.matiere_key, "") if s.matiere_key else "",
+            "matiere_key": s.matiere_key,
+            "semestre": meta_matiere(s.matiere_key).get("semestre") if s.matiere_key else None,
             "titre": (s.titre or "").strip(),
             "date_debut": debut.isoformat(),
             "duree_minutes": int(s.duree_minutes or 60),

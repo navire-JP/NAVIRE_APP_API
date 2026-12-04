@@ -45,6 +45,8 @@ from app.routers.prepa_adjuris_espace import (
     expirer_acces_adjuris,
 )
 from app.routers.prepa_adjuris_agenda import router as prepa_adjuris_agenda_router
+from app.routers.prepa_adjuris_catalogue import router as prepa_adjuris_catalogue_router
+from app.services.prepa_adjuris_catalogue import job_rafraichir as job_catalogue_adjuris
 from app.services.prepa_adjuris_facturation import job_facturation_adjuris
 from app.services.parrainage import job_parrainage
 from app.services.cours_live import job_cours_live
@@ -178,6 +180,14 @@ scheduler.add_job(
     args=[SessionLocal],
     id="job_cours_live",
     replace_existing=True,
+)
+
+
+# Catalogue Prép'AdJuris (cours créés dans la console) : relu toutes les
+# minutes, pour qu'un cours créé depuis un autre processus apparaisse partout.
+scheduler.add_job(
+    job_catalogue_adjuris, trigger="interval", minutes=1,
+    id="job_catalogue_adjuris", replace_existing=True,
 )
 
 
@@ -372,6 +382,9 @@ async def lifespan(app: FastAPI):
     print("🚀 Startup: Kitly (formules, configuration)...")
     kitly_startup()
 
+    print("🚀 Startup: Prép'AdJuris catalogue (cours de la console)...")
+    job_catalogue_adjuris()
+
     print("🚀 Startup: creating default professor groups...")
     _creer_groupes_professeurs()
 
@@ -426,6 +439,7 @@ app.include_router(prepa_router)
 app.include_router(prepa_adjuris_router)
 app.include_router(prepa_adjuris_espace_router)
 app.include_router(prepa_adjuris_agenda_router)
+app.include_router(prepa_adjuris_catalogue_router)
 app.include_router(navire_router)
 app.include_router(ambassadors_router)
 app.include_router(parrainage_router)

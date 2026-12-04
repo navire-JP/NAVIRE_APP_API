@@ -63,6 +63,8 @@ from app.core.prepa_adjuris_config import (
     PREPA_PRIX_SEANCE_CENTS,
     matiere_label,
     matiere_niveau,
+    matiere_ouverte,
+    meta_matiere,
     prices_configures,
 )
 from app.bot_discord.role_sync import assign_adjuris_role_sync
@@ -115,7 +117,7 @@ class PrepaAdjurisInscriptionIn(BaseModel):
     nom: str = Field(..., min_length=1, max_length=80)
     email: EmailStr
     niveau: str = Field(..., max_length=4)
-    matieres: list[str] = Field(..., min_length=1, max_length=len(PREPA_PRICES))
+    matieres: list[str] = Field(..., min_length=1, max_length=60)
     telephone: str | None = Field(None, max_length=30)
 
     # Honeypot : champ invisible pour un humain, rempli par la plupart des bots.
@@ -211,10 +213,25 @@ _ADJURIS_PRODUCT_ID_CACHE: dict[str, str] = {}
 def _adjuris_stripe_product_id(matiere_key: str) -> str:
     """Product Stripe associé au Price one_time de la matière — nécessaire
     pour construire un price_data (prix promo dynamique) sur ce produit."""
+    connu = meta_matiere(matiere_key).get("stripe_product_id")
+    if connu:
+        return connu
     if matiere_key not in _ADJURIS_PRODUCT_ID_CACHE:
         price = stripe.Price.retrieve(PREPA_PRICES[matiere_key]["one_time"])
         _ADJURIS_PRODUCT_ID_CACHE[matiere_key] = price["product"]
     return _ADJURIS_PRODUCT_ID_CACHE[matiere_key]
+
+
+def _verifier_ouvertes(matieres: list[str]) -> None:
+    """Offre du site : seules les matières ouvertes (console, onglet Cours,
+    période pas terminée) peuvent être souscrites. Le lien de paiement de la
+    console, lui, reste possible sur toute matière connue."""
+    fermees = [m for m in matieres if not matiere_ouverte(m)]
+    if fermees:
+        raise HTTPException(status_code=400, detail={
+            "code": "MATIERE_FERMEE",
+            "message": f"Les inscriptions en {matiere_label(fermees[0])} ne sont pas ouvertes.",
+        })
 
 
 def _devis_ou_erreur(
@@ -551,6 +568,7 @@ def create_prepa_adjuris_checkout(
     inconnues = [m for m in matieres if m not in PREPA_PRICES]
     if inconnues:
         raise HTTPException(status_code=400, detail=f"Matière inconnue : {inconnues[0]}")
+    _verifier_ouvertes(matieres)
 
     # Une matière en impayé n'est pas « libre » : l'élève doit régler la
     # facture ouverte, pas créer un second abonnement.
@@ -668,6 +686,7 @@ def _validate_inscription(payload: PrepaAdjurisInscriptionIn) -> tuple[str, list
             status_code=400,
             detail=f"La matière {hors_niveau[0]} n'appartient pas au niveau {niveau}.",
         )
+    _verifier_ouvertes(matieres)
 
     return niveau, matieres
 
@@ -800,6 +819,18 @@ def create_prepa_adjuris_public_checkout(
     return {"checkout_url": session.url, "matieres": a_payer}
 
 
+@router.get("/catalogue")
+def catalogue_public(db: Session = Depends(get_db)):
+    """
+    Offre Prép'AdJuris du site : matières ouvertes (créées et ouvertes dans
+    la console), par niveau, avec semestre, année, période et prochaine
+    séance. Lu par subscribe.html, adjuris.html, rejoindre.html, les pages
+    ambassadeur / parrainage et la page d'accueil. Public.
+    """
+    from app.services import prepa_adjuris_catalogue
+    return prepa_adjuris_catalogue.public(db)
+
+
 @router.get("/echeancier")
 def devis_inscription(
     matieres: str = Query(..., description="Clés séparées par des virgules"),
@@ -815,6 +846,7 @@ def devis_inscription(
     inconnues = [m for m in keys if m not in PREPA_PRICES]
     if not keys or inconnues:
         raise HTTPException(status_code=400, detail=f"Matière inconnue : {inconnues[0] if inconnues else '—'}")
+    _verifier_ouvertes(keys)
 
     inscription_cents = PREPA_PRIX_SEANCE_CENTS
     if promo_code:

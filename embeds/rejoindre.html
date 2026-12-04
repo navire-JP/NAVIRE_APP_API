@@ -82,6 +82,8 @@
   #nv-join .mat:hover, #nv-join .mat:focus-visible { background: var(--panel-2); }
   #nv-join .mat.on { border-color: rgba(255,255,255,0.14); background: var(--panel-2); color: #fff; }
   #nv-join .mat-name { flex: 1; font-weight: 500; }
+  #nv-join .mat-sub { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 400; color: var(--text-3); }
+  #nv-join .nv-sem { margin: 14px 2px 2px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
   #nv-join .mat-price { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-3); }
   #nv-join .check { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s, border-color .15s; }
   #nv-join .check svg { width: 12px; height: 12px; color: #0a0a12; opacity: 0; transform: scale(.5); transition: opacity .15s, transform .2s var(--ease); }
@@ -108,13 +110,56 @@
     SITE: "https://navire-ai.com",
     INSCRIPTION_EUR: 20
   };
-  var NIVEAUX = ["L1", "L2", "L3", "M1"];
-  var MATIERES = {
-    L1: [["L1_droit_constit", "Droit constitutionnel"], ["L1_intro_au_droit", "Introduction au droit"], ["L1_droit_ijae", "Droit IJAE"]],
-    L2: [["L2_droit_administratif", "Droit administratif"], ["L2_droit_des_obligations", "Droit des obligations"], ["L2_droit_penal", "Droit pénal"]],
-    L3: [["L3_droit_des_societes", "Droit des sociétés"], ["L3_droit_des_suretes", "Droit des sûretés"], ["L3_droit_des_contrats_speciaux", "Droit des contrats spéciaux"]],
-    M1: [["M1_distribution", "Distribution"]]
-  };
+  // Niveaux d'études proposés à la création du compte.
+  var NIVEAUX_COMPTE = ["L1", "L2", "L3", "M1", "M2"];
+  /* Offre Prép'AdJuris : cours créés et ouverts dans la console (onglet
+     AdJuris → Cours), lus sur GET /prepa/adjuris/catalogue. Une matière :
+     [clé, nom, infos] ; infos = { periode, semestre, prochaine, a_venir }. */
+  var NIVEAUX = [];
+  var MATIERES = {};
+  var CATALOGUE = { etat: "chargement" };   // chargement | ok | vide | erreur
+  var JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  function chargerCatalogue() {
+    return fetch(CONFIG.API + "/prepa/adjuris/catalogue")
+      .then(function (r) { if (!r.ok) throw new Error("catalogue"); return r.json(); })
+      .then(function (c) {
+        NIVEAUX = c.niveaux || [];
+        MATIERES = {};
+        (c.matieres || []).forEach(function (m) {
+          (MATIERES[m.niveau] = MATIERES[m.niveau] || []).push([m.key, m.nom, {
+            periode: m.periode || "", semestre: m.semestre || "",
+            prochaine: m.prochaine_seance || null, a_venir: !!m.a_venir
+          }]);
+        });
+        CATALOGUE.etat = NIVEAUX.length ? "ok" : "vide";
+      })
+      .catch(function () { CATALOGUE.etat = "erreur"; });
+  }
+  function infoMatiere(info) {
+    if (!info) return "";
+    var t = info.periode || "";
+    if (info.a_venir && info.prochaine) {
+      var d = new Date(info.prochaine);
+      t += (t ? " · " : "") + "1er cours le " + JOURS_COURTS[d.getDay()] + " " + (d.getDate() === 1 ? "1er" : d.getDate()) + " " + MOIS_COURTS[d.getMonth()];
+    }
+    return t;
+  }
+  /* Matières d'un niveau, regroupées par semestre quand il y en a plusieurs. */
+  function listeMatieres(items, rendu) {
+    var sems = [];
+    items.forEach(function (m) { var s = (m[2] && m[2].semestre) || ""; if (sems.indexOf(s) < 0) sems.push(s); });
+    if (sems.length < 2) return items.map(rendu).join("");
+    return sems.map(function (s) {
+      return '<div class="nv-sem">' + (s ? "Semestre " + s.slice(1) : "Autres cours") + '</div>' +
+        items.filter(function (m) { return ((m[2] && m[2].semestre) || "") === s; }).map(rendu).join("");
+    }).join("");
+  }
+  function messageCatalogue() {
+    if (CATALOGUE.etat === "chargement") return "Chargement des cours…";
+    if (CATALOGUE.etat === "vide") return "Les inscriptions aux prochains cours ouvrent bientôt.";
+    return "Impossible de charger les cours. Recharge la page.";
+  }
 
   var root = document.getElementById("nv-join");
   var state = { ref: null, amb: null, token: null, user: null, tab: "signup", step: 1,
@@ -195,7 +240,7 @@
       var f = state.form || {};
       h += '<div class="row"><div><label>Pseudo</label><input id="nv-s-user" value="' + esc(f.username) + '" maxlength="64" autocomplete="nickname"></div>' +
         '<div><label>Niveau</label><select id="nv-s-niveau"><option value="">—</option>' +
-        NIVEAUX.map(function (n) { return '<option' + (f.niveau === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select></div></div>' +
+        NIVEAUX_COMPTE.map(function (n) { return '<option' + (f.niveau === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select></div></div>' +
         '<label>Université</label><input id="nv-s-univ" value="' + esc(f.university) + '" maxlength="120" placeholder="Ex. Université Paris-Panthéon-Assas">' +
         '<label>Email</label><input id="nv-s-email" type="email" value="' + esc(f.email) + '" autocomplete="email">' +
         '<label>Mot de passe (8 caractères minimum)</label><input id="nv-s-pass" type="password" autocomplete="new-password">' +
@@ -210,15 +255,17 @@
     var h = '<div class="card"><h2>2. Tes matières Prép\'AdJuris</h2>' +
       '<p class="muted">Connecté en tant que <strong>' + esc(state.user ? state.user.username : "") + '</strong>. ' +
       '<button class="linkbtn" id="nv-logout">Changer de compte</button></p>' +
+      (CATALOGUE.etat !== "ok" ? '<p class="muted">' + messageCatalogue() + '</p>' : "") +
       '<label>Niveau</label><select id="nv-niveau"><option value="">Choisis ton niveau</option>' +
       NIVEAUX.map(function (n) { return '<option' + (niveau === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select>';
     if (niveau) {
-      h += (MATIERES[niveau] || []).map(function (m) {
-        var on = state.matieres.indexOf(m[0]) >= 0;
+      h += listeMatieres(MATIERES[niveau] || [], function (m) {
+        var on = state.matieres.indexOf(m[0]) >= 0, info = infoMatiere(m[2]);
         return '<div class="mat ' + (on ? "on" : "") + '" data-mat="' + m[0] + '" role="checkbox" aria-checked="' + on + '" tabindex="0">' +
-          '<span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="mat-name">' + esc(m[1]) + '</span>' +
+          '<span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="mat-name">' + esc(m[1]) +
+          (info ? '<span class="mat-sub">' + esc(info) + '</span>' : "") + '</span>' +
           '<span class="mat-price">' + CONFIG.INSCRIPTION_EUR + ' €</span></div>';
-      }).join("");
+      });
     }
     if (state.matieres.length) {
       h += '<div class="total"><span>À payer aujourd\'hui</span><span>' + (state.recapTotal != null ? state.recapTotal : state.matieres.length * CONFIG.INSCRIPTION_EUR + ",00 €") + '</span></div>' +
@@ -322,7 +369,7 @@
   // un compte neuf, /auth/register et /auth/oauth l'ont déjà fait).
   function loggedIn(r, claim) {
     state.token = r.access_token; state.user = r.user; store(CONFIG.TOKEN_KEY, r.access_token);
-    if (!state.niveau && r.user && NIVEAUX.indexOf(r.user.study_level) >= 0) state.niveau = r.user.study_level;
+    if (!state.niveau && r.user && MATIERES[r.user.study_level]) state.niveau = r.user.study_level;
     state.step = 2; render();
     if (claim && state.ref) api("POST", "/ambassadors/claim", { code: state.ref }).catch(function () {});
   }
@@ -398,11 +445,14 @@
   state.token = load(CONFIG.TOKEN_KEY);
   var boot = state.token
     ? api("GET", "/auth/me").then(function (u) { state.user = u; state.step = 2;
-        if (NIVEAUX.indexOf(u.study_level) >= 0) state.niveau = u.study_level;
+        if (NIVEAUX_COMPTE.indexOf(u.study_level) >= 0) state.niveau = u.study_level;
         if (state.ref) api("POST", "/ambassadors/claim", { code: state.ref }).catch(function () {}); })
       .catch(function () { state.token = null; store(CONFIG.TOKEN_KEY, null); })
     : Promise.resolve();
-  Promise.all([boot, resolveRef()]).then(render);
+  Promise.all([boot, resolveRef(), chargerCatalogue()]).then(function () {
+    if (state.niveau && !MATIERES[state.niveau]) state.niveau = "";
+    render();
+  });
   root.innerHTML = '<div class="wrap"><div class="brand">NAVIRE</div><p class="muted" style="text-align:center">Chargement…</p></div>';
 })();
 </script>

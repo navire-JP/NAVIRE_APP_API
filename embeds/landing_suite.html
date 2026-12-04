@@ -9,7 +9,8 @@
     - La veille : la dernière actu (GET /veille/actus) et les trois suivantes ;
       un clic ouvre l'actu dans Actus. Lien vers l'inscription.
     - Prép'AdJuris : les prochaines séances de l'agenda de la console
-      (GET /landing/agenda, 4 semaines), filtre L1–M1. Jamais de lien de visio.
+      (GET /landing/agenda, 4 semaines), filtre L1–M2 ; sans séance dans les 4 semaines, les cours ouverts du
+      catalogue (GET /prepa/adjuris/catalogue). Jamais de lien de visio.
       Lien « Réserver ma place ».
   Puis une ligne finale avec « Créer mon compte » et « Découvrir Prép'AdJuris ».
   Connecté : les liens mènent à l'espace au lieu de l'inscription.
@@ -213,9 +214,9 @@
   }).catch(function () { el("actu").innerHTML = '<p class="ns-empty">La veille est momentanément indisponible.</p>'; fit(); });
 
   // ---- Prép'AdJuris : agenda de la console
-  var A = { items: [], niveaux: ["L1", "L2", "L3", "M1"], filtre: "" };
+  var A = { items: [], niveaux: ["L1", "L2", "L3", "M1", "M2"], filtre: "", cours: [] };
   function renderTabs() {
-    var present = {}; A.items.forEach(function (s) { present[s.niveau] = 1; });
+    var present = {}; (A.items.length ? A.items : A.cours).forEach(function (s) { present[s.niveau] = 1; });
     var niv = A.niveaux.filter(function (n) { return present[n]; });
     el("tabs").style.display = niv.length > 1 ? "" : "none";
     el("tabs").innerHTML = ['<button class="ns-tab' + (A.filtre ? '' : ' is-on') + '" data-niv="">Tous</button>'].concat(niv.map(function (n) {
@@ -225,21 +226,33 @@
   function renderAgenda() {
     var list = A.items.filter(function (s) { return !A.filtre || s.niveau === A.filtre; });
     if (!list.length) {
-      el("agenda").innerHTML = '<p class="ns-empty">Les prochaines séances sont en cours de programmation. Réserve ta place pour être prévenu.</p>';
+      // Pas de séance dans les 4 semaines : les cours ouverts de la console
+      // (semestre suivant, période), s'il y en a.
+      var cours = A.cours.filter(function (c) { return !A.filtre || c.niveau === A.filtre; }).slice(0, CONFIG.MAX_SEANCES);
+      el("agenda").innerHTML = cours.length ? cours.map(function (c) {
+        var d = c.prochaine_seance ? new Date(c.prochaine_seance) : (c.date_debut ? new Date(c.date_debut + "T12:00:00") : null);
+        return '<div class="ns-seance"><span class="ns-when">' + (d ? "Dès le " + esc(when(d)) : esc(c.semestre || "")) + '</span>' +
+          '<span class="ns-what"><b>' + esc(c.nom) + '</b><small>' + esc(c.niveau + (c.semestre ? " · " + c.semestre : "")) + '</small></span>' +
+          '<span class="ns-hour">' + (c.prochaine_seance ? hhmm(d) : "") + '</span></div>';
+      }).join("") : '<p class="ns-empty">Les prochaines séances sont en cours de programmation. Réserve ta place pour être prévenu.</p>';
       return fit();
     }
     el("agenda").innerHTML = list.slice(0, CONFIG.MAX_SEANCES).map(function (s) {
       var d = new Date(s.date_debut);
       return '<div class="ns-seance"><span class="ns-when">' + (s.en_cours ? '<span class="ns-live">En direct</span>' : esc(when(d))) + '</span>' +
-        '<span class="ns-what"><b>' + esc(s.matiere || s.titre || "Séance") + '</b><small>' + esc(s.niveau) + '</small></span>' +
+        '<span class="ns-what"><b>' + esc(s.matiere || s.titre || "Séance") + '</b><small>' + esc(s.niveau + (s.semestre ? " · " + s.semestre : "")) + '</small></span>' +
         '<span class="ns-hour">' + hhmm(d) + '</span></div>';
     }).join("");
     fit();
   }
-  api("/landing/agenda?jours=" + CONFIG.JOURS).then(function (d) {
-    A.items = d.items || []; A.niveaux = d.niveaux || A.niveaux;
+  Promise.all([
+    api("/landing/agenda?jours=" + CONFIG.JOURS).catch(function () { return { items: [] }; }),
+    api("/prepa/adjuris/catalogue").catch(function () { return { matieres: [] }; })
+  ]).then(function (r) {
+    A.items = r[0].items || []; A.niveaux = r[0].niveaux || A.niveaux;
+    A.cours = (r[1].matieres || []);
     renderTabs(); renderAgenda();
-  }).catch(function () { A.items = []; renderTabs(); renderAgenda(); });
+  });
   root.addEventListener("click", function (e) {
     var t = e.target.closest("[data-niv]"); if (!t) return;
     A.filtre = t.getAttribute("data-niv"); renderTabs(); renderAgenda();

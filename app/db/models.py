@@ -1623,6 +1623,71 @@ class DiscordLinkCode(Base):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class PrepaAdjurisMatiere(Base):
+    """
+    Cours Prép'AdJuris créé depuis la console (onglet AdJuris → Cours) :
+    matière, niveau, semestre, année universitaire et période. À la création,
+    le produit et ses deux Prices Stripe (mensuel + inscription) sont créés
+    automatiquement ; le cours rejoint alors PREPA_PRICES et l'offre du site
+    (voir app/services/prepa_adjuris_catalogue.py).
+
+    `key` est la clé technique (matiere_key) partout ailleurs : figée une
+    fois créée. Une ligne dont la clé est une matière historique de
+    prepa_adjuris_config la surcharge (période, ouverture, nom).
+    """
+    __tablename__ = "prepa_adjuris_matieres"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    key: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+
+    niveau: Mapped[str] = mapped_column(String(4), nullable=False, index=True)   # L1…M2
+    nom: Mapped[str] = mapped_column(String(120), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+
+    semestre: Mapped[str | None] = mapped_column(String(2), nullable=True)       # S1 | S2
+    annee: Mapped[str | None] = mapped_column(String(9), nullable=True)          # 2026-2027
+    date_debut: Mapped[datetime | None] = mapped_column(Date, nullable=True)
+    date_fin: Mapped[datetime | None] = mapped_column(Date, nullable=True)
+
+    # Créneau habituel (Paris) : sert au calendrier de secours et à la
+    # génération des séances de la période.
+    jour_semaine: Mapped[int | None] = mapped_column(Integer, nullable=True)     # lundi = 0
+    heure: Mapped[str | None] = mapped_column(String(5), nullable=True)          # "21:00"
+    duree_minutes: Mapped[int] = mapped_column(Integer, default=60, nullable=False)
+
+    ouvert: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    ordre: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+    stripe_product_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    price_recurring: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    price_one_time: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    stripe_erreur: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    discord_role_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc), nullable=False,
+    )
+
+    def vers_registre(self) -> dict:
+        creneau = None
+        if self.jour_semaine is not None and self.heure:
+            creneau = (int(self.jour_semaine), self.heure, int(self.duree_minutes or 60))
+        return {
+            "key": self.key, "nom": self.nom, "description": self.description or "",
+            "semestre": self.semestre, "annee": self.annee,
+            "date_debut": self.date_debut, "date_fin": self.date_fin,
+            "ouvert": self.ouvert, "ordre": self.ordre, "creneau": creneau,
+            "stripe_product_id": self.stripe_product_id,
+            "price_recurring": self.price_recurring, "price_one_time": self.price_one_time,
+            "discord_role_id": self.discord_role_id,
+        }
+
+
 class PrepaAdjurisInscription(Base):
     """
     Pré-inscription déposée via le formulaire public du site (embed HTML).

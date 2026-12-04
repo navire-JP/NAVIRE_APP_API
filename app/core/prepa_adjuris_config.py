@@ -18,6 +18,8 @@ Règles de facturation (cahier des charges) :
 from __future__ import annotations
 
 import os
+from datetime import date, datetime, time, timezone
+from zoneinfo import ZoneInfo
 
 # ── Facturation ───────────────────────────────────────────────
 PREPA_TZ = "Europe/Paris"
@@ -59,7 +61,7 @@ PREPA_PRESENCE_MIN_MINUTES = int(os.getenv("PREPA_PRESENCE_MIN_MINUTES", "5"))
 PREPA_PRESENCE_CORRECTION_HEURES = int(os.getenv("PREPA_PRESENCE_CORRECTION_HEURES", "48"))
 
 # ── Niveaux et créneaux ───────────────────────────────────────
-PREPA_NIVEAUX: tuple[str, ...] = ("L1", "L2", "L3", "M1")
+PREPA_NIVEAUX: tuple[str, ...] = ("L1", "L2", "L3", "M1", "M2")
 
 # Créneau habituel par niveau : (jour de la semaine, heure de Paris, durée en
 # minutes). Lundi = 0 … dimanche = 6. Sert à pré-remplir la création de séries
@@ -70,6 +72,7 @@ PREPA_CRENEAUX: dict[str, tuple[int, str, int]] = {
     "L2": (0, "21:00", 60),   # lundi
     "L3": (1, "21:00", 60),   # mardi
     "M1": (5, "09:00", 60),   # samedi matin
+    "M2": (5, "11:00", 60),   # samedi fin de matinée
 }
 
 # ── Prices Stripe ─────────────────────────────────────────────
@@ -157,3 +160,191 @@ def prices_configures(matiere_key: str) -> bool:
     """Les deux Prices Stripe de la matière sont-ils renseignés ?"""
     p = PREPA_PRICES.get(matiere_key) or {}
     return bool(p.get("recurring")) and bool(p.get("one_time"))
+
+
+# ============================================================
+# Catalogue des cours (console → table prepa_adjuris_matieres)
+# ============================================================
+# Les matières ci-dessus sont les matières « historiques » (programme
+# 2026, facturé jusqu'à PREPA_FIN_PROGRAMME). Les cours créés depuis la
+# console (onglet AdJuris → Cours) vivent dans la table
+# prepa_adjuris_matieres et sont fusionnés ici au démarrage, puis à chaque
+# modification et toutes les minutes (app/services/prepa_adjuris_catalogue.py).
+#
+# La fusion se fait EN PLACE dans PREPA_PRICES, PREPA_MATIERE_NAMES et
+# PREPA_MATIERES_META : tous les modules qui ont importé ces dictionnaires
+# voient donc les nouveaux cours sans rien changer chez eux.
+#
+# PREPA_MATIERES_META[key] :
+#   semestre     "S1" | "S2" | None
+#   annee        "2026-2027" | None (année universitaire)
+#   date_debut   date | None   (première journée de la période, Paris)
+#   date_fin     date | None   (dernière journée ; borne la facturation)
+#   ouvert       bool          (proposé dans l'offre, inscriptions acceptées)
+#   creneau      (jour, "HH:MM", durée) | None  (créneau habituel du cours)
+#   stripe_product_id  str | None
+#   origine      "config" | "console"
+#   ordre        int
+
+_STATIQUES_PRICES = {k: dict(v) for k, v in PREPA_PRICES.items()}
+_STATIQUES_NAMES = dict(PREPA_MATIERE_NAMES)
+
+PREPA_MATIERES_META: dict[str, dict] = {}
+
+
+def _meta_statique(key: str, ordre: int) -> dict:
+    return {
+        "semestre": None, "annee": None, "date_debut": None, "date_fin": None,
+        "ouvert": True, "creneau": None, "stripe_product_id": None,
+        "origine": "config", "ordre": ordre, "description": "",
+    }
+
+
+for _i, _k in enumerate(_STATIQUES_PRICES):
+    PREPA_MATIERES_META[_k] = _meta_statique(_k, _i)
+
+
+def appliquer_catalogue(lignes: list[dict]) -> None:
+    """
+    Fusionne les cours de la console dans les dictionnaires du module.
+    `lignes` : un dict par ligne de prepa_adjuris_matieres (voir
+    PrepaAdjurisMatiere.vers_registre). Une ligne dont la clé est une matière
+    historique la surcharge (période, ouverture, nom), sans perdre ses Prices.
+    """
+    prices = {k: dict(v) for k, v in _STATIQUES_PRICES.items()}
+    names = dict(_STATIQUES_NAMES)
+    meta = {k: _meta_statique(k, i) for i, k in enumerate(_STATIQUES_PRICES)}
+
+    for i, l in enumerate(lignes):
+        key = l["key"]
+        base_p = prices.get(key, {"recurring": "", "one_time": ""})
+        prices[key] = {
+            "recurring": l.get("price_recurring") or base_p.get("recurring", ""),
+            "one_time": l.get("price_one_time") or base_p.get("one_time", ""),
+        }
+        if l.get("nom"):
+            names[key] = l["nom"]
+        m = meta.get(key) or _meta_statique(key, 0)
+        m.update({
+            "semestre": l.get("semestre") or None,
+            "annee": l.get("annee") or None,
+            "date_debut": l.get("date_debut"),
+            "date_fin": l.get("date_fin"),
+            "ouvert": bool(l.get("ouvert", True)),
+            "creneau": l.get("creneau"),
+            "stripe_product_id": l.get("stripe_product_id") or None,
+            "origine": "config" if key in _STATIQUES_PRICES else "console",
+            "ordre": 1000 + int(l.get("ordre") or 0) * 10 + i if key not in _STATIQUES_PRICES else m["ordre"],
+            "description": l.get("description") or "",
+        })
+        meta[key] = m
+
+    # Remplacement en place, dans l'ordre d'affichage.
+    ordre = sorted(prices, key=lambda k: (meta[k]["ordre"], k))
+    PREPA_PRICES.clear()
+    PREPA_PRICES.update({k: prices[k] for k in ordre})
+    PREPA_MATIERE_NAMES.clear()
+    PREPA_MATIERE_NAMES.update(names)
+    PREPA_MATIERES_META.clear()
+    PREPA_MATIERES_META.update({k: meta[k] for k in ordre})
+
+
+def meta_matiere(matiere_key: str) -> dict:
+    return PREPA_MATIERES_META.get(matiere_key) or _meta_statique(matiere_key, 0)
+
+
+def _fin_programme_mois() -> tuple[int, int]:
+    a, m = PREPA_FIN_PROGRAMME.split("-")
+    return int(a), int(m)
+
+
+def fin_matiere(matiere_key: str) -> tuple[int, int]:
+    """Dernier mois facturé de la matière : mois de sa date de fin, ou
+    PREPA_FIN_PROGRAMME pour une matière historique sans période."""
+    fin = meta_matiere(matiere_key).get("date_fin")
+    return (fin.year, fin.month) if fin else _fin_programme_mois()
+
+
+_TZ = ZoneInfo(PREPA_TZ)
+
+
+def bornes_matiere(matiere_key: str) -> tuple[datetime | None, datetime | None]:
+    """Période du cours en instants UTC : du début du premier jour au
+    dernier instant du dernier jour (heure de Paris). None = pas de borne."""
+    m = meta_matiere(matiere_key)
+    debut = (
+        datetime.combine(m["date_debut"], time(0, 0), _TZ).astimezone(timezone.utc)
+        if m.get("date_debut") else None
+    )
+    fin = (
+        datetime.combine(m["date_fin"], time(23, 59, 59), _TZ).astimezone(timezone.utc)
+        if m.get("date_fin") else None
+    )
+    return debut, fin
+
+
+def dans_periode(matiere_key: str, dt: datetime) -> bool:
+    debut, fin = bornes_matiere(matiere_key)
+    dt = dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return (debut is None or dt >= debut) and (fin is None or dt <= fin)
+
+
+def matiere_terminee(matiere_key: str, maintenant: datetime | None = None) -> bool:
+    """Période passée (ou programme historique terminé)."""
+    maintenant = maintenant or datetime.now(timezone.utc)
+    _debut, fin = bornes_matiere(matiere_key)
+    if fin is not None:
+        return maintenant > fin
+    a, mo = fin_matiere(matiere_key)
+    return (maintenant.astimezone(_TZ).year, maintenant.astimezone(_TZ).month) > (a, mo)
+
+
+def matiere_ouverte(matiere_key: str, maintenant: datetime | None = None) -> bool:
+    """Proposée dans l'offre : connue, ouverte dans la console, période pas
+    terminée, Prices Stripe prêts."""
+    if matiere_key not in PREPA_PRICES:
+        return False
+    return (
+        bool(meta_matiere(matiere_key).get("ouvert", True))
+        and not matiere_terminee(matiere_key, maintenant)
+        and prices_configures(matiere_key)
+    )
+
+
+def creneau_matiere(matiere_key: str) -> tuple[int, str, int] | None:
+    """Créneau habituel du cours, sinon celui de son niveau."""
+    c = meta_matiere(matiere_key).get("creneau")
+    if c:
+        return tuple(c)  # type: ignore[return-value]
+    return PREPA_CRENEAUX.get(matiere_niveau(matiere_key))
+
+
+_MOIS_COURTS = ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.",
+                "août", "sept.", "oct.", "nov.", "déc.")
+
+
+def periode_txt(matiere_key: str) -> str:
+    """« S2 2026-2027 · du 2 févr. au 30 mai 2027 » (vide si aucune info)."""
+    m = meta_matiere(matiere_key)
+    morceaux = []
+    tete = " ".join(x for x in (m.get("semestre"), m.get("annee")) if x)
+    if tete:
+        morceaux.append(tete)
+    d, f = m.get("date_debut"), m.get("date_fin")
+
+    def _j(x: date, annee: bool) -> str:
+        j = "1er" if x.day == 1 else str(x.day)
+        return f"{j} {_MOIS_COURTS[x.month - 1]}" + (f" {x.year}" if annee else "")
+
+    if d and f:
+        morceaux.append(f"du {_j(d, d.year != f.year)} au {_j(f, True)}")
+    elif f:
+        morceaux.append(f"jusqu'au {_j(f, True)}")
+    elif d:
+        morceaux.append(f"à partir du {_j(d, True)}")
+    elif m.get("origine") == "config":
+        # Matière historique : facturée jusqu'à la fin de PREPA_FIN_PROGRAMME.
+        import calendar
+        a, mo = _fin_programme_mois()
+        morceaux.append(f"jusqu'au {_j(date(a, mo, calendar.monthrange(a, mo)[1]), True)}")
+    return " · ".join(morceaux)

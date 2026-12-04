@@ -15,8 +15,8 @@
 | `landing_features.html` | page d'accueil (`/`), section claire | Fonctionnalités : sélecteur en gemmes sur un anneau (une gemme au premier plan, les autres derrière ; vertical entre le texte et la capture sur ordinateur, horizontal au-dessus du texte sur téléphone), choisir une gemme fait tourner l'anneau et glisser la capture. Six fonctionnalités : Lib, NAVIRE AI et fichiers, Veille, Articles, Prépa, QCM et classement. Une ou plusieurs captures par fonctionnalité (`/assets/screen-*.png`, fichiers dans `assets/screens/`) ; capture absente : visuel provisoire. Réglages : bloc CONFIG |
 | `landing_suite.html` | page d'accueil (`/`), après Fonctionnalités, fond clair | Deux colonnes sobres (charte des Fonctionnalités, filets fins, un seul accent) : la veille (dernière actu + 3 suivantes, `GET /veille/actus`) et les prochaines séances Prép'AdJuris tirées de l'agenda de la console (`GET /landing/agenda` : 4 semaines, onglets L1–M1, « En direct », jamais de lien de visio), puis une ligne « Créer mon compte » / « Découvrir Prép'AdJuris ». Connecté : boutons vers l'espace. Réglages : bloc CONFIG |
 | `landing_professeurs.html` | page d'accueil (`/`), section blanche | Professeurs actifs de la console (`GET /landing/professeurs` : prénom + initiale, photo et bio du compte, grade, matières des groupes actifs ; avec une fiche publique en ligne, les données de la fiche et un lien « Voir la fiche » vers `/professeurs#slug`) en rangée de cartes qui défile ; puis « Comment on recrute nos professeurs » en 4 étapes (2 × 2 sur téléphone). Aucun professeur : seule la partie recrutement. Thème clair par défaut (`THEME`), lien de candidature facultatif. Réglages : bloc CONFIG |
-| `adjuris.html` | page d'accueil (`/`) | Formulaire Prép'AdJuris en thème clair : même parcours que le bloc AdJuris de `subscribe.html` (niveau L1–M1, matières, compte, code promo vérifié en direct, échéancier, paiement Stripe), médaille `/assets/certification.png`. Sur ordinateur (≥ 960 px) : présentation, prix et accès donnés par l'inscription à gauche (cours hebdo, copies corrigées, espace Prépa, Lib+, Discord), formulaire à droite dans une carte, colonnes centrées l'une par rapport à l'autre ; sur téléphone, une colonne, accès en tuiles. « Encadrement certifié » toujours juste au-dessus de l'encart d'inscription. Connecté : compte reconnu, matières déjà suivies grisées. Reprend `?ref=CODE`, et `?prof=<slug>&matiere=<clé>` depuis une fiche professeur (matière cochée, groupe du professeur retenu au paiement) |
-| `subscribe.html` | page `/subscribe` | Page d'offres tout-en-un : Prép'AdJuris en premier avec le formulaire intégré (niveau L1–M1, matières, compte, code promo, échéancier `GET /prepa/adjuris/echeancier`, paiement Stripe), puis Free / Membre / Membre+ (mensuel / annuel) avec compte et code promo ouverts sur place. Connecté : compte reconnu, matières déjà suivies grisées, offre en cours marquée. Reprend `?ref=CODE`, et `?prof=<slug>&matiere=<clé>` depuis une fiche professeur. Contenu des offres aligné sur `app/core/limits.py` |
+| `adjuris.html` | page d'accueil (`/`) | Formulaire Prép'AdJuris en thème clair : même parcours que le bloc AdJuris de `subscribe.html` (niveau L1–M2 et matières lus dans le catalogue de la console, regroupés par semestre avec leur période, compte, code promo vérifié en direct, échéancier, paiement Stripe), médaille `/assets/certification.png`. Sur ordinateur (≥ 960 px) : présentation, prix et accès donnés par l'inscription à gauche (cours hebdo, copies corrigées, espace Prépa, Lib+, Discord), formulaire à droite dans une carte, colonnes centrées l'une par rapport à l'autre ; sur téléphone, une colonne, accès en tuiles. « Encadrement certifié » toujours juste au-dessus de l'encart d'inscription. Connecté : compte reconnu, matières déjà suivies grisées. Reprend `?ref=CODE`, et `?prof=<slug>&matiere=<clé>` depuis une fiche professeur (matière cochée, groupe du professeur retenu au paiement) |
+| `subscribe.html` | page `/subscribe` | Page d'offres tout-en-un : Prép'AdJuris en premier avec le formulaire intégré (niveaux et matières du catalogue de la console, `GET /prepa/adjuris/catalogue`, par semestre avec la période et le 1er cours ; `?matiere=<clé>` coche un cours, compte, code promo, échéancier `GET /prepa/adjuris/echeancier`, paiement Stripe), puis Free / Membre / Membre+ (mensuel / annuel) avec compte et code promo ouverts sur place. Connecté : compte reconnu, matières déjà suivies grisées, offre en cours marquée. Reprend `?ref=CODE`, et `?prof=<slug>&matiere=<clé>` depuis une fiche professeur. Contenu des offres aligné sur `app/core/limits.py` |
 | `rejoindre.html` | page `/rejoindre?ref=CODE` | « Julie t'invite » → compte NAVIRE → matières → paiement Stripe |
 | `ambassadeur.html` | page `/ambassadeur` | Présentation + connexion, candidature, attente, tableau de bord (lien, stats, filleuls, gains, simulateur) |
 | `parrainage.html` | page `/parrainage` | Parrainage étudiant, même DA que `/ambassadeur` : présentation + connexion, simulateur ; élève Prép'AdJuris → activation du lien en un clic (pas de candidature) ; tableau de bord (lien `/rejoindre?ref=CODE`, stats, filleuls, récompenses, réglages). La récompense est créditée automatiquement sur Stripe (voir « `/parrainage` » plus bas) |
@@ -140,6 +140,50 @@ HTML de la page `/parrainage` (ou le composant `NavireEmbed`, page
   `GET /parrainage/admin/{summary|list|rewards|<id>}`,
   `POST /parrainage/admin/<id>/{suspend|reactivate}`,
   `POST /parrainage/admin/rewards/<id>/{credit|cancel}`.
+
+## Prép'AdJuris : catalogue des cours (console → site)
+
+L'offre Prép'AdJuris se gère dans la console, **onglet AdJuris → Cours**
+(`framer/Navire_AdminConsole.tsx`, `CoursPanel`).
+
+1. **Créer un cours** : matière (ex. « Droit de l'environnement »), niveau
+   L1 à M2, semestre S1 / S2, année universitaire (2026-2027…), période du
+   … au … (le dernier jour borne la facturation), créneau (jour, heure de
+   Paris, durée), jours sans cours (vacances), description, rôle Discord
+   facultatif. Aperçu : nombre de séances et coût par élève.
+2. **À la création**, l'API (`POST /prepa/adjuris/admin/catalogue`) :
+   - crée le **produit Stripe** « Prép'AdJuris - L3 Droit de l'environnement
+     (S2 2026-2027) by NAVIRE » et ses **deux prix** : 20 € à l'inscription
+     (one_time) et 20 € par séance, mensuel à quantité variable (recurring) ;
+   - crée les **séances** de la période dans l'agenda (une par semaine au
+     créneau, sauf les jours exclus) et le **groupe professeur** ;
+   - ajoute le cours au registre (`PREPA_PRICES`) : le checkout, le webhook,
+     l'échéancier Stripe mois par mois, le parrainage, les ambassadeurs et
+     l'espace Prépa le prennent en charge sans autre réglage.
+   Stripe en échec : le cours est enregistré mais fermé au paiement,
+   « Gérer → Créer sur Stripe » relance.
+3. **Sur le site** : un cours ouvert dont la période n'est pas terminée
+   apparaît dans `subscribe.html`, `adjuris.html` (page d'accueil),
+   `rejoindre.html`, `ambassadeur.html`, `parrainage.html` et
+   `landing_suite.html`, avec semestre, période et date du 1er cours
+   (`GET /prepa/adjuris/catalogue`). Lien direct d'un cours :
+   `navire-ai.com/subscribe?matiere=<clé>` (« Gérer → Lien d'inscription »).
+4. **Gérer** : ouvrir / fermer les inscriptions, modifier nom, semestre,
+   période, créneau ; créer les séances manquantes ; lien Stripe ;
+   supprimer un cours sans inscrit. Raccourcir la période d'un cours qui a
+   des élèves recalcule leurs échéanciers (séances hors période retirées des
+   mois pas encore prélevés). Les matières historiques (programme 2026)
+   apparaissent aussi (« historique ») : facturées jusqu'à
+   `PREPA_ADJURIS_FIN_PROGRAMME`, on peut les fermer ou leur donner une
+   période.
+
+Facturation inchangée : 20 € à l'inscription (prochaine séance), puis
+20 € × séances du mois prélevés le dernier jour du mois ; rien après le
+dernier jour de la période du cours. Table : `prepa_adjuris_matieres`
+(créée au démarrage). Routes console (`X-Admin-Code`) :
+`GET|POST /prepa/adjuris/admin/catalogue`,
+`PATCH|DELETE /prepa/adjuris/admin/catalogue/{clé}`,
+`POST /prepa/adjuris/admin/catalogue/{clé}/stripe|seances`.
 
 ## Articles (Actus, Lib, profil)
 

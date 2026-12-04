@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.prepa_adjuris_config import PREPA_PRICES, matiere_label, matiere_niveau
+from app.core.prepa_adjuris_config import PREPA_PRICES, fin_matiere, matiere_label, matiere_niveau, meta_matiere
 from app.db.models import (
     PrepaAdjurisAffectation,
     PrepaAdjurisClasse,
@@ -82,6 +82,12 @@ def aware(dt: datetime | None) -> datetime | None:
     if dt is None or dt.tzinfo is not None:
         return dt
     return dt.replace(tzinfo=timezone.utc)
+
+
+def _fin_matiere(key: str) -> tuple[int, int]:
+    """Dernier mois du cours : fin de sa période (console), sinon fin du
+    programme historique."""
+    return fin_matiere(key) if meta_matiere(key).get("date_fin") else fin_programme()
 
 
 def discord_url(channel_id: str) -> str:
@@ -298,7 +304,7 @@ def previsionnel(
     entre réalisé et à venir comme le montant calculé (au prorata), ou, si le
     calcul donne 0, compté réalisé une fois le mois commencé."""
     maintenant = maintenant or utcnow()
-    fin = fin_programme()
+    fin = _fin_matiere(affectation.classe.matiere_key)
     debuts = [aware(e.inscrit_le or e.created_at) for e in inscriptions]
     lignes = lignes if lignes is not None else pilotage(db, [affectation.id])
 
@@ -466,7 +472,7 @@ def detail_mois(
     from app.db.models import PrepaAdjurisCours, PrepaAdjurisSeance
 
     maintenant = maintenant or utcnow()
-    fin = fin_programme()
+    fin = _fin_matiere(affectation.classe.matiere_key)
     lignes = lignes if lignes is not None else pilotage(db, [affectation.id])
     noms = noms_etudiants(db, inscriptions)
     debuts = [(e, aware(e.inscrit_le or e.created_at)) for e in inscriptions]

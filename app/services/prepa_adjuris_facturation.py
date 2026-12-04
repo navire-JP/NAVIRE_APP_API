@@ -33,7 +33,13 @@ from app.core.prepa_adjuris_config import (
     PREPA_PRICES,
     PREPA_PRIX_SEANCE_CENTS,
     PREPA_RELANCE_IMPAYE_JOURS,
+    bornes_matiere,
+    creneau_matiere,
+    dans_periode,
+    fin_matiere,
     matiere_label,
+    matiere_ouverte,
+    matiere_terminee,
     matiere_niveau,
     prices_configures,
 )
@@ -83,33 +89,44 @@ def dates_seances(db: Session, matiere_key: str) -> list[datetime]:
     """
     Début des séances prévues d'une matière. Les séances communes
     (matiere_key NULL, ex. 10 septembre) et les annulées ne comptent pas.
+    Seules les séances comprises dans la période du cours (console, onglet
+    Cours : du … au …) sont facturables.
 
     Filet de sécurité : tant que l'agenda ne contient AUCUNE séance à venir
     pour la matière (ni prévue, ni annulée), on utilise le créneau habituel
-    du niveau (PREPA_CRENEAUX), une séance par semaine. Sans lui, une matière
-    dont l'agenda n'est pas encore saisi refuserait toute inscription. Dès
-    qu'une séance future est saisie, seul l'agenda compte.
+    du cours (ou de son niveau), une séance par semaine sur la période. Sans
+    lui, une matière dont l'agenda n'est pas encore saisi refuserait toute
+    inscription. Dès qu'une séance future est saisie, seul l'agenda compte.
     """
     lignes = db.execute(
         select(PrepaAdjurisSeance.date_debut, PrepaAdjurisSeance.statut).where(
             PrepaAdjurisSeance.matiere_key == matiere_key,
         )
     ).all()
-    prevues = [_aware(d) for d, statut in lignes if statut == "prevue"]
+    prevues = [
+        _aware(d) for d, statut in lignes
+        if statut == "prevue" and dans_periode(matiere_key, _aware(d))
+    ]
 
     maintenant = utcnow()
     if any(_aware(d) > maintenant for d, _ in lignes):
         return prevues
 
-    creneau = PREPA_CRENEAUX.get(matiere_niveau(matiere_key))
+    creneau = creneau_matiere(matiere_key)
     if not creneau:
         return prevues
     jour_semaine, heure, _duree = creneau
+    debut, _fin = bornes_matiere(matiere_key)
+    depart = max(maintenant, debut) if debut else maintenant
     logger.warning(
         "Agenda vide pour %s : calendrier de secours (créneau %s %s).",
         matiere_key, jour_semaine, heure,
     )
-    return prevues + seances_hebdomadaires(jour_semaine, heure, maintenant)
+    secours = [
+        d for d in seances_hebdomadaires(jour_semaine, heure, depart, fin=fin_matiere(matiere_key))
+        if dans_periode(matiere_key, d)
+    ]
+    return prevues + secours
 
 
 def calculer_devis(
@@ -792,34 +809,38 @@ def alertes(db: Session, maintenant: datetime | None = None) -> list[dict]:
     """Ce qui demande une action dans la console."""
     maintenant = maintenant or utcnow()
     sorties: list[dict] = []
-    programme_en_cours = maintenant < date_prelevement(fin_programme())
-
-    # Matières sans séance à venir alors que le programme continue.
-    if programme_en_cours:
-        horizon = maintenant + timedelta(days=14)
-        for key in PREPA_PRICES:
-            prochaine = db.execute(
-                select(PrepaAdjurisSeance.date_debut).where(
-                    PrepaAdjurisSeance.matiere_key == key,
-                    PrepaAdjurisSeance.statut == "prevue",
-                    PrepaAdjurisSeance.date_debut > maintenant,
-                ).order_by(PrepaAdjurisSeance.date_debut).limit(1)
-            ).scalar_one_or_none()
-            if prochaine is None:
-                sorties.append({
-                    "niveau": "erreur", "type": "aucune_seance", "matiere_key": key,
-                    "message": f"{matiere_label(key)} : aucune séance à venir dans l'agenda. "
-                               "Les nouvelles inscriptions sont refusées et rien n'est facturé.",
-                })
-            elif _aware(prochaine) > horizon:
-                sorties.append({
-                    "niveau": "info", "type": "trou_agenda", "matiere_key": key,
-                    "message": f"{matiere_label(key)} : prochaine séance le "
-                               f"{date_fr(prochaine, avec_jour=True)}, rien dans les 14 jours.",
-                })
+    # Matières sans séance à venir alors que leur période continue. Un cours
+    # fermé dans la console, terminé ou qui ne commence pas avant un mois
+    # n'est pas signalé.
+    horizon = maintenant + timedelta(days=14)
+    for key in PREPA_PRICES:
+        if not matiere_ouverte(key, maintenant) or matiere_terminee(key, maintenant):
+            continue
+        debut, _fin = bornes_matiere(key)
+        if debut and debut > maintenant + timedelta(days=31):
+            continue
+        prochaine = db.execute(
+            select(PrepaAdjurisSeance.date_debut).where(
+                PrepaAdjurisSeance.matiere_key == key,
+                PrepaAdjurisSeance.statut == "prevue",
+                PrepaAdjurisSeance.date_debut > maintenant,
+            ).order_by(PrepaAdjurisSeance.date_debut).limit(1)
+        ).scalar_one_or_none()
+        if prochaine is None:
+            sorties.append({
+                "niveau": "erreur", "type": "aucune_seance", "matiere_key": key,
+                "message": f"{matiere_label(key)} : aucune séance à venir dans l'agenda. "
+                           "Les nouvelles inscriptions sont refusées et rien n'est facturé.",
+            })
+        elif _aware(prochaine) > horizon:
+            sorties.append({
+                "niveau": "info", "type": "trou_agenda", "matiere_key": key,
+                "message": f"{matiere_label(key)} : prochaine séance le "
+                           f"{date_fr(prochaine, avec_jour=True)}, rien dans les 14 jours.",
+            })
 
     for key in PREPA_PRICES:
-        if not prices_configures(key):
+        if not prices_configures(key) and not matiere_terminee(key, maintenant):
             sorties.append({
                 "niveau": "erreur", "type": "prix_stripe", "matiere_key": key,
                 "message": f"{matiere_label(key)} : Prices Stripe non configurés, "

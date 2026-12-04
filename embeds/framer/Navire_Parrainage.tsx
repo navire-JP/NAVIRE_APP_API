@@ -78,6 +78,31 @@ const MATIERE_LABELS: Record<string, string> = {
     M1_distribution: "M1 Distrib.",
 }
 
+// Cours créés dans la console (onglet AdJuris → Cours) : leurs libellés
+// courts sont ajoutés au chargement, depuis le catalogue public de l'API.
+let _libellesP: Promise<void> | null = null
+function chargerLibellesMatieres(): Promise<void> {
+    if (_libellesP) return _libellesP
+    _libellesP = fetch(`${API_BASE}/prepa/adjuris/catalogue`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+            const libelles: Record<string, string> = d?.libelles || {}
+            for (const k of Object.keys(libelles)) {
+                if (!MATIERE_LABELS[k]) MATIERE_LABELS[k] = libelles[k]
+            }
+        })
+        .catch(() => {
+            _libellesP = null
+        })
+    return _libellesP
+}
+function useLibellesMatieres() {
+    const [, maj] = React.useState(0)
+    React.useEffect(() => {
+        chargerLibellesMatieres().then(() => maj((x) => x + 1))
+    }, [])
+}
+
 // ── Types ──
 type Statut = "active" | "suspended"
 type EtatRecompense = "pending" | "available" | "credited" | "cancelled"
@@ -639,6 +664,7 @@ function RecompensesPanel({ setMsg }: { setMsg: (m: string) => void }) {
 // ── Section ──
 
 export function ParrainageSection() {
+    useLibellesMatieres()
     const [vue, setVue] = React.useState<Vue>("parrains")
     const [resume, setResume] = React.useState<Resume | null>(null)
     const [liste, setListe] = React.useState<Parrain[]>([])

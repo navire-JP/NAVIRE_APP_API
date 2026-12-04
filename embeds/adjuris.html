@@ -3,7 +3,7 @@
   embeds/adjuris.html — formulaire Prép'AdJuris de la page d'accueil (thème clair)
   ================================================================================
   Même parcours que le bloc AdJuris de embeds/subscribe.html, sur fond clair :
-  niveau (L1–M1), matières, compte (connexion ou création), code promo vérifié
+  niveau (L1–M2) et matières lus sur GET /prepa/adjuris/catalogue (cours de la console, avec semestre et période), compte (connexion ou création), code promo vérifié
   en direct, échéancier (GET /prepa/adjuris/echeancier), paiement Stripe
   (POST /prepa/adjuris/checkout-session).
   Connecté (navire_token) : compte reconnu, matières déjà suivies grisées.
@@ -109,7 +109,12 @@
   .aj-matiere:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91,111,255,0.28); }
   .aj-matiere.is-on { border-color: var(--accent); background: rgba(91,111,255,0.06); }
   .aj-matiere[disabled] { cursor: default; opacity: .55; }
-  .aj-matiere-tag { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ok); }
+  .aj-matiere-tag { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ok); flex-shrink: 0; }
+  .aj-matiere-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .aj-matiere-sub { font-size: 12px; font-weight: 500; color: var(--ink-soft); line-height: 1.35; }
+  .aj-sem { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 6px 2px 0; }
+  .aj-sem:first-child { margin-top: 0; }
+  .aj-cat-msg { grid-column: 1 / -1; font-size: 13px; color: var(--ink-soft); padding: 6px 2px; }
   .aj-tick {
     width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     border: 1.5px solid rgba(10,14,31,0.25); border-radius: 6px; transition: all .15s ease;
@@ -241,7 +246,7 @@
    <div class="aj-pitch">
     <div class="aj-eyebrow"><span class="aj-eyebrow-dot"></span><strong>NAVIRE</strong><span class="aj-eyebrow-sep">·</span>AdJuris</div>
     <h2 class="aj-title">Rejoins la Prép'AdJuris et assiste à des cours une fois par semaine dans la matière de ton choix</h2>
-    <p class="aj-lead">Cours en petit groupe sur Discord, de la L1 au M1. Ton inscription ouvre aussi tout ce qu'il faut pour travailler entre deux séances, sur NAVIRE.</p>
+    <p class="aj-lead">Cours en petit groupe sur Discord, de la licence au master, par semestre. Ton inscription ouvre aussi tout ce qu'il faut pour travailler entre deux séances, sur NAVIRE.</p>
     <div class="aj-price"><b>20 €</b><span>la séance, par matière</span></div>
 
     <ul class="aj-access" aria-label="Ce que donne l'inscription">
@@ -347,14 +352,54 @@
     REF_KEY: "navire_ref"        // code ambassadeur mémorisé
   };
 
-  /* Clés identiques à PREPA_PRICES (app/core/prepa_adjuris_config.py). */
-  var NIVEAUX = ["L1", "L2", "L3", "M1"];
-  var MATIERES = {
-    L1: [["L1_droit_constit", "Droit constitutionnel"], ["L1_intro_au_droit", "Introduction au droit"], ["L1_droit_ijae", "Droit IJAE"]],
-    L2: [["L2_droit_administratif", "Droit administratif"], ["L2_droit_des_obligations", "Droit des obligations"], ["L2_droit_penal", "Droit pénal"]],
-    L3: [["L3_droit_des_societes", "Droit des sociétés"], ["L3_droit_des_suretes", "Droit des sûretés"], ["L3_droit_des_contrats_speciaux", "Droit des contrats spéciaux"]],
-    M1: [["M1_distribution", "Distribution"]]
-  };
+  /* Offre Prép'AdJuris : cours créés et ouverts dans la console (onglet
+     AdJuris → Cours), lus sur GET /prepa/adjuris/catalogue. Une matière :
+     [clé, nom, infos] ; infos = { periode, semestre, prochaine, a_venir }. */
+  var NIVEAUX = [];
+  var MATIERES = {};
+  var CATALOGUE = { etat: "chargement" };   // chargement | ok | vide | erreur
+  var JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  function chargerCatalogue() {
+    return fetch(CONFIG.API + "/prepa/adjuris/catalogue")
+      .then(function (r) { if (!r.ok) throw new Error("catalogue"); return r.json(); })
+      .then(function (c) {
+        NIVEAUX = c.niveaux || [];
+        MATIERES = {};
+        (c.matieres || []).forEach(function (m) {
+          (MATIERES[m.niveau] = MATIERES[m.niveau] || []).push([m.key, m.nom, {
+            periode: m.periode || "", semestre: m.semestre || "",
+            prochaine: m.prochaine_seance || null, a_venir: !!m.a_venir
+          }]);
+        });
+        CATALOGUE.etat = NIVEAUX.length ? "ok" : "vide";
+      })
+      .catch(function () { CATALOGUE.etat = "erreur"; });
+  }
+  function infoMatiere(info) {
+    if (!info) return "";
+    var t = info.periode || "";
+    if (info.a_venir && info.prochaine) {
+      var d = new Date(info.prochaine);
+      t += (t ? " · " : "") + "1er cours le " + JOURS_COURTS[d.getDay()] + " " + (d.getDate() === 1 ? "1er" : d.getDate()) + " " + MOIS_COURTS[d.getMonth()];
+    }
+    return t;
+  }
+  /* Matières d'un niveau, regroupées par semestre quand il y en a plusieurs. */
+  function listeMatieres(items, rendu) {
+    var sems = [];
+    items.forEach(function (m) { var s = (m[2] && m[2].semestre) || ""; if (sems.indexOf(s) < 0) sems.push(s); });
+    if (sems.length < 2) return items.map(rendu).join("");
+    return sems.map(function (s) {
+      return '<div class="aj-sem">' + (s ? "Semestre " + s.slice(1) : "Autres cours") + '</div>' +
+        items.filter(function (m) { return ((m[2] && m[2].semestre) || "") === s; }).map(rendu).join("");
+    }).join("");
+  }
+  function messageCatalogue() {
+    if (CATALOGUE.etat === "chargement") return "Chargement des cours…";
+    if (CATALOGUE.etat === "vide") return "Les inscriptions aux prochains cours ouvrent bientôt.";
+    return "Impossible de charger les cours. Recharge la page.";
+  }
   var PWD_REGEX = /^(?=.*[A-Z])(?=.*(\d|[^\w\s])).{8,72}$/;   // app/schemas/auth.py
   var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var TICK = '<span class="aj-tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 7" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
@@ -438,7 +483,10 @@
 
   /* ═══ Niveau et matières ═══════════════════════════════════ */
   function renderLevels() {
-    $("aj-levels").innerHTML = NIVEAUX.map(function (n) {
+    var el = $("aj-levels");
+    el.style.gridTemplateColumns = "repeat(" + Math.max(1, Math.min(NIVEAUX.length, 5)) + ", 1fr)";
+    if (CATALOGUE.etat !== "ok") { el.innerHTML = '<div class="aj-cat-msg">' + messageCatalogue() + '</div>'; return; }
+    el.innerHTML = NIVEAUX.map(function (n) {
       var on = state.niveau === n;
       return '<button type="button" class="aj-level' + (on ? " is-active" : "") + '" data-niveau="' + n + '" aria-pressed="' + on + '">' + n + '</button>';
     }).join("");
@@ -446,12 +494,15 @@
   function renderMatieres() {
     var items = MATIERES[state.niveau] || [];
     $("aj-matieres-field").hidden = !items.length;
-    $("aj-matieres").innerHTML = items.map(function (m) {
+    $("aj-matieres").innerHTML = listeMatieres(items, function (m) {
       var done = state.enrolled.indexOf(m[0]) >= 0, on = state.matieres.indexOf(m[0]) >= 0;
+      var info = infoMatiere(m[2]);
       return '<button type="button" class="aj-matiere' + (on ? " is-on" : "") + '" data-matiere="' + m[0] + '"' +
-             (done ? " disabled" : "") + ' aria-pressed="' + on + '">' + TICK + esc(m[1]) +
+             (done ? " disabled" : "") + ' aria-pressed="' + on + '">' + TICK +
+             '<span class="aj-matiere-txt"><span>' + esc(m[1]) + '</span>' +
+             (info ? '<span class="aj-matiere-sub">' + esc(info) + '</span>' : "") + '</span>' +
              (done ? '<span class="aj-matiere-tag">Déjà inscrit</span>' : "") + '</button>';
-    }).join("");
+    });
   }
   function refreshButton() {
     if (state.busy) return;
@@ -696,7 +747,7 @@
       if (!EMAIL_REGEX.test(email.value.trim())) return fail(email, "Indique une adresse email valide.");
       if ($("aj-password").value.length < 8) return fieldError("password", "Le mot de passe doit faire au moins 8 caractères.");
     }
-    if (!state.niveau) return showError("Sélectionne ton niveau (L1, L2, L3 ou M1).");
+    if (!state.niveau) return showError("Sélectionne ton niveau.");
     if (!state.matieres.length) return showError("Sélectionne au moins une matière.");
     if (promoEl.classList.contains("is-invalid")) { promoEl.focus(); return showError("Corrige ou retire le code promo."); }
 
@@ -735,23 +786,26 @@
 
   /* ═══ Initialisation ═══════════════════════════════════════ */
   state.ref = readRef();
-  // Fiche professeur : matière présélectionnée, groupe du professeur retenu au paiement.
-  (function () {
-    var prof = readParam("prof"), cle = readParam("matiere");
-    if (prof && /^[a-z0-9-]{1,100}$/.test(prof)) state.prof = prof;
-    if (!cle) return;
-    Object.keys(MATIERES).forEach(function (n) {
-      if (MATIERES[n].some(function (m) { return m[0] === cle; })) { state.niveau = n; state.matieres = [cle]; }
+  // Fiche professeur ou lien d'un cours (console) : matière présélectionnée,
+  // groupe du professeur retenu au paiement. Appliqué une fois le catalogue chargé.
+  var prof0 = readParam("prof"), cle0 = readParam("matiere");
+  if (prof0 && /^[a-z0-9-]{1,100}$/.test(prof0)) state.prof = prof0;
+  var catalogueP = chargerCatalogue().then(function () {
+    if (cle0) Object.keys(MATIERES).forEach(function (n) {
+      if (MATIERES[n].some(function (m) { return m[0] === cle0; })) { state.niveau = n; state.matieres = [cle0]; }
     });
-  })();
+    renderLevels(); renderMatieres(); updateRecap();
+  });
   state.token = store("getItem", CONFIG.TOKEN_KEY);
   renderLevels(); renderMatieres(); renderAccount(); refreshButton();
 
   if (state.token) {
     Promise.all([
+      catalogueP,
       api("GET", "/auth/me", null, state.token).catch(function (e) { return e; }),
       api("GET", "/prepa/adjuris/me", null, state.token).catch(function () { return null; })
     ]).then(function (res) {
+      res.shift();
       if (res[0] instanceof Error) { if (res[0].status === 401) logout(); return; }
       state.user = res[0];
       if (res[1] && res[1].items) {
