@@ -27,7 +27,7 @@
     <header class="ns-head">
       <div class="ns-eyebrow"><span class="ns-dot"></span><strong>NAVIRE</strong><span class="ns-sep">·</span>AdJuris</div>
       <h1 class="ns-title">Rejoins la Prép'AdJuris : un cours par semaine dans la matière de ton choix</h1>
-      <p class="ns-sub">Cours en petit groupe sur Discord, de la L1 au M1, avec des chargés de TD et des professionnels du droit. Tu t'inscris et tu paies ici, en deux minutes.</p>
+      <p class="ns-sub">Cours en petit groupe sur Discord, de la licence au master, par semestre, avec des chargés de TD et des professionnels du droit. Tu t'inscris et tu paies ici, en deux minutes.</p>
     </header>
 
     <section class="ns-adjuris" id="ns-adjuris" aria-label="Inscription Prép'AdJuris">
@@ -272,7 +272,12 @@
   #navire-subscribe .ns-mat:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91,111,255,0.35); }
   #navire-subscribe .ns-mat.is-on { border-color: var(--accent); background: rgba(91,111,255,0.14); }
   #navire-subscribe .ns-mat[disabled] { cursor: default; opacity: .55; }
-  #navire-subscribe .ns-mat-tag { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ok); }
+  #navire-subscribe .ns-mat-tag { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ok); flex-shrink: 0; }
+  #navire-subscribe .ns-mat-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  #navire-subscribe .ns-mat-sub { font-size: 12px; font-weight: 500; color: var(--ink-soft); line-height: 1.35; }
+  #navire-subscribe .ns-sem { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 6px 2px 0; }
+  #navire-subscribe .ns-sem:first-child { margin-top: 0; }
+  #navire-subscribe .ns-cat-msg { grid-column: 1 / -1; font-size: 13px; color: var(--ink-soft); padding: 6px 2px; }
   #navire-subscribe .ns-tick {
     width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     border: 1.5px solid rgba(255,255,255,0.3); border-radius: 6px; transition: all .15s ease;
@@ -442,14 +447,54 @@
   var CYCLE_API = { mensuel: "monthly", annuel: "annual" };
   var PLAN_NAMES = { membre: "Membre", "membre+": "Membre+" };
 
-  /* Clés identiques à PREPA_PRICES (app/core/prepa_adjuris_config.py). */
-  var NIVEAUX = ["L1", "L2", "L3", "M1"];
-  var MATIERES = {
-    L1: [["L1_droit_constit", "Droit constitutionnel"], ["L1_intro_au_droit", "Introduction au droit"], ["L1_droit_ijae", "Droit IJAE"]],
-    L2: [["L2_droit_administratif", "Droit administratif"], ["L2_droit_des_obligations", "Droit des obligations"], ["L2_droit_penal", "Droit pénal"]],
-    L3: [["L3_droit_des_societes", "Droit des sociétés"], ["L3_droit_des_suretes", "Droit des sûretés"], ["L3_droit_des_contrats_speciaux", "Droit des contrats spéciaux"]],
-    M1: [["M1_distribution", "Distribution"]]
-  };
+  /* Offre Prép'AdJuris : cours créés et ouverts dans la console (onglet
+     AdJuris → Cours), lus sur GET /prepa/adjuris/catalogue. Une matière :
+     [clé, nom, infos] ; infos = { periode, semestre, prochaine, a_venir }. */
+  var NIVEAUX = [];
+  var MATIERES = {};
+  var CATALOGUE = { etat: "chargement" };   // chargement | ok | vide | erreur
+  var JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  function chargerCatalogue() {
+    return fetch(CONFIG.API + "/prepa/adjuris/catalogue")
+      .then(function (r) { if (!r.ok) throw new Error("catalogue"); return r.json(); })
+      .then(function (c) {
+        NIVEAUX = c.niveaux || [];
+        MATIERES = {};
+        (c.matieres || []).forEach(function (m) {
+          (MATIERES[m.niveau] = MATIERES[m.niveau] || []).push([m.key, m.nom, {
+            periode: m.periode || "", semestre: m.semestre || "",
+            prochaine: m.prochaine_seance || null, a_venir: !!m.a_venir
+          }]);
+        });
+        CATALOGUE.etat = NIVEAUX.length ? "ok" : "vide";
+      })
+      .catch(function () { CATALOGUE.etat = "erreur"; });
+  }
+  function infoMatiere(info) {
+    if (!info) return "";
+    var t = info.periode || "";
+    if (info.a_venir && info.prochaine) {
+      var d = new Date(info.prochaine);
+      t += (t ? " · " : "") + "1er cours le " + JOURS_COURTS[d.getDay()] + " " + (d.getDate() === 1 ? "1er" : d.getDate()) + " " + MOIS_COURTS[d.getMonth()];
+    }
+    return t;
+  }
+  /* Matières d'un niveau, regroupées par semestre quand il y en a plusieurs. */
+  function listeMatieres(items, rendu) {
+    var sems = [];
+    items.forEach(function (m) { var s = (m[2] && m[2].semestre) || ""; if (sems.indexOf(s) < 0) sems.push(s); });
+    if (sems.length < 2) return items.map(rendu).join("");
+    return sems.map(function (s) {
+      return '<div class="ns-sem">' + (s ? "Semestre " + s.slice(1) : "Autres cours") + '</div>' +
+        items.filter(function (m) { return ((m[2] && m[2].semestre) || "") === s; }).map(rendu).join("");
+    }).join("");
+  }
+  function messageCatalogue() {
+    if (CATALOGUE.etat === "chargement") return "Chargement des cours…";
+    if (CATALOGUE.etat === "vide") return "Les inscriptions aux prochains cours ouvrent bientôt.";
+    return "Impossible de charger les cours. Recharge la page.";
+  }
 
   /* Politique de création de compte (app/schemas/auth.py::PWD_REGEX). */
   var PWD_REGEX = /^(?=.*[A-Z])(?=.*(\d|[^\w\s])).{8,72}$/;
@@ -758,7 +803,10 @@
   var TICK = '<span class="ns-tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 7" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 
   function renderLevels() {
-    $("ns-levels").innerHTML = NIVEAUX.map(function (n) {
+    var el = $("ns-levels");
+    el.style.gridTemplateColumns = "repeat(" + Math.max(1, Math.min(NIVEAUX.length, 5)) + ", 1fr)";
+    if (CATALOGUE.etat !== "ok") { el.innerHTML = '<div class="ns-cat-msg">' + messageCatalogue() + '</div>'; return; }
+    el.innerHTML = NIVEAUX.map(function (n) {
       return '<button type="button" class="ns-pill' + (state.niveau === n ? " is-active" : "") +
              '" data-niveau="' + n + '" aria-pressed="' + (state.niveau === n) + '">' + n + '</button>';
     }).join("");
@@ -767,13 +815,16 @@
   function renderMatieres() {
     var items = MATIERES[state.niveau] || [];
     $("ns-mat-field").hidden = !items.length;
-    $("ns-matieres").innerHTML = items.map(function (m) {
+    $("ns-matieres").innerHTML = listeMatieres(items, function (m) {
       var done = state.enrolled.indexOf(m[0]) >= 0;
       var on = state.matieres.indexOf(m[0]) >= 0;
+      var info = infoMatiere(m[2]);
       return '<button type="button" class="ns-mat' + (on ? " is-on" : "") + '" data-matiere="' + m[0] + '"' +
-             (done ? " disabled" : "") + ' aria-pressed="' + on + '">' + TICK + esc(m[1]) +
+             (done ? " disabled" : "") + ' aria-pressed="' + on + '">' + TICK +
+             '<span class="ns-mat-txt"><span>' + esc(m[1]) + '</span>' +
+             (info ? '<span class="ns-mat-sub">' + esc(info) + '</span>' : "") + '</span>' +
              (done ? '<span class="ns-mat-tag">Déjà inscrit</span>' : "") + '</button>';
-    }).join("");
+    });
   }
 
   function refreshAdjButton() {
@@ -1092,15 +1143,16 @@
   var savedCycle = store("getItem", CONFIG.BILLING_KEY);
   if (savedCycle === "annuel" || savedCycle === "mensuel") state.cycle = savedCycle;
   state.ref = readRef();
-  // Fiche professeur : matière cochée, groupe du professeur retenu au paiement.
-  (function () {
-    var prof = readParam("prof"), cle = readParam("matiere");
-    if (prof && /^[a-z0-9-]{1,100}$/.test(prof)) state.prof = prof;
-    if (!cle) return;
-    Object.keys(MATIERES).forEach(function (n) {
-      if (MATIERES[n].some(function (m) { return m[0] === cle; })) { state.niveau = n; state.matieres = [cle]; }
+  // Fiche professeur ou lien d'un cours (console) : matière cochée, groupe
+  // du professeur retenu au paiement. Appliqué une fois le catalogue chargé.
+  var prof0 = readParam("prof"), cle0 = readParam("matiere");
+  if (prof0 && /^[a-z0-9-]{1,100}$/.test(prof0)) state.prof = prof0;
+  var catalogueP = chargerCatalogue().then(function () {
+    if (cle0) Object.keys(MATIERES).forEach(function (n) {
+      if (MATIERES[n].some(function (m) { return m[0] === cle0; })) { state.niveau = n; state.matieres = [cle0]; }
     });
-  })();
+    renderLevels(); renderMatieres(); updateRecap();
+  });
   state.token = store("getItem", CONFIG.TOKEN_KEY);
   if (state.token) state.plan = "free";
 
@@ -1110,10 +1162,12 @@
 
   if (state.token) {
     Promise.all([
+      catalogueP,
       api("GET", "/auth/me", null, state.token).catch(function (e) { return e; }),
       api("GET", "/subscriptions/me", null, state.token).catch(function () { return null; }),
       api("GET", "/prepa/adjuris/me", null, state.token).catch(function () { return null; })
     ]).then(function (res) {
+      res.shift();
       var me = res[0];
       if (me instanceof Error) {
         if (me.status === 401) { store("removeItem", CONFIG.TOKEN_KEY); logout(); }
