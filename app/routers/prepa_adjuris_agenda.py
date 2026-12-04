@@ -46,7 +46,11 @@ from app.core.prepa_adjuris_config import (
     PREPA_PRICES,
     PREPA_PRIX_SEANCE_CENTS,
     matiere_niveau,
+    matiere_ouverte,
+    matiere_terminee,
     matieres_du_niveau,
+    meta_matiere,
+    periode_txt,
     prices_configures,
 )
 from app.db.database import get_db
@@ -252,6 +256,11 @@ def agenda(
                 "niveau": matiere_niveau(k),
                 "prix_configures": prices_configures(k),
                 "inscrits": inscrits.get(k, 0),
+                "semestre": meta_matiere(k).get("semestre"),
+                "annee": meta_matiere(k).get("annee"),
+                "periode": periode_txt(k),
+                "ouvert": matiere_ouverte(k),
+                "termine": matiere_terminee(k),
             }
             for k in PREPA_PRICES
         ],
@@ -302,7 +311,10 @@ def creer_serie(
     ignorée : la série peut être rejouée sans créer de doublon.
     """
     niveau = _niveau_ok(payload.niveau)
-    matieres = payload.matieres or matieres_du_niveau(niveau)
+    # Par défaut : les matières du niveau dont la période n'est pas terminée.
+    matieres = payload.matieres or [
+        k for k in matieres_du_niveau(niveau) if not matiere_terminee(k)
+    ]
     matieres = [_matiere_ok(m, niveau) for m in matieres]
     if payload.au < payload.du:
         raise HTTPException(400, detail="La date de fin précède la date de début.")

@@ -14,7 +14,9 @@ Règles (cahier des charges) :
   - les suivantes sont prélevées à terme échu, le dernier jour de leur mois
     à PREPA_HEURE_PRELEVEMENT (heure de Paris) ;
   - un mois sans séance donne un prélèvement de 0 € ;
-  - rien n'est facturé après PREPA_FIN_PROGRAMME.
+  - rien n'est facturé après la fin de la période du cours (date de fin
+    saisie dans la console), ou après PREPA_FIN_PROGRAMME pour une matière
+    historique.
 
 Correspondance Stripe : chaque mois M devient une phase d'échéancier qui
 s'ouvre à la date de prélèvement de M, avec billing_cycle_anchor="phase_start".
@@ -37,6 +39,7 @@ from app.core.prepa_adjuris_config import (
     PREPA_MATIERE_NAMES,
     PREPA_PRIX_SEANCE_CENTS,
     PREPA_TZ,
+    fin_matiere,
 )
 
 TZ = ZoneInfo(PREPA_TZ)
@@ -229,7 +232,8 @@ def calculer_echeancier(
         facturables = a_venir[1:]
 
     debut = premier_mois_facturable(reference)
-    fin = fin or fin_programme()
+    # Fin de la période du cours (console), ou du programme historique.
+    fin = fin or fin_matiere(matiere_key)
 
     mois: dict[str, int] = {}
     m = debut

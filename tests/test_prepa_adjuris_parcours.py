@@ -105,6 +105,14 @@ def env(tmp_path_factory):
 
     faux = FauxStripe()
     mp = pytest.MonkeyPatch()
+    # Le parcours ne doit pas dépendre de la date du jour : programme
+    # historique ouvert bien au-delà des séries créées par les tests.
+    import app.core.prepa_adjuris_config as cfg
+    import app.services.prepa_adjuris_billing as billing
+    _dans6 = datetime.now(timezone.utc) + timedelta(days=183)
+    fin = f"{_dans6.year:04d}-{_dans6.month:02d}"
+    mp.setattr(cfg, "PREPA_FIN_PROGRAMME", fin)
+    mp.setattr(billing, "PREPA_FIN_PROGRAMME", fin)
     mp.setattr(stripe.checkout.Session, "create", staticmethod(faux.creer_session))
     mp.setattr(stripe.SubscriptionSchedule, "create", staticmethod(faux.creer_schedule))
     mp.setattr(stripe.SubscriptionSchedule, "retrieve", staticmethod(faux.retrieve_schedule))
