@@ -284,6 +284,11 @@
 #nv-parr.is-compact .nv-btn { height: 42px; }
 #nv-parr.is-compact .nv-chip { height: 38px; padding: 0 14px; }
 #nv-parr.is-compact .nv-check { width: 22px; height: 22px; }
+/* nv-pill-wrap-fix : la pastille du hero et les toasts restent dans l'écran */
+#nv-parr.is-compact .nv-pill { white-space: normal; max-width: 100%; text-align: left; line-height: 1.45; font-size: 12.5px; padding: 8px 14px 8px 8px; border-radius: 16px; }
+#nv-parr.is-compact .nv-pill b { white-space: nowrap; }
+#nv-parr.is-compact .nv-hero { padding-left: 0; padding-right: 0; }
+#nv-parr .nv-toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
   #nv-parr *, #nv-parr *::before, #nv-parr *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
