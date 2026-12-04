@@ -6880,11 +6880,59 @@ function anneesUniversitaires(): string[] {
     const y = new Date().getFullYear()
     return [y - 1, y, y + 1, y + 2].map((a) => `${a}-${a + 1}`)
 }
+// Année universitaire : septembre → août. Un S1 préparé à partir de mars
+// est celui de la rentrée suivante.
 function anneeParDefaut(semestre: string): string {
-    // S2 de l'année universitaire en cours : septembre → août.
     const d = new Date()
-    const debut = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1
+    let debut = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1
+    if (semestre === "S1" && d.getMonth() >= 2 && d.getMonth() < 7) debut += 1
     return `${debut}-${debut + 1}`
+}
+// Semestre à préparer : S2 d'octobre à février, S1 de mars à septembre.
+function semestreParDefaut(): string {
+    const m = new Date().getMonth()
+    return m >= 9 || m <= 1 ? "S2" : "S1"
+}
+
+// Choix S1 / S2 en deux boutons (bandeau de l'onglet et formulaire).
+function ChoixSemestre({
+    value,
+    onChange,
+    avecTous,
+}: {
+    value: string
+    onChange: (v: string) => void
+    avecTous?: boolean
+}) {
+    const opts = (avecTous ? ["tous"] : []).concat(SEMESTRES)
+    return (
+        <span style={{ display: "inline-flex", gap: 4 }}>
+            {opts.map((s) => {
+                const on = value === s
+                return (
+                    <button
+                        key={s}
+                        type="button"
+                        onClick={() => onChange(s)}
+                        style={{
+                            fontSize: 10,
+                            fontFamily: mono,
+                            padding: "3px 12px",
+                            borderRadius: 99,
+                            border: `1px solid ${on ? b2 : b0}`,
+                            background: on ? sA : "transparent",
+                            color: on ? t0 : t1,
+                            cursor: "pointer",
+                            fontWeight: on ? 700 : 400,
+                            whiteSpace: "nowrap" as const,
+                        }}
+                    >
+                        {s === "tous" ? "S1 + S2" : s === "S1" ? "Semestre 1" : "Semestre 2"}
+                    </button>
+                )
+            })}
+        </span>
+    )
 }
 
 // Dates exclues : « 2027-02-23, 02/03/2027 » → ["2027-02-23", "2027-03-02"].
@@ -7026,12 +7074,13 @@ interface CoursForm {
     ouvert: boolean
 }
 
-function formVide(niveau: string): CoursForm {
+function formVide(niveau: string, semestre?: string): CoursForm {
+    const sem = semestre === "S1" || semestre === "S2" ? semestre : semestreParDefaut()
     return {
         nom: "",
         niveau: niveau && niveau !== "tous" ? niveau : "L1",
-        semestre: "S2",
-        annee: anneeParDefaut("S2"),
+        semestre: sem,
+        annee: anneeParDefaut(sem),
         du: "",
         au: "",
         jour: "",
@@ -7087,7 +7136,7 @@ function CoursFormulaire({
                     placeholder="Droit de l'environnement"
                 />
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.3fr", gap: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "0.8fr 1.5fr 1.1fr", gap: 8 }}>
                 <div>
                     <FL>Niveau</FL>
                     <SI
@@ -7104,14 +7153,12 @@ function CoursFormulaire({
                 </div>
                 <div>
                     <FL>Semestre</FL>
-                    <SI value={form.semestre} onChange={(e: any) => maj("semestre", e.target.value)}>
-                        <option value="">—</option>
-                        {SEMESTRES.map((s) => (
-                            <option key={s} value={s}>
-                                {s}
-                            </option>
-                        ))}
-                    </SI>
+                    <ChoixSemestre
+                        value={form.semestre}
+                        onChange={(v) =>
+                            setForm({ ...form, semestre: v, annee: edition ? form.annee : anneeParDefaut(v) })
+                        }
+                    />
                 </div>
                 <div>
                     <FL>Année universitaire</FL>
@@ -7416,13 +7463,21 @@ function CoursRow({ c, prixSeance, onChanged }: { c: CoursItem; prixSeance: numb
     )
 }
 
-function CoursPanel({ niveau, onCatalogue }: { niveau: "tous" | Niveau; onCatalogue?: () => void }) {
+function CoursPanel({
+    niveau,
+    semestre,
+    onCatalogue,
+}: {
+    niveau: "tous" | Niveau
+    semestre: string
+    onCatalogue?: () => void
+}) {
     const [items, setItems] = React.useState<CoursItem[]>([])
     const [prixSeance, setPrixSeance] = React.useState(2000)
     const [loading, setLoading] = React.useState(true)
     const [err, setErr] = React.useState("")
     const [creation, setCreation] = React.useState(false)
-    const [form, setForm] = React.useState<CoursForm>(() => formVide(niveau))
+    const [form, setForm] = React.useState<CoursForm>(() => formVide(niveau, semestre))
     const [busy, setBusy] = React.useState(false)
     const [msg, setMsg] = React.useState("")
     const [termines, setTermines] = React.useState(false)
@@ -7436,12 +7491,22 @@ function CoursPanel({ niveau, onCatalogue }: { niveau: "tous" | Niveau; onCatalo
                 appliquerCatalogueConsole(d?.items || [])
                 onCatalogue?.()
             })
-            .catch((e) => setErr(e.message))
+            .catch((e) =>
+                setErr(
+                    /not found|404/i.test(e.message || "")
+                        ? "le serveur en ligne n'a pas encore le catalogue des cours (mise à jour de l'API à déployer). En attendant, seuls les cours historiques sont proposés et la création est impossible."
+                        : e.message
+                )
+            )
             .finally(() => setLoading(false))
     }
     React.useEffect(() => {
         load()
     }, [])
+    // Nouveau cours : niveau et semestre suivent les filtres de l'onglet.
+    React.useEffect(() => {
+        if (!creation) setForm(formVide(niveau, semestre))
+    }, [niveau, semestre])
 
     async function creer() {
         setBusy(true)
@@ -7460,7 +7525,7 @@ function CoursPanel({ niveau, onCatalogue }: { niveau: "tous" | Niveau; onCatalo
                     : `Erreur Stripe : ${r.item.stripe.erreur || "inconnue"}. Le cours est enregistré ; réessaie depuis « Gérer ».`
             )
             setCreation(false)
-            setForm(formVide(niveau))
+            setForm(formVide(niveau, semestre))
             load()
         } catch (e: any) {
             setMsg(`Erreur : ${e.message}`)
@@ -7469,12 +7534,16 @@ function CoursPanel({ niveau, onCatalogue }: { niveau: "tous" | Niveau; onCatalo
         }
     }
 
-    const visibles = items.filter(
-        (c) => (niveau === "tous" || c.niveau === niveau) && (termines || c.etat !== "termine")
-    )
-    const nbTermines = items.filter((c) => (niveau === "tous" || c.niveau === niveau) && c.etat === "termine").length
+    const dansFiltre = (c: CoursItem) =>
+        (niveau === "tous" || c.niveau === niveau) && (semestre === "tous" || c.semestre === semestre)
+    const visibles = items.filter((c) => dansFiltre(c) && (termines || c.etat !== "termine"))
+    const nbTermines = items.filter((c) => dansFiltre(c) && c.etat === "termine").length
     const peutCreer =
-        form.nom.trim().length >= 2 && !!form.du && !!form.au && (!form.generer || form.jour !== "")
+        form.nom.trim().length >= 2 &&
+        !!form.semestre &&
+        !!form.du &&
+        !!form.au &&
+        (!form.generer || form.jour !== "")
 
     return (
         <div style={{ flex: 1, overflowY: "auto" }}>
@@ -7499,6 +7568,7 @@ function CoursPanel({ niveau, onCatalogue }: { niveau: "tous" | Niveau; onCatalo
                     )}
                     <Btn
                         onClick={() => {
+                            if (!creation) setForm(formVide(niveau, semestre))
                             setCreation((v) => !v)
                             setMsg("")
                         }}
@@ -7538,7 +7608,9 @@ function CoursPanel({ niveau, onCatalogue }: { niveau: "tous" | Niveau; onCatalo
                 </div>
             ) : visibles.length === 0 ? (
                 <div style={{ padding: "32px 14px", textAlign: "center", fontFamily: mono, fontSize: 12, color: t2 }}>
-                    Aucun cours{niveau === "tous" ? "" : ` en ${niveau}`}. « + Nouveau cours » pour en créer un.
+                    Aucun cours{niveau === "tous" ? "" : ` en ${niveau}`}
+                    {semestre === "tous" ? "" : ` au ${semestre === "S1" ? "semestre 1" : "semestre 2"}`}. « + Nouveau
+                    cours » pour en créer un.
                 </div>
             ) : (
                 visibles.map((c) => <CoursRow key={c.key} c={c} prixSeance={prixSeance} onChanged={load} />)
@@ -7846,13 +7918,14 @@ function AdjurisPromoPanel() {
 }
 
 export function AdjurisSection() {
-    const [onglet, setOnglet] = React.useState<Onglet>("etudiants")
+    const [onglet, setOnglet] = React.useState<Onglet>("cours")
     const [etudiants, setEtudiants] = React.useState<Etudiant[]>([])
     const [inscriptions, setInscriptions] = React.useState<Inscription[]>([])
     const [totalActives, setTotalActives] = React.useState(0)
     const [loading, setLoading] = React.useState(true)
     const [search, setSearch] = React.useState("")
     const [niveau, setNiveau] = React.useState<"tous" | Niveau>("tous")
+    const [semestre, setSemestre] = React.useState<string>("tous")
     const [err, setErr] = React.useState("")
     const [discordSeul, setDiscordSeul] = React.useState(false)
     // Incrémenté quand le catalogue des cours change : les panneaux relisent
@@ -8005,6 +8078,7 @@ export function AdjurisSection() {
                     padding: "8px 14px",
                     borderBottom: `1px solid ${b0}`,
                     flexShrink: 0,
+                    flexWrap: "wrap" as const,
                 }}
             >
                 {onglet !== "promo" &&
@@ -8031,6 +8105,13 @@ export function AdjurisSection() {
                             {n === "tous" ? "Tous" : n}
                         </button>
                     ))}
+
+                {onglet === "cours" && (
+                    <>
+                        <span style={{ width: 1, height: 16, background: b0, margin: "0 4px" }} />
+                        <ChoixSemestre value={semestre} onChange={setSemestre} avecTous />
+                    </>
+                )}
 
                 {onglet === "etudiants" && (
                     <button
@@ -8098,7 +8179,11 @@ export function AdjurisSection() {
             )}
 
             {onglet === "cours" ? (
-                <CoursPanel niveau={niveauActif} onCatalogue={() => setCatVersion((v) => v + 1)} />
+                <CoursPanel
+                    niveau={niveauActif}
+                    semestre={semestre}
+                    onCatalogue={() => setCatVersion((v) => v + 1)}
+                />
             ) : onglet === "ressources" ? (
                 <RessourcesPanel
                     key={niveauActif}
