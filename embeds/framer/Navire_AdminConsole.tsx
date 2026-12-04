@@ -11,6 +11,13 @@
 // « Factu. » (échéancier de chaque élève, alertes, lien de paiement manuel).
 // Niveau M1 (Distribution) ajouté.
 //
+// AdJuris → « Cours » : l'offre à souscrire. Créer un cours (matière,
+// niveau L1–M2, semestre S1 / S2, année universitaire, période du … au …,
+// créneau) crée son produit et ses prix Stripe, ses séances dans l'agenda et
+// son groupe professeur ; ouvert, il apparaît sur /subscribe, la page
+// d'accueil, /rejoindre, /ambassadeur et /parrainage. Les listes de matières
+// de la console suivent ce catalogue (appliquerCatalogueConsole).
+//
 // Ambassadeurs : onglet « Amb. » (candidatures, ambassadeurs, commissions à
 // verser). Le code de la section est dans Navire_Ambassadeurs.tsx.
 //
@@ -199,6 +206,7 @@ type Section =
     | "accueil"
 
 type Onglet =
+    | "cours"
     | "etudiants"
     | "prospects"
     | "ressources"
@@ -331,7 +339,9 @@ interface MailRow {
     subject: string
 }
 
-// Clés identiques à PREPA_PRICES côté backend.
+// Clés identiques à PREPA_PRICES côté backend. Valeurs de départ : elles
+// sont remplacées au chargement par le catalogue de l'API (onglet AdJuris →
+// Cours), voir appliquerCatalogueConsole.
 const MATIERES: Record<string, { key: string; label: string }[]> = {
     L1: [
         { key: "L1_droit_constit", label: "Droit constitutionnel" },
@@ -360,6 +370,36 @@ const MATIERES_FLAT: { key: string; label: string }[] = Object.entries(
 ).flatMap(([niveau, list]) =>
     list.map((m) => ({ key: m.key, label: `${niveau} — ${m.label}` }))
 )
+
+// Catalogue de l'API (cours historiques + cours créés dans l'onglet AdJuris →
+// Cours) : MATIERES et MATIERES_FLAT sont remplis EN PLACE, pour que tous les
+// panneaux (agenda, PDF, lien de paiement, changement de matière) voient les
+// nouveaux cours.
+function appliquerCatalogueConsole(
+    items: { key: string; niveau: string; nom: string; semestre: string | null }[]
+) {
+    if (!items || !items.length) return
+    for (const k of Object.keys(MATIERES)) delete MATIERES[k]
+    for (const m of items) {
+        const label = m.nom + (m.semestre ? ` (${m.semestre})` : "")
+        ;(MATIERES[m.niveau] = MATIERES[m.niveau] || []).push({ key: m.key, label })
+    }
+    MATIERES_FLAT.splice(
+        0,
+        MATIERES_FLAT.length,
+        ...Object.entries(MATIERES).flatMap(([niveau, list]) =>
+            list.map((m) => ({ key: m.key, label: `${niveau} — ${m.label}` }))
+        )
+    )
+}
+function chargerCatalogueConsole(): Promise<boolean> {
+    return apiFetch("/prepa/adjuris/admin/catalogue")
+        .then((d) => {
+            appliquerCatalogueConsole(d?.items || [])
+            return true
+        })
+        .catch(() => false)
+}
 
 // ── Design tokens (charte NAVIRE AI) ──
 // `mono` reste le nom historique de la police d'interface : c'est désormais
@@ -4091,8 +4131,8 @@ function RessourcesPanel({ niveau }: { niveau: Niveau }) {
 // Les heures saisies sont envoyées SANS fuseau ("2026-10-08T21:00:00") :
 // l'API les interprète en heure de Paris.
 
-type Niveau = "L1" | "L2" | "L3" | "M1"
-const NIVEAUX: Niveau[] = ["L1", "L2", "L3", "M1"]
+type Niveau = "L1" | "L2" | "L3" | "M1" | "M2"
+const NIVEAUX: Niveau[] = ["L1", "L2", "L3", "M1", "M2"]
 
 interface AgendaMatiere {
     key: string
@@ -6793,6 +6833,720 @@ export function FacturationPanel({
     )
 }
 
+// ══════════════════════════════════════════════════════════
+// AdJuris → Cours : l'offre à souscrire (catalogue)
+// ══════════════════════════════════════════════════════════
+// Créer un cours (matière, niveau, semestre, année, période du … au …,
+// créneau) crée aussi, côté API, son produit Stripe et ses deux Prices
+// (20 € la séance : mensuel + inscription), les séances de la période dans
+// l'agenda et le groupe professeur. Ouvert, il apparaît aussitôt dans
+// /subscribe, la page d'accueil, /rejoindre, /ambassadeur et /parrainage.
+
+interface CoursItem {
+    key: string
+    id: number | null
+    niveau: string
+    nom: string
+    label: string
+    description: string
+    semestre: string | null
+    annee: string | null
+    date_debut: string | null
+    date_fin: string | null
+    periode: string
+    a_venir: boolean
+    creneau: { jour_semaine: number; heure: string; duree_minutes: number } | null
+    prochaine_seance: string | null
+    origine: "config" | "console"
+    ouvert: boolean
+    etat: "ouvert" | "ferme" | "termine" | "stripe_manquant"
+    inscrits: number
+    nb_seances: number
+    stripe: {
+        product_id: string | null
+        price_recurring: string | null
+        price_one_time: string | null
+        erreur: string | null
+        dashboard_url: string | null
+    }
+    discord_role_id: string | null
+    lien_inscription: string
+}
+
+const JOURS_SEMAINE = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+const SEMESTRES = ["S1", "S2"]
+
+function anneesUniversitaires(): string[] {
+    const y = new Date().getFullYear()
+    return [y - 1, y, y + 1, y + 2].map((a) => `${a}-${a + 1}`)
+}
+function anneeParDefaut(semestre: string): string {
+    // S2 de l'année universitaire en cours : septembre → août.
+    const d = new Date()
+    const debut = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1
+    return `${debut}-${debut + 1}`
+}
+
+// Dates exclues : « 2027-02-23, 02/03/2027 » → ["2027-02-23", "2027-03-02"].
+function parseDates(txt: string): string[] {
+    return (txt || "")
+        .split(/[,;\s]+/)
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .map((x) => {
+            const fr = x.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+            if (fr) return `${fr[3]}-${fr[2].padStart(2, "0")}-${fr[1].padStart(2, "0")}`
+            return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : ""
+        })
+        .filter(Boolean)
+}
+
+// Jours du créneau dans la période (aperçu avant création).
+function joursPeriode(du: string, au: string, jour: string, sauf: string[]): string[] {
+    if (!du || !au || jour === "") return []
+    const j = Number(jour)
+    const d = new Date(`${du}T12:00:00`)
+    const fin = new Date(`${au}T12:00:00`)
+    if (isNaN(d.getTime()) || isNaN(fin.getTime()) || fin < d) return []
+    // getDay : dimanche = 0 ; jour_semaine : lundi = 0.
+    const decal = (j - ((d.getDay() + 6) % 7) + 7) % 7
+    d.setDate(d.getDate() + decal)
+    const out: string[] = []
+    while (d <= fin && out.length < 60) {
+        const iso = ymd(d)
+        if (!sauf.includes(iso)) out.push(iso)
+        d.setDate(d.getDate() + 7)
+    }
+    return out
+}
+
+function EtatCours({ c }: { c: CoursItem }) {
+    if (c.etat === "ouvert")
+        return (
+            <Tag color={OK} border="rgba(91,227,163,0.4)">
+                {c.a_venir ? "OUVERT · À VENIR" : "OUVERT"}
+            </Tag>
+        )
+    if (c.etat === "termine")
+        return (
+            <Tag color={t2} border={b0}>
+                TERMINÉ
+            </Tag>
+        )
+    if (c.etat === "stripe_manquant")
+        return (
+            <Tag color={BAD} border="rgba(255,107,107,0.4)">
+                STRIPE À CRÉER
+            </Tag>
+        )
+    return (
+        <Tag color={WARN} border="rgba(255,209,102,0.4)">
+            FERMÉ
+        </Tag>
+    )
+}
+
+function DateInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+    return (
+        <input
+            type="date"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            style={{
+                width: "100%",
+                height: 32,
+                padding: "0 10px",
+                background: FIELD,
+                border: `1px solid ${b0}`,
+                borderRadius: 10,
+                color: t0,
+                fontSize: 12,
+                fontFamily: mono,
+                outline: "none",
+                boxSizing: "border-box" as const,
+                colorScheme: "dark" as any,
+            }}
+        />
+    )
+}
+
+function Coche({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+    return (
+        <button
+            onClick={onClick}
+            style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                background: "transparent",
+                border: "none",
+                color: on ? t0 : t1,
+                fontSize: 11.5,
+                fontFamily: mono,
+                cursor: "pointer",
+                padding: 0,
+                textAlign: "left" as const,
+            }}
+        >
+            <span
+                style={{
+                    width: 14,
+                    height: 14,
+                    borderRadius: 4,
+                    border: `1px solid ${on ? OK : b2}`,
+                    background: on ? "rgba(91,227,163,0.18)" : "transparent",
+                    color: OK,
+                    fontSize: 10,
+                    lineHeight: "12px",
+                    textAlign: "center" as const,
+                    flexShrink: 0,
+                }}
+            >
+                {on ? "✓" : ""}
+            </span>
+            {children}
+        </button>
+    )
+}
+
+interface CoursForm {
+    nom: string
+    niveau: string
+    semestre: string
+    annee: string
+    du: string
+    au: string
+    jour: string
+    heure: string
+    duree: string
+    sauf: string
+    description: string
+    role: string
+    generer: boolean
+    ouvert: boolean
+}
+
+function formVide(niveau: string): CoursForm {
+    return {
+        nom: "",
+        niveau: niveau && niveau !== "tous" ? niveau : "L1",
+        semestre: "S2",
+        annee: anneeParDefaut("S2"),
+        du: "",
+        au: "",
+        jour: "",
+        heure: "21:00",
+        duree: "60",
+        sauf: "",
+        description: "",
+        role: "",
+        generer: true,
+        ouvert: true,
+    }
+}
+
+function formDe(c: CoursItem): CoursForm {
+    return {
+        nom: c.nom,
+        niveau: c.niveau,
+        semestre: c.semestre || "",
+        annee: c.annee || "",
+        du: c.date_debut || "",
+        au: c.date_fin || "",
+        jour: c.creneau ? String(c.creneau.jour_semaine) : "",
+        heure: c.creneau?.heure || "21:00",
+        duree: String(c.creneau?.duree_minutes || 60),
+        sauf: "",
+        description: c.description || "",
+        role: c.discord_role_id || "",
+        generer: false,
+        ouvert: c.ouvert,
+    }
+}
+
+function CoursFormulaire({
+    form,
+    setForm,
+    edition,
+    prixSeance,
+}: {
+    form: CoursForm
+    setForm: (f: CoursForm) => void
+    edition: boolean
+    prixSeance: number
+}) {
+    const maj = (k: keyof CoursForm, v: any) => setForm({ ...form, [k]: v })
+    const jours = joursPeriode(form.du, form.au, form.jour, parseDates(form.sauf))
+    return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div>
+                <FL>Matière</FL>
+                <TI
+                    value={form.nom}
+                    onChange={(e: any) => maj("nom", e.target.value)}
+                    placeholder="Droit de l'environnement"
+                />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.3fr", gap: 8 }}>
+                <div>
+                    <FL>Niveau</FL>
+                    <SI
+                        value={form.niveau}
+                        onChange={(e: any) => maj("niveau", e.target.value)}
+                        style={edition ? { opacity: 0.5, pointerEvents: "none" } : undefined}
+                    >
+                        {NIVEAUX.map((n) => (
+                            <option key={n} value={n}>
+                                {n}
+                            </option>
+                        ))}
+                    </SI>
+                </div>
+                <div>
+                    <FL>Semestre</FL>
+                    <SI value={form.semestre} onChange={(e: any) => maj("semestre", e.target.value)}>
+                        <option value="">—</option>
+                        {SEMESTRES.map((s) => (
+                            <option key={s} value={s}>
+                                {s}
+                            </option>
+                        ))}
+                    </SI>
+                </div>
+                <div>
+                    <FL>Année universitaire</FL>
+                    <SI value={form.annee} onChange={(e: any) => maj("annee", e.target.value)}>
+                        <option value="">—</option>
+                        {anneesUniversitaires().map((a) => (
+                            <option key={a} value={a}>
+                                {a}
+                            </option>
+                        ))}
+                    </SI>
+                </div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div>
+                    <FL>Du</FL>
+                    <DateInput value={form.du} onChange={(v) => maj("du", v)} />
+                </div>
+                <div>
+                    <FL>Au (dernier jour facturé)</FL>
+                    <DateInput value={form.au} onChange={(v) => maj("au", v)} />
+                </div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr 0.8fr", gap: 8 }}>
+                <div>
+                    <FL>Créneau : jour</FL>
+                    <SI value={form.jour} onChange={(e: any) => maj("jour", e.target.value)}>
+                        <option value="">—</option>
+                        {JOURS_SEMAINE.map((j, i) => (
+                            <option key={j} value={String(i)}>
+                                {j}
+                            </option>
+                        ))}
+                    </SI>
+                </div>
+                <div>
+                    <FL>Heure (Paris)</FL>
+                    <TI type="time" value={form.heure} onChange={(e: any) => maj("heure", e.target.value)} style={{ background: FIELD, colorScheme: "dark" }} />
+                </div>
+                <div>
+                    <FL>Durée (min)</FL>
+                    <TI type="number" value={form.duree} onChange={(e: any) => maj("duree", e.target.value)} />
+                </div>
+            </div>
+            {(!edition || form.generer) && (
+                <div>
+                    <FL>Pas de cours le (vacances, jj/mm/aaaa séparés par des virgules)</FL>
+                    <TI
+                        value={form.sauf}
+                        onChange={(e: any) => maj("sauf", e.target.value)}
+                        placeholder="23/02/2027, 20/04/2027"
+                    />
+                </div>
+            )}
+            <div>
+                <FL>Description (affichée sur le site)</FL>
+                <TAI
+                    value={form.description}
+                    onChange={(e: any) => maj("description", e.target.value)}
+                    placeholder="Facultatif"
+                    rows={2}
+                />
+            </div>
+            <div>
+                <FL>Rôle Discord de la matière (identifiant, facultatif)</FL>
+                <TI value={form.role} onChange={(e: any) => maj("role", e.target.value.replace(/\D/g, ""))} placeholder="1533851155321589903" />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <Coche on={form.generer} onClick={() => maj("generer", !form.generer)}>
+                    {edition
+                        ? "Créer les séances manquantes de la période dans l'agenda"
+                        : "Créer les séances de la période dans l'agenda (une par semaine au créneau)"}
+                </Coche>
+                <Coche on={form.ouvert} onClick={() => maj("ouvert", !form.ouvert)}>
+                    Inscriptions ouvertes (visible sur le site)
+                </Coche>
+            </div>
+            {form.generer && form.jour !== "" && jours.length > 0 && (
+                <div
+                    style={{
+                        fontSize: 11,
+                        fontFamily: mono,
+                        color: t1,
+                        padding: "8px 10px",
+                        border: `1px solid ${b0}`,
+                        borderRadius: 10,
+                        background: s0,
+                        lineHeight: 1.6,
+                    }}
+                >
+                    {jours.length} séance(s) : du {dateCourte(jours[0])} au {dateCourte(jours[jours.length - 1])}, le{" "}
+                    {JOURS_SEMAINE[Number(form.jour)]} à {form.heure}.<br />
+                    Par élève inscrit dès le début : {euros(jours.length * prixSeance)} ({jours.length} ×{" "}
+                    {euros(prixSeance)}), dont {euros(prixSeance)} à l'inscription.
+                </div>
+            )}
+        </div>
+    )
+}
+
+function corpsCours(form: CoursForm, creation: boolean) {
+    const body: any = {
+        nom: form.nom.trim(),
+        semestre: form.semestre || null,
+        annee: form.annee || null,
+        date_debut: form.du || null,
+        date_fin: form.au || null,
+        description: form.description,
+        heure: form.jour !== "" ? form.heure : null,
+        duree_minutes: Number(form.duree) || 60,
+        ouvert: form.ouvert,
+        discord_role_id: form.role || null,
+    }
+    if (creation) {
+        body.niveau = form.niveau
+        body.jour_semaine = form.jour !== "" ? Number(form.jour) : null
+        body.generer_seances = form.generer && form.jour !== ""
+        body.sauf = parseDates(form.sauf)
+    } else {
+        body.jour_semaine = form.jour !== "" ? Number(form.jour) : -1
+    }
+    return body
+}
+
+function CoursRow({ c, prixSeance, onChanged }: { c: CoursItem; prixSeance: number; onChanged: () => void }) {
+    const [ouvert, setOuvert] = React.useState(false)
+    const [form, setForm] = React.useState<CoursForm>(() => formDe(c))
+    const [busy, setBusy] = React.useState(false)
+    const [msg, setMsg] = React.useState("")
+
+    async function appel(path: string, method: string, body: any, ok: string) {
+        setBusy(true)
+        setMsg("")
+        try {
+            const r = await apiFetch(path, {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: body ? JSON.stringify(body) : undefined,
+            })
+            const n = (r?.impacts || []).length
+            setMsg(ok + (n ? ` · ${n} échéancier(s) recalculé(s)` : ""))
+            onChanged()
+            return r
+        } catch (e: any) {
+            setMsg(`Erreur : ${e.message}`)
+            return null
+        } finally {
+            setBusy(false)
+        }
+    }
+    async function enregistrer() {
+        const r = await appel(`/prepa/adjuris/admin/catalogue/${c.key}`, "PATCH", corpsCours(form, false), "Cours enregistré.")
+        if (r && form.generer && form.jour !== "")
+            await appel(
+                `/prepa/adjuris/admin/catalogue/${c.key}/seances`,
+                "POST",
+                { sauf: parseDates(form.sauf) },
+                "Séances de la période créées."
+            )
+    }
+    function copier() {
+        try {
+            navigator.clipboard.writeText(c.lien_inscription)
+            setMsg("Lien d'inscription copié.")
+        } catch {
+            setMsg(c.lien_inscription)
+        }
+    }
+
+    const creneau = c.creneau
+        ? `${JOURS_SEMAINE[c.creneau.jour_semaine]} ${c.creneau.heure}`
+        : null
+    return (
+        <div style={{ borderBottom: `1px solid ${b0}`, padding: "10px 14px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span
+                    style={{
+                        width: 30,
+                        height: 30,
+                        borderRadius: 9,
+                        background: sA,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 10.5,
+                        fontWeight: 800,
+                        fontFamily: code,
+                        color: t0,
+                        flexShrink: 0,
+                    }}
+                >
+                    {c.niveau}
+                </span>
+                <div style={{ flex: 1, minWidth: 0, cursor: "pointer" }} onClick={() => setOuvert((v) => !v)}>
+                    <div
+                        style={{
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            whiteSpace: "nowrap" as const,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}
+                    >
+                        {c.nom}
+                        {c.origine === "config" && (
+                            <span style={{ fontSize: 9.5, color: t2, fontFamily: code, marginLeft: 6 }}>historique</span>
+                        )}
+                    </div>
+                    <div style={{ fontSize: 10.5, color: t2, fontFamily: mono, marginTop: 2 }}>
+                        {[c.periode || "période non renseignée", creneau, `${c.nb_seances} séance(s)`, `${c.inscrits} inscrit(s)`]
+                            .filter(Boolean)
+                            .join(" · ")}
+                    </div>
+                </div>
+                <EtatCours c={c} />
+                <Btn
+                    onClick={() =>
+                        appel(
+                            `/prepa/adjuris/admin/catalogue/${c.key}`,
+                            "PATCH",
+                            { ouvert: !c.ouvert },
+                            c.ouvert ? "Inscriptions fermées." : "Inscriptions ouvertes."
+                        )
+                    }
+                    disabled={busy || c.etat === "termine"}
+                    style={{ fontSize: 9.5, padding: "3px 9px" }}
+                >
+                    {c.ouvert ? "Fermer" : "Ouvrir"}
+                </Btn>
+                <Btn onClick={() => setOuvert((v) => !v)} style={{ fontSize: 9.5, padding: "3px 9px" }}>
+                    {ouvert ? "✕" : "Gérer"}
+                </Btn>
+            </div>
+            {ouvert && (
+                <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap" as const, gap: 6 }}>
+                        <Btn onClick={copier} style={{ fontSize: 10, padding: "4px 10px" }}>
+                            ⧉ Lien d'inscription
+                        </Btn>
+                        {c.stripe.dashboard_url && (
+                            <Btn
+                                onClick={() => window.open(c.stripe.dashboard_url!, "_blank")}
+                                style={{ fontSize: 10, padding: "4px 10px" }}
+                            >
+                                Stripe ↗
+                            </Btn>
+                        )}
+                        {c.origine === "console" && !c.stripe.price_one_time && (
+                            <Btn
+                                onClick={() =>
+                                    appel(`/prepa/adjuris/admin/catalogue/${c.key}/stripe`, "POST", null, "Produit et prix Stripe créés.")
+                                }
+                                disabled={busy}
+                                style={{ fontSize: 10, padding: "4px 10px" }}
+                            >
+                                Créer sur Stripe
+                            </Btn>
+                        )}
+                        {c.origine === "console" && c.inscrits === 0 && (
+                            <Btn
+                                danger
+                                onClick={() => {
+                                    if (confirm(`Supprimer « ${c.label} », ses séances et son groupe ?`))
+                                        appel(`/prepa/adjuris/admin/catalogue/${c.key}`, "DELETE", null, "Cours supprimé.")
+                                }}
+                                disabled={busy}
+                                style={{ fontSize: 10, padding: "4px 10px" }}
+                            >
+                                Supprimer
+                            </Btn>
+                        )}
+                    </div>
+                    <div style={{ fontSize: 10, color: t2, fontFamily: code, lineHeight: 1.7, wordBreak: "break-all" as const }}>
+                        clé {c.key}
+                        <br />
+                        {c.stripe.price_one_time
+                            ? `Stripe : ${c.stripe.product_id || "produit historique"} · inscription ${c.stripe.price_one_time} · mensuel ${c.stripe.price_recurring}`
+                            : "Stripe : pas encore de prix, le paiement est refusé."}
+                        <br />
+                        {c.lien_inscription}
+                    </div>
+                    {c.stripe.erreur && <SM text={`Erreur Stripe : ${c.stripe.erreur}`} />}
+                    <CoursFormulaire form={form} setForm={setForm} edition prixSeance={prixSeance} />
+                    {c.inscrits > 0 && (
+                        <div style={{ fontSize: 10.5, color: WARN, fontFamily: mono }}>
+                            {c.inscrits} élève(s) inscrit(s) : raccourcir la période retire les séances hors période
+                            de leurs prochains prélèvements (même règle qu'une annulation dans l'agenda).
+                        </div>
+                    )}
+                    <SM text={msg} />
+                    <Btn primary onClick={enregistrer} disabled={busy || form.nom.trim().length < 2}>
+                        {busy ? "Enregistrement…" : "Enregistrer"}
+                    </Btn>
+                </div>
+            )}
+            {!ouvert && msg && (
+                <div style={{ marginTop: 8 }}>
+                    <SM text={msg} />
+                </div>
+            )}
+        </div>
+    )
+}
+
+function CoursPanel({ niveau, onCatalogue }: { niveau: "tous" | Niveau; onCatalogue?: () => void }) {
+    const [items, setItems] = React.useState<CoursItem[]>([])
+    const [prixSeance, setPrixSeance] = React.useState(2000)
+    const [loading, setLoading] = React.useState(true)
+    const [err, setErr] = React.useState("")
+    const [creation, setCreation] = React.useState(false)
+    const [form, setForm] = React.useState<CoursForm>(() => formVide(niveau))
+    const [busy, setBusy] = React.useState(false)
+    const [msg, setMsg] = React.useState("")
+    const [termines, setTermines] = React.useState(false)
+
+    function load() {
+        setErr("")
+        apiFetch("/prepa/adjuris/admin/catalogue")
+            .then((d) => {
+                setItems(d?.items || [])
+                setPrixSeance(d?.prix_seance_cents || 2000)
+                appliquerCatalogueConsole(d?.items || [])
+                onCatalogue?.()
+            })
+            .catch((e) => setErr(e.message))
+            .finally(() => setLoading(false))
+    }
+    React.useEffect(() => {
+        load()
+    }, [])
+
+    async function creer() {
+        setBusy(true)
+        setMsg("")
+        try {
+            const r = await apiFetch("/prepa/adjuris/admin/catalogue", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(corpsCours(form, true)),
+            })
+            setMsg(
+                r.stripe_ok
+                    ? `Cours créé : ${r.item.label}. ${r.seances_creees} séance(s) dans l'agenda, produit et prix Stripe créés${
+                          r.item.etat === "ouvert" ? ", inscriptions ouvertes sur le site." : "."
+                      }`
+                    : `Erreur Stripe : ${r.item.stripe.erreur || "inconnue"}. Le cours est enregistré ; réessaie depuis « Gérer ».`
+            )
+            setCreation(false)
+            setForm(formVide(niveau))
+            load()
+        } catch (e: any) {
+            setMsg(`Erreur : ${e.message}`)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const visibles = items.filter(
+        (c) => (niveau === "tous" || c.niveau === niveau) && (termines || c.etat !== "termine")
+    )
+    const nbTermines = items.filter((c) => (niveau === "tous" || c.niveau === niveau) && c.etat === "termine").length
+    const peutCreer =
+        form.nom.trim().length >= 2 && !!form.du && !!form.au && (!form.generer || form.jour !== "")
+
+    return (
+        <div style={{ flex: 1, overflowY: "auto" }}>
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    padding: "10px 14px",
+                    borderBottom: `1px solid ${b0}`,
+                }}
+            >
+                <span style={{ fontSize: 11, fontFamily: mono, color: t1 }}>
+                    {visibles.filter((c) => c.etat === "ouvert").length} cours ouvert(s) · {euros(prixSeance)} la séance
+                </span>
+                <span style={{ display: "flex", gap: 6 }}>
+                    {nbTermines > 0 && (
+                        <Btn onClick={() => setTermines((v) => !v)} style={{ fontSize: 10, padding: "4px 10px" }}>
+                            {termines ? "Masquer terminés" : `Terminés (${nbTermines})`}
+                        </Btn>
+                    )}
+                    <Btn
+                        onClick={() => {
+                            setCreation((v) => !v)
+                            setMsg("")
+                        }}
+                        style={{ fontSize: 10, padding: "4px 10px" }}
+                    >
+                        {creation ? "✕ Annuler" : "+ Nouveau cours"}
+                    </Btn>
+                </span>
+            </div>
+
+            {creation && (
+                <div style={{ padding: 14, borderBottom: `1px solid ${b0}`, display: "flex", flexDirection: "column", gap: 10 }}>
+                    <CoursFormulaire form={form} setForm={setForm} edition={false} prixSeance={prixSeance} />
+                    <div style={{ fontSize: 10.5, color: t2, fontFamily: mono, lineHeight: 1.6 }}>
+                        À la création : produit Stripe et ses deux prix ({euros(prixSeance)} à l'inscription,{" "}
+                        {euros(prixSeance)} par séance prélevés en fin de mois), séances dans l'agenda, groupe
+                        professeur. Rien n'est facturé après le dernier jour de la période.
+                    </div>
+                    <Btn primary onClick={creer} disabled={busy || !peutCreer}>
+                        {busy ? "Création…" : "Créer le cours et ses prix Stripe →"}
+                    </Btn>
+                </div>
+            )}
+            {msg && (
+                <div style={{ padding: "10px 14px", borderBottom: `1px solid ${b0}` }}>
+                    <SM text={msg} />
+                </div>
+            )}
+            {err && (
+                <div style={{ padding: "10px 14px" }}>
+                    <SM text={`Erreur : ${err}`} />
+                </div>
+            )}
+            {loading ? (
+                <div style={{ padding: "32px 14px", textAlign: "center", fontFamily: mono, fontSize: 12, color: t2 }}>
+                    Chargement…
+                </div>
+            ) : visibles.length === 0 ? (
+                <div style={{ padding: "32px 14px", textAlign: "center", fontFamily: mono, fontSize: 12, color: t2 }}>
+                    Aucun cours{niveau === "tous" ? "" : ` en ${niveau}`}. « + Nouveau cours » pour en créer un.
+                </div>
+            ) : (
+                visibles.map((c) => <CoursRow key={c.key} c={c} prixSeance={prixSeance} onChanged={load} />)
+            )}
+        </div>
+    )
+}
+
 function AdjurisPromoPanel() {
     const [promos, setPromos] = React.useState<any[]>([])
     const [loading, setLoading] = React.useState(true)
@@ -7101,6 +7855,12 @@ export function AdjurisSection() {
     const [niveau, setNiveau] = React.useState<"tous" | Niveau>("tous")
     const [err, setErr] = React.useState("")
     const [discordSeul, setDiscordSeul] = React.useState(false)
+    // Incrémenté quand le catalogue des cours change : les panneaux relisent
+    // MATIERES (remplis en place par appliquerCatalogueConsole).
+    const [, setCatVersion] = React.useState(0)
+    React.useEffect(() => {
+        chargerCatalogueConsole().then((ok) => ok && setCatVersion((v) => v + 1))
+    }, [])
 
     function load() {
         setLoading(true)
@@ -7192,6 +7952,7 @@ export function AdjurisSection() {
             <SBar
                 left={
                     <span style={{ display: "flex", gap: 5 }}>
+                        <OngletBtn id="cours" label="Cours" />
                         <OngletBtn id="etudiants" label="Élèves" />
                         <OngletBtn id="prospects" label="Prospects" />
                         <OngletBtn id="ressources" label="PDF" />
@@ -7295,7 +8056,9 @@ export function AdjurisSection() {
 
                 <div style={{ flex: 1 }} />
                 <span style={{ fontSize: 10, fontFamily: mono, color: t2 }}>
-                    {onglet === "etudiants"
+                    {onglet === "cours"
+                        ? "offre à souscrire"
+                        : onglet === "etudiants"
                         ? `${etuFiltres.length} étudiant(s) · ${totalActives} matière(s) active(s)`
                         : onglet === "prospects"
                           ? `${prospects.length} sans paiement`
@@ -7334,7 +8097,9 @@ export function AdjurisSection() {
                 </div>
             )}
 
-            {onglet === "ressources" ? (
+            {onglet === "cours" ? (
+                <CoursPanel niveau={niveauActif} onCatalogue={() => setCatVersion((v) => v + 1)} />
+            ) : onglet === "ressources" ? (
                 <RessourcesPanel
                     key={niveauActif}
                     niveau={niveauActif as Niveau}

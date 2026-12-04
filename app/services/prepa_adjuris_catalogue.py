@@ -282,7 +282,17 @@ def public(db: Session) -> dict:
         "semestres": semestres,
         "matieres": items,
         "par_niveau": {n: [i for i in items if i["niveau"] == n] for n in niveaux},
+        # Libellé court de TOUTES les matières connues (ouvertes, fermées ou
+        # terminées) : listes de filleuls, groupes, etc. dans la console.
+        "libelles": {k: libelle_court(k) for k in cfg.PREPA_PRICES},
+        "ouvertes": [i["key"] for i in items],
     }
+
+
+def libelle_court(key: str) -> str:
+    """« L3 Droit de l'environnement (S2) »."""
+    sem = cfg.meta_matiere(key).get("semestre")
+    return f"{cfg.matiere_niveau(key)} {cfg.PREPA_MATIERE_NAMES.get(key, key)}" + (f" ({sem})" if sem else "")
 
 
 def item_admin(db: Session, key: str, row: PrepaAdjurisMatiere | None, inscrits: int) -> dict:

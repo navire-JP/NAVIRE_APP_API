@@ -97,6 +97,32 @@ const MATIERE_LABELS: Record<string, string> = {
 }
 const MATIERES = Object.keys(MATIERE_LABELS).filter((k) => !k.startsWith("M1"))
 
+// Cours créés dans la console (onglet AdJuris → Cours) : leurs libellés
+// courts sont ajoutés au chargement, depuis le catalogue public de l'API.
+let _libellesP: Promise<void> | null = null
+function chargerLibellesMatieres(): Promise<void> {
+    if (_libellesP) return _libellesP
+    _libellesP = fetch(`${API_BASE}/prepa/adjuris/catalogue`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+            const libelles: Record<string, string> = d?.libelles || {}
+            for (const k of Object.keys(libelles)) {
+                if (!MATIERE_LABELS[k]) MATIERE_LABELS[k] = libelles[k]
+                if (!MATIERES.includes(k)) MATIERES.push(k)
+            }
+        })
+        .catch(() => {
+            _libellesP = null
+        })
+    return _libellesP
+}
+function useLibellesMatieres() {
+    const [, maj] = React.useState(0)
+    React.useEffect(() => {
+        chargerLibellesMatieres().then(() => maj((x) => x + 1))
+    }, [])
+}
+
 // ── Formats ──
 // 128500 → « 1 285,00 € » (espaces insécables).
 function euros(c: number): string {
@@ -2303,6 +2329,7 @@ function FichesPanel({ tick, onCount }: { tick: number; onCount: (n: number) => 
 }
 
 export function ProfesseursSection() {
+    useLibellesMatieres()
     const [vue, setVue] = React.useState<Vue>("professeurs")
     const [profs, setProfs] = React.useState<Professeur[]>([])
     const [groupes, setGroupes] = React.useState<Groupe[]>([])

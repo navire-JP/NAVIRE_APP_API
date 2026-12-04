@@ -342,4 +342,9 @@ def periode_txt(matiere_key: str) -> str:
         morceaux.append(f"jusqu'au {_j(f, True)}")
     elif d:
         morceaux.append(f"à partir du {_j(d, True)}")
+    elif m.get("origine") == "config":
+        # Matière historique : facturée jusqu'à la fin de PREPA_FIN_PROGRAMME.
+        import calendar
+        a, mo = _fin_programme_mois()
+        morceaux.append(f"jusqu'au {_j(date(a, mo, calendar.monthrange(a, mo)[1]), True)}")
     return " · ".join(morceaux)

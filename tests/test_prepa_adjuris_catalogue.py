@@ -112,6 +112,8 @@ def test_creation_cours_et_offre(env):
     assert mine and mine[0]["semestre"] == "S2" and mine[0]["periode"].startswith("S2 ")
     assert "L3" in pub["niveaux"] and any(m["key"] == item["key"] for m in pub["par_niveau"]["L3"])
     assert mine[0]["prochaine_seance"]
+    assert pub["libelles"][item["key"]] == "L3 Droit de l'environnement (S2)"
+    assert "L1_droit_constit" in pub["libelles"]
 
     # Devis : 9 séances, une prépayée, rien au-delà du mois de fin.
     devis = c.get(f"/prepa/adjuris/echeancier?matieres={item['key']}").json()
