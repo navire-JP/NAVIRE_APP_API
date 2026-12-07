@@ -10,6 +10,7 @@ Le calcul lui-même est dans prepa_adjuris_billing.py (pur, testé). Ce module :
     (avec un mode simulation pour l'aperçu de la console) ;
   - gère les impayés : 7 jours de grâce, relance à J+5, retrait à J+7 ;
   - attribue et retire le grade ;
+  - résiliation par l'élève (paramètres du profil), engagement compris ;
   - fournit les vues de la console (facturation, alertes).
 
 Appelé par : prepa_adjuris.py (checkout), subscriptions.py (webhook),
@@ -45,19 +46,27 @@ from app.core.prepa_adjuris_config import (
 )
 from app.db.models import PrepaAdjurisEnrollment, PrepaAdjurisSeance, User
 from app.services.prepa_adjuris_billing import (
+    TZ,
     mois_de,
     Echeancier,
     calculer_echeancier,
     comparer,
     date_fr,
     date_prelevement,
+    dernier_jour_engagement,
+    euros,
     fin_abonnement,
+    fin_engagement,
     fin_programme,
     fusionner,
+    mois_dernier_prelevement,
     parse_mois,
     phases_mensuelles,
+    prelevements,
+    prolonger,
     recalculer,
     seances_hebdomadaires,
+    tronquer,
 )
 
 logger = logging.getLogger(__name__)
@@ -702,6 +711,202 @@ def terminer_abonnement(db: Session, sub_id: str) -> None:
 
 
 # ============================================================
+# Résiliation par l'élève (paramètres du profil)
+# ============================================================
+#
+# L'élève résilie à tout moment ; la résiliation prend effet à la fin du mois
+# au cours duquel expire son engagement (3 mois de date à date pour les
+# inscriptions qui l'ont accepté), ou du mois en cours s'il a déjà expiré.
+#
+# Concrètement : l'échéancier stocké est arrêté au dernier mois dû et poussé
+# vers Stripe (les phases suivantes disparaissent, rien n'est plus prélevé).
+# L'accès court jusqu'au dernier prélèvement ; le job horaire le retire
+# ensuite (appliquer_resiliations), une marge laissant à Stripe le temps
+# d'encaisser cette dernière facture. L'abonnement Stripe s'éteint de
+# lui-même à la fin de sa dernière phase (customer.subscription.deleted).
+
+# Délai après le dernier prélèvement avant de retirer l'accès : Stripe ne
+# tente le paiement qu'environ une heure après avoir émis la facture. Un
+# échec passe l'inscription en payment_failed, et le circuit d'impayé
+# habituel prend le relais.
+RESILIATION_MARGE = timedelta(hours=24)
+
+
+def _date_longue(dt: datetime) -> str:
+    """« 31 janvier 2027 » (heure de Paris)."""
+    return f"{date_fr(dt)} {_aware(dt).astimezone(TZ).year}"
+
+
+class ResiliationErreur(Exception):
+    """Résiliation refusée, message affichable tel quel à l'élève."""
+
+
+def _engagement(inscriptions: list[PrepaAdjurisEnrollment]) -> int | None:
+    mois = max((e.engagement_mois or 0) for e in inscriptions) if inscriptions else 0
+    return mois or None
+
+
+def apercu_resiliation(
+    inscriptions: list[PrepaAdjurisEnrollment], maintenant: datetime | None = None
+) -> dict | None:
+    """
+    Ce que donnerait une résiliation demandée maintenant : date d'effet,
+    engagement, prélèvements restant dus. None pour un abonnement sans
+    échéancier (inscription historique) : résiliation manuelle.
+    """
+    maintenant = maintenant or utcnow()
+    paires = [(e, echeancier_de(e)) for e in inscriptions]
+    if not paires or any(ech is None for _e, ech in paires):
+        return None
+
+    inscrit_le = max(ech.inscrit_le for _e, ech in paires)
+    engagement = _engagement(inscriptions)
+    fin_eng = fin_engagement(inscrit_le, engagement)
+    dernier = mois_dernier_prelevement(inscrit_le, engagement, maintenant)
+    tronques = [tronquer(ech, dernier) for _e, ech in paires]
+
+    cles = sorted(set().union(*(t.mois.keys() for t in tronques)))
+    effet = date_prelevement(parse_mois(cles[-1])) if cles else maintenant
+    restants = [
+        p for p in prelevements(tronques)
+        if datetime.fromisoformat(p["date"]) > maintenant and p["montant_cents"] > 0
+    ]
+    return {
+        "engagement_months": engagement,
+        "engagement_until": dernier_jour_engagement(inscrit_le, engagement),
+        "in_engagement": bool(fin_eng and maintenant < fin_eng),
+        "effective_at": effet,
+        "remaining_payments": len(restants),
+        "remaining_amount_cents": sum(p["montant_cents"] for p in restants),
+        "last_payment_at": datetime.fromisoformat(restants[-1]["date"]) if restants else None,
+        "_dernier_mois": dernier,
+    }
+
+
+def _en_cours(db: Session, sub_id: str) -> list[PrepaAdjurisEnrollment]:
+    return [e for e in _inscriptions_abonnement(db, sub_id) if e.status in STATUTS_EN_COURS]
+
+
+def resilier_abonnement(db: Session, sub_id: str, maintenant: datetime | None = None) -> dict:
+    """
+    Résilie un abonnement Prép'AdJuris (toutes ses matières). Idempotent :
+    une seconde demande renvoie la résiliation déjà enregistrée.
+    Lève ResiliationErreur si l'abonnement ne peut pas être résilié ici.
+    """
+    maintenant = maintenant or utcnow()
+    inscriptions = _en_cours(db, sub_id)
+    if not inscriptions:
+        raise ResiliationErreur("Cet abonnement est déjà terminé.")
+    deja = next((e for e in inscriptions if e.resiliation_demandee_le), None)
+    if deja:
+        return {
+            "deja": True,
+            "effective_at": _aware(deja.resiliation_effet_le),
+            "requested_at": _aware(deja.resiliation_demandee_le),
+        }
+
+    apercu = apercu_resiliation(inscriptions, maintenant)
+    if apercu is None:
+        raise ResiliationErreur(
+            "Cet abonnement ne peut pas être résilié en ligne. Écris-nous à "
+            "navire.contact@gmail.com : la résiliation sera traitée sous 48 h."
+        )
+
+    dernier = apercu.pop("_dernier_mois")
+    for e in inscriptions:
+        e.echeancier = tronquer(echeancier_de(e), dernier).to_dict()
+        e.resiliation_demandee_le = maintenant
+        e.resiliation_effet_le = apercu["effective_at"]
+    db.commit()
+
+    # Stripe : les phases au-delà du dernier mois dû disparaissent. En cas
+    # d'échec, l'échéancier stocké est déjà arrêté : le job horaire repousse.
+    try:
+        pousser_echeancier_stripe(db, sub_id)
+    except stripe.StripeError as exc:
+        logger.error("Résiliation %s : échéancier Stripe non mis à jour : %s", sub_id, exc)
+        for e in inscriptions:
+            e.echeancier_statut = "a_resynchroniser"
+        db.commit()
+
+    try:
+        from app.services.email import mail_prepa_adjuris_resiliation
+        _envoyer(inscriptions[0].email, mail_prepa_adjuris_resiliation(
+            _matieres_txt(inscriptions),
+            date_effet=_date_longue(apercu["effective_at"]),
+            engagement_jusquau=(
+                _date_longue(apercu["engagement_until"]) if apercu["in_engagement"] else ""
+            ),
+            restant=(
+                f"{apercu['remaining_payments']} prélèvement"
+                f"{'s' if apercu['remaining_payments'] > 1 else ''} "
+                f"pour un total de {euros(apercu['remaining_amount_cents'])}"
+                if apercu["remaining_payments"] else ""
+            ),
+        ))
+    except Exception as exc:  # noqa: BLE001 — le mail ne bloque jamais
+        logger.warning("Résiliation %s : mail de confirmation non envoyé : %s", sub_id, exc)
+
+    logger.info("Adjuris : résiliation de %s, effet le %s.", sub_id, apercu["effective_at"])
+    return {"deja": False, "requested_at": maintenant, **apercu}
+
+
+def annuler_resiliation(db: Session, sub_id: str, maintenant: datetime | None = None) -> None:
+    """
+    L'élève revient sur sa résiliation tant qu'elle n'a pas pris effet :
+    l'échéancier est rétabli jusqu'à la fin du cours et recalculé sur
+    l'agenda, puis poussé vers Stripe.
+    """
+    maintenant = maintenant or utcnow()
+    inscriptions = [e for e in _en_cours(db, sub_id) if e.resiliation_demandee_le]
+    if not inscriptions:
+        raise ResiliationErreur("Aucune résiliation en cours sur cet abonnement.")
+    if any(_aware(e.resiliation_effet_le) <= maintenant for e in inscriptions):
+        raise ResiliationErreur(
+            "La résiliation a déjà pris effet : inscris-toi de nouveau depuis la page Prép'AdJuris."
+        )
+    for e in inscriptions:
+        ech = echeancier_de(e)
+        if ech:
+            e.echeancier = prolonger(ech, fin_matiere(e.matiere_key)).to_dict()
+        e.resiliation_demandee_le = None
+        e.resiliation_effet_le = None
+    db.commit()
+    synchroniser_abonnement(db, sub_id, maintenant=maintenant, forcer_stripe=True)
+    logger.info("Adjuris : résiliation de %s annulée.", sub_id)
+
+
+def appliquer_resiliations(db: Session, maintenant: datetime | None = None) -> int:
+    """
+    Job horaire : retire l'accès des inscriptions résiliées dont le dernier
+    prélèvement est passé (plus la marge). Une inscription en impayé suit le
+    circuit d'impayé ; elle est traitée ici une fois régularisée.
+    """
+    maintenant = maintenant or utcnow()
+    echues = db.execute(
+        select(PrepaAdjurisEnrollment).where(
+            PrepaAdjurisEnrollment.status == "active",
+            PrepaAdjurisEnrollment.resiliation_effet_le.isnot(None),
+            PrepaAdjurisEnrollment.resiliation_effet_le <= maintenant - RESILIATION_MARGE,
+        )
+    ).scalars().all()
+
+    par_abonnement: dict[str, list[PrepaAdjurisEnrollment]] = {}
+    for e in echues:
+        par_abonnement.setdefault(e.stripe_subscription_id or f"#{e.id}", []).append(e)
+    for groupe in par_abonnement.values():
+        for e in groupe:
+            e.status = "cancelled"
+        db.commit()
+        user = _user_de(db, groupe[0])
+        _roles(user, [e.matiere_key for e in groupe], ajouter=False)
+        if user and retirer_grade_si_plus_actif(db, user):
+            db.commit()
+        logger.info("Adjuris : résiliation appliquée (%s).", groupe[0].email)
+    return len(par_abonnement)
+
+
+# ============================================================
 # Job horaire
 # ============================================================
 
@@ -709,7 +914,8 @@ def job_facturation_adjuris(db_factory) -> None:
     """
     Toutes les heures :
       1. réessaie les échéanciers Stripe non créés ou non mis à jour ;
-      2. traite les impayés (relance J+5, suspension J+7).
+      2. traite les impayés (relance J+5, suspension J+7) ;
+      3. retire l'accès des inscriptions résiliées arrivées à échéance.
     Ne lève jamais.
     """
     db: Session = db_factory()
@@ -732,6 +938,8 @@ def job_facturation_adjuris(db_factory) -> None:
         bilan = traiter_impayes(db)
         if bilan["relances"] or bilan["suspensions"]:
             logger.info("Adjuris impayés : %s", bilan)
+
+        appliquer_resiliations(db)
     except Exception as exc:  # noqa: BLE001
         logger.exception("job_facturation_adjuris : %s", exc)
         db.rollback()
@@ -777,6 +985,13 @@ def resume_facturation(e: PrepaAdjurisEnrollment, maintenant: datetime | None = 
         "stripe_schedule_id": e.stripe_schedule_id,
         "inscrit_le": _aware(e.inscrit_le).isoformat() if e.inscrit_le else None,
         "impaye_depuis": _aware(e.impaye_depuis).isoformat() if e.impaye_depuis else None,
+        "engagement_mois": e.engagement_mois,
+        "resiliation_demandee_le": (
+            _aware(e.resiliation_demandee_le).isoformat() if e.resiliation_demandee_le else None
+        ),
+        "resiliation_effet_le": (
+            _aware(e.resiliation_effet_le).isoformat() if e.resiliation_effet_le else None
+        ),
         "historique": ech is None,
     }
     if not ech:

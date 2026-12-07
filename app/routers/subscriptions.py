@@ -12,6 +12,9 @@ Endpoints utilisateur :
   GET  /subscriptions/billing          → paramètres : abonnements, cartes,
                                          prochains prélèvements, factures
   POST /subscriptions/payment-method   → page Stripe pour changer de carte
+  POST /subscriptions/adjuris/{id}/cancel     → résilie un abonnement
+                                         Prép'AdJuris (engagement compris)
+  POST /subscriptions/adjuris/{id}/reactivate → annule cette résiliation
   GET  /subscriptions/promo/{code}     → valide un code promo
 
 Cycle de vie d'un abonnement (exemple mensuel) :
@@ -102,7 +105,10 @@ from app.services.discord_link import (
 )
 from app.bot_discord.role_sync import assign_adjuris_role_sync
 from app.services.prepa_adjuris_billing import (
+    TZ as PARIS,
     date_prelevement,
+    dernier_jour_engagement,
+    fin_engagement,
     devis_depuis_metadata,
     parse_mois,
     prelevements,
@@ -715,6 +721,14 @@ def _abonnements_adjuris(db: Session, user: User) -> list[dict]:
     return list(groupes.values())
 
 
+def _resiliation_adjuris(inscriptions: list) -> dict | None:
+    """Résiliation enregistrée sur un abonnement Prép'AdJuris, ou None."""
+    e = next((x for x in inscriptions if x.resiliation_demandee_le), None)
+    if not e:
+        return None
+    return {"requested_at": e.resiliation_demandee_le, "effective_at": e.resiliation_effet_le}
+
+
 def _etat_adjuris(groupe: dict) -> dict:
     inscriptions = groupe["inscriptions"]
     statuts = {e.status for e in inscriptions}
@@ -729,6 +743,24 @@ def _etat_adjuris(groupe: dict) -> dict:
         ],
         "status": statut,
         "unpaid_since": min(depuis) if depuis else None,
+        # Résiliée : l'accès et les prélèvements s'arrêtent à effective_at.
+        "cancellation": _resiliation_adjuris(inscriptions),
+    }
+
+
+def _engagement_adjuris(groupe: dict, maintenant: datetime) -> dict | None:
+    """Engagement minimal de l'abonnement (None : inscription sans engagement)."""
+    inscriptions = groupe["inscriptions"]
+    mois = max((e.engagement_mois or 0) for e in inscriptions)
+    debut = [e.inscrit_le or e.created_at for e in inscriptions if (e.inscrit_le or e.created_at)]
+    if not mois or not debut:
+        return None
+    debut_max = max(d if d.tzinfo else d.replace(tzinfo=timezone.utc) for d in debut)
+    fin = fin_engagement(debut_max, mois)
+    return {
+        "months": mois,
+        "until": dernier_jour_engagement(debut_max, mois),
+        "active": bool(fin and maintenant < fin),
     }
 
 
@@ -913,12 +945,28 @@ def get_billing(
 
     # ── Prép'AdJuris ──────────────────────────────────────────
     adjuris = []
+    maintenant = utcnow()
     for groupe, bloc in zip(groupes, etat["adjuris"]):
+        resiliee = bloc["cancellation"]
+        apercu = None if resiliee else facturation_adjuris.apercu_resiliation(groupe["inscriptions"], maintenant)
+        if apercu:
+            apercu.pop("_dernier_mois", None)
+        effet = resiliee and resiliee["effective_at"]
+        if effet and effet.tzinfo is None:
+            effet = effet.replace(tzinfo=timezone.utc)
         bloc.update({
             "card": None,
             "next_payment": _prochain_adjuris(groupe),
             "unpaid_invoice_url": None,
-            "actions": {"update_card": True},
+            "engagement": _engagement_adjuris(groupe, maintenant),
+            # Ce que donnerait une résiliation maintenant (affiché avant de
+            # confirmer) ; None si déjà résilié ou résiliation manuelle.
+            "cancel_preview": apercu,
+            "actions": {
+                "update_card": True,
+                "cancel": not resiliee,
+                "reactivate": bool(effet and effet > maintenant),
+            },
         })
         try:
             s = _abonnement_stripe(groupe["subscription_id"])
@@ -1044,6 +1092,87 @@ def create_payment_method_session(
         raise HTTPException(502, detail=f"Erreur Stripe : {str(e)}")
 
     return {"checkout_url": session.url, "session_id": session.id}
+
+
+# ============================================================
+# Résiliation Prép'AdJuris (paramètres du profil)
+# ============================================================
+
+def _groupe_adjuris_de(db: Session, user: User, subscription_id: str) -> dict:
+    """Abonnement Prép'AdJuris de l'élève lui-même (l'id vient du front)."""
+    groupe = next(
+        (g for g in _abonnements_adjuris(db, user) if g["subscription_id"] == subscription_id),
+        None,
+    )
+    if not groupe:
+        raise HTTPException(404, detail={
+            "code": "SUBSCRIPTION_NOT_FOUND",
+            "message": "Abonnement introuvable sur ce compte.",
+        })
+    return groupe
+
+
+@router.post("/adjuris/{subscription_id}/cancel")
+def cancel_adjuris_subscription(
+    subscription_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """
+    Résilie un abonnement Prép'AdJuris (toutes les matières payées ensemble).
+
+    Engagement : inscrit le 20 octobre pour 3 mois, l'élève qui résilie le
+    5 novembre reste prélevé jusqu'au 31 janvier (fin du mois où
+    l'engagement expire), puis plus rien. Engagement expiré : effet à la fin
+    du mois en cours. L'accès court jusqu'au dernier prélèvement.
+    """
+    _stripe()  # force la clé NAVIRE
+    _groupe_adjuris_de(db, user, subscription_id)
+    try:
+        r = facturation_adjuris.resilier_abonnement(db, subscription_id)
+    except facturation_adjuris.ResiliationErreur as e:
+        raise HTTPException(400, detail={"code": "CANCEL_REFUSED", "message": str(e)})
+
+    effet = r["effective_at"]
+    date_effet = effet.astimezone(PARIS).strftime("%d/%m/%Y") if effet else None
+    if r.get("deja"):
+        message = f"Résiliation déjà enregistrée : elle prend effet le {date_effet}."
+    elif r.get("in_engagement"):
+        message = (
+            f"Résiliation enregistrée. Tu es engagé jusqu'au "
+            f"{r['engagement_until'].astimezone(PARIS).strftime('%d/%m/%Y')} : les prélèvements "
+            f"continuent jusqu'au {date_effet}, puis s'arrêtent. Tu gardes ton accès jusque-là."
+        )
+    else:
+        message = (
+            f"Résiliation enregistrée. Dernier prélèvement le {date_effet}, au titre des "
+            "séances du mois ; tu gardes ton accès jusque-là."
+        )
+    return {
+        "ok": True,
+        "message": message,
+        "effective_at": effet,
+        "engagement_until": r.get("engagement_until"),
+        "in_engagement": bool(r.get("in_engagement")),
+        "remaining_payments": r.get("remaining_payments"),
+        "remaining_amount_cents": r.get("remaining_amount_cents"),
+    }
+
+
+@router.post("/adjuris/{subscription_id}/reactivate")
+def reactivate_adjuris_subscription(
+    subscription_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Annule une résiliation Prép'AdJuris qui n'a pas encore pris effet."""
+    _stripe()  # force la clé NAVIRE
+    _groupe_adjuris_de(db, user, subscription_id)
+    try:
+        facturation_adjuris.annuler_resiliation(db, subscription_id)
+    except facturation_adjuris.ResiliationErreur as e:
+        raise HTTPException(400, detail={"code": "NOTHING_TO_REACTIVATE", "message": str(e)})
+    return {"ok": True, "message": "Résiliation annulée : ton inscription continue jusqu'à la fin du cours."}
 
 
 @router.get("/promo/{code}")
@@ -1330,6 +1459,16 @@ def _creer_abonnement_adjuris(session: dict, devis: list, meta: dict) -> str:
     return sub["id"]
 
 
+def _engagement_checkout(meta: dict) -> int | None:
+    """Engagement annoncé sur la page de paiement (metadata posée par
+    prepa_adjuris.py). Absent : lien créé avant l'engagement, aucun."""
+    try:
+        mois = int(meta.get("engagement_mois") or 0)
+    except (TypeError, ValueError):
+        return None
+    return mois if mois > 0 else None
+
+
 def _champ_checkout(session: dict, cle: str) -> str:
     for champ in session.get("custom_fields") or []:
         if champ.get("key") == cle:
@@ -1466,6 +1605,7 @@ def _handle_prepa_adjuris_checkout(db: Session, session: dict, matiere_keys: lis
             inscrit_le=inscrit_le,
             echeancier=ech.to_dict() if ech else None,
             echeancier_statut="erreur",  # passe à "ok" une fois l'échéancier Stripe créé
+            engagement_mois=_engagement_checkout(meta),
         ))
     db.commit()
 

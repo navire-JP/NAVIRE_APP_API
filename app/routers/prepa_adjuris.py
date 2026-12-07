@@ -57,6 +57,7 @@ from app.core.config import (
     DISCORD_PREPA_ADJURIS_CHANNEL_ID,
 )
 from app.core.prepa_adjuris_config import (
+    PREPA_ENGAGEMENT_MOIS,
     PREPA_NIVEAUX,
     PREPA_PRICES,
     PREPA_MATIERE_NAMES,
@@ -391,6 +392,8 @@ def _creer_checkout_session(
         "email": email,
         "inscrit_le": inscrit_iso,
         "echeancier": devis_vers_metadata(devis),
+        # Engagement annoncé sur cette page de paiement, figé sur l'inscription.
+        "engagement_mois": str(PREPA_ENGAGEMENT_MOIS),
     }
     if len(metadata["echeancier"]) > 500:   # limite Stripe par valeur de metadata
         raise HTTPException(status_code=400, detail="Trop de séances sélectionnées pour un seul lien.")

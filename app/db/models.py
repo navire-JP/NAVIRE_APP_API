@@ -1452,6 +1452,16 @@ class PrepaAdjurisEnrollment(Base):
     # Échéance d'un accès accordé à la main (source="admin"). NULL pour un
     # accès payé (Stripe) — celui-ci n'expire que par annulation/impayé.
 
+    # ── Engagement et résiliation par l'élève (paramètres du profil) ──
+    engagement_mois: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Engagement minimal accepté au paiement (PREPA_ENGAGEMENT_MOIS à cette
+    # date). NULL = inscription antérieure à l'engagement : aucun.
+    resiliation_demandee_le: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resiliation_effet_le: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Résiliation demandée depuis le profil : l'échéancier est arrêté au
+    # dernier mois dû ; l'accès prend fin à resiliation_effet_le (dernier
+    # prélèvement), appliqué par le job horaire.
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )

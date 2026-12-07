@@ -541,6 +541,50 @@ def mail_prepa_adjuris_impaye(
     return subject, html
 
 
+def mail_prepa_adjuris_resiliation(
+    matieres: str,
+    date_effet: str,
+    engagement_jusquau: str = "",
+    restant: str = "",
+) -> tuple[str, str]:
+    """
+    Retourne (subject, html) confirmant une résiliation Prép'AdJuris faite
+    depuis les paramètres du profil.
+
+    date_effet         : dernier prélèvement, fin de l'accès (« 31 janvier 2027 ») ;
+    engagement_jusquau : rempli si la demande intervient pendant l'engagement ;
+    restant            : « 2 prélèvements pour un total de 160,00 € », ou vide.
+    """
+    engagement = ""
+    if engagement_jusquau:
+        engagement = f"""
+    <p>
+      Ta demande intervient pendant ta période d'engagement, qui court
+      jusqu'au <strong>{engagement_jusquau}</strong> : les séances jusqu'à la
+      fin de ce mois restent dues, conformément aux conditions acceptées à
+      l'inscription.
+    </p>"""
+    reste = f"<p>D'ici là : {restant}, au titre des séances de chaque mois.</p>" if restant else ""
+    corps = f"""
+    <p>
+      Ta résiliation de <strong>Prép'AdJuris — {matieres}</strong> est bien
+      enregistrée. Elle prend effet le <strong>{date_effet}</strong>, date du
+      dernier prélèvement ; aucun prélèvement n'aura lieu ensuite.
+    </p>{engagement}{reste}
+    <p>
+      Tu gardes ton accès (grade et salons Discord) jusqu'à cette date. Tu peux
+      encore revenir sur ta décision d'ici là, depuis ton profil :
+      Paramètres, onglet Abonnement.
+    </p>"""
+    html = layout(f"""
+    <p style="margin-top:0;">Bonjour,</p>{corps}
+    <p style="font-size: 0.85em; color: #888;">
+      Une question ? Réponds sur le Discord NAVIRE ou contacte l'équipe.
+    </p>
+""", preheader=f"Résiliation enregistrée : effet le {date_effet}.")
+    return "Prép'AdJuris : ta résiliation est enregistrée", html
+
+
 # ============================================================
 # Liaison Discord — code d'authentification et confirmation
 # ============================================================

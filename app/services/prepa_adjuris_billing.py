@@ -16,7 +16,10 @@ Règles (cahier des charges) :
   - un mois sans séance donne un prélèvement de 0 € ;
   - rien n'est facturé après la fin de la période du cours (date de fin
     saisie dans la console), ou après PREPA_FIN_PROGRAMME pour une matière
-    historique.
+    historique ;
+  - résiliation par l'élève : effet à la fin du mois au cours duquel
+    expire l'engagement (3 mois de date à date), ou du mois en cours s'il a
+    déjà expiré ; les mois suivants ne sont plus prélevés.
 
 Correspondance Stripe : chaque mois M devient une phase d'échéancier qui
 s'ouvre à la date de prélèvement de M, avec billing_cycle_anchor="phase_start".
@@ -30,10 +33,11 @@ from __future__ import annotations
 import calendar
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from app.core.prepa_adjuris_config import (
+    PREPA_ENGAGEMENT_MOIS,
     PREPA_FIN_PROGRAMME,
     PREPA_HEURE_PRELEVEMENT,
     PREPA_MATIERE_NAMES,
@@ -275,6 +279,94 @@ def recalculer(ancien: Echeancier, dates_seances: list[datetime]) -> Echeancier:
 
 def _mois_precedent(m: Mois) -> Mois:
     return (m[0] - 1, 12) if m[1] == 1 else (m[0], m[1] - 1)
+
+
+# ============================================================
+# Engagement et résiliation
+# ============================================================
+
+def _ajouter_mois(d: date, n: int) -> date:
+    """Même jour n mois plus tard, ramené au dernier jour du mois si besoin
+    (31 janvier + 1 mois = 28 ou 29 février)."""
+    total = d.month - 1 + n
+    annee, mois = d.year + total // 12, total % 12 + 1
+    return date(annee, mois, min(d.day, calendar.monthrange(annee, mois)[1]))
+
+
+def fin_engagement(inscrit_le: datetime, engagement_mois: int | None) -> datetime | None:
+    """
+    Instant où l'engagement expire : minuit (Paris) le jour anniversaire,
+    `engagement_mois` mois après l'inscription. Inscrit le 20 octobre pour
+    3 mois : engagé jusqu'au 19 janvier inclus, libre le 20 janvier à 0 h.
+    None : pas d'engagement.
+    """
+    if not engagement_mois or engagement_mois <= 0:
+        return None
+    jour = _aware(inscrit_le).astimezone(TZ).date()
+    fin = _ajouter_mois(jour, engagement_mois)
+    return datetime.combine(fin, time(0, 0), TZ).astimezone(timezone.utc)
+
+
+def dernier_jour_engagement(inscrit_le: datetime, engagement_mois: int | None) -> datetime | None:
+    """Dernier instant couvert par l'engagement (pour l'affichage : « engagé
+    jusqu'au 19 janvier »)."""
+    fin = fin_engagement(inscrit_le, engagement_mois)
+    return fin - timedelta(seconds=1) if fin else None
+
+
+def mois_dernier_prelevement(
+    inscrit_le: datetime, engagement_mois: int | None, demande_le: datetime
+) -> Mois:
+    """
+    Dernier mois prélevé après une résiliation demandée à `demande_le` : le
+    mois au cours duquel tombe la plus tardive de la demande et de la fin de
+    l'engagement.
+
+      inscrit le 20 octobre, résilie le 5 novembre → engagé jusqu'au
+      19 janvier : janvier est le dernier mois prélevé (31 janvier) ;
+      inscrit le 1er octobre, résilie le 5 décembre → engagé jusqu'au
+      31 décembre : décembre est le dernier mois prélevé ;
+      résilie le 10 février, engagement expiré → février.
+    """
+    reference = _aware(demande_le)
+    fin = fin_engagement(inscrit_le, engagement_mois)
+    if fin and fin - timedelta(seconds=1) > reference:
+        reference = fin - timedelta(seconds=1)
+    return mois_de(reference)
+
+
+def tronquer(ech: Echeancier, dernier: Mois) -> Echeancier:
+    """Même échéancier, sans les mois postérieurs à `dernier`."""
+    garde = cle_mois(dernier)
+    return Echeancier(
+        matiere_key=ech.matiere_key,
+        inscrit_le=ech.inscrit_le,
+        seance_prepayee=ech.seance_prepayee,
+        mois={k: q for k, q in ech.mois.items() if k <= garde},
+        depuis=ech.depuis,
+        credits={k: q for k, q in ech.credits.items() if k <= garde},
+        seances_suivies=list(ech.seances_suivies),
+    )
+
+
+def prolonger(ech: Echeancier, fin: Mois) -> Echeancier:
+    """Même échéancier, complété de mois vides jusqu'à `fin` (annulation
+    d'une résiliation : le recalcul sur l'agenda remplit ensuite les
+    séances)."""
+    mois = dict(ech.mois)
+    m = mois_suivant(parse_mois(max(mois))) if mois else parse_mois(ech.depuis)
+    while m <= fin:
+        mois.setdefault(cle_mois(m), 0)
+        m = mois_suivant(m)
+    return Echeancier(
+        matiere_key=ech.matiere_key,
+        inscrit_le=ech.inscrit_le,
+        seance_prepayee=ech.seance_prepayee,
+        mois=mois,
+        depuis=ech.depuis,
+        credits=dict(ech.credits),
+        seances_suivies=list(ech.seances_suivies),
+    )
 
 
 # ============================================================
@@ -591,6 +683,21 @@ def _bloc_inscription(echeanciers: list[Echeancier], inscription_cents: int | No
     return _reglement_du_jour(echeanciers, inscription_cents)
 
 
+def phrase_engagement(engagement_mois: int | None = PREPA_ENGAGEMENT_MOIS) -> str:
+    """Conditions de résiliation, telles qu'annoncées avant le paiement."""
+    if not engagement_mois or engagement_mois <= 0:
+        return (
+            "Résiliable à tout moment depuis l'espace personnel, avec effet à la "
+            "fin du mois en cours."
+        )
+    return (
+        f"Engagement de {engagement_mois} mois à compter de l'inscription. "
+        "Résiliable à tout moment depuis l'espace personnel : la résiliation "
+        "prend effet à la fin du mois au cours duquel l'engagement expire, ou "
+        "du mois en cours s'il a déjà expiré."
+    )
+
+
 def _bloc_regle(plusieurs: bool) -> str:
     prix = euros(PREPA_PRIX_SEANCE_CENTS)
     return (
@@ -598,7 +705,8 @@ def _bloc_regle(plusieurs: bool) -> str:
         "d'une séance par semaine" + (" et par matière" if plusieurs else "") + ". "
         "Le montant mensuel varie donc selon le nombre de semaines de cours dans "
         "le mois. Il est prélevé automatiquement sur le moyen de paiement "
-        "enregistré, le dernier jour de chaque mois, au titre des séances de ce mois."
+        "enregistré, le dernier jour de chaque mois, au titre des séances de ce mois. "
+        + phrase_engagement()
     )
 
 
@@ -775,7 +883,8 @@ def textes_stripe(
         + (" et par matière" if plusieurs else "")
         + ". Le montant mensuel varie donc selon le nombre de semaines de cours "
         "dans le mois. Il est prélevé automatiquement sur le moyen de paiement "
-        "enregistré, le dernier jour de chaque mois, au titre des séances de ce mois."
+        "enregistré, le dernier jour de chaque mois, au titre des séances de ce mois. "
+        + phrase_engagement()
     )
 
     haut = [_inscription_stripe(echeanciers, inscription_cents)]
