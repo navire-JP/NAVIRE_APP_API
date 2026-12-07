@@ -27,7 +27,11 @@
     - Profil : bannière, photo, nom, bio, lien LinkedIn, profil privé ;
     - Abonnement : chaque abonnement (NAVIRE AI, Prép'AdJuris), sa carte, son
       prochain prélèvement, résilier / réactiver / changer de carte ou de
-      formule (GET /subscriptions/billing, lu à l'ouverture seulement) ;
+      formule (GET /subscriptions/billing, lu à l'ouverture seulement).
+      Prép'AdJuris : engagement de 3 mois ; la date d'effet et les
+      prélèvements restants sont annoncés avant de confirmer la résiliation
+      (POST /subscriptions/adjuris/{id}/cancel, annulable par /reactivate).
+      Carte expirée ou qui expire sous 45 jours : alerte et bouton en avant ;
     - Factures : les dernières factures, PDF et lien de règlement ;
     - Sécurité : adresse, méthode de connexion, mot de passe.
 
@@ -1536,8 +1540,9 @@
     if (n.status === 'active' && !n.next_payment && n.current_period_end) rows += row('Renouvellement', esc(dateFr(n.current_period_end)));
     rows += rowCarte(n.card);
 
+    if (n.status !== 'past_due' && n.status !== 'cancelled') notice += noticeCarte(n.card);
     var a = n.actions || {}, acts = '';
-    var urgent = n.status === 'past_due' || (n.card && n.card.expired);
+    var urgent = n.status === 'past_due' || carteAChanger(n.card);
     if (a.reactivate) acts += '<button class="pf-btn is-blue" data-act="reactivate">Réactiver</button>';
     if (a.update_card) acts += '<button class="pf-btn' + (urgent ? ' is-blue' : '') + '" data-act="card" data-target="navire">Changer de carte</button>';
     if (a.portal) acts += '<button class="pf-btn" data-act="portal">Changer de formule</button>';
@@ -1556,16 +1561,39 @@
     } else if (a.status === 'payment_failed') {
       tag = pill('Paiement refusé', 'bad');
       notice = '<div class="pf-notice is-error">Le dernier prélèvement a échoué. Ton accès est conservé 7 jours : change de carte pour régler la facture.' + regler + '</div>';
+    } else if (a.cancellation) {
+      tag = pill('Résilié');
     } else {
       tag = pill('Actif', 'blue');
     }
+    var res = a.cancellation, eng = a.engagement, ac = a.actions || {};
+    if (res) {
+      notice += '<div class="pf-notice">Résiliation enregistrée : dernier prélèvement le <b>' + esc(dateFr(res.effective_at)) + '</b>, puis plus rien. ' +
+        'Tu gardes ton accès jusque-là' + (ac.reactivate ? ', et tu peux encore revenir sur ta décision.' : '.') + '</div>';
+    }
+    notice += noticeCarte(a.card);
     var matieres = (a.matieres || []).map(function (m) { return esc(m.label || m.key); }).join(', ');
-    var rows = (rowProchain(a.next_payment) || row('Prochain prélèvement', 'aucun à venir', 'muted')) + rowCarte(a.card);
-    var acts = (a.actions || {}).update_card
-      ? '<div class="pf-card-acts"><button class="pf-btn' + (a.status !== 'active' || (a.card && a.card.expired) ? ' is-blue' : '') + '" data-act="card" data-target="' + esc(a.subscription_id) + '">Changer de carte</button></div>' : '';
+    var rows = (rowProchain(a.next_payment) || row('Prochain prélèvement', 'aucun à venir', 'muted'));
+    if (eng) rows += row('Engagement', esc(eng.months + ' mois') + (eng.active ? ' · jusqu\'au ' + esc(dateFr(eng.until)) : ' · terminé'), eng.active ? null : 'muted');
+    if (res) rows += row('Fin de l\'inscription', esc(dateFr(res.effective_at)));
+    rows += rowCarte(a.card);
+    var sid = esc(a.subscription_id), acts = '';
+    if (ac.reactivate) acts += '<button class="pf-btn is-blue" data-act="reactivate-adj" data-target="' + sid + '">Annuler la résiliation</button>';
+    if (ac.update_card) acts += '<button class="pf-btn' + (a.status !== 'active' || carteAChanger(a.card) ? ' is-blue' : '') + '" data-act="card" data-target="' + sid + '">Changer de carte</button>';
+    if (ac.cancel) acts += '<button class="pf-btn is-ghost" data-act="cancel-adj" data-target="' + sid + '">Résilier</button>';
     return '<div class="pf-card"><div class="pf-card-head"><div><div class="pf-card-name">' + esc(a.label || 'Prép\'AdJuris') + '</div>' +
       (matieres ? '<div class="pf-card-meta">' + matieres + '</div>' : '') + '</div>' + tag + '</div>' +
-      '<div class="pf-rows">' + rows + '</div>' + notice + acts + '</div>';
+      '<div class="pf-rows">' + rows + '</div>' + notice + (acts ? '<div class="pf-card-acts">' + acts + '</div>' : '') + '</div>';
+  }
+
+  // Carte expirée ou qui expire bientôt : on le dit, et le bouton passe en évidence.
+  function carteAChanger(c) { return !!(c && (c.expired || c.expires_soon)); }
+  function noticeCarte(c) {
+    if (!c || !c.exp_month || !c.exp_year) return '';
+    var fin = (c.exp_month < 10 ? '0' : '') + c.exp_month + '/' + String(c.exp_year).slice(-2);
+    if (c.expired) return '<div class="pf-notice is-error">Ta carte a expiré (' + esc(fin) + ') : les prochains prélèvements échoueront. Enregistre une nouvelle carte.</div>';
+    if (c.expires_soon) return '<div class="pf-notice">Ta carte expire fin ' + esc(fin) + '. Enregistre la nouvelle dès maintenant pour que les prochains prélèvements passent sans interruption.</div>';
+    return '';
   }
 
   var STATUTS = { paid: ['Payée', 'blue'], open: ['À régler', 'bad'], void: ['Annulée', ''], uncollectible: ['Impayée', 'bad'] };
@@ -1621,6 +1649,41 @@
     var done = busy(btn, 'Réactivation…');
     api('POST', '/subscriptions/reactivate')
       .then(function (d) { showNotice(d.message || 'Abonnement réactivé.', 'ok'); return Promise.all([loadBilling(), loadMine()]); })
+      .catch(function (e) { done(); showNotice(e.message, 'error'); });
+  }
+  function blocAdjuris(sid) {
+    return ((billing && billing.adjuris) || []).filter(function (x) { return x.subscription_id === sid; })[0] || {};
+  }
+  function resilierAdjuris(btn, sid) {
+    var a = blocAdjuris(sid), p = a.cancel_preview;
+    var matieres = (a.matieres || []).map(function (m) { return m.label || m.key; }).join(', ');
+    var txt = 'Résilier Prép\'AdJuris' + (matieres ? ' (' + matieres + ')' : '') + ' ?\n\n';
+    if (p) {
+      if (p.in_engagement) {
+        txt += 'Tu es engagé ' + p.engagement_months + ' mois, jusqu\'au ' + dateFr(p.engagement_until) + ' : ' +
+          'les séances restent dues jusqu\'à la fin de ce mois-là.\n\n';
+      }
+      txt += 'Dernier prélèvement le ' + dateFr(p.effective_at);
+      if (p.remaining_payments > 0) {
+        txt += ' (' + p.remaining_payments + ' prélèvement' + (p.remaining_payments > 1 ? 's' : '') + ' d\'ici là, ' +
+          euros(p.remaining_amount_cents) + ' au total selon le calendrier actuel)';
+      }
+      txt += ', puis plus rien. Tu gardes ton accès jusque-là et tu pourras annuler la résiliation d\'ici là.';
+    } else {
+      txt += 'La résiliation prend effet à la fin du mois de facturation en cours.';
+    }
+    if (!confirm(txt)) return;
+    var done = busy(btn, 'Résiliation…');
+    showNotice(null);
+    api('POST', '/subscriptions/adjuris/' + encodeURIComponent(sid) + '/cancel')
+      .then(function (d) { showNotice(d.message || 'Résiliation enregistrée.', 'ok'); return Promise.all([loadBilling(), loadMine()]); })
+      .catch(function (e) { done(); showNotice(e.message, 'error'); });
+  }
+  function reactiverAdjuris(btn, sid) {
+    var done = busy(btn, 'Annulation…');
+    showNotice(null);
+    api('POST', '/subscriptions/adjuris/' + encodeURIComponent(sid) + '/reactivate')
+      .then(function (d) { showNotice(d.message || 'Résiliation annulée.', 'ok'); return Promise.all([loadBilling(), loadMine()]); })
       .catch(function (e) { done(); showNotice(e.message, 'error'); });
   }
   function portail(btn) {
@@ -2068,6 +2131,8 @@
       case 'card': changerCarte(btn, btn.getAttribute('data-target')); break;
       case 'cancel': resilier(btn); break;
       case 'reactivate': reactiver(btn); break;
+      case 'cancel-adj': resilierAdjuris(btn, btn.getAttribute('data-target')); break;
+      case 'reactivate-adj': reactiverAdjuris(btn, btn.getAttribute('data-target')); break;
       case 'portal': portail(btn); break;
       case 'pwd-save': submitPassword(); break;
     }

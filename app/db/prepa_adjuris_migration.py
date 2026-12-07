@@ -55,6 +55,10 @@ _STATEMENTS: list[str] = [
     "ALTER TABLE prepa_adjuris_enrollments ADD COLUMN IF NOT EXISTS echeancier_statut VARCHAR(20)",
     "ALTER TABLE prepa_adjuris_enrollments ADD COLUMN IF NOT EXISTS impaye_depuis TIMESTAMPTZ",
     "ALTER TABLE prepa_adjuris_enrollments ADD COLUMN IF NOT EXISTS impaye_relance_le TIMESTAMPTZ",
+    # Engagement minimal et résiliation depuis le profil (décembre 2026).
+    "ALTER TABLE prepa_adjuris_enrollments ADD COLUMN IF NOT EXISTS engagement_mois INTEGER",
+    "ALTER TABLE prepa_adjuris_enrollments ADD COLUMN IF NOT EXISTS resiliation_demandee_le TIMESTAMPTZ",
+    "ALTER TABLE prepa_adjuris_enrollments ADD COLUMN IF NOT EXISTS resiliation_effet_le TIMESTAMPTZ",
 
     # ── prepa_adjuris_ressources (PDF matières + méthodo) ────
     """

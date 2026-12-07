@@ -41,6 +41,15 @@ PREPA_FIN_PROGRAMME = os.getenv("PREPA_ADJURIS_FIN_PROGRAMME", "2026-12")
 PREPA_DELAI_IMPAYE_JOURS = 7
 PREPA_RELANCE_IMPAYE_JOURS = 5
 
+# Engagement minimal, en mois, à compter de l'inscription (CGV art. 9.4).
+# L'élève peut résilier à tout moment depuis ses paramètres : la résiliation
+# prend effet à la fin du mois au cours duquel l'engagement expire (ou du
+# mois en cours, s'il a déjà expiré). La durée est figée sur l'inscription au
+# moment du paiement (metadata du Checkout) : changer cette valeur ne touche
+# pas les élèves déjà inscrits, et ceux inscrits avant l'engagement n'en ont
+# aucun. 0 = sans engagement pour les nouvelles inscriptions.
+PREPA_ENGAGEMENT_MOIS = int(os.getenv("PREPA_ADJURIS_ENGAGEMENT_MOIS", "3"))
+
 # ── Extras (cours prolongé, lancé depuis Discord) ─────────────
 # Un cours dure une heure. Au-delà, il entre en extra ; une fois l'extra
 # dépassé de PREPA_EXTRA_SEUIL_MINUTES, le professeur peut l'ajouter : le
