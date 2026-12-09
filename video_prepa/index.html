@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prép'AdJuris — vidéo 9:16</title>
+<style>
+  :root { --accent:#5B6FFF; --accent2:#8FA0FF; --ink:#0A0E1F; --gold:#F5C842; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#05070F; }
+  body { font-family:'Inter', sans-serif; color:#fff; -webkit-font-smoothing:antialiased; }
+  #stage { position:absolute; inset:0; overflow:hidden; transform-origin:50% 50%; }
+  .bg { position:absolute; inset:0; }
+  #bgimg { position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; opacity:.55; }
+  .blob { position:absolute; border-radius:50%; filter:blur(120px); }
+  #b1 { width:900px; height:900px; background:radial-gradient(circle,#3B4FFF 0%,transparent 70%); opacity:.55; }
+  #b2 { width:800px; height:800px; background:radial-gradient(circle,#7A5BFF 0%,transparent 70%); opacity:.35; }
+  #vignette { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(3,4,10,.75) 100%); }
+
+  .el { position:absolute; left:0; right:0; text-align:center; will-change:transform,opacity,filter; opacity:0; }
+  .h { font-family:'Inter Display','Inter',sans-serif; font-weight:800; letter-spacing:-.035em; line-height:1.02; }
+  .grad { background:linear-gradient(100deg,#C9D1FF 0%,#8FA0FF 35%,#5B6FFF 70%,#A9B6FF 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .muted { color:rgba(255,255,255,.62); }
+  .sub { font-size:52px; font-weight:600; letter-spacing:-.01em; line-height:1.25; }
+  .pill { display:inline-block; font-size:30px; font-weight:700; letter-spacing:.22em; padding:16px 30px; border-radius:999px;
+          background:rgba(91,111,255,.16); border:1.5px solid rgba(143,160,255,.55); color:#C9D1FF; }
+
+  /* progress */
+  #prog { position:absolute; top:70px; left:60px; right:60px; display:flex; gap:10px; z-index:20; }
+  #prog i { flex:1; height:6px; border-radius:3px; background:rgba(255,255,255,.22); overflow:hidden; display:block; }
+  #prog i b { display:block; height:100%; width:0; background:#fff; }
+
+  /* wipe */
+  #wipe { position:absolute; top:-400px; left:0; width:900px; height:2800px; z-index:30;
+          background:linear-gradient(90deg,transparent,rgba(91,111,255,.85) 30%,rgba(201,209,255,.95) 50%,rgba(91,111,255,.85) 70%,transparent);
+          transform:translateX(-2000px) skewX(-18deg); }
+
+  /* S1 */
+  #strike { position:absolute; left:50%; top:50%; height:16px; width:0; background:#FF4D6D; border-radius:8px; transform:translate(-50%,-50%) rotate(-4deg); box-shadow:0 0 30px rgba(255,77,109,.7); }
+
+  /* S2 */
+  #logo { width:230px; height:230px; margin:0 auto; display:block; filter:drop-shadow(0 0 60px rgba(91,111,255,.8)); }
+  #halo { width:620px; height:620px; margin:0 auto; border-radius:50%; background:radial-gradient(circle,rgba(91,111,255,.55),transparent 65%); }
+
+  /* cards */
+  .card { width:900px; margin:0 auto; display:flex; align-items:center; gap:34px; text-align:left; padding:34px 40px; border-radius:36px;
+          background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03)); border:1.5px solid rgba(255,255,255,.14);
+          box-shadow:0 30px 80px rgba(0,0,0,.45); backdrop-filter:blur(10px); }
+  .ico { flex:0 0 112px; height:112px; border-radius:30px; display:flex; align-items:center; justify-content:center;
+         background:linear-gradient(135deg,#6F80FF,#3D4FE0); box-shadow:0 10px 40px rgba(91,111,255,.55); }
+  .ico svg { width:58px; height:58px; }
+  .ct { font-size:56px; font-weight:800; letter-spacing:-.025em; }
+  .cs { font-size:36px; font-weight:500; color:rgba(255,255,255,.65); margin-top:6px; }
+  #live { width:16px; height:16px; border-radius:50%; background:#FF4D6D; display:inline-block; margin-right:14px; vertical-align:middle; box-shadow:0 0 0 0 rgba(255,77,109,.6); }
+
+  /* chips */
+  #chips { display:flex; justify-content:center; gap:22px; }
+  .chip { width:172px; height:172px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:62px; font-weight:800;
+          letter-spacing:-.02em; border:3px solid rgba(143,160,255,.6); background:rgba(91,111,255,.08); }
+
+  /* screens */
+  .shot { width:960px; margin:0 auto; border-radius:34px; overflow:hidden; position:relative; border:2px solid rgba(255,255,255,.16);
+          box-shadow:0 50px 120px rgba(0,0,0,.6), 0 0 80px rgba(91,111,255,.25); background:#0b0e1a; }
+  .shot img { position:absolute; left:0; top:0; transform-origin:0 0; }
+  .bul { font-size:38px; font-weight:600; color:rgba(255,255,255,.78); }
+  .bul em { font-style:normal; color:var(--accent2); padding:0 14px; }
+
+  /* S8 */
+  #label { width:540px; height:540px; display:block; margin:0 auto; filter:drop-shadow(0 0 70px rgba(245,200,66,.55)); }
+
+  /* S9 */
+  #price { font-size:380px; }
+  .note { width:940px; margin:0 auto; padding:34px 40px; border-radius:32px; background:rgba(91,111,255,.12); border:1.5px solid rgba(143,160,255,.4); }
+
+  /* S10 */
+  #btn { display:inline-flex; align-items:center; gap:24px; padding:44px 64px; border-radius:999px; background:#fff; color:var(--ink);
+         font-size:54px; font-weight:800; letter-spacing:-.02em; position:relative; overflow:hidden; box-shadow:0 20px 80px rgba(91,111,255,.7); }
+  #btn .shine { position:absolute; top:-50%; width:120px; height:200%; background:linear-gradient(90deg,transparent,rgba(91,111,255,.35),transparent); transform:skewX(-20deg); }
+  #url { font-size:58px; font-weight:700; letter-spacing:-.01em; display:inline-flex; align-items:center; gap:22px; }
+  #url img { width:76px; height:76px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg">
+    <img id="bgimg" src="../assets/NAVIRE_Banner_Video_Popup.png" alt="">
+    <div class="blob" id="b1"></div>
+    <div class="blob" id="b2"></div>
+    <div id="vignette"></div>
+  </div>
+
+  <div id="prog"></div>
+
+  <!-- S1 : accroche -->
+  <div class="el h" id="s1a" style="top:560px;font-size:150px">Le droit,</div>
+  <div class="el h" id="s1b" style="top:725px;font-size:150px">sans aide,</div>
+  <div class="el h" id="s1c" style="top:890px;font-size:150px"><span style="position:relative;display:inline-block">c'est dur.<span id="strike"></span></span></div>
+  <div class="el h grad" id="s1d" style="top:770px;font-size:150px">Plus maintenant.</div>
+
+  <!-- S2 : marque -->
+  <div class="el" id="s2halo" style="top:330px"><div id="halo"></div></div>
+  <div class="el" id="s2logo" style="top:525px"><img id="logo" src="../assets/logoNAVIRE.png" alt=""></div>
+  <div class="el h grad" id="s2t" style="top:830px;font-size:162px">Prép'AdJuris</div>
+  <div class="el muted" id="s2by" style="top:1025px;font-size:40px;font-weight:700;letter-spacing:.42em">BY NAVIRE</div>
+  <div class="el sub" id="s2s" style="top:1150px">Ta prépa de droit,<br>chaque semaine.</div>
+
+  <!-- S3 : format -->
+  <div class="el h" id="s3t1" style="top:330px;font-size:110px">Chaque semaine,</div>
+  <div class="el h grad" id="s3t2" style="top:450px;font-size:110px">un vrai cours.</div>
+  <div class="el" id="s3c1" style="top:720px"><div class="card">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+    <div><div class="ct">1 h de cours</div><div class="cs">par matière, chaque semaine</div></div></div></div>
+  <div class="el" id="s3c2" style="top:960px"><div class="card">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c2.3.2 4 1.8 4.5 4.5"/></svg></div>
+    <div><div class="ct">10 places max</div><div class="cs">en petit groupe</div></div></div></div>
+  <div class="el" id="s3c3" style="top:1200px"><div class="card">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16v10H8l-4 3z"/><path d="M9 11h6"/></svg></div>
+    <div><div class="ct"><span id="live"></span>En direct sur Discord</div><div class="cs">tes questions au chargé de TD</div></div></div></div>
+
+  <!-- S4 : niveaux -->
+  <div class="el h" id="s4t1" style="top:400px;font-size:160px">De la L1</div>
+  <div class="el h grad" id="s4t2" style="top:570px;font-size:160px">au M2.</div>
+  <div class="el" id="s4chips" style="top:860px"><div id="chips">
+    <div class="chip">L1</div><div class="chip">L2</div><div class="chip">L3</div><div class="chip">M1</div><div class="chip">M2</div></div></div>
+  <div class="el sub" id="s4s1" style="top:1130px">Par semestre, dans les<br>matières de ton choix.</div>
+  <div class="el sub grad" id="s4s2" style="top:1310px">Plusieurs matières ? Cumule-les.</div>
+
+  <!-- S5 : copies -->
+  <div class="el" id="s5p" style="top:250px"><span class="pill">COPIES CORRIGÉES</span></div>
+  <div class="el h" id="s5t1" style="top:360px;font-size:96px">Tes copies,</div>
+  <div class="el h grad" id="s5t2" style="top:465px;font-size:96px">corrigées et annotées.</div>
+  <div class="el" id="s5shot" style="top:660px"><div class="shot" style="height:760px"><img id="s5img" src="../assets/screens/screen-copie.png" alt=""></div></div>
+  <div class="el bul" id="s5b" style="top:1490px">Sujets<em>·</em>Corrections annotées<em>·</em>Fiches de méthode</div>
+
+  <!-- S6 : espace Prépa -->
+  <div class="el" id="s6p" style="top:250px"><span class="pill">ESPACE PRÉPA</span></div>
+  <div class="el h" id="s6t1" style="top:360px;font-size:96px">Ton espace Prépa,</div>
+  <div class="el h grad" id="s6t2" style="top:465px;font-size:96px">tout au même endroit.</div>
+  <div class="el" id="s6shot" style="top:660px"><div class="shot" style="height:760px"><img id="s6img" src="../assets/screens/screen-prepa.png" alt=""></div></div>
+  <div class="el bul" id="s6b" style="top:1490px">Calendrier<em>·</em>Dépôt de copies<em>·</em>Entraînement</div>
+
+  <!-- S7 : Lib+ -->
+  <div class="el" id="s7p" style="top:250px"><span class="pill">INCLUS</span></div>
+  <div class="el h" id="s7t1" style="top:360px;font-size:120px"><span class="grad">NAVIRE Lib+</span></div>
+  <div class="el h" id="s7t2" style="top:490px;font-size:96px">offert avec ta prépa.</div>
+  <div class="el" id="s7shotA" style="top:690px"><div class="shot" style="height:470px;width:900px"><img id="s7imgA" src="../assets/screens/screen-lib.png" alt=""></div></div>
+  <div class="el" id="s7shotB" style="top:950px"><div class="shot" style="height:470px;width:900px"><img id="s7imgB" src="../assets/screens/screen-lib-lecture.png" alt=""></div></div>
+  <div class="el bul" id="s7b" style="top:1490px">Cours complets<em>+</em>NAVIRE AI</div>
+
+  <!-- S8 : encadrement -->
+  <div class="el" id="s8l" style="top:330px"><img id="label" src="../assets/labelnavire.png" alt=""></div>
+  <div class="el h" id="s8t1" style="top:940px;font-size:130px">Encadrement</div>
+  <div class="el h" id="s8t2" style="top:1080px;font-size:130px;color:var(--gold)">certifié.</div>
+  <div class="el sub muted" id="s8s" style="top:1290px;font-size:46px">Des chargés de TD et des professionnels<br>du droit en exercice.</div>
+
+  <!-- S9 : prix -->
+  <div class="el sub muted" id="s9q" style="top:380px;font-size:60px">Et le prix ?</div>
+  <div class="el h grad" id="s9n" style="top:470px"><span id="price">20 €</span></div>
+  <div class="el sub" id="s9s" style="top:900px;font-size:64px;font-weight:700">la séance, par matière.</div>
+  <div class="el" id="s9c" style="top:1070px"><div class="note">
+    <div style="font-size:41px;font-weight:700">Tu paies seulement les séances du mois.</div>
+    <div style="font-size:38px;font-weight:500;color:rgba(255,255,255,.7);margin-top:10px">Pas de séance ce mois-ci ? 0 €.</div></div></div>
+  <div class="el muted" id="s9f" style="top:1380px;font-size:32px;font-weight:500">Engagement de 3 mois, puis résiliable à tout moment.</div>
+
+  <!-- S10 : appel à l'action -->
+  <div class="el h grad" id="s10a" style="top:400px;font-size:190px">10 places</div>
+  <div class="el h" id="s10b" style="top:600px;font-size:110px">par matière.</div>
+  <div class="el sub muted" id="s10c" style="top:770px;font-size:60px">Réserve la tienne.</div>
+  <div class="el" id="s10btn" style="top:960px"><span id="btn"><span class="shine" id="shine"></span>Rejoindre la Prép'AdJuris
+    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#0A0E1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  <div class="el" id="s10u" style="top:1220px"><span id="url"><img src="../assets/logoNAVIRE.png" alt="">navire-ai.com</span></div>
+
+  <div id="wipe"></div>
+</div>
+
+<script>
+const DURATION = 60;
+const SCENES = [0, 4.5, 9.2, 15.6, 21.2, 28.2, 34.2, 41, 47, 53.6, 60];
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = k => 1 - Math.pow(1 - k, 3);
+const eIn = k => k * k * k;
+const eIO = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eBack = k => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const $ = id => document.getElementById(id);
+
+// progress segments
+const P = $('prog');
+for (let i = 0; i < SCENES.length - 1; i++) P.appendChild(Object.assign(document.createElement('i'), { innerHTML: '<b></b>' }));
+
+/*
+  show(id, t, a, b, o) : l'élément entre à « a », sort à « b ».
+  o.di / o.do : durées d'entrée / sortie ; o.dy : décalage vertical à l'entrée ;
+  o.dx : décalage horizontal ; o.s0 : échelle de départ ; o.blur ; o.back : rebond ;
+  o.extra(t) : transformation ajoutée.
+*/
+function show(id, t, a, b, o = {}) {
+  const el = $(id);
+  const di = o.di ?? .5, dout = o.do ?? .3;
+  const ki = (o.back ? eBack : eOut)(prog(t, a, a + di));
+  const ko = b >= DURATION ? 0 : eIn(prog(t, b - dout, b));
+  const vis = t >= a - .001 && t <= b + .001;
+  if (!vis) { el.style.opacity = 0; return; }
+  const dy = (1 - ki) * (o.dy ?? 70) - ko * (o.dyo ?? 90);
+  const dx = (1 - ki) * (o.dx ?? 0);
+  const s = lerp(o.s0 ?? 1, 1, ki) * (1 - .04 * ko);
+  const blur = (1 - prog(t, a, a + di)) * (o.blur ?? 14) + ko * 14;
+  el.style.opacity = clamp(prog(t, a, a + di * .7)) * (1 - ko);
+  el.style.filter = blur > .2 ? `blur(${blur.toFixed(1)}px)` : 'none';
+  el.style.transform = `translate(${dx}px,${dy}px) scale(${s}) ${o.extra ? o.extra(t) : ''}`;
+}
+
+function panImg(id, t, a, b, w, from, to) {
+  const img = $(id); img.style.width = w + 'px';
+  const k = eIO(prog(t, a, b));
+  img.style.transform = `translate(${lerp(from[0], to[0], k)}px,${lerp(from[1], to[1], k)}px)`;
+}
+
+function seek(t) {
+  // fond
+  const bg = $('bgimg');
+  bg.style.transform = `scale(${1.08 + .1 * Math.sin(t / 9)}) rotate(${Math.sin(t / 13) * 3}deg)`;
+  $('b1').style.transform = `translate(${-200 + 260 * Math.sin(t / 4.1)}px, ${200 + 500 * Math.sin(t / 5.3)}px)`;
+  $('b2').style.transform = `translate(${500 + 220 * Math.cos(t / 3.7)}px, ${1100 + 300 * Math.sin(t / 4.6)}px)`;
+
+  // punch d'échelle à chaque début de scène + barre de progression
+  let punch = 0;
+  [...P.children].forEach((seg, i) => {
+    seg.firstChild.style.width = (prog(t, SCENES[i], SCENES[i + 1]) * 100) + '%';
+  });
+  for (let i = 1; i < SCENES.length - 1; i++) punch += Math.max(0, 1 - Math.abs(t - SCENES[i]) / .35) * .025;
+  $('stage').style.transform = `scale(${1 + punch})`;
+
+  // balayage entre les scènes
+  let wx = -2000;
+  for (let i = 1; i < SCENES.length - 1; i++) {
+    const k = prog(t, SCENES[i] - .22, SCENES[i] + .22);
+    if (k > 0 && k < 1) wx = lerp(-1500, 1700, eIO(k));
+  }
+  $('wipe').style.transform = `translateX(${wx}px) skewX(-18deg)`;
+
+  // S1
+  show('s1a', t, .15, 3.1, { di: .45, dy: 90 });
+  show('s1b', t, .55, 3.1, { di: .45, dy: 90 });
+  show('s1c', t, .95, 3.1, { di: .45, dy: 90 });
+  $('strike').style.width = (eOut(prog(t, 2.2, 2.6)) * 105) + '%';
+  show('s1d', t, 3.15, 4.5, { di: .55, s0: .6, back: true, dy: 0, extra: tt => `rotate(${(1 - eOut(prog(tt, 3.15, 3.6))) * -6}deg)` });
+
+  // S2
+  show('s2halo', t, 4.5, 9.2, { di: .8, dy: 0, s0: .3, blur: 0, extra: tt => `scale(${1 + .06 * Math.sin(tt * 3)})` });
+  show('s2logo', t, 4.6, 9.2, { di: .7, s0: 0, back: true, dy: 0, extra: tt => `rotate(${(1 - eOut(prog(tt, 4.6, 5.3))) * -120}deg)` });
+  show('s2t', t, 5.05, 9.2, { di: .55, dy: 100, s0: 1.15 });
+  show('s2by', t, 5.45, 9.2, { di: .5, extra: tt => `` });
+  $('s2by').style.letterSpacing = lerp(.9, .42, eOut(prog(t, 5.45, 6.2))) + 'em';
+  show('s2s', t, 6.0, 9.2, { di: .5 });
+
+  // S3
+  show('s3t1', t, 9.3, 15.6, { di: .45 });
+  show('s3t2', t, 9.55, 15.6, { di: .45 });
+  show('s3c1', t, 10.3, 15.6, { di: .55, dy: 0, dx: 700, blur: 8 });
+  show('s3c2', t, 10.9, 15.6, { di: .55, dy: 0, dx: 700, blur: 8 });
+  show('s3c3', t, 11.5, 15.6, { di: .55, dy: 0, dx: 700, blur: 8 });
+  const pulse = (t * 1.3) % 1;
+  $('live').style.boxShadow = `0 0 0 ${pulse * 18}px rgba(255,77,109,${.6 * (1 - pulse)})`;
+
+  // S4
+  show('s4t1', t, 15.7, 21.2, { di: .45 });
+  show('s4t2', t, 15.95, 21.2, { di: .45 });
+  show('s4chips', t, 16.3, 21.2, { di: .2, dy: 0, blur: 0 });
+  [...document.querySelectorAll('.chip')].forEach((c, i) => {
+    const a = 16.4 + i * .17;
+    const k = eBack(prog(t, a, a + .45));
+    c.style.transform = `scale(${k})`;
+    c.style.opacity = clamp(prog(t, a, a + .2));
+    const h = Math.max(0, 1 - Math.abs(t - (17.7 + i * .32)) / .32);   // vague de surbrillance
+    const lit = i === 4 ? eOut(prog(t, 19.3, 19.6)) : 0;
+    const f = Math.max(h, lit);
+    c.style.background = `rgba(91,111,255,${.08 + .9 * f})`;
+    c.style.boxShadow = `0 0 ${60 * f}px rgba(91,111,255,${.9 * f})`;
+  });
+  show('s4s1', t, 18.0, 21.2, { di: .5 });
+  show('s4s2', t, 19.0, 21.2, { di: .5, s0: .85, back: true });
+
+  // S5
+  show('s5p', t, 21.3, 28.2, { di: .4 });
+  show('s5t1', t, 21.45, 28.2, { di: .45 });
+  show('s5t2', t, 21.65, 28.2, { di: .45 });
+  show('s5shot', t, 21.9, 28.2, { di: .7, dy: 260, s0: .9, extra: tt => `perspective(1400px) rotateX(${(1 - eOut(prog(tt, 21.9, 22.7))) * 28}deg)` });
+  panImg('s5img', t, 22.2, 28, 1720, [-175, -40], [-590, -230]);
+  show('s5b', t, 23.0, 28.2, { di: .45 });
+
+  // S6
+  show('s6p', t, 28.3, 34.2, { di: .4 });
+  show('s6t1', t, 28.45, 34.2, { di: .45 });
+  show('s6t2', t, 28.65, 34.2, { di: .45 });
+  show('s6shot', t, 28.9, 34.2, { di: .7, dy: 260, s0: .9, extra: tt => `perspective(1400px) rotateX(${(1 - eOut(prog(tt, 28.9, 29.7))) * 28}deg)` });
+  panImg('s6img', t, 29.2, 34, 1640, [-20, -10], [-560, -120]);
+  show('s6b', t, 30.0, 34.2, { di: .45 });
+
+  // S7
+  show('s7p', t, 34.3, 41, { di: .4 });
+  show('s7t1', t, 34.45, 41, { di: .5, s0: 1.2 });
+  show('s7t2', t, 34.75, 41, { di: .45 });
+  show('s7shotA', t, 35.1, 41, { di: .7, dy: 0, dx: -900, blur: 6, extra: tt => `rotate(${-3 + Math.sin(tt) * .6}deg)` });
+  show('s7shotB', t, 35.6, 41, { di: .7, dy: 0, dx: 900, blur: 6, extra: tt => `rotate(${3 + Math.sin(tt + 1) * .6}deg)` });
+  panImg('s7imgA', t, 35.1, 41, 1300, [-130, 0], [-330, -120]);
+  panImg('s7imgB', t, 35.6, 41, 1500, [-380, -400], [-500, -560]);
+  show('s7b', t, 36.6, 41, { di: .45 });
+
+  // S8
+  show('s8l', t, 41.1, 47, { di: .9, s0: .2, back: true, dy: 0, extra: tt => `rotate(${(1 - eOut(prog(tt, 41.1, 42))) * 200 + Math.sin(tt * 1.2) * 4}deg)` });
+  show('s8t1', t, 41.8, 47, { di: .45 });
+  show('s8t2', t, 42.1, 47, { di: .5, s0: .7, back: true });
+  show('s8s', t, 42.8, 47, { di: .5 });
+
+  // S9
+  show('s9q', t, 47.1, 53.6, { di: .4 });
+  show('s9n', t, 47.5, 53.6, { di: .5, s0: .5, back: true, dy: 0 });
+  $('price').textContent = Math.round(20 * eOut(prog(t, 47.5, 48.5))) + ' €';
+  show('s9s', t, 48.4, 53.6, { di: .45 });
+  show('s9c', t, 49.4, 53.6, { di: .55, dy: 120 });
+  show('s9f', t, 50.6, 53.6, { di: .45 });
+
+  // S10
+  show('s10a', t, 53.7, 60, { di: .55, s0: 1.4, dy: 0 });
+  show('s10b', t, 54.1, 60, { di: .45 });
+  show('s10c', t, 54.6, 60, { di: .45 });
+  show('s10btn', t, 55.2, 60, { di: .6, s0: .6, back: true, dy: 0, extra: tt => `scale(${1 + .035 * Math.max(0, Math.sin((tt - 56) * 4))})` });
+  $('shine').style.left = lerp(-200, 1100, ((t - 56) % 1.8) / 1.2) + 'px';
+  show('s10u', t, 56.0, 60, { di: .5 });
+}
+
+window.seek = seek;
+window.DURATION = DURATION;
+seek(0);
+</script>
+</body>
+</html>
