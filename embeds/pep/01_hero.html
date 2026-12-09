@@ -68,6 +68,13 @@
     #pp .head2 .intro { margin-top: 20px; }
     #pp .intro { font-size: 16.5px; }
   }
+  @media (max-width: 560px) {
+    #pp .sec { padding: 72px 0; }
+    #pp .wrap { padding: 0 18px; }
+    #pp .actions { flex-direction: column; align-items: stretch; }
+    #pp .btn { width: 100%; white-space: normal; text-align: center; padding: 15px 22px; }
+    #pp .tag { font-size: 11.5px; }
+  }
 
   #pp .sh { position: relative; width: 100%; min-height: var(--sh-h, 720px); display: flex; align-items: center; overflow: hidden; color: #fff; background: #1a1714; isolation: isolate; }
   #pp .sh-img { position: absolute; inset: 0; background: center 30% / cover no-repeat; z-index: -2; transform: scale(1.06); animation: pp-zoom 14s ease-out forwards; }

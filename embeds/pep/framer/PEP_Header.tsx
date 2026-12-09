@@ -97,7 +97,9 @@ const HEADER_CSS = [
     "@media (prefers-reduced-motion: reduce) { .khd *, .khd-inner { transition: none !important; } }",
     "@container (max-width: 1040px) { .khd-nav { display: none; } .khd-burger { display: inline-flex; } }",
     "@container (max-width: 809px) { .khd-inner { padding: 0 14px; } .khd-logo { font-size: 20px; } .khd-right { gap: 6px; } .khd-ghost { display: none; } .khd-solid { padding: 0 5px 0 14px; } }",
-    "@container (max-width: 380px) { .khd-cart { display: none; } }",
+    "@container (max-width: 520px) { .khd-cart { display: none; } .khd-logo { font-size: 18px; } .khd-left { gap: 16px; } .khd-solid { font-size: 13px; } }",
+    "@container (max-width: 340px) { .khd-logo-m span { display: none; } }",
+    "@container (max-width: 1040px) { .khd-menu a { padding: 14px 16px; font-size: 16px; } }",
 ].join("\n")
 
 const TONE_CSS = [
@@ -106,7 +108,7 @@ const TONE_CSS = [
     ".khd-logo i, .khd-mark { transition: color .3s ease; }",
     ".khd-btn, .khd-cart, .khd-burger { transition: background .3s ease, color .3s ease, border-color .3s ease, translate .2s ease; }",
     '.khd-logo[data-t="dark"] { color: var(--k-paper); }',
-    '.khd-logo[data-t="dark"] i, .khd-logo[data-t="dark"] .khd-mark { color: #f08b6e; }',
+    '.khd-logo[data-t="dark"] i, .khd-logo[data-t="dark"] .khd-mark { color: #ffc2ad; }',
     '.khd-link[data-t="dark"] { color: rgba(255,255,255,.78); }',
     '.khd-logo[data-t="dark"], .khd-link[data-t="dark"] { text-shadow: 0 1px 10px rgba(0,0,0,.28); }',
     '.khd-link[data-t="dark"]:hover, .khd-link[data-t="dark"][aria-current="page"] { color: var(--k-paper); }',
