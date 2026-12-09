@@ -1,0 +1,33 @@
+# Embeds — Proche & Pro (landing)
+
+Un fichier HTML autonome par section de la page d'accueil Proche & Pro, à coller chacun dans un composant **Embed** Framer (type HTML).
+
+| Fichier | Section | Ancre (elementId du cadre Framer) |
+|---|---|---|
+| 01_hero.html | Hero (même image et même mise en page que Kitly) | — |
+| 02_bandeau.html | Bandeau défilant | — |
+| 03_ce_qui_change.html | Ce qui change vraiment | — |
+| 04_avant_apres.html | Avant / après (curseur) | `comparatif` |
+| 05_methode.html | Méthode | — |
+| 06_quotidien.html | Au quotidien | — |
+| 07_gestion.html | Gestion autonome | `espace` |
+| 08_formules.html | Les 3 formules | `formules` |
+| 09_suivi.html | Abonnement / suivi | — |
+| 10_deroule.html | Un projet, quatre temps | `deroule` |
+| 11_faq.html | FAQ | `faq` |
+| 12_contact.html | Appel à l'action final | `contact` |
+
+## Regénérer
+
+```bash
+python3 embeds/pep/build.py embeds/pep
+```
+
+Le contenu se modifie dans `embeds/pep/src/` (`base.py` : styles et script communs ; `s_*.py` : une fonction par section). L'adresse e-mail du bouton « Parler de mon projet » est la constante `CONTACT` de `build.py`.
+
+## Fonctionnement
+
+- Chaque embed ajuste sa hauteur tout seul (même mécanisme que les embeds Kitly).
+- Les liens `#ancre` font défiler la page Framer jusqu'au cadre portant cet elementId.
+- L'image du hero est servie par l'API (`/pep/static/hero-home.webp`), avec repli sur `/kitly/static/hero-home.webp` tant que l'API n'est pas redéployée.
+- Header et footer : composant code `framer/PEP_Header.tsx` (propriété `bloc` = header / footer).

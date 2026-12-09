@@ -1,0 +1,186 @@
+<!--
+  PROCHE & PRO : section « Notre manière de travailler » (05)
+  ============================================================
+  Le cadre (01) et les choix qui vous distinguent (02), puis « Votre site, au final ».
+  Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).
+  Source : embeds/pep/ (généré par embeds/pep/build.py).
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  html, body { margin: 0; padding: 0; background: transparent !important; }
+  body { display: block !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  #pp {
+    --ink: #0a0a0a; --ink2: #161412; --paper: #ffffff; --cream: #fdf6f1; --peach: #fbe6dc; --peach2: #f7d9cb;
+    --red: #c2361f; --red2: #a82c17; --redl: #f08b6e; --line: #ebe5df; --lined: rgba(255,255,255,.12); --mut: #6b6662; --mutd: rgba(255,255,255,.64);
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+    width: 100%; min-width: 0; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  #pp a { color: inherit; }
+  #pp button { font-family: inherit; }
+  #pp em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  #pp .sec { padding: 112px 0; position: relative; }
+  #pp .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  #pp .dark { background: var(--ink); color: var(--paper); }
+  #pp .tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: var(--peach); color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  #pp .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  #pp .dark .tag { background: rgba(194,54,31,.16); color: var(--redl); }
+  #pp h2 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 22px 0 0; max-width: 900px; }
+  #pp h2 em { display: block; color: var(--red); font-size: 1.04em; letter-spacing: -.02em; }
+  #pp .dark h2 em { color: var(--redl); }
+  #pp .intro { color: var(--mut); font-size: 18px; line-height: 1.6; max-width: 620px; margin: 22px 0 0; }
+  #pp .dark .intro { color: var(--mutd); }
+  #pp .head2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .head2 .intro { margin: 0; }
+  #pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 15px 26px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, transform .2s, border-color .15s; }
+  #pp .btn:hover { transform: translateY(-1px); }
+  #pp .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  #pp .btn.red:hover { background: var(--red2); border-color: var(--red2); }
+  #pp .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(10,10,10,.22); }
+  #pp .btn.ghost:hover { background: rgba(10,10,10,.05); }
+  #pp .dark .btn.ghost, #pp .btn.ghost.w { color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .dark .btn.ghost:hover, #pp .btn.ghost.w:hover { background: rgba(255,255,255,.1); }
+  #pp .btn.white { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .btn .ar { transition: transform .2s; }
+  #pp .btn:hover .ar { transform: translateX(3px); }
+  #pp .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  #pp .num { font-family: var(--serif); font-style: italic; color: var(--red); font-size: 22px; line-height: 1; }
+  #pp .dark .num { color: var(--redl); }
+  #pp ul.li { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  #pp ul.li li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+  #pp .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: -1px; }
+  #pp .ic svg { width: 12px; height: 12px; }
+  #pp .ic.ok { background: var(--red); color: #fff; }
+  #pp .ic.ko { background: #efebe7; color: #8b847e; }
+  #pp .dark .ic.ko { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+  #pp .ic.go { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+  #pp .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+  #pp .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #pp .rv { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    #pp .sec { padding: 80px 0; }
+    #pp .wrap { padding: 0 20px; }
+    #pp .head2 { grid-template-columns: 1fr; gap: 0; }
+    #pp .head2 .intro { margin-top: 20px; }
+    #pp .intro { font-size: 16.5px; }
+  }
+
+  #pp .s3 { background: var(--cream); }
+  #pp .sig { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+  #pp .sig svg { width: 22px; height: 22px; color: var(--red); }
+  #pp .sig em { color: var(--red); font-size: 1.1em; }
+  #pp .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 56px; }
+  #pp .m-card { border-radius: 26px; padding: 36px; background: var(--paper); border: 1px solid var(--line); }
+  #pp .m-card.dk { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #pp .m-card h3 { display: flex; align-items: baseline; gap: 14px; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; margin: 0; }
+  #pp .m-card.dk .num { color: var(--redl); }
+  #pp .m-card p.s { color: var(--mut); font-size: 15.5px; margin: 10px 0 26px; }
+  #pp .m-card.dk p.s { color: var(--mutd); }
+  #pp .m-card.dk ul.li li { color: rgba(255,255,255,.9); }
+  #pp .m-card ul.li li { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  #pp .m-card.dk ul.li li { border-color: var(--lined); }
+  #pp .m-card ul.li li:last-child { border: 0; padding-bottom: 0; }
+  #pp .final { margin-top: 20px; display: grid; grid-template-columns: 1.2fr .8fr; border-radius: 28px; overflow: hidden; min-height: 340px; }
+  #pp .final .ph { background: center / cover no-repeat; min-height: 280px; }
+  #pp .final .tx { background: var(--ink); color: #fff; padding: 44px; display: flex; flex-direction: column; justify-content: flex-end; }
+  #pp .final .tx small { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--redl); }
+  #pp .final .tx p { font-size: 21px; line-height: 1.45; letter-spacing: -.015em; margin: 14px 0 0; font-weight: 500; }
+  @media (max-width: 900px) { #pp .m-grid, #pp .final { grid-template-columns: 1fr; } #pp .m-card, #pp .final .tx { padding: 28px; } #pp .final .tx p { font-size: 18px; } }
+</style>
+
+<div id="pp" data-framer-name="Méthode [clair]">
+<section class="sec s3" data-framer-name="Méthode [clair]"><div class="wrap">
+  <div class="head2 rv">
+    <div><span class="tag">Notre manière de travailler</span><h2>Une méthode carrée. <em>Une réalisation qui ne ressemble qu’à vous.</em></h2>
+    <div class="sig"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 1.5l2.1 7.1 6.6-3.3-3.3 6.6 7.1 2.1-7.1 2.1 3.3 6.6-6.6-3.3L12 22.5l-2.1-7.1-6.6 3.3 3.3-6.6L-.5 12l7.1-2.1L3.3 3.3l6.6 3.3z" transform="scale(.92) translate(1 1)"/></svg><span>La rigueur du cadre. <em>La singularité en plus.</em></span></div></div>
+    <p class="intro">Nous séparons ce qui doit être fiable et efficace de ce qui doit être personnel. Les fondations techniques suivent un processus maîtrisé ; les choix éditoriaux et visuels, eux, naissent de votre commerce et de vos clients.</p>
+  </div>
+  <div class="m-grid">
+    <article class="m-card rv"><h3><span class="num">01</span>Le cadre qui sécurise votre projet</h3><p class="s">Un processus précis pour avancer sans zone d’ombre.</p><ul class="li"><li><span class="ic go"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></span><span>Un cadre de création précis, du premier échange à la mise en ligne</span></li><li><span class="ic go"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></span><span>Une structure technique solide et adaptée à chaque écran</span></li><li><span class="ic go"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></span><span>Les réglages de performance et de sécurité</span></li><li><span class="ic go"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></span><span>Les fondations nécessaires à votre visibilité en ligne</span></li><li><span class="ic go"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></span><span>L’hébergement, le nom de domaine et les sauvegardes</span></li></ul></article>
+    <article class="m-card dk rv"><h3><span class="num">02</span>Les choix qui vous distinguent</h3><p class="s">Votre identité guide chaque décision utile.</p><ul class="li"><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Votre histoire, vos clients et ce qui vous différencie</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>La hiérarchie de vos pages et de vos appels à l’action</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Des mots justes pour expliquer votre valeur et rassurer</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Une direction visuelle fidèle à votre univers</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Des parcours adaptés à la réservation, au retrait ou à la vente</span></li></ul></article>
+  </div>
+  <div class="final rv">
+    <div class="ph" role="img" aria-label="Croquis de maquettes de pages web" style="background-image:url('https://images.unsplash.com/photo-1522542550221-31fd19575a2d?crop=entropy&cs=srgb&fm=jpg&q=80&w=1400')"></div>
+    <div class="tx"><small>Votre site, au final</small><p>Une présence en ligne cohérente avec votre commerce : claire pour vos clients, simple pour vous, et prête à accueillir vos prochaines demandes, réservations ou commandes.</p></div>
+  </div>
+</div></section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("pp");
+  var HOST = window, frameEl = null;
+  try { if (window.frameElement && window.parent.document) { HOST = window.parent; frameEl = window.frameElement; } } catch (e) {}
+  var origin = "";
+  try { origin = window.top.location.origin; } catch (e) { try { origin = window.location.origin; } catch (e2) {} }
+  if (!origin || origin === "null") origin = "";
+
+  // Liens : « #formules » fait défiler la page Framer jusqu'à la section (id posé sur le calque Framer),
+  // « /page » est complété avec l'adresse du site qui affiche l'embed.
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && href.length > 1) {
+      ev.preventDefault();
+      var id = href.slice(1), el = null;
+      try { el = HOST.document.getElementById(id); } catch (e) {}
+      if (!el) { try { el = document.getElementById(id); } catch (e) {} }
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else { try { window.top.location.hash = id; } catch (e) {} }
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('a[href^="/"]'), function (a) {
+    if (origin) a.setAttribute("href", origin + a.getAttribute("href"));
+    a.setAttribute("target", "_top");
+  });
+
+  window.PP = { root: root, HOST: HOST, frameEl: frameEl };
+  if (window.PP_INIT) { try { window.PP_INIT(window.PP); } catch (e) {} }
+
+  // Apparition au défilement (calculée sur la fenêtre du site quand l'embed est en iframe)
+  var items = Array.prototype.slice.call(root.querySelectorAll(".rv"));
+  function reveal() {
+    var vh = 0, offset = 0;
+    try { vh = HOST.innerHeight; offset = frameEl ? frameEl.getBoundingClientRect().top : 0; } catch (e) { vh = window.innerHeight; }
+    items = items.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (offset + r.top < vh * 0.92) { el.classList.add("in"); return false; }
+      return true;
+    });
+  }
+  try { HOST.addEventListener("scroll", reveal, { passive: true }); HOST.addEventListener("resize", reveal); } catch (e) {}
+  setTimeout(reveal, 60); setTimeout(reveal, 600);
+  setTimeout(function () { items.forEach(function (el) { el.classList.add("in"); }); items = []; }, 4000);
+
+  // Hauteur de l'iframe = hauteur du contenu
+  (function () {
+    if (!frameEl) {
+      if (window.parent !== window) {
+        try { new ResizeObserver(function () { window.parent.postMessage({ type: "PEP_EMBED_HEIGHT", height: Math.ceil(root.getBoundingClientRect().height) }, "*"); }).observe(root); } catch (e) {}
+      }
+      return;
+    }
+    var wrappers = [];
+    try {
+      for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+      var st = document.createElement("style"); st.textContent = "html,body{overflow:hidden}"; document.head.appendChild(st);
+    } catch (e) {}
+    var last = 0;
+    function report() {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      frameEl.style.height = h + "px"; frameEl.style.minHeight = h + "px";
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) { w.style.height = "auto"; w.style.minHeight = h + "px"; } });
+    }
+    try { new ResizeObserver(report).observe(root); } catch (e) { setInterval(report, 500); }
+    window.addEventListener("load", report);
+    setTimeout(report, 50);
+  })();
+})();
+</script>

@@ -1,0 +1,175 @@
+<!--
+  PROCHE & PRO : section « Pensé pour votre quotidien » (06)
+  ===========================================================
+  Photo + les six rôles d'un bon site de commerce (01 à 06).
+  Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).
+  Source : embeds/pep/ (généré par embeds/pep/build.py).
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  html, body { margin: 0; padding: 0; background: transparent !important; }
+  body { display: block !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  #pp {
+    --ink: #0a0a0a; --ink2: #161412; --paper: #ffffff; --cream: #fdf6f1; --peach: #fbe6dc; --peach2: #f7d9cb;
+    --red: #c2361f; --red2: #a82c17; --redl: #f08b6e; --line: #ebe5df; --lined: rgba(255,255,255,.12); --mut: #6b6662; --mutd: rgba(255,255,255,.64);
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+    width: 100%; min-width: 0; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  #pp a { color: inherit; }
+  #pp button { font-family: inherit; }
+  #pp em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  #pp .sec { padding: 112px 0; position: relative; }
+  #pp .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  #pp .dark { background: var(--ink); color: var(--paper); }
+  #pp .tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: var(--peach); color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  #pp .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  #pp .dark .tag { background: rgba(194,54,31,.16); color: var(--redl); }
+  #pp h2 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 22px 0 0; max-width: 900px; }
+  #pp h2 em { display: block; color: var(--red); font-size: 1.04em; letter-spacing: -.02em; }
+  #pp .dark h2 em { color: var(--redl); }
+  #pp .intro { color: var(--mut); font-size: 18px; line-height: 1.6; max-width: 620px; margin: 22px 0 0; }
+  #pp .dark .intro { color: var(--mutd); }
+  #pp .head2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .head2 .intro { margin: 0; }
+  #pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 15px 26px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, transform .2s, border-color .15s; }
+  #pp .btn:hover { transform: translateY(-1px); }
+  #pp .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  #pp .btn.red:hover { background: var(--red2); border-color: var(--red2); }
+  #pp .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(10,10,10,.22); }
+  #pp .btn.ghost:hover { background: rgba(10,10,10,.05); }
+  #pp .dark .btn.ghost, #pp .btn.ghost.w { color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .dark .btn.ghost:hover, #pp .btn.ghost.w:hover { background: rgba(255,255,255,.1); }
+  #pp .btn.white { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .btn .ar { transition: transform .2s; }
+  #pp .btn:hover .ar { transform: translateX(3px); }
+  #pp .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  #pp .num { font-family: var(--serif); font-style: italic; color: var(--red); font-size: 22px; line-height: 1; }
+  #pp .dark .num { color: var(--redl); }
+  #pp ul.li { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  #pp ul.li li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+  #pp .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: -1px; }
+  #pp .ic svg { width: 12px; height: 12px; }
+  #pp .ic.ok { background: var(--red); color: #fff; }
+  #pp .ic.ko { background: #efebe7; color: #8b847e; }
+  #pp .dark .ic.ko { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+  #pp .ic.go { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+  #pp .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+  #pp .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #pp .rv { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    #pp .sec { padding: 80px 0; }
+    #pp .wrap { padding: 0 20px; }
+    #pp .head2 { grid-template-columns: 1fr; gap: 0; }
+    #pp .head2 .intro { margin-top: 20px; }
+    #pp .intro { font-size: 16.5px; }
+  }
+
+  #pp .d-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; margin-top: 64px; align-items: start; }
+  #pp .d-ph { position: sticky; top: 90px; border-radius: 26px; overflow: hidden; aspect-ratio: 4 / 5; background: center / cover no-repeat; display: flex; align-items: flex-end; }
+  #pp .d-ph::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,10,10,.85) 0%, rgba(10,10,10,0) 55%); }
+  #pp .d-ph p { position: relative; margin: 0; padding: 30px; font-size: 22px; line-height: 1.35; letter-spacing: -.02em; }
+  #pp .d-ph p b { color: var(--redl); }
+  #pp .d-list { display: grid; }
+  #pp .d-it { display: grid; grid-template-columns: 56px 1fr; gap: 18px; padding: 26px 0; border-top: 1px solid var(--lined); }
+  #pp .d-it:last-child { border-bottom: 1px solid var(--lined); }
+  #pp .d-it .num { font-size: 30px; }
+  #pp .d-it h3 { font-size: 21px; font-weight: 800; letter-spacing: -.025em; margin: 0; line-height: 1.25; }
+  #pp .d-it p { color: var(--mutd); font-size: 15.5px; line-height: 1.6; margin: 8px 0 0; }
+  #pp .d-it .mini { display: flex; gap: 14px; align-items: center; margin-top: 16px; }
+  #pp .d-it .mini span { width: 120px; height: 76px; border-radius: 14px; background: center / cover no-repeat; flex-shrink: 0; }
+  #pp .d-it .mini small { font-size: 13px; color: var(--mutd); }
+  @media (max-width: 900px) { #pp .d-grid { grid-template-columns: 1fr; gap: 36px; margin-top: 44px; } #pp .d-ph { position: relative; top: 0; aspect-ratio: 4 / 3.4; } #pp .d-ph p { font-size: 18px; padding: 22px; } #pp .d-it { grid-template-columns: 44px 1fr; } }
+</style>
+
+<div id="pp" data-framer-name="Quotidien [sombre]">
+<section class="sec dark s4" data-framer-name="Quotidien [sombre]"><div class="wrap">
+  <div class="head2 rv">
+    <div><span class="tag">Pensé pour votre quotidien</span><h2>Du premier regard à la première commande, <em>chaque détail a son rôle</em></h2></div>
+    <p class="intro">Votre site doit rendre votre activité compréhensible, votre univers désirable et la prochaine action évidente. Voici comment cette intention se traduit dans chaque page.</p>
+  </div>
+  <div class="d-grid">
+    <div class="d-ph rv" role="img" aria-label="Commerçante souriante qui accueille une cliente au comptoir" style="background-image:url('https://images.unsplash.com/photo-1556741533-6e6a62bd8b49?crop=entropy&cs=srgb&fm=jpg&q=80&w=1200')"><p><b>Votre univers</b> ne se contente pas d’être visible. Il se reconnaît.</p></div>
+    <div class="d-list"><div class="d-it rv"><span class="num">01</span><div><h3>Votre identité se reconnaît tout de suite</h3><p>Vos spécialités, votre ton et vos visuels donnent immédiatement le sentiment d’entrer dans votre commerce.</p></div></div><div class="d-it rv"><span class="num">02</span><div><h3>L’action utile ne se cherche pas</h3><p>Prendre rendez-vous, commander ou demander un renseignement : chaque page propose une suite simple et visible.</p></div></div><div class="d-it rv"><span class="num">03</span><div><h3>La confiance se construit avec des preuves</h3><p>Vos réalisations, vos avis et vos engagements répondent aux hésitations au moment où elles apparaissent.</p></div></div><div class="d-it rv"><span class="num">04</span><div><h3>Tout reste simple sur téléphone</h3><p>Depuis la rue ou le canapé, vos clients consultent vos informations et passent à l’action sans multiplier les manipulations.</p></div></div><div class="d-it rv"><span class="num">05</span><div><h3>Votre activité gagne en lisibilité sur Google</h3><p>Des titres explicites, une structure propre et des informations locales aident les moteurs à comprendre ce que vous proposez.</p></div></div><div class="d-it rv"><span class="num">06</span><div><h3>Votre site suit votre rythme</h3><p>Nouvelle collection, horaires particuliers ou offre du moment : vos contenus peuvent évoluer avec votre quotidien.</p><div class="mini"><span style="background-image:url('https://images.unsplash.com/photo-1639696194673-67b86204b885?crop=entropy&cs=srgb&fm=jpg&q=80&w=400')" role="img" aria-label="Fleuriste et ses compositions du moment"></span><small>L’offre du moment, en ligne dès aujourd’hui.</small></div></div></div></div>
+  </div>
+</div></section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("pp");
+  var HOST = window, frameEl = null;
+  try { if (window.frameElement && window.parent.document) { HOST = window.parent; frameEl = window.frameElement; } } catch (e) {}
+  var origin = "";
+  try { origin = window.top.location.origin; } catch (e) { try { origin = window.location.origin; } catch (e2) {} }
+  if (!origin || origin === "null") origin = "";
+
+  // Liens : « #formules » fait défiler la page Framer jusqu'à la section (id posé sur le calque Framer),
+  // « /page » est complété avec l'adresse du site qui affiche l'embed.
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && href.length > 1) {
+      ev.preventDefault();
+      var id = href.slice(1), el = null;
+      try { el = HOST.document.getElementById(id); } catch (e) {}
+      if (!el) { try { el = document.getElementById(id); } catch (e) {} }
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else { try { window.top.location.hash = id; } catch (e) {} }
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('a[href^="/"]'), function (a) {
+    if (origin) a.setAttribute("href", origin + a.getAttribute("href"));
+    a.setAttribute("target", "_top");
+  });
+
+  window.PP = { root: root, HOST: HOST, frameEl: frameEl };
+  if (window.PP_INIT) { try { window.PP_INIT(window.PP); } catch (e) {} }
+
+  // Apparition au défilement (calculée sur la fenêtre du site quand l'embed est en iframe)
+  var items = Array.prototype.slice.call(root.querySelectorAll(".rv"));
+  function reveal() {
+    var vh = 0, offset = 0;
+    try { vh = HOST.innerHeight; offset = frameEl ? frameEl.getBoundingClientRect().top : 0; } catch (e) { vh = window.innerHeight; }
+    items = items.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (offset + r.top < vh * 0.92) { el.classList.add("in"); return false; }
+      return true;
+    });
+  }
+  try { HOST.addEventListener("scroll", reveal, { passive: true }); HOST.addEventListener("resize", reveal); } catch (e) {}
+  setTimeout(reveal, 60); setTimeout(reveal, 600);
+  setTimeout(function () { items.forEach(function (el) { el.classList.add("in"); }); items = []; }, 4000);
+
+  // Hauteur de l'iframe = hauteur du contenu
+  (function () {
+    if (!frameEl) {
+      if (window.parent !== window) {
+        try { new ResizeObserver(function () { window.parent.postMessage({ type: "PEP_EMBED_HEIGHT", height: Math.ceil(root.getBoundingClientRect().height) }, "*"); }).observe(root); } catch (e) {}
+      }
+      return;
+    }
+    var wrappers = [];
+    try {
+      for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+      var st = document.createElement("style"); st.textContent = "html,body{overflow:hidden}"; document.head.appendChild(st);
+    } catch (e) {}
+    var last = 0;
+    function report() {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      frameEl.style.height = h + "px"; frameEl.style.minHeight = h + "px";
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) { w.style.height = "auto"; w.style.minHeight = h + "px"; } });
+    }
+    try { new ResizeObserver(report).observe(root); } catch (e) { setInterval(report, 500); }
+    window.addEventListener("load", report);
+    setTimeout(report, 50);
+  })();
+})();
+</script>

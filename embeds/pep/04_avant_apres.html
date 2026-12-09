@@ -1,0 +1,255 @@
+<!--
+  PROCHE & PRO : section « Avant / après » (04)
+  ==============================================
+  Démonstration avant / après avec curseur glissant (ancien site → version Proche & Pro).
+  Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).
+  Source : embeds/pep/ (généré par embeds/pep/build.py).
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  html, body { margin: 0; padding: 0; background: transparent !important; }
+  body { display: block !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  #pp {
+    --ink: #0a0a0a; --ink2: #161412; --paper: #ffffff; --cream: #fdf6f1; --peach: #fbe6dc; --peach2: #f7d9cb;
+    --red: #c2361f; --red2: #a82c17; --redl: #f08b6e; --line: #ebe5df; --lined: rgba(255,255,255,.12); --mut: #6b6662; --mutd: rgba(255,255,255,.64);
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+    width: 100%; min-width: 0; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  #pp a { color: inherit; }
+  #pp button { font-family: inherit; }
+  #pp em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  #pp .sec { padding: 112px 0; position: relative; }
+  #pp .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  #pp .dark { background: var(--ink); color: var(--paper); }
+  #pp .tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: var(--peach); color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  #pp .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  #pp .dark .tag { background: rgba(194,54,31,.16); color: var(--redl); }
+  #pp h2 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 22px 0 0; max-width: 900px; }
+  #pp h2 em { display: block; color: var(--red); font-size: 1.04em; letter-spacing: -.02em; }
+  #pp .dark h2 em { color: var(--redl); }
+  #pp .intro { color: var(--mut); font-size: 18px; line-height: 1.6; max-width: 620px; margin: 22px 0 0; }
+  #pp .dark .intro { color: var(--mutd); }
+  #pp .head2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .head2 .intro { margin: 0; }
+  #pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 15px 26px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, transform .2s, border-color .15s; }
+  #pp .btn:hover { transform: translateY(-1px); }
+  #pp .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  #pp .btn.red:hover { background: var(--red2); border-color: var(--red2); }
+  #pp .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(10,10,10,.22); }
+  #pp .btn.ghost:hover { background: rgba(10,10,10,.05); }
+  #pp .dark .btn.ghost, #pp .btn.ghost.w { color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .dark .btn.ghost:hover, #pp .btn.ghost.w:hover { background: rgba(255,255,255,.1); }
+  #pp .btn.white { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .btn .ar { transition: transform .2s; }
+  #pp .btn:hover .ar { transform: translateX(3px); }
+  #pp .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  #pp .num { font-family: var(--serif); font-style: italic; color: var(--red); font-size: 22px; line-height: 1; }
+  #pp .dark .num { color: var(--redl); }
+  #pp ul.li { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  #pp ul.li li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+  #pp .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: -1px; }
+  #pp .ic svg { width: 12px; height: 12px; }
+  #pp .ic.ok { background: var(--red); color: #fff; }
+  #pp .ic.ko { background: #efebe7; color: #8b847e; }
+  #pp .dark .ic.ko { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+  #pp .ic.go { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+  #pp .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+  #pp .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #pp .rv { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    #pp .sec { padding: 80px 0; }
+    #pp .wrap { padding: 0 20px; }
+    #pp .head2 { grid-template-columns: 1fr; gap: 0; }
+    #pp .head2 .intro { margin-top: 20px; }
+    #pp .intro { font-size: 16.5px; }
+  }
+
+  #pp .ba-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; margin-top: 64px; align-items: start; }
+  #pp .browser { border-radius: 22px; overflow: hidden; background: #1c1a18; border: 1px solid var(--lined); box-shadow: 0 40px 80px rgba(0,0,0,.4); }
+  #pp .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #24211f; border-bottom: 1px solid var(--lined); }
+  #pp .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); }
+  #pp .bar span { margin-left: 12px; flex: 1; text-align: center; font-size: 12.5px; color: rgba(255,255,255,.6); background: rgba(255,255,255,.06); border-radius: 99px; padding: 5px 12px; max-width: 280px; margin-right: auto; margin-left: auto; }
+  #pp .stage { position: relative; aspect-ratio: 16 / 10.5; overflow: hidden; user-select: none; touch-action: pan-y; }
+  #pp .v { position: absolute; inset: 0; }
+  #pp .old { background: #e8e4d8; color: #333; font-family: 'Times New Roman', Times, serif; padding: 14px; }
+  #pp .old .o-h { background: #3b5998; color: #ffef9e; font-size: 24px; font-weight: bold; text-align: center; padding: 10px; border: 3px ridge #c0c0c0; }
+  #pp .old .o-nav { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  #pp .old .o-nav span { background: #c0c0c0; border: 2px outset #eee; font-size: 12px; padding: 3px 8px; color: #00e; text-decoration: underline; }
+  #pp .old .o-body { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+  #pp .old .o-box { border: 1px dashed #999; background: #f8f6ee; padding: 8px; font-size: 12px; line-height: 1.35; }
+  #pp .old .o-box b { color: #b00; }
+  #pp .old .o-img { height: 92px; background: repeating-linear-gradient(45deg, #ccc 0 8px, #ddd 8px 16px); border: 1px solid #999; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #555; }
+  #pp .old .o-marq { margin-top: 8px; background: #000; color: #0f0; font-family: monospace; font-size: 12px; padding: 4px 8px; white-space: nowrap; overflow: hidden; }
+  #pp .new { background: var(--cream); color: var(--ink); font-family: var(--sans); clip-path: inset(0 0 0 var(--pos, 50%)); }
+  #pp .new .n-nav { display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; font-size: 12px; font-weight: 600; color: var(--mut); }
+  #pp .new .n-nav b { color: var(--ink); font-size: 16px; font-weight: 900; letter-spacing: -.03em; }
+  #pp .new .n-nav b i { font-style: normal; color: var(--red); font-family: var(--serif); }
+  #pp .new .n-nav .n-cta { background: var(--red); color: #fff; padding: 7px 12px; border-radius: 99px; }
+  #pp .new .n-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; padding: 8px 22px 0; align-items: center; }
+  #pp .new .n-k { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+  #pp .new h4 { font-size: clamp(18px, 2.6vw, 30px); font-weight: 900; letter-spacing: -.045em; line-height: 1.02; margin: 8px 0 0; }
+  #pp .new h4 em { color: var(--red); }
+  #pp .new p { font-size: 12px; color: var(--mut); margin: 10px 0 14px; line-height: 1.5; }
+  #pp .new .n-btns { display: flex; gap: 8px; }
+  #pp .new .n-btns span { font-size: 11px; font-weight: 700; padding: 8px 12px; border-radius: 99px; background: var(--ink); color: #fff; }
+  #pp .new .n-btns span + span { background: transparent; color: var(--ink); border: 1px solid rgba(10,10,10,.2); }
+  #pp .new .n-photo { aspect-ratio: 4 / 4.2; border-radius: 16px; background: url('https://images.unsplash.com/photo-1486887396153-fa416526c108?crop=entropy&cs=srgb&fm=jpg&q=80&w=700') center / cover; position: relative; }
+  #pp .new .n-photo span { position: absolute; left: 10px; bottom: 10px; background: #fff; border-radius: 99px; padding: 6px 10px; font-size: 10.5px; font-weight: 700; }
+  #pp .new .n-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 22px; }
+  #pp .new .n-row div { background: #fff; border-radius: 12px; padding: 10px; font-size: 10.5px; font-weight: 700; border: 1px solid var(--line); }
+  #pp .new .n-row div small { display: block; color: var(--mut); font-weight: 500; margin-top: 2px; }
+  #pp .lbl { position: absolute; top: 14px; z-index: 3; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 6px 11px; border-radius: 99px; }
+  #pp .lbl.l { left: 14px; background: rgba(0,0,0,.65); color: #fff; }
+  #pp .lbl.r { right: 14px; background: var(--red); color: #fff; }
+  #pp .handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; background: #fff; z-index: 4; transform: translateX(-1px); pointer-events: none; }
+  #pp .handle::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--ink); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.35); letter-spacing: 2px; }
+  #pp .stage input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 5; margin: 0; }
+  #pp .ba-col { display: grid; gap: 18px; }
+  #pp .ba-card { border: 1px solid var(--lined); border-radius: 22px; padding: 26px; background: rgba(255,255,255,.03); }
+  #pp .ba-card.after { background: rgba(194,54,31,.1); border-color: rgba(240,139,110,.32); }
+  #pp .ba-card .k { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--mutd); }
+  #pp .ba-card.after .k { color: var(--redl); }
+  #pp .ba-card h3 { font-size: 21px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; margin: 10px 0 18px; }
+  #pp .ba-card ul.li li { font-size: 14.5px; color: rgba(255,255,255,.86); }
+  #pp .ba-act { margin-top: 40px; }
+  @media (max-width: 1000px) { #pp .ba-grid { grid-template-columns: 1fr; margin-top: 44px; } }
+  @media (max-width: 600px) { #pp .stage { aspect-ratio: 4 / 5; } #pp .new .n-hero { grid-template-columns: 1fr; } #pp .new .n-photo { display: none; } #pp .old .o-body { grid-template-columns: 1fr; } }
+</style>
+
+<div id="pp" data-framer-name="Avant après [sombre]">
+<section class="sec dark s2" data-framer-name="Avant après [sombre]"><div class="wrap">
+  <div class="head2 rv">
+    <div><span class="tag">Le même commerce, une autre impression</span><h2>Montrez ce qui vous distingue <em>dès le premier écran.</em></h2></div>
+    <p class="intro">Un exemple vaut mieux qu’un long discours. Faites glisser le curseur pour voir comment une présence en ligne datée peut devenir un parcours clair, actuel et fidèle à votre activité.</p>
+  </div>
+  <div class="ba-grid">
+    <div class="rv" id="demo">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span>votre-enseigne.fr</span></div>
+        <div class="stage" id="pp-stage" style="--pos:50%">
+          <span class="lbl l">Ancien site</span><span class="lbl r">Proche &amp; Pro</span>
+          <div class="v old" aria-hidden="true">
+            <div class="o-h">~ Bienvenue chez Boulangerie Martin ~</div>
+            <div class="o-nav"><span>Accueil</span><span>Nos produits</span><span>Horaires</span><span>Livre d’or</span><span>Contact</span></div>
+            <div class="o-body">
+              <div class="o-box"><b>NOUVEAU !!!</b> Site mis à jour le 12/03/2014. Pour commander appelez le magasin aux heures d’ouverture (voir page horaires).</div>
+              <div><div class="o-img">photo_vitrine_2011.jpg</div><div class="o-box" style="margin-top:8px">Boulangerie artisanale depuis 1987. Pain, viennoiseries, pâtisseries. Fermé le lundi. Parking à proximité.</div></div>
+            </div>
+            <div class="o-marq">*** Vous êtes le visiteur n° 004521 *** Meilleurs vœux 2015 ***</div>
+          </div>
+          <div class="v new" aria-hidden="true">
+            <div class="n-nav"><b>Martin<i>.</i></b><span>La carte · Commander · Nous trouver</span><span class="n-cta">Commander</span></div>
+            <div class="n-hero">
+              <div><span class="n-k">Boulangerie de quartier · depuis 1987</span><h4>Le pain du matin, <em>prêt quand vous passez.</em></h4><p>Commandez la veille, retirez en boutique dès 7 h. Levain maison, farines locales.</p><div class="n-btns"><span>Commander pour demain</span><span>Voir la carte</span></div></div>
+              <div class="n-photo"><span>★ 4,9 · 312 avis</span></div>
+            </div>
+            <div class="n-row"><div>Ouvert aujourd’hui<small>7 h – 19 h 30</small></div><div>Retrait express<small>en 2 minutes</small></div><div>12 rue des Lilas<small>Itinéraire</small></div></div>
+          </div>
+          <div class="handle"></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Comparer l’ancien site et la version Proche &amp; Pro">
+        </div>
+      </div>
+      <div class="actions ba-act"><a class="btn red" href="#formules">Explorer la démonstration <span class="ar" aria-hidden="true">→</span></a><a class="btn ghost" href="#demo" data-compare>Comparer les deux versions</a></div>
+    </div>
+    <div class="ba-col">
+      <article class="ba-card rv"><div class="k">Avant</div><h3>Une présence en ligne qui ne vous ressemble plus</h3><ul class="li"><li><span class="ic ko"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></span><span>Une information essentielle perdue dans la page</span></li><li><span class="ic ko"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></span><span>Aucun parcours évident pour vos visiteurs</span></li><li><span class="ic ko"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></span><span>Une image en décalage avec votre commerce</span></li><li><span class="ic ko"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></span><span>Une lecture inconfortable sur téléphone</span></li></ul></article>
+      <article class="ba-card after rv"><div class="k">Après</div><h3>Un parcours construit autour de vos clients</h3><ul class="li"><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Votre activité et votre différence sont immédiatement lisibles</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Réserver, commander ou vous contacter devient naturel</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Votre univers visuel crée une impression cohérente</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Chaque écran est pensé pour une lecture confortable</span></li></ul></article>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<script>
+window.PP_INIT = function (PP) {
+  var stage = document.getElementById("pp-stage"), input = stage.querySelector("input");
+  function set(v) { stage.style.setProperty("--pos", v + "%"); input.value = v; }
+  input.addEventListener("input", function () { set(input.value); });
+  // « Comparer les deux versions » : le curseur fait un aller-retour complet
+  var cmp = PP.root.querySelector("[data-compare]");
+  if (cmp) cmp.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var t0 = null;
+    function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 2400); set(Math.round(50 + 45 * Math.sin(p * Math.PI * 2))); if (p < 1) requestAnimationFrame(step); else set(50); }
+    requestAnimationFrame(step);
+  }, true);
+};
+</script>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("pp");
+  var HOST = window, frameEl = null;
+  try { if (window.frameElement && window.parent.document) { HOST = window.parent; frameEl = window.frameElement; } } catch (e) {}
+  var origin = "";
+  try { origin = window.top.location.origin; } catch (e) { try { origin = window.location.origin; } catch (e2) {} }
+  if (!origin || origin === "null") origin = "";
+
+  // Liens : « #formules » fait défiler la page Framer jusqu'à la section (id posé sur le calque Framer),
+  // « /page » est complété avec l'adresse du site qui affiche l'embed.
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && href.length > 1) {
+      ev.preventDefault();
+      var id = href.slice(1), el = null;
+      try { el = HOST.document.getElementById(id); } catch (e) {}
+      if (!el) { try { el = document.getElementById(id); } catch (e) {} }
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else { try { window.top.location.hash = id; } catch (e) {} }
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('a[href^="/"]'), function (a) {
+    if (origin) a.setAttribute("href", origin + a.getAttribute("href"));
+    a.setAttribute("target", "_top");
+  });
+
+  window.PP = { root: root, HOST: HOST, frameEl: frameEl };
+  if (window.PP_INIT) { try { window.PP_INIT(window.PP); } catch (e) {} }
+
+  // Apparition au défilement (calculée sur la fenêtre du site quand l'embed est en iframe)
+  var items = Array.prototype.slice.call(root.querySelectorAll(".rv"));
+  function reveal() {
+    var vh = 0, offset = 0;
+    try { vh = HOST.innerHeight; offset = frameEl ? frameEl.getBoundingClientRect().top : 0; } catch (e) { vh = window.innerHeight; }
+    items = items.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (offset + r.top < vh * 0.92) { el.classList.add("in"); return false; }
+      return true;
+    });
+  }
+  try { HOST.addEventListener("scroll", reveal, { passive: true }); HOST.addEventListener("resize", reveal); } catch (e) {}
+  setTimeout(reveal, 60); setTimeout(reveal, 600);
+  setTimeout(function () { items.forEach(function (el) { el.classList.add("in"); }); items = []; }, 4000);
+
+  // Hauteur de l'iframe = hauteur du contenu
+  (function () {
+    if (!frameEl) {
+      if (window.parent !== window) {
+        try { new ResizeObserver(function () { window.parent.postMessage({ type: "PEP_EMBED_HEIGHT", height: Math.ceil(root.getBoundingClientRect().height) }, "*"); }).observe(root); } catch (e) {}
+      }
+      return;
+    }
+    var wrappers = [];
+    try {
+      for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+      var st = document.createElement("style"); st.textContent = "html,body{overflow:hidden}"; document.head.appendChild(st);
+    } catch (e) {}
+    var last = 0;
+    function report() {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      frameEl.style.height = h + "px"; frameEl.style.minHeight = h + "px";
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) { w.style.height = "auto"; w.style.minHeight = h + "px"; } });
+    }
+    try { new ResizeObserver(report).observe(root); } catch (e) { setInterval(report, 500); }
+    window.addEventListener("load", report);
+    setTimeout(report, 50);
+  })();
+})();
+</script>

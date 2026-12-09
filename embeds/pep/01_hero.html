@@ -1,0 +1,270 @@
+<!--
+  PROCHE & PRO : hero (01)
+  =========================
+  Même hero que l'accueil Kitly (même photo plein écran, mêmes voiles, même barre de confiance),
+  avec le texte et la carte « 450 € » de Proche & Pro. Le header du site passe par-dessus.
+  Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).
+  Source : embeds/pep/ (généré par embeds/pep/build.py).
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  html, body { margin: 0; padding: 0; background: transparent !important; }
+  body { display: block !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  #pp {
+    --ink: #0a0a0a; --ink2: #161412; --paper: #ffffff; --cream: #fdf6f1; --peach: #fbe6dc; --peach2: #f7d9cb;
+    --red: #c2361f; --red2: #a82c17; --redl: #f08b6e; --line: #ebe5df; --lined: rgba(255,255,255,.12); --mut: #6b6662; --mutd: rgba(255,255,255,.64);
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+    width: 100%; min-width: 0; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  #pp a { color: inherit; }
+  #pp button { font-family: inherit; }
+  #pp em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  #pp .sec { padding: 112px 0; position: relative; }
+  #pp .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  #pp .dark { background: var(--ink); color: var(--paper); }
+  #pp .tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: var(--peach); color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  #pp .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  #pp .dark .tag { background: rgba(194,54,31,.16); color: var(--redl); }
+  #pp h2 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 22px 0 0; max-width: 900px; }
+  #pp h2 em { display: block; color: var(--red); font-size: 1.04em; letter-spacing: -.02em; }
+  #pp .dark h2 em { color: var(--redl); }
+  #pp .intro { color: var(--mut); font-size: 18px; line-height: 1.6; max-width: 620px; margin: 22px 0 0; }
+  #pp .dark .intro { color: var(--mutd); }
+  #pp .head2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .head2 .intro { margin: 0; }
+  #pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 15px 26px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, transform .2s, border-color .15s; }
+  #pp .btn:hover { transform: translateY(-1px); }
+  #pp .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  #pp .btn.red:hover { background: var(--red2); border-color: var(--red2); }
+  #pp .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(10,10,10,.22); }
+  #pp .btn.ghost:hover { background: rgba(10,10,10,.05); }
+  #pp .dark .btn.ghost, #pp .btn.ghost.w { color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .dark .btn.ghost:hover, #pp .btn.ghost.w:hover { background: rgba(255,255,255,.1); }
+  #pp .btn.white { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .btn .ar { transition: transform .2s; }
+  #pp .btn:hover .ar { transform: translateX(3px); }
+  #pp .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  #pp .num { font-family: var(--serif); font-style: italic; color: var(--red); font-size: 22px; line-height: 1; }
+  #pp .dark .num { color: var(--redl); }
+  #pp ul.li { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  #pp ul.li li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+  #pp .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: -1px; }
+  #pp .ic svg { width: 12px; height: 12px; }
+  #pp .ic.ok { background: var(--red); color: #fff; }
+  #pp .ic.ko { background: #efebe7; color: #8b847e; }
+  #pp .dark .ic.ko { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+  #pp .ic.go { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+  #pp .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+  #pp .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #pp .rv { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    #pp .sec { padding: 80px 0; }
+    #pp .wrap { padding: 0 20px; }
+    #pp .head2 { grid-template-columns: 1fr; gap: 0; }
+    #pp .head2 .intro { margin-top: 20px; }
+    #pp .intro { font-size: 16.5px; }
+  }
+
+  #pp .sh { position: relative; width: 100%; min-height: var(--sh-h, 720px); display: flex; align-items: center; overflow: hidden; color: #fff; background: #1a1714; isolation: isolate; }
+  #pp .sh-img { position: absolute; inset: 0; background: center 30% / cover no-repeat; z-index: -2; transform: scale(1.06); animation: pp-zoom 14s ease-out forwards; }
+  @keyframes pp-zoom { to { transform: scale(1); } }
+  #pp .sh::before { content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, rgba(14,11,9,.88) 0%, rgba(14,11,9,.7) 36%, rgba(14,11,9,.3) 64%, rgba(14,11,9,.2) 100%),
+                linear-gradient(0deg, rgba(14,11,9,.6) 0%, rgba(14,11,9,0) 32%); }
+  #pp .sh-in { width: 100%; max-width: 1240px; margin: 0 auto; padding: 112px 40px 132px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; align-items: center; }
+  #pp .sh-txt { max-width: 640px; }
+  #pp .fr { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 99px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  #pp .flag { width: 24px; height: 16px; border-radius: 3px; overflow: hidden; display: flex; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+  #pp .flag i { flex: 1; display: block; } #pp .flag i:nth-child(1) { background: #1f3f9a; } #pp .flag i:nth-child(2) { background: #fff; } #pp .flag i:nth-child(3) { background: #e1262d; }
+  #pp .sh h1 { color: #fff; margin: 22px 0 0; font-size: clamp(40px, min(5.6vw, calc(var(--sh-h, 720px) * .08)), 78px); font-weight: 900; line-height: .99; letter-spacing: -.05em; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+  #pp .sh h1 em { color: #ffb59f; }
+  #pp .sh .lead { color: rgba(255,255,255,.86); font-size: 18px; line-height: 1.6; margin: 22px 0 30px; max-width: 560px; }
+  #pp .sh .btn.ghost { color: #fff; border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  #pp .sh .btn.ghost:hover { background: rgba(255,255,255,.18); }
+  #pp .checks { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 26px; }
+  #pp .checks span { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.88); }
+  #pp .checks .ic { width: 20px; height: 20px; }
+  #pp .card-zone { position: relative; }
+  #pp .offer { position: relative; background: rgba(12,10,9,.82); border: 1px solid rgba(255,255,255,.14); border-radius: 26px; padding: 28px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  #pp .badge { display: inline-block; padding: 6px 12px; border-radius: 99px; background: var(--red); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  #pp .offer h3 { margin: 18px 0 0; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.7); }
+  #pp .price { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+  #pp .price b { font-size: 56px; font-weight: 900; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+  #pp .price span { font-family: var(--serif); font-style: italic; font-size: 19px; color: rgba(255,255,255,.7); }
+  #pp .monthly { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.07); font-size: 14px; color: rgba(255,255,255,.86); }
+  #pp .monthly b { color: #fff; }
+  #pp .offer ul.li { margin: 20px 0 22px; gap: 10px; }
+  #pp .offer ul.li li { font-size: 14px; color: rgba(255,255,255,.9); }
+  #pp .offer ul.li .ic { width: 20px; height: 20px; }
+  #pp .offer a.more { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: 14.5px; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.5); padding-bottom: 2px; }
+  #pp .chip { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,.25); white-space: nowrap; animation: pp-float 6s ease-in-out infinite; }
+  #pp .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  #pp .chip.c1 { top: -20px; left: -38px; }
+  #pp .chip.c2 { bottom: 64px; right: -26px; animation-delay: -3s; }
+  @keyframes pp-float { 50% { transform: translateY(-8px); } }
+  #pp .sh-trust { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid rgba(255,255,255,.16); background: rgba(14,11,9,.36); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  #pp .sh-trust > div { max-width: 1240px; margin: 0 auto; padding: 18px 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  #pp .sh-trust span { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.92); line-height: 1.35; }
+  #pp .sh-trust svg { width: 22px; height: 22px; flex-shrink: 0; opacity: .95; }
+  #pp .sh-txt > * { opacity: 0; transform: translateY(16px); animation: pp-up .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  #pp .sh-txt > *:nth-child(2) { animation-delay: .1s; } #pp .sh-txt > *:nth-child(3) { animation-delay: .2s; } #pp .sh-txt > *:nth-child(4) { animation-delay: .3s; } #pp .sh-txt > *:nth-child(5) { animation-delay: .4s; }
+  #pp .card-zone { opacity: 0; transform: translateY(20px); animation: pp-up 1s .35s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes pp-up { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #pp .sh-img, #pp .sh-txt > *, #pp .card-zone, #pp .chip { animation: none; opacity: 1; transform: none; } }
+  @media (max-width: 1040px) { #pp .sh-in { grid-template-columns: 1fr; } #pp .card-zone { max-width: 420px; } #pp .chip.c1 { left: auto; right: 16px; } }
+  @media (max-width: 760px) {
+    #pp .sh { flex-direction: column; align-items: stretch; min-height: 0; }
+    #pp .sh-img { background-position: 72% 30%; }
+    #pp .sh::before { background: linear-gradient(0deg, rgba(14,11,9,.95) 0%, rgba(14,11,9,.8) 50%, rgba(14,11,9,.35) 80%, rgba(14,11,9,.15) 100%); }
+    #pp .sh-in { padding: 104px 20px 32px; gap: 40px; }
+    #pp .sh h1 { font-size: clamp(36px, 10.5vw, 50px); }
+    #pp .sh .lead { font-size: 16px; }
+    #pp .chip { display: none; }
+    #pp .sh-trust { position: static; background: rgba(14,11,9,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    #pp .sh-trust > div { grid-template-columns: 1fr; gap: 12px; padding: 18px 20px 22px; }
+  }
+</style>
+
+<div id="pp" data-framer-name="Hero [sombre]">
+<section class="sh" aria-label="Proche &amp; Pro" data-framer-name="Hero [sombre]">
+  <div class="sh-img" id="pp-hero-img" data-framer-name="Photo [sombre]" role="img" aria-label="Deux clients descendent un escalator, sacs de courses à la main"></div>
+  <div class="sh-in">
+    <div class="sh-txt">
+      <span class="fr"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span>Le studio web des commerces qui ont du caractère</span>
+      <h1>Votre commerce est unique. Votre site devrait <em>l’être aussi.</em></h1>
+      <p class="lead">Nous créons la version en ligne de ce qui vous distingue : votre univers, vos offres et votre façon de recevoir. Vous choisissez la formule ; nous assemblons le site et en assurons le suivi.</p>
+      <div class="actions"><a class="btn red" href="#formules">Découvrir les formules <span class="ar" aria-hidden="true">→</span></a><a class="btn ghost" href="#comparatif">Voir le comparatif</a></div>
+      <div class="checks"><span><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span>Design, contenus et mise en ligne réunis</span><span><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span>Une expérience fluide sur tous les écrans</span></div>
+    </div>
+    <div class="card-zone">
+      <span class="chip c1"><i></i>Pensé pour le mobile</span>
+      <span class="chip c2"><i></i>Préparé pour Google</span>
+      <div class="offer">
+        <span class="badge">Votre point de départ</span>
+        <h3>Création sur mesure</h3>
+        <div class="price"><b>450 €</b><span>une seule fois</span></div>
+        <div class="monthly"><b>69 € / mois</b> pour la faire vivre</div>
+        <ul class="li"><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Votre adresse en ligne, à votre nom</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Hébergement et copies de sécurité</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Suivi technique et protection</span></li></ul>
+        <a class="more" href="#formules">Explorer les formules <span class="ar" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="sh-trust"><div>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Création et gestion réunies au même endroit</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>Des parcours adaptés à votre façon de vendre</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Domaine, hébergement et sécurité pris en charge</span>
+  </div></div>
+</section>
+</div>
+
+<script>
+window.PP_INIT = function (PP) {
+  // Image du hero : la même que Kitly. Servie par le module PEP de l'API (/pep/static/hero-home.webp) ;
+  // tant que cette route n'est pas déployée, on retombe sur celle de Kitly.
+  var API_BASE = "https://navire-app-api.onrender.com";
+  var SOURCES = [API_BASE + "/pep/static/hero-home.webp", API_BASE + "/kitly/static/hero-home.webp"];
+  var box = document.getElementById("pp-hero-img");
+  (function tryNext(i) {
+    if (i >= SOURCES.length) return;
+    var im = new Image();
+    im.onload = function () { box.style.backgroundImage = "url('" + SOURCES[i] + "')"; };
+    im.onerror = function () { tryNext(i + 1); };
+    im.src = SOURCES[i];
+  })(0);
+
+  // Le hero prend tout l'écran visible sous le header du site (même logique que l'accueil Kitly).
+  var HOST = PP.HOST, frameEl = PP.frameEl, heroW = 0;
+  function fitHero(force) {
+    var sh = PP.root.querySelector(".sh");
+    if (!sh) return;
+    var vw, vh, above = 0;
+    try { vw = HOST.innerWidth; vh = HOST.innerHeight; if (frameEl) above = Math.max(0, Math.min(frameEl.getBoundingClientRect().top + HOST.scrollY, 160)); } catch (e) { return; }
+    if (!vh || (!force && vw === heroW)) return;
+    heroW = vw;
+    sh.style.setProperty("--sh-h", Math.max(vw <= 760 ? 560 : 640, Math.round(vh - above)) + "px");
+  }
+  fitHero(true);
+  setTimeout(function () { fitHero(true); }, 400);
+  try { HOST.addEventListener("resize", function () { fitHero(false); }); } catch (e) {}
+  try { HOST.addEventListener("orientationchange", function () { setTimeout(function () { fitHero(true); }, 300); }); } catch (e) {}
+};
+</script>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("pp");
+  var HOST = window, frameEl = null;
+  try { if (window.frameElement && window.parent.document) { HOST = window.parent; frameEl = window.frameElement; } } catch (e) {}
+  var origin = "";
+  try { origin = window.top.location.origin; } catch (e) { try { origin = window.location.origin; } catch (e2) {} }
+  if (!origin || origin === "null") origin = "";
+
+  // Liens : « #formules » fait défiler la page Framer jusqu'à la section (id posé sur le calque Framer),
+  // « /page » est complété avec l'adresse du site qui affiche l'embed.
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && href.length > 1) {
+      ev.preventDefault();
+      var id = href.slice(1), el = null;
+      try { el = HOST.document.getElementById(id); } catch (e) {}
+      if (!el) { try { el = document.getElementById(id); } catch (e) {} }
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else { try { window.top.location.hash = id; } catch (e) {} }
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('a[href^="/"]'), function (a) {
+    if (origin) a.setAttribute("href", origin + a.getAttribute("href"));
+    a.setAttribute("target", "_top");
+  });
+
+  window.PP = { root: root, HOST: HOST, frameEl: frameEl };
+  if (window.PP_INIT) { try { window.PP_INIT(window.PP); } catch (e) {} }
+
+  // Apparition au défilement (calculée sur la fenêtre du site quand l'embed est en iframe)
+  var items = Array.prototype.slice.call(root.querySelectorAll(".rv"));
+  function reveal() {
+    var vh = 0, offset = 0;
+    try { vh = HOST.innerHeight; offset = frameEl ? frameEl.getBoundingClientRect().top : 0; } catch (e) { vh = window.innerHeight; }
+    items = items.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (offset + r.top < vh * 0.92) { el.classList.add("in"); return false; }
+      return true;
+    });
+  }
+  try { HOST.addEventListener("scroll", reveal, { passive: true }); HOST.addEventListener("resize", reveal); } catch (e) {}
+  setTimeout(reveal, 60); setTimeout(reveal, 600);
+  setTimeout(function () { items.forEach(function (el) { el.classList.add("in"); }); items = []; }, 4000);
+
+  // Hauteur de l'iframe = hauteur du contenu
+  (function () {
+    if (!frameEl) {
+      if (window.parent !== window) {
+        try { new ResizeObserver(function () { window.parent.postMessage({ type: "PEP_EMBED_HEIGHT", height: Math.ceil(root.getBoundingClientRect().height) }, "*"); }).observe(root); } catch (e) {}
+      }
+      return;
+    }
+    var wrappers = [];
+    try {
+      for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+      var st = document.createElement("style"); st.textContent = "html,body{overflow:hidden}"; document.head.appendChild(st);
+    } catch (e) {}
+    var last = 0;
+    function report() {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      frameEl.style.height = h + "px"; frameEl.style.minHeight = h + "px";
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) { w.style.height = "auto"; w.style.minHeight = h + "px"; } });
+    }
+    try { new ResizeObserver(report).observe(root); } catch (e) { setInterval(report, 500); }
+    window.addEventListener("load", report);
+    setTimeout(report, 50);
+  })();
+})();
+</script>
