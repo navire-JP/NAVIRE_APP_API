@@ -77,6 +77,10 @@ from app.meoles_site.admin_routes import router as meoles_admin_router
 # ============================================================
 from app.kitly.router import router as kitly_router, kitly_startup, kitly_purge_job, kitly_grants_job
 from app.kitly.cors import SplitCORSMiddleware
+# ============================================================
+# PROCHE & PRO (PEP) — import isolé (app/pep/, routes /pep)
+# ============================================================
+from app.pep.router import router as pep_router
 
 # ============================================================
 # APScheduler — purge QcmSessionHistory > 6 mois d'inactivité
@@ -468,6 +472,11 @@ app.include_router(meoles_admin_router)
 # KITLY — Router
 # ============================================================
 app.include_router(kitly_router)
+
+# ============================================================
+# PROCHE & PRO (PEP) — Router
+# ============================================================
+app.include_router(pep_router)
 
 # ============================================================
 # Healthcheck
