@@ -85,7 +85,8 @@ S10_CSS = r"""
   #pp .cta::after { content: ""; position: absolute; right: -120px; top: -120px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16), rgba(255,255,255,0) 70%); }
   #pp .brand { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
   #pp .brand .lg { display: inline-flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 900; letter-spacing: -.04em; }
-  #pp .brand .lg svg { width: 30px; height: 30px; }
+  #pp .brand .lgi { width: 48px; height: 48px; border-radius: 14px; background: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+  #pp .brand .lgi img { display: block; width: auto; height: 30px; }
   #pp .brand .lg i { font-style: normal; font-family: var(--serif); font-weight: 400; }
   #pp .brand small { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
   #pp .cta h2 { margin: 0; color: #fff; }
@@ -96,7 +97,7 @@ S10_CSS = r"""
 """
 S10_HTML = """<section class="sec s10" data-framer-name="Contact [clair]"><div class="wrap">
   <div class="cta rv" data-framer-name="Appel [sombre]">
-    <div class="brand"><span class="lg">""" + STAR + """<span>Proche <i>&amp;</i> Pro</span></span><small>Votre commerce. Votre caractère.</small></div>
+    <div class="brand"><span class="lg"><span class="lgi"><img src="https://framerusercontent.com/images/XeVZAwVV6fb0960Sf0EDJ61vHZM.png" alt="" width="23" height="30"></span><span>Proche <i>&amp;</i> Pro</span></span><small>Votre commerce. Votre caractère.</small></div>
     <div><h2>Votre prochain client pourrait vous découvrir <em>ici.</em></h2>
       <p>Racontez-nous ce qui fait votre différence et ce que votre site doit vous apporter. Nous vous répondrons avec une direction claire et la formule la plus adaptée.</p>
       <div class="actions"><a class="btn" href="mailto:%%CONTACT%%?subject=Mon%20projet%20de%20site">Parler de mon projet """ + ARROW + """</a><a class="btn ghost w" href="#formules">Comparer les formules</a></div>
