@@ -22,6 +22,8 @@ router = APIRouter(prefix="/pep")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 STATIC_TYPES = {
     "hero-home.webp": "image/webp",
+    "logo.png": "image/png",
+    "favicon.png": "image/png",
 }
 
 

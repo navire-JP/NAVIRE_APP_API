@@ -73,6 +73,8 @@ const HEADER_CSS = [
     ".khd-logo { color: var(--k-ink); text-decoration: none; font-size: 22px; font-weight: 900; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }",
     ".khd-logo-m { display: inline-flex; align-items: center; gap: 8px; }",
     ".khd-mark { display: block; width: 22px; height: 22px; color: var(--k-red); }",
+    ".khd-logo-img { display: block; height: 32px; width: auto; }",
+    "@container (max-width: 809px) { .khd-logo-img { height: 28px; } }",
     ".khd-logo i, .kft-logo i { font-style: normal; font-family: var(--k-serif); font-weight: 400; color: var(--k-red); }",
     ".khd-nav { display: flex; align-items: center; gap: 22px; }",
     ".khd-link { color: var(--k-mut); text-decoration: none; font-size: 14px; font-weight: 600; transition: color .2s ease; }",
@@ -129,6 +131,7 @@ const FOOTER_CSS = [
     ".kft-brand { display: flex; flex-direction: column; gap: 12px; max-width: 320px; }",
     ".kft-logo { color: var(--k-ink); text-decoration: none; font-size: 24px; font-weight: 900; letter-spacing: -.04em; line-height: 1; display: inline-flex; align-items: center; gap: 8px; }",
     ".kft-logo .khd-mark { width: 22px; height: 22px; color: var(--k-red); }",
+    ".kft-logo .khd-logo-img { height: 34px; }",
     ".kft-tagline { margin: 0; color: var(--k-mut); font-size: 14px; line-height: 1.5; }",
     ".kft-tagline em { font-family: var(--k-serif); font-style: italic; color: var(--k-ink); font-size: 16px; }",
     ".kft-cols { display: flex; gap: 64px; }",
@@ -177,10 +180,17 @@ function Mark() {
     )
 }
 
-function Logo({ className }: { className: string }) {
+function logoSrc(logo: any): string {
+    if (!logo) return ""
+    if (typeof logo === "string") return logo
+    return logo.src || ""
+}
+
+function Logo({ className, logo }: { className: string; logo?: any }) {
+    const src = logoSrc(logo)
     return (
         <a className={className + " khd-logo-m"} href="/" target="_top" aria-label="Proche & Pro, accueil">
-            <Mark />
+            {src ? <img className="khd-logo-img" src={src} alt="" /> : <Mark />}
             <span>
                 Proche <i>&amp;</i> Pro
             </span>
@@ -290,7 +300,7 @@ function useHeaderTone(rootRef: any, forced: string | undefined, isCanvas: boole
     return tone
 }
 
-function HeaderView(props: { style?: any; tone?: string }) {
+function HeaderView(props: { style?: any; tone?: string; logo?: any }) {
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     const rootRef = useRef<HTMLElement>(null)
     const tone = useHeaderTone(rootRef, props.tone, isCanvas)
@@ -324,7 +334,7 @@ function HeaderView(props: { style?: any; tone?: string }) {
             </div>
             <div className="khd-inner">
                 <div className="khd-left">
-                    <Logo className="khd-logo" />
+                    <Logo className="khd-logo" logo={props.logo} />
                     <nav className="khd-nav" aria-label="Navigation principale">
                         {NAV.map((l) => (
                             <a key={l.href} className="khd-link" href={l.href} target="_top" aria-current={isActive(path, l.href) ? "page" : undefined}>
@@ -362,7 +372,7 @@ function HeaderView(props: { style?: any; tone?: string }) {
     )
 }
 
-function FooterView(props: { tagline?: string; style?: any }) {
+function FooterView(props: { tagline?: string; style?: any; logo?: any }) {
     const year = new Date().getFullYear()
     const tag = props.tagline || ""
     const cut = tag.indexOf("|")
@@ -372,7 +382,7 @@ function FooterView(props: { tagline?: string; style?: any }) {
             <div className="kft-inner">
                 <div className="kft-top">
                     <div className="kft-brand">
-                        <Logo className="kft-logo" />
+                        <Logo className="kft-logo" logo={props.logo} />
                         {tag ? (
                             <p className="kft-tagline">
                                 {cut === -1 ? tag : tag.slice(0, cut)}
@@ -411,8 +421,8 @@ function FooterView(props: { tagline?: string; style?: any }) {
  * @framerIntrinsicHeight 70
  */
 export default function PEPHeader(props: any) {
-    if (props.bloc === "footer") return <FooterView tagline={props.tagline} style={props.style} />
-    return <HeaderView style={props.style} tone={props.tone} />
+    if (props.bloc === "footer") return <FooterView tagline={props.tagline} style={props.style} logo={props.logo} />
+    return <HeaderView style={props.style} tone={props.tone} logo={props.logo} />
 }
 
 addPropertyControls(PEPHeader, {
@@ -423,6 +433,10 @@ addPropertyControls(PEPHeader, {
         optionTitles: ["Header", "Footer"],
         defaultValue: "header",
         displaySegmentedControl: true,
+    },
+    logo: {
+        type: ControlType.ResponsiveImage,
+        title: "Logo",
     },
     tone: {
         type: ControlType.Enum,
