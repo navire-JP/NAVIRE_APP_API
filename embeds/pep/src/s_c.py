@@ -27,6 +27,18 @@ S6_CSS = r"""
   #pp .note b { color: var(--ink); }
   #pp .note svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--red); margin-top: 1px; }
   @media (max-width: 1000px) { #pp .plan { grid-template-columns: 1fr; gap: 24px; padding: 30px 26px; } #pp .notes { grid-template-columns: 1fr; } }
+  /* minimaliste */
+  #pp .s6 { background: #fff; }
+  #pp .plan { border-radius: 18px; border-color: var(--line); padding: 32px 36px; }
+  #pp .plan:hover { transform: none; box-shadow: none; }
+  #pp .plan .k { color: var(--mut); }
+  #pp .plan.dk .k { color: var(--mutd); }
+  #pp .plan h3 { font-size: 22px; }
+  #pp .pr b { font-size: 40px; font-weight: 600; letter-spacing: -.03em; }
+  #pp .pr .m { padding: 0; margin-top: 4px; background: none; color: var(--mut); font-size: 14px; font-weight: 400; border-radius: 0; }
+  #pp .plan.dk .pr .m { color: var(--mutd); }
+  #pp .note { background: #fff; border: 1px solid var(--line); border-radius: 14px; color: var(--mut); }
+  #pp .note svg { color: var(--ink); width: 20px; height: 20px; }
 """
 _plans = [
  ("", "Pour présenter et réserver", "Vitrine &amp; Réservation", "Pour transformer une recherche locale en visite, appel ou réservation, sans complexité.", "450 €", "ensuite 69 € / mois",
@@ -81,6 +93,16 @@ S7_CSS = r"""
   #pp .cols4 p { color: var(--mut); font-size: 14.5px; line-height: 1.6; margin: 8px 0 0; }
   @media (max-width: 1000px) { #pp .f-grid { grid-template-columns: 1fr; } #pp .f-ph { min-height: 300px; } #pp .cols4 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { #pp .cols4 { grid-template-columns: 1fr; } #pp .sub { padding: 26px; } }
+  /* minimaliste */
+  #pp .f-ph, #pp .sub { border-radius: 18px; }
+  #pp .sub small { color: var(--mut); }
+  #pp .row { font-weight: 500; }
+  #pp .row span:last-child { color: var(--mut); font-weight: 500; }
+  #pp .tot { border-radius: 12px; font-weight: 500; }
+  #pp .tot b { font-size: 20px; font-weight: 600; color: #fff; }
+  #pp .cols4 .c { border-radius: 16px; }
+  #pp .cols4 .ico { width: auto; height: auto; background: none; color: var(--ink); border-radius: 0; }
+  #pp .cols4 .ico svg { width: 20px; height: 20px; }
 """
 _ico = {
  "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',

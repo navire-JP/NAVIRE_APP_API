@@ -7,7 +7,7 @@
 -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
   html, body { margin: 0; padding: 0; background: transparent !important; }
@@ -109,6 +109,43 @@
   #pp .a-foot p b { color: var(--ink); }
   @media (max-width: 1000px) { #pp .a-grid { grid-template-columns: 1fr; } #pp .a-ph { min-height: 300px; } #pp .cols4 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { #pp .adm { grid-template-columns: 1fr; } #pp .adm nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); } #pp .adm nav span { white-space: nowrap; } #pp .cols4 { grid-template-columns: 1fr; } #pp .a-foot p { text-align: left; } }
+  /* minimaliste */
+  #pp .a-ph, #pp .admin { border-radius: 18px; }
+  #pp .a-ph p { font-size: 18px; }
+  #pp .a-ph p b { color: #fff; font-weight: 600; }
+  #pp .admin .bar i { background: #e5e5e5; }
+  #pp .admin .bar span { background: #f5f5f4; }
+  #pp .adm nav span { font-weight: 500; }
+  #pp .adm nav span.on { background: #f5f5f4; color: var(--ink); }
+  #pp .adm .form small { color: var(--mut); }
+  #pp .adm label { font-weight: 500; }
+  #pp .adm .inp { border-radius: 10px; }
+  #pp .adm .inp.focus { border-color: var(--ink); box-shadow: none; }
+  #pp .adm .caret { background: var(--ink); }
+  #pp .cols4 .c { border-top-width: 1px; border-color: var(--line); }
+
+  #pp { --serif: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; --cream: #ffffff; --peach: #f5f5f4; --line: #ececec; --mut: #6b6b6b; color: #111; }
+  #pp em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+  #pp .tag { display: block; padding: 0; border-radius: 0; background: none !important; color: var(--mut) !important; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .tag::before { content: none; }
+  #pp .dark .tag { color: var(--mutd) !important; }
+  #pp h2 { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; margin-top: 12px; max-width: 760px; }
+  #pp h2 em, #pp .dark h2 em { display: inline; color: var(--mut); font-size: 1em; }
+  #pp .dark h2 em { color: rgba(255,255,255,.55); }
+  #pp .intro { font-size: 16.5px; }
+  #pp h3 { font-weight: 600 !important; letter-spacing: -.015em !important; }
+  #pp .num, #pp .dark .num { font-family: inherit; font-style: normal; font-size: 13px !important; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .dark .num { color: var(--mutd); }
+  #pp .btn { font-weight: 500; font-size: 14.5px; padding: 13px 22px; gap: 0; }
+  #pp .btn:hover { transform: none; }
+  #pp .ic, #pp .ic.ok, #pp .ic.ko, #pp .ic.go, #pp .dark .ic.ko { background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; }
+  #pp .ic.ok { color: var(--red); }
+  #pp .ic.ko, #pp .ic.go { color: #a3a3a3; }
+  #pp .ic svg { width: 14px; height: 14px; }
+  #pp ul.li li { font-size: 15px; }
+  #pp .k, #pp small { letter-spacing: .02em !important; text-transform: none !important; font-weight: 500 !important; font-size: 13px !important; }
+  #pp .dark .k, #pp .best-r .k, #pp .ba-card.after .k, #pp .plan.dk .k { color: var(--mutd) !important; }
+  @media (max-width: 560px) { #pp .tag { font-size: 13px; } }
 </style>
 
 <div id="pp" data-framer-name="Gestion [clair]">
@@ -133,7 +170,7 @@
     </div>
   </div>
   <div class="cols4"><div class="c rv"><span class="num">01</span><h3>Un espace qui va à l’essentiel</h3><p>Vos pages et vos contenus sont organisés selon votre site, pas dans un tableau de bord interminable.</p></div><div class="c rv"><span class="num">02</span><h3>Vos accès restent personnels</h3><p>Votre interface est protégée et vos modifications passent par une connexion sécurisée.</p></div><div class="c rv"><span class="num">03</span><h3>Des champs plutôt que du code</h3><p>Vous modifiez le contenu présenté, vous vérifiez, puis vous enregistrez.</p></div><div class="c rv"><span class="num">04</span><h3>Une autonomie utile au quotidien</h3><p>Un horaire exceptionnel, un nouveau prix ou une actualité : vous pouvez les actualiser vous-même.</p></div></div>
-  <div class="a-foot rv"><a class="btn" href="#formules">Choisir ma formule <span class="ar" aria-hidden="true">→</span></a><p><b>L’accès de gestion est compris dans chaque formule.</b> Le suivi du site démarre à 69 € / mois.</p></div>
+  <div class="a-foot rv"><a class="btn" href="#formules">Choisir ma formule </a><p><b>L’accès de gestion est compris dans chaque formule.</b> Le suivi du site démarre à 69 € / mois.</p></div>
 </div></section>
 </div>
 

@@ -25,11 +25,18 @@ S3_CSS = r"""
   #pp .final .tx small { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--redl); }
   #pp .final .tx p { font-size: 21px; line-height: 1.45; letter-spacing: -.015em; margin: 14px 0 0; font-weight: 500; }
   @media (max-width: 900px) { #pp .m-grid, #pp .final { grid-template-columns: 1fr; } #pp .m-card, #pp .final .tx { padding: 28px; } #pp .final .tx p { font-size: 18px; } }
+  /* minimaliste */
+  #pp .m-card { border-radius: 18px; padding: 32px; }
+  #pp .m-card h3 { font-size: 21px; gap: 12px; }
+  #pp .m-card.dk .num { color: var(--mutd); }
+  #pp .final { border-radius: 18px; min-height: 300px; }
+  #pp .final .tx small { color: var(--mutd); }
+  #pp .final .tx p { font-size: 18px; font-weight: 400; }
 """
 S3_HTML = """<section class="sec s3" data-framer-name="Méthode [clair]"><div class="wrap">
   <div class="head2 rv">
     <div><span class="tag">Notre manière de travailler</span><h2>Une méthode carrée. <em>Une réalisation qui ne ressemble qu’à vous.</em></h2>
-    <div class="sig">""" + STAR + """<span>La rigueur du cadre. <em>La singularité en plus.</em></span></div></div>
+    </div>
     <p class="intro">Nous séparons ce qui doit être fiable et efficace de ce qui doit être personnel. Les fondations techniques suivent un processus maîtrisé ; les choix éditoriaux et visuels, eux, naissent de votre commerce et de vos clients.</p>
   </div>
   <div class="m-grid">
@@ -62,6 +69,13 @@ S4_CSS = r"""
   #pp .d-it .mini span { width: 120px; height: 76px; border-radius: 14px; background: center / cover no-repeat; flex-shrink: 0; }
   #pp .d-it .mini small { font-size: 13px; color: var(--mutd); }
   @media (max-width: 900px) { #pp .d-grid { grid-template-columns: 1fr; gap: 36px; margin-top: 44px; } #pp .d-ph { position: relative; top: 0; aspect-ratio: 4 / 3.4; } #pp .d-ph p { font-size: 18px; padding: 22px; } #pp .d-it { grid-template-columns: 44px 1fr; } }
+  /* minimaliste */
+  #pp .d-ph { border-radius: 18px; }
+  #pp .d-ph p { font-size: 18px; }
+  #pp .d-ph p b { color: #fff; font-weight: 600; }
+  #pp .d-it { grid-template-columns: 40px 1fr; padding: 24px 0; }
+  #pp .d-it h3 { font-size: 18px; }
+  #pp .d-it .mini span { border-radius: 10px; }
 """
 _d = [
  ("Votre identité se reconnaît tout de suite", "Vos spécialités, votre ton et vos visuels donnent immédiatement le sentiment d’entrer dans votre commerce."),
@@ -127,6 +141,20 @@ S5_CSS = r"""
   #pp .a-foot p b { color: var(--ink); }
   @media (max-width: 1000px) { #pp .a-grid { grid-template-columns: 1fr; } #pp .a-ph { min-height: 300px; } #pp .cols4 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { #pp .adm { grid-template-columns: 1fr; } #pp .adm nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); } #pp .adm nav span { white-space: nowrap; } #pp .cols4 { grid-template-columns: 1fr; } #pp .a-foot p { text-align: left; } }
+  /* minimaliste */
+  #pp .a-ph, #pp .admin { border-radius: 18px; }
+  #pp .a-ph p { font-size: 18px; }
+  #pp .a-ph p b { color: #fff; font-weight: 600; }
+  #pp .admin .bar i { background: #e5e5e5; }
+  #pp .admin .bar span { background: #f5f5f4; }
+  #pp .adm nav span { font-weight: 500; }
+  #pp .adm nav span.on { background: #f5f5f4; color: var(--ink); }
+  #pp .adm .form small { color: var(--mut); }
+  #pp .adm label { font-weight: 500; }
+  #pp .adm .inp { border-radius: 10px; }
+  #pp .adm .inp.focus { border-color: var(--ink); box-shadow: none; }
+  #pp .adm .caret { background: var(--ink); }
+  #pp .cols4 .c { border-top-width: 1px; border-color: var(--line); }
 """
 _c4 = [("Un espace qui va à l’essentiel", "Vos pages et vos contenus sont organisés selon votre site, pas dans un tableau de bord interminable."),
        ("Vos accès restent personnels", "Votre interface est protégée et vos modifications passent par une connexion sécurisée."),

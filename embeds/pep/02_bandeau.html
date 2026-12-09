@@ -1,13 +1,13 @@
 <!--
   PROCHE & PRO : bandeau défilant (02)
   =====================================
-  Bandeau rouge qui défile sous le hero : les quatre promesses de Proche & Pro.
+  Bandeau blanc qui défile sous le hero : les quatre promesses de Proche & Pro.
   Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).
   Source : embeds/pep/ (généré par embeds/pep/build.py).
 -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
   html, body { margin: 0; padding: 0; background: transparent !important; }
@@ -75,19 +75,42 @@
     #pp .tag { font-size: 11.5px; }
   }
 
-  #pp .mq { background: var(--red); color: #fff; overflow: hidden; padding: 20px 0; }
+  #pp .mq { background: #fff; color: var(--ink); overflow: hidden; padding: 18px 0; border-bottom: 1px solid var(--line); }
   #pp .mq-track { display: flex; width: max-content; animation: pp-mq 38s linear infinite; }
   #pp .mq:hover .mq-track { animation-play-state: paused; }
   #pp .mq-row { display: flex; align-items: center; flex-shrink: 0; }
-  #pp .mq-row span { font-size: 19px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; padding: 0 22px; }
-  #pp .mq-row span em { font-size: 1.12em; }
-  #pp .mq-row b { font-family: var(--serif); font-weight: 400; font-size: 26px; opacity: .7; }
+  #pp .mq-row span { font-size: 15px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; padding: 0 22px; }
+  #pp .mq-row span em { color: var(--mut); }
+  #pp .mq-row b { font-weight: 400; font-size: 15px; color: #c4c4c4; }
   @keyframes pp-mq { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { #pp .mq-track { animation: none; } }
+
+  #pp { --serif: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; --cream: #ffffff; --peach: #f5f5f4; --line: #ececec; --mut: #6b6b6b; color: #111; }
+  #pp em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+  #pp .tag { display: block; padding: 0; border-radius: 0; background: none !important; color: var(--mut) !important; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .tag::before { content: none; }
+  #pp .dark .tag { color: var(--mutd) !important; }
+  #pp h2 { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; margin-top: 12px; max-width: 760px; }
+  #pp h2 em, #pp .dark h2 em { display: inline; color: var(--mut); font-size: 1em; }
+  #pp .dark h2 em { color: rgba(255,255,255,.55); }
+  #pp .intro { font-size: 16.5px; }
+  #pp h3 { font-weight: 600 !important; letter-spacing: -.015em !important; }
+  #pp .num, #pp .dark .num { font-family: inherit; font-style: normal; font-size: 13px !important; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .dark .num { color: var(--mutd); }
+  #pp .btn { font-weight: 500; font-size: 14.5px; padding: 13px 22px; gap: 0; }
+  #pp .btn:hover { transform: none; }
+  #pp .ic, #pp .ic.ok, #pp .ic.ko, #pp .ic.go, #pp .dark .ic.ko { background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; }
+  #pp .ic.ok { color: var(--red); }
+  #pp .ic.ko, #pp .ic.go { color: #a3a3a3; }
+  #pp .ic svg { width: 14px; height: 14px; }
+  #pp ul.li li { font-size: 15px; }
+  #pp .k, #pp small { letter-spacing: .02em !important; text-transform: none !important; font-weight: 500 !important; font-size: 13px !important; }
+  #pp .dark .k, #pp .best-r .k, #pp .ba-card.after .k, #pp .plan.dk .k { color: var(--mutd) !important; }
+  @media (max-width: 560px) { #pp .tag { font-size: 13px; } }
 </style>
 
-<div id="pp" data-framer-name="Bandeau [sombre]">
-<section class="mq" data-framer-name="Bandeau [sombre]" aria-label="Nos engagements"><div class="mq-track"><div class="mq-row" aria-hidden="false"><span>Votre identité <em>avant les modèles</em></span><b>+</b><span>Votre site reste <em>facile à faire évoluer</em></span><b>+</b><span>Une présence claire <em>sur mobile comme sur ordinateur</em></span><b>+</b><span>Des formules lisibles <em>dès 450 €</em></span><b>+</b></div><div class="mq-row" aria-hidden="true"><span>Votre identité <em>avant les modèles</em></span><b>+</b><span>Votre site reste <em>facile à faire évoluer</em></span><b>+</b><span>Une présence claire <em>sur mobile comme sur ordinateur</em></span><b>+</b><span>Des formules lisibles <em>dès 450 €</em></span><b>+</b></div></div></section>
+<div id="pp" data-framer-name="Bandeau [clair]">
+<section class="mq" data-framer-name="Bandeau [clair]" aria-label="Nos engagements"><div class="mq-track"><div class="mq-row" aria-hidden="false"><span>Votre identité <em>avant les modèles</em></span><b>·</b><span>Votre site reste <em>facile à faire évoluer</em></span><b>·</b><span>Une présence claire <em>sur mobile comme sur ordinateur</em></span><b>·</b><span>Des formules lisibles <em>dès 450 €</em></span><b>·</b></div><div class="mq-row" aria-hidden="true"><span>Votre identité <em>avant les modèles</em></span><b>·</b><span>Votre site reste <em>facile à faire évoluer</em></span><b>·</b><span>Une présence claire <em>sur mobile comme sur ordinateur</em></span><b>·</b><span>Des formules lisibles <em>dès 450 €</em></span><b>·</b></div></div></section>
 </div>
 
 <script>

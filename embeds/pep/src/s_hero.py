@@ -59,6 +59,20 @@ HERO_CSS = r"""
     #pp .sh-trust { position: static; background: rgba(14,11,9,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
     #pp .sh-trust > div { grid-template-columns: 1fr; gap: 12px; padding: 18px 20px 22px; }
   }
+  /* minimaliste */
+  #pp .eyebrow { display: block; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.72); }
+  #pp .sh h1 { margin-top: 16px; font-size: clamp(34px, min(4.3vw, calc(var(--sh-h, 720px) * .066)), 58px); font-weight: 600; line-height: 1.08; letter-spacing: -.03em; text-shadow: none; }
+  #pp .sh h1 em { color: rgba(255,255,255,.7); }
+  #pp .sh .lead { font-size: 17px; color: rgba(255,255,255,.8); }
+  #pp .offer { border-radius: 18px; padding: 26px; background: rgba(12,10,9,.72); box-shadow: none; }
+  #pp .offer h3 { margin: 0; font-size: 14px; font-weight: 500 !important; color: rgba(255,255,255,.65); }
+  #pp .price b { font-size: 44px; font-weight: 600; letter-spacing: -.03em; }
+  #pp .monthly { margin-top: 4px; padding: 0; background: none; font-size: 14px; color: rgba(255,255,255,.65); }
+  #pp .offer ul.li { margin: 22px 0; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.12); }
+  #pp .offer a.more { font-weight: 500; font-size: 14px; border-bottom-color: rgba(255,255,255,.35); }
+  #pp .sh-trust span { font-weight: 500; font-size: 13.5px; color: rgba(255,255,255,.8); }
+  #pp .sh-trust svg { width: 18px; height: 18px; opacity: .7; }
+  @media (max-width: 760px) { #pp .sh h1 { font-size: clamp(30px, 8.6vw, 40px); } #pp .sh .lead { font-size: 15.5px; } }
 """
 
 TRUST_ICO = {
@@ -73,20 +87,16 @@ HERO_HTML = """<section class="sh" aria-label="Proche &amp; Pro" data-framer-nam
   <div class="sh-img" id="pp-hero-img" data-framer-name="Photo [sombre]" role="img" aria-label="Deux clients descendent un escalator, sacs de courses à la main"></div>
   <div class="sh-in">
     <div class="sh-txt">
-      <span class="fr">""" + FLAG + """Le studio web des commerces qui ont du caractère</span>
+      <span class="eyebrow">Studio web pour les commerces de proximité</span>
       <h1>Votre commerce est unique. Votre site devrait <em>l’être aussi.</em></h1>
       <p class="lead">Nous créons la version en ligne de ce qui vous distingue : votre univers, vos offres et votre façon de recevoir. Vous choisissez la formule ; nous assemblons le site et en assurons le suivi.</p>
       <div class="actions"><a class="btn red" href="#formules">Découvrir les formules """ + ARROW + """</a><a class="btn ghost" href="#comparatif">Voir le comparatif</a></div>
-      <div class="checks"><span><span class="ic ok">""" + ICONS["ok"] + """</span>Design, contenus et mise en ligne réunis</span><span><span class="ic ok">""" + ICONS["ok"] + """</span>Une expérience fluide sur tous les écrans</span></div>
     </div>
     <div class="card-zone">
-      <span class="chip c1"><i></i>Pensé pour le mobile</span>
-      <span class="chip c2"><i></i>Préparé pour Google</span>
       <div class="offer">
-        <span class="badge">Votre point de départ</span>
-        <h3>Création sur mesure</h3>
-        <div class="price"><b>450 €</b><span>une seule fois</span></div>
-        <div class="monthly"><b>69 € / mois</b> pour la faire vivre</div>
+        <h3>Création sur mesure, à partir de</h3>
+        <div class="price"><b>450 €</b></div>
+        <div class="monthly">puis 69 € / mois</div>
         """ + li(["Votre adresse en ligne, à votre nom", "Hébergement et copies de sécurité", "Suivi technique et protection"], "ok") + """
         <a class="more" href="#formules">Explorer les formules """ + ARROW + """</a>
       </div>

@@ -15,6 +15,12 @@ S8_CSS = r"""
     #pp .st { display: grid; grid-template-columns: 56px 1fr; gap: 20px; }
     #pp .st small { margin-top: 4px; }
   }
+  /* minimaliste */
+  #pp .tl::before { height: 1px; background: rgba(255,255,255,.14); top: 18px; left: 18px; right: 18px; }
+  #pp .st .dot { width: 36px; height: 36px; background: var(--ink); border: 1px solid rgba(255,255,255,.3); font-size: 14px; font-weight: 500; box-shadow: 0 0 0 8px var(--ink); }
+  #pp .st small { margin-top: 22px; color: var(--mutd); }
+  #pp .st h3 { font-size: 18px; }
+  @media (max-width: 900px) { #pp .tl::before { width: 1px; height: auto; top: 18px; bottom: 18px; left: 18px; background: rgba(255,255,255,.14); } #pp .st { grid-template-columns: 36px 1fr; } #pp .st small { margin-top: 6px; } }
 """
 _steps = [("Vous racontez votre façon de travailler", "Vos produits, vos clients, vos contraintes et vos envies : nous partons du fonctionnement réel de votre commerce."),
           ("Nous donnons forme à votre univers", "Nous organisons les pages, écrivons les messages et composons une identité numérique fidèle à votre activité."),
@@ -49,6 +55,13 @@ S9_CSS = r"""
   #pp .qa .a > div { overflow: hidden; }
   #pp .qa .a p { margin: 0; padding: 0 54px 26px 58px; color: var(--mut); font-size: 15.5px; line-height: 1.65; }
   @media (max-width: 900px) { #pp .q-grid { grid-template-columns: 1fr; gap: 36px; } #pp .qa button { grid-template-columns: 34px 1fr 38px; } #pp .qa .q { font-size: 17px; } #pp .qa .a p { padding: 0 0 22px 48px; } }
+  /* minimaliste */
+  #pp .q-side a.ask { font-weight: 500; border-bottom: 1px solid var(--ink); }
+  #pp .qa button { grid-template-columns: 36px 1fr 28px; padding: 22px 0; }
+  #pp .qa .q { font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+  #pp .qa .pm, #pp .qa.open .pm { width: 28px; height: 28px; background: none; color: var(--ink); font-size: 22px; font-weight: 300; }
+  #pp .qa .a p { padding-left: 50px; }
+  @media (max-width: 900px) { #pp .qa .a p { padding-left: 0; } }
 """
 _faq = [
  ("Pourquoi la création démarre-t-elle à 450 € ?", "Nous avons organisé notre production autour d’un cadre précis et de fondations techniques éprouvées. Le budget reste ainsi concentré sur votre identité, vos contenus et le parcours de vos clients, plutôt que sur des tâches répétitives."),
@@ -94,6 +107,18 @@ S10_CSS = r"""
   #pp .cta p { color: rgba(255,255,255,.88); font-size: 18px; line-height: 1.6; margin: 20px 0 30px; max-width: 560px; }
   #pp .cta .btn.ghost.w:hover { background: rgba(255,255,255,.14); }
   @media (max-width: 900px) { #pp .s10 { padding: 16px 0 80px; } #pp .cta { grid-template-columns: 1fr; padding: 36px 26px; gap: 32px; } #pp .cta p { font-size: 16.5px; } }
+  /* minimaliste */
+  #pp .cta { background: var(--ink); border-radius: 20px; padding: 56px; }
+  #pp .cta::after { content: none; }
+  #pp .brand .lg { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  #pp .brand .lg i { font-family: inherit; font-weight: 400; color: rgba(255,255,255,.6); }
+  #pp .brand .lgi { width: 40px; height: 40px; border-radius: 10px; box-shadow: none; }
+  #pp .brand .lgi img { height: 24px; }
+  #pp .brand small { opacity: 1; color: var(--mutd); }
+  #pp .cta h2 em { color: rgba(255,255,255,.55); }
+  #pp .cta p { font-size: 16.5px; color: rgba(255,255,255,.72); }
+  #pp .cta .btn:not(.ghost) { background: #fff; color: var(--ink); border-color: #fff; }
+  @media (max-width: 900px) { #pp .cta { padding: 36px 24px; } }
 """
 S10_HTML = """<section class="sec s10" data-framer-name="Contact [clair]"><div class="wrap">
   <div class="cta rv" data-framer-name="Appel [sombre]">

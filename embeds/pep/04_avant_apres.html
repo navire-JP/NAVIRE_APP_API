@@ -7,7 +7,7 @@
 -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
   html, body { margin: 0; padding: 0; background: transparent !important; }
@@ -76,7 +76,7 @@
   }
 
   #pp .ba-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; margin-top: 64px; align-items: start; }
-  #pp .browser { border-radius: 22px; overflow: hidden; background: #1c1a18; border: 1px solid var(--lined); box-shadow: 0 40px 80px rgba(0,0,0,.4); }
+  #pp .browser { border-radius: 16px; overflow: hidden; background: #1c1a18; border: 1px solid var(--lined); box-shadow: 0 40px 80px rgba(0,0,0,.4); }
   #pp .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #24211f; border-bottom: 1px solid var(--lined); }
   #pp .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); }
   #pp .bar span { margin-left: 12px; flex: 1; text-align: center; font-size: 12.5px; color: rgba(255,255,255,.6); background: rgba(255,255,255,.06); border-radius: 99px; padding: 5px 12px; max-width: 280px; margin-right: auto; margin-left: auto; }
@@ -116,15 +116,38 @@
   #pp .handle::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--ink); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.35); letter-spacing: 2px; }
   #pp .stage input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 5; margin: 0; }
   #pp .ba-col { display: grid; gap: 18px; }
-  #pp .ba-card { border: 1px solid var(--lined); border-radius: 22px; padding: 26px; background: rgba(255,255,255,.03); }
-  #pp .ba-card.after { background: rgba(194,54,31,.1); border-color: rgba(240,139,110,.32); }
+  #pp .ba-card { border: 1px solid var(--lined); border-radius: 16px; padding: 26px; background: rgba(255,255,255,.03); }
+  #pp .ba-card.after { background: rgba(255,255,255,.05); }
   #pp .ba-card .k { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--mutd); }
   #pp .ba-card.after .k { color: var(--redl); }
-  #pp .ba-card h3 { font-size: 21px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; margin: 10px 0 18px; }
+  #pp .ba-card h3 { font-size: 19px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; margin: 10px 0 18px; }
   #pp .ba-card ul.li li { font-size: 14.5px; color: rgba(255,255,255,.86); }
   #pp .ba-act { margin-top: 40px; }
   @media (max-width: 1000px) { #pp .ba-grid { grid-template-columns: 1fr; margin-top: 44px; } }
   @media (max-width: 600px) { #pp .stage { aspect-ratio: 4 / 5; } #pp .new .n-hero { grid-template-columns: 1fr; } #pp .new .n-photo { display: none; } #pp .old .o-body { grid-template-columns: 1fr; } }
+
+  #pp { --serif: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; --cream: #ffffff; --peach: #f5f5f4; --line: #ececec; --mut: #6b6b6b; color: #111; }
+  #pp em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+  #pp .tag { display: block; padding: 0; border-radius: 0; background: none !important; color: var(--mut) !important; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .tag::before { content: none; }
+  #pp .dark .tag { color: var(--mutd) !important; }
+  #pp h2 { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; margin-top: 12px; max-width: 760px; }
+  #pp h2 em, #pp .dark h2 em { display: inline; color: var(--mut); font-size: 1em; }
+  #pp .dark h2 em { color: rgba(255,255,255,.55); }
+  #pp .intro { font-size: 16.5px; }
+  #pp h3 { font-weight: 600 !important; letter-spacing: -.015em !important; }
+  #pp .num, #pp .dark .num { font-family: inherit; font-style: normal; font-size: 13px !important; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .dark .num { color: var(--mutd); }
+  #pp .btn { font-weight: 500; font-size: 14.5px; padding: 13px 22px; gap: 0; }
+  #pp .btn:hover { transform: none; }
+  #pp .ic, #pp .ic.ok, #pp .ic.ko, #pp .ic.go, #pp .dark .ic.ko { background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; }
+  #pp .ic.ok { color: var(--red); }
+  #pp .ic.ko, #pp .ic.go { color: #a3a3a3; }
+  #pp .ic svg { width: 14px; height: 14px; }
+  #pp ul.li li { font-size: 15px; }
+  #pp .k, #pp small { letter-spacing: .02em !important; text-transform: none !important; font-weight: 500 !important; font-size: 13px !important; }
+  #pp .dark .k, #pp .best-r .k, #pp .ba-card.after .k, #pp .plan.dk .k { color: var(--mutd) !important; }
+  @media (max-width: 560px) { #pp .tag { font-size: 13px; } }
 </style>
 
 <div id="pp" data-framer-name="Avant après [sombre]">
@@ -160,7 +183,7 @@
           <input type="range" min="0" max="100" value="50" aria-label="Comparer l’ancien site et la version Proche &amp; Pro">
         </div>
       </div>
-      <div class="actions ba-act"><a class="btn red" href="#formules">Explorer la démonstration <span class="ar" aria-hidden="true">→</span></a><a class="btn ghost" href="#demo" data-compare>Comparer les deux versions</a></div>
+      <div class="actions ba-act"><a class="btn red" href="#formules">Explorer la démonstration </a><a class="btn ghost" href="#demo" data-compare>Comparer les deux versions</a></div>
     </div>
     <div class="ba-col">
       <article class="ba-card rv"><div class="k">Avant</div><h3>Une présence en ligne qui ne vous ressemble plus</h3><ul class="li"><li><span class="ic ko"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></span><span>Une information essentielle perdue dans la page</span></li><li><span class="ic ko"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></span><span>Aucun parcours évident pour vos visiteurs</span></li><li><span class="ic ko"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></span><span>Une image en décalage avec votre commerce</span></li><li><span class="ic ko"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></span><span>Une lecture inconfortable sur téléphone</span></li></ul></article>

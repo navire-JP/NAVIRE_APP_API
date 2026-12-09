@@ -8,7 +8,7 @@
 -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
   html, body { margin: 0; padding: 0; background: transparent !important; }
@@ -134,6 +134,43 @@
     #pp .sh-trust { position: static; background: rgba(14,11,9,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
     #pp .sh-trust > div { grid-template-columns: 1fr; gap: 12px; padding: 18px 20px 22px; }
   }
+  /* minimaliste */
+  #pp .eyebrow { display: block; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.72); }
+  #pp .sh h1 { margin-top: 16px; font-size: clamp(34px, min(4.3vw, calc(var(--sh-h, 720px) * .066)), 58px); font-weight: 600; line-height: 1.08; letter-spacing: -.03em; text-shadow: none; }
+  #pp .sh h1 em { color: rgba(255,255,255,.7); }
+  #pp .sh .lead { font-size: 17px; color: rgba(255,255,255,.8); }
+  #pp .offer { border-radius: 18px; padding: 26px; background: rgba(12,10,9,.72); box-shadow: none; }
+  #pp .offer h3 { margin: 0; font-size: 14px; font-weight: 500 !important; color: rgba(255,255,255,.65); }
+  #pp .price b { font-size: 44px; font-weight: 600; letter-spacing: -.03em; }
+  #pp .monthly { margin-top: 4px; padding: 0; background: none; font-size: 14px; color: rgba(255,255,255,.65); }
+  #pp .offer ul.li { margin: 22px 0; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.12); }
+  #pp .offer a.more { font-weight: 500; font-size: 14px; border-bottom-color: rgba(255,255,255,.35); }
+  #pp .sh-trust span { font-weight: 500; font-size: 13.5px; color: rgba(255,255,255,.8); }
+  #pp .sh-trust svg { width: 18px; height: 18px; opacity: .7; }
+  @media (max-width: 760px) { #pp .sh h1 { font-size: clamp(30px, 8.6vw, 40px); } #pp .sh .lead { font-size: 15.5px; } }
+
+  #pp { --serif: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; --cream: #ffffff; --peach: #f5f5f4; --line: #ececec; --mut: #6b6b6b; color: #111; }
+  #pp em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+  #pp .tag { display: block; padding: 0; border-radius: 0; background: none !important; color: var(--mut) !important; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .tag::before { content: none; }
+  #pp .dark .tag { color: var(--mutd) !important; }
+  #pp h2 { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; margin-top: 12px; max-width: 760px; }
+  #pp h2 em, #pp .dark h2 em { display: inline; color: var(--mut); font-size: 1em; }
+  #pp .dark h2 em { color: rgba(255,255,255,.55); }
+  #pp .intro { font-size: 16.5px; }
+  #pp h3 { font-weight: 600 !important; letter-spacing: -.015em !important; }
+  #pp .num, #pp .dark .num { font-family: inherit; font-style: normal; font-size: 13px !important; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .dark .num { color: var(--mutd); }
+  #pp .btn { font-weight: 500; font-size: 14.5px; padding: 13px 22px; gap: 0; }
+  #pp .btn:hover { transform: none; }
+  #pp .ic, #pp .ic.ok, #pp .ic.ko, #pp .ic.go, #pp .dark .ic.ko { background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; }
+  #pp .ic.ok { color: var(--red); }
+  #pp .ic.ko, #pp .ic.go { color: #a3a3a3; }
+  #pp .ic svg { width: 14px; height: 14px; }
+  #pp ul.li li { font-size: 15px; }
+  #pp .k, #pp small { letter-spacing: .02em !important; text-transform: none !important; font-weight: 500 !important; font-size: 13px !important; }
+  #pp .dark .k, #pp .best-r .k, #pp .ba-card.after .k, #pp .plan.dk .k { color: var(--mutd) !important; }
+  @media (max-width: 560px) { #pp .tag { font-size: 13px; } }
 </style>
 
 <div id="pp" data-framer-name="Hero [sombre]">
@@ -141,22 +178,18 @@
   <div class="sh-img" id="pp-hero-img" data-framer-name="Photo [sombre]" role="img" aria-label="Deux clients descendent un escalator, sacs de courses à la main"></div>
   <div class="sh-in">
     <div class="sh-txt">
-      <span class="fr"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span>Le studio web des commerces qui ont du caractère</span>
+      <span class="eyebrow">Studio web pour les commerces de proximité</span>
       <h1>Votre commerce est unique. Votre site devrait <em>l’être aussi.</em></h1>
       <p class="lead">Nous créons la version en ligne de ce qui vous distingue : votre univers, vos offres et votre façon de recevoir. Vous choisissez la formule ; nous assemblons le site et en assurons le suivi.</p>
-      <div class="actions"><a class="btn red" href="#formules">Découvrir les formules <span class="ar" aria-hidden="true">→</span></a><a class="btn ghost" href="#comparatif">Voir le comparatif</a></div>
-      <div class="checks"><span><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span>Design, contenus et mise en ligne réunis</span><span><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span>Une expérience fluide sur tous les écrans</span></div>
+      <div class="actions"><a class="btn red" href="#formules">Découvrir les formules </a><a class="btn ghost" href="#comparatif">Voir le comparatif</a></div>
     </div>
     <div class="card-zone">
-      <span class="chip c1"><i></i>Pensé pour le mobile</span>
-      <span class="chip c2"><i></i>Préparé pour Google</span>
       <div class="offer">
-        <span class="badge">Votre point de départ</span>
-        <h3>Création sur mesure</h3>
-        <div class="price"><b>450 €</b><span>une seule fois</span></div>
-        <div class="monthly"><b>69 € / mois</b> pour la faire vivre</div>
+        <h3>Création sur mesure, à partir de</h3>
+        <div class="price"><b>450 €</b></div>
+        <div class="monthly">puis 69 € / mois</div>
         <ul class="li"><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Votre adresse en ligne, à votre nom</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Hébergement et copies de sécurité</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Suivi technique et protection</span></li></ul>
-        <a class="more" href="#formules">Explorer les formules <span class="ar" aria-hidden="true">→</span></a>
+        <a class="more" href="#formules">Explorer les formules </a>
       </div>
     </div>
   </div>

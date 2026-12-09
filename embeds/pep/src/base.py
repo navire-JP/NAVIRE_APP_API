@@ -1,5 +1,5 @@
 # Base commune des embeds Proche & Pro (head, styles partagés, script hauteur auto).
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">'
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
 
 BASE_CSS = r"""
   html, body { margin: 0; padding: 0; background: transparent !important; }
@@ -73,8 +73,35 @@ ICONS = {
   "ko": '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg>',
   "go": '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg>',
 }
-ARROW = '<span class="ar" aria-hidden="true">→</span>'
+ARROW = ''   # plus de flèches dans les boutons (version minimaliste)
 STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 1.5l2.1 7.1 6.6-3.3-3.3 6.6 7.1 2.1-7.1 2.1 3.3 6.6-6.6-3.3L12 22.5l-2.1-7.1-6.6 3.3 3.3-6.6L-.5 12l7.1-2.1L3.3 3.3l6.6 3.3z" transform="scale(.92) translate(1 1)"/></svg>'
+
+# Couche « minimaliste » appliquée après le CSS propre à chaque section :
+# pas de capsules, pas de serif italique, typographie plus légère, fonds clairs en blanc, accent rouge réduit.
+MIN_CSS = r"""
+  #pp { --serif: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; --cream: #ffffff; --peach: #f5f5f4; --line: #ececec; --mut: #6b6b6b; color: #111; }
+  #pp em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+  #pp .tag { display: block; padding: 0; border-radius: 0; background: none !important; color: var(--mut) !important; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .tag::before { content: none; }
+  #pp .dark .tag { color: var(--mutd) !important; }
+  #pp h2 { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; margin-top: 12px; max-width: 760px; }
+  #pp h2 em, #pp .dark h2 em { display: inline; color: var(--mut); font-size: 1em; }
+  #pp .dark h2 em { color: rgba(255,255,255,.55); }
+  #pp .intro { font-size: 16.5px; }
+  #pp h3 { font-weight: 600 !important; letter-spacing: -.015em !important; }
+  #pp .num, #pp .dark .num { font-family: inherit; font-style: normal; font-size: 13px !important; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .dark .num { color: var(--mutd); }
+  #pp .btn { font-weight: 500; font-size: 14.5px; padding: 13px 22px; gap: 0; }
+  #pp .btn:hover { transform: none; }
+  #pp .ic, #pp .ic.ok, #pp .ic.ko, #pp .ic.go, #pp .dark .ic.ko { background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; }
+  #pp .ic.ok { color: var(--red); }
+  #pp .ic.ko, #pp .ic.go { color: #a3a3a3; }
+  #pp .ic svg { width: 14px; height: 14px; }
+  #pp ul.li li { font-size: 15px; }
+  #pp .k, #pp small { letter-spacing: .02em !important; text-transform: none !important; font-weight: 500 !important; font-size: 13px !important; }
+  #pp .dark .k, #pp .best-r .k, #pp .ba-card.after .k, #pp .plan.dk .k { color: var(--mutd) !important; }
+  @media (max-width: 560px) { #pp .tag { font-size: 13px; } }
+"""
 
 def li(items, kind):
     return '<ul class="li">' + "".join('<li><span class="ic %s">%s</span><span>%s</span></li>' % (kind, ICONS[kind], t) for t in items) + "</ul>"
@@ -159,7 +186,7 @@ BASE_JS = r"""
 
 def page(name, title, doc, css, html, js=""):
     out = "<!--\n  PROCHE & PRO : %s\n  %s\n%s\n  Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).\n  Source : embeds/pep/ (généré par embeds/pep/build.py).\n-->\n\n" % (title, "=" * (len(title) + 16), doc)
-    out += FONTS + "\n\n<style>" + BASE_CSS + css + "</style>\n\n"
+    out += FONTS + "\n\n<style>" + BASE_CSS + css + MIN_CSS + "</style>\n\n"
     out += '<div id="pp" data-framer-name="%s">\n' % name + html + "\n</div>\n\n"
     if js:
         out += "<script>\n" + js.strip() + "\n</script>\n"
