@@ -63,8 +63,7 @@ const HEADER_CSS = [
     ".khd-glass i:nth-child(1) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); }",
     ".khd-glass i:nth-child(2) { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 75%); mask-image: linear-gradient(to bottom, #000 30%, transparent 75%); }",
     ".khd-glass i:nth-child(3) { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); -webkit-mask-image: linear-gradient(to bottom, #000 15%, transparent 55%); mask-image: linear-gradient(to bottom, #000 15%, transparent 55%); }",
-    ".khd-glass i:nth-child(4) { -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 35%); mask-image: linear-gradient(to bottom, #000 0%, transparent 35%); }",
-    ".khd-tint { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,255,255,.88) 0%, rgba(255,255,255,.6) 45%, rgba(255,255,255,0) 100%); }",
+    ".khd-glass i:nth-child(4) { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 35%); mask-image: linear-gradient(to bottom, #000 0%, transparent 35%); }",
     ".khd-inner { position: relative; z-index: 1; height: 100%; max-width: 1160px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 24px; transition: transform .3s ease; }",
     '.khd[data-scrolled="true"] .khd-inner { transform: translateY(-6px); }',
     ".khd-left, .khd-right { display: flex; align-items: center; }",
@@ -77,20 +76,20 @@ const HEADER_CSS = [
     "@container (max-width: 809px) { .khd-logo-img { height: 28px; } }",
     ".khd-logo i, .kft-logo i { font-style: normal; font-family: var(--k-serif); font-weight: 400; color: var(--k-red); }",
     ".khd-nav { display: flex; align-items: center; gap: 22px; }",
-    ".khd-link { color: var(--k-mut); text-decoration: none; font-size: 14px; font-weight: 600; transition: color .2s ease; }",
+    ".khd-link { color: rgba(10,10,10,.6); text-decoration: none; font-size: 14px; font-weight: 600; transition: color .2s ease; }",
     '.khd-link:hover, .khd-link[aria-current="page"] { color: var(--k-ink); }',
     ".khd-btn { display: inline-flex; align-items: center; height: 38px; border-radius: 999px; font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap; border: 1px solid var(--k-ink); transition: background .15s ease, translate .2s ease; }",
     ".khd-btn:hover { translate: 0 -1px; }",
-    ".khd-ghost { padding: 0 16px; color: var(--k-ink); background: var(--k-paper); border-color: var(--k-line); }",
-    ".khd-ghost:hover { background: var(--k-grey); }",
+    ".khd-ghost { padding: 0 16px; color: var(--k-ink); background: transparent; border-color: rgba(10,10,10,.18); }",
+    ".khd-ghost:hover { background: rgba(10,10,10,.05); }",
     ".khd-solid { gap: 10px; padding: 0 5px 0 16px; color: var(--k-paper); background: var(--k-ink); }",
     ".khd-solid:hover { background: #2a2a2a; }",
     ".khd-chip { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: rgba(255,255,255,.16); transition: transform .2s ease; }",
     ".khd-solid:hover .khd-chip { transform: translateX(2px); }",
     ".khd-chip svg { display: block; }",
-    ".khd-burger { display: none; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--k-line); background: var(--k-paper); color: var(--k-ink); align-items: center; justify-content: center; cursor: pointer; padding: 0; }",
-    ".khd-cart { position: relative; display: inline-flex; flex-shrink: 0; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--k-line); background: var(--k-paper); color: var(--k-ink); align-items: center; justify-content: center; text-decoration: none; transition: background .15s ease, translate .2s ease; }",
-    ".khd-cart:hover { background: var(--k-grey); translate: 0 -1px; }",
+    ".khd-burger { display: none; width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(10,10,10,.18); background: transparent; color: var(--k-ink); align-items: center; justify-content: center; cursor: pointer; padding: 0; }",
+    ".khd-cart { position: relative; display: inline-flex; flex-shrink: 0; width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(10,10,10,.18); background: transparent; color: var(--k-ink); align-items: center; justify-content: center; text-decoration: none; transition: background .15s ease, translate .2s ease; }",
+    ".khd-cart:hover { background: rgba(10,10,10,.05); translate: 0 -1px; }",
     ".khd-menu { position: absolute; z-index: 2; top: calc(100% - 4px); left: 12px; right: 12px; background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 18px; padding: 8px; box-shadow: 0 16px 40px rgba(10,10,10,.08); display: flex; flex-direction: column; }",
     ".khd-menu a { padding: 12px 14px; border-radius: 12px; color: var(--k-ink); text-decoration: none; font-size: 15px; font-weight: 600; }",
     ".khd-menu a:hover { background: var(--k-grey); }",
@@ -102,24 +101,22 @@ const HEADER_CSS = [
 ].join("\n")
 
 const TONE_CSS = [
-    ".khd-tint { transition: opacity .35s ease; }",
-    ".khd-tint-d { position: absolute; inset: 0; opacity: 0; background: linear-gradient(to bottom, rgba(10,10,10,.78) 0%, rgba(10,10,10,.5) 45%, rgba(10,10,10,0) 100%); transition: opacity .35s ease; }",
-    '.khd[data-tone="dark"] .khd-tint { opacity: 0; }',
-    '.khd[data-tone="dark"] .khd-tint-d { opacity: 1; }',
+    // Chaque element du header (logo, liens, boutons) prend son propre ton selon le fond juste en dessous.
     ".khd-logo, .khd-link { transition: color .3s ease; }",
-    ".khd-btn { transition: background .3s ease, color .3s ease, border-color .3s ease, translate .2s ease; }",
-    ".khd-burger { transition: background .3s ease, color .3s ease, border-color .3s ease; }",
-    '.khd[data-tone="dark"], .khd[data-tone="dark"] .khd-logo { color: var(--k-paper); }',
-    '.khd[data-tone="dark"] .khd-logo i, .khd[data-tone="dark"] .khd-mark { color: #f08b6e; }',
-    '.khd[data-tone="dark"] .khd-link { color: rgba(255,255,255,.62); }',
-    '.khd[data-tone="dark"] .khd-link:hover, .khd[data-tone="dark"] .khd-link[aria-current="page"] { color: var(--k-paper); }',
-    '.khd[data-tone="dark"] .khd-ghost, .khd[data-tone="dark"] .khd-burger, .khd[data-tone="dark"] .khd-cart { color: var(--k-paper); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.24); }',
-    '.khd[data-tone="dark"] .khd-ghost:hover, .khd[data-tone="dark"] .khd-burger:hover, .khd[data-tone="dark"] .khd-cart:hover { background: rgba(255,255,255,.14); }',
-    '.khd[data-tone="dark"] .khd-solid { color: var(--k-ink); background: var(--k-paper); border-color: var(--k-paper); }',
-    '.khd[data-tone="dark"] .khd-solid:hover { background: #e9e9e7; }',
-    '.khd[data-tone="dark"] .khd-chip { background: rgba(10,10,10,.08); }',
-    '.khd[data-tone="dark"] .khd-inner a:focus-visible, .khd[data-tone="dark"] .khd-inner button:focus-visible { outline-color: var(--k-paper); }',
-    "@media (prefers-reduced-motion: reduce) { .khd-tint, .khd-tint-d { transition: none !important; } }",
+    ".khd-logo i, .khd-mark { transition: color .3s ease; }",
+    ".khd-btn, .khd-cart, .khd-burger { transition: background .3s ease, color .3s ease, border-color .3s ease, translate .2s ease; }",
+    '.khd-logo[data-t="dark"] { color: var(--k-paper); }',
+    '.khd-logo[data-t="dark"] i, .khd-logo[data-t="dark"] .khd-mark { color: #f08b6e; }',
+    '.khd-link[data-t="dark"] { color: rgba(255,255,255,.78); }',
+    '.khd-logo[data-t="dark"], .khd-link[data-t="dark"] { text-shadow: 0 1px 10px rgba(0,0,0,.28); }',
+    '.khd-link[data-t="dark"]:hover, .khd-link[data-t="dark"][aria-current="page"] { color: var(--k-paper); }',
+    '.khd-ghost[data-t="dark"], .khd-burger[data-t="dark"], .khd-cart[data-t="dark"] { color: var(--k-paper); background: transparent; border-color: rgba(255,255,255,.34); }',
+    '.khd-ghost[data-t="dark"]:hover, .khd-burger[data-t="dark"]:hover, .khd-cart[data-t="dark"]:hover { background: rgba(255,255,255,.1); }',
+    '.khd-solid[data-t="dark"] { color: var(--k-ink); background: var(--k-paper); border-color: var(--k-paper); }',
+    '.khd-solid[data-t="dark"]:hover { background: #e9e9e7; }',
+    '.khd-solid[data-t="dark"] .khd-chip { background: rgba(10,10,10,.08); }',
+    '.khd-inner [data-t="dark"]:focus-visible { outline-color: var(--k-paper); }',
+    "@media (prefers-reduced-motion: reduce) { .khd-logo, .khd-link, .khd-btn, .khd-cart, .khd-burger { transition: none !important; } }",
 ].join("\n")
 
 const FOOTER_CSS = [
@@ -210,100 +207,220 @@ function CartLink() {
 }
 
 // ---------------------------------------------------------------------------
-// TON ADAPTATIF : on regarde ce qui se trouve sous le milieu du header.
-// 1) un calque dont le nom contient « [sombre] » / « [clair] » (y compris dans les embeds) ;
-// 2) sinon la couleur de fond du premier parent opaque.
+// TON ADAPTATIF (prop Ton = Auto), meme principe que le header Navire/Kitly :
+// on lit le fond qui passe sous le header (couleur, degrade, image, y compris
+// dans les embeds en iframe). Ici chaque element (logo, chaque lien, chaque
+// bouton) est mesure sous son propre centre : sur un fond mi-clair mi-sombre,
+// la partie au-dessus du clair reste noire et celle au-dessus du sombre passe en blanc.
+// Image, video ou shader illisible : [sombre] ou [clair] dans le nom du calque.
 // ---------------------------------------------------------------------------
-function parseRGB(c: string): number[] | null {
-    const m = c && c.match(/rgba?\(([^)]+)\)/)
-    if (!m) return null
-    const p = m[1].split(",").map((x) => parseFloat(x))
-    if (p.length > 3 && p[3] < 0.5) return null
-    return p
+type Tone = "light" | "dark"
+const HINT_DARK = /\[(sombre|dark)\]/i
+const HINT_LIGHT = /\[(clair|light)\]/i
+const DARK_BELOW = 0.17
+const LIGHT_ABOVE = 0.24
+const ZONES = ".khd-logo, .khd-link, .khd-btn, .khd-cart, .khd-burger"
+const imageLumCache: Record<string, number | null> = {}
+
+function srgbLum(r: number, g: number, b: number): number {
+    const f = (v: number) => {
+        const c = v / 255
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
 }
 
-function toneOf(el: Element | null): string | null {
-    let n: any = el
-    while (n && n.nodeType === 1) {
-        const name = n.getAttribute && n.getAttribute("data-framer-name")
-        if (name) {
-            if (name.indexOf("[sombre]") !== -1) return "dark"
-            if (name.indexOf("[clair]") !== -1) return "light"
-        }
-        n = n.parentElement
+function readColors(s: string): number[][] {
+    const out: number[][] = []
+    if (!s) return out
+    const re = /rgba?\(([^)]+)\)/g
+    let m: RegExpExecArray | null
+    while ((m = re.exec(s))) {
+        const p = m[1].split(/[\s,\/]+/).filter(Boolean)
+        if (p.length < 3) continue
+        let a = p.length > 3 ? parseFloat(p[3]) : 1
+        if (p.length > 3 && p[3].indexOf("%") > 0) a = a / 100
+        out.push([parseFloat(p[0]), parseFloat(p[1]), parseFloat(p[2]), isNaN(a) ? 1 : a])
     }
-    n = el
-    while (n && n.nodeType === 1) {
-        const view = n.ownerDocument && n.ownerDocument.defaultView
-        const rgb = view ? parseRGB(view.getComputedStyle(n).backgroundColor) : null
-        if (rgb) {
-            const l = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
-            return l < 128 ? "dark" : "light"
+    return out
+}
+
+// Luminance moyenne d'une image (chargee a part en CORS) ; null tant qu'elle n'est pas lue.
+function imageLum(src: string): number | null {
+    if (!src || src.indexOf("data:image/svg") === 0) return null
+    if (src in imageLumCache) return imageLumCache[src]
+    imageLumCache[src] = null
+    try {
+        const im = new Image()
+        im.crossOrigin = "anonymous"
+        im.onload = () => {
+            try {
+                const c = document.createElement("canvas")
+                c.width = 16
+                c.height = 16
+                const ctx = c.getContext("2d")
+                if (!ctx) return
+                ctx.drawImage(im, 0, 0, 16, 16)
+                const d = ctx.getImageData(0, 0, 16, 16).data
+                let sum = 0
+                let w = 0
+                for (let i = 0; i < d.length; i += 4) {
+                    const a = d[i + 3] / 255
+                    sum += srgbLum(d[i], d[i + 1], d[i + 2]) * a
+                    w += a
+                }
+                if (w > 8) {
+                    imageLumCache[src] = sum / w
+                    window.dispatchEvent(new Event("khd-tone-check"))
+                }
+            } catch (e) {}
         }
-        n = n.parentElement
+        im.src = src
+    } catch (e) {}
+    return null
+}
+
+// Luminance du fond visible au point (x, y) d'un document, sous le header.
+// Les voiles semi-transparents rencontres sont composes par-dessus le fond trouve.
+function lumAt(doc: Document, x: number, y: number, root: HTMLElement | null, depth: number): number | null {
+    let els: Element[] = []
+    try {
+        els = doc.elementsFromPoint(x, y)
+    } catch (e) {
+        return null
+    }
+    const view = doc.defaultView || window
+    const veils: number[][] = []
+    const finish = (base: number) => {
+        let l = base
+        for (let i = veils.length - 1; i >= 0; i--) l = l * (1 - veils[i][1]) + veils[i][0] * veils[i][1]
+        return l
+    }
+    for (let i = 0; i < els.length; i++) {
+        const el = els[i] as HTMLElement
+        if (root && (el === root || root.contains(el))) continue
+        const name = (el.getAttribute && el.getAttribute("data-framer-name")) || ""
+        if (name) {
+            if (HINT_DARK.test(name)) return finish(0)
+            if (HINT_LIGHT.test(name)) return finish(1)
+        }
+        const tag = (el.tagName || "").toUpperCase()
+        if (tag === "IFRAME") {
+            if (depth < 2) {
+                try {
+                    const d = (el as HTMLIFrameElement).contentDocument
+                    if (d) {
+                        const r = el.getBoundingClientRect()
+                        const l = lumAt(d, x - r.left, y - r.top, null, depth + 1)
+                        if (l !== null) return finish(l)
+                    }
+                } catch (e) {}
+            }
+            continue
+        }
+        if (tag === "IMG") {
+            const im = el as HTMLImageElement
+            const l = imageLum(im.currentSrc || im.src)
+            if (l !== null) return finish(l)
+            continue
+        }
+        if (tag === "VIDEO" || tag === "CANVAS") continue
+        let cs: CSSStyleDeclaration
+        try {
+            cs = view.getComputedStyle(el)
+        } catch (e) {
+            continue
+        }
+        const bg = readColors(cs.backgroundColor)[0]
+        if (bg && bg[3] >= 0.85) return finish(srgbLum(bg[0], bg[1], bg[2]))
+        if (bg && bg[3] > 0.05) veils.push([srgbLum(bg[0], bg[1], bg[2]), bg[3]])
+        const bi = cs.backgroundImage
+        if (bi && bi !== "none") {
+            const u = /url\(["']?([^"')]+)["']?\)/.exec(bi)
+            if (u) {
+                const l = imageLum(u[1])
+                if (l !== null) return finish(l)
+            } else {
+                const cols = readColors(bi).filter((c) => c[3] >= 0.5)
+                if (cols.length) {
+                    let s = 0
+                    for (let k = 0; k < cols.length; k++) s += srgbLum(cols[k][0], cols[k][1], cols[k][2])
+                    return finish(s / cols.length)
+                }
+            }
+        }
     }
     return null
 }
 
-function probe(root: HTMLElement): string {
-    const r = root.getBoundingClientRect()
-    const x = Math.round(r.left + r.width / 2)
-    const y = Math.round(r.top + Math.min(r.height, 70) / 2)
-    const els = document.elementsFromPoint(x, y)
-    for (const el of els) {
-        if (root.contains(el)) continue
-        if (el.tagName === "IFRAME") {
-            try {
-                const f = el as HTMLIFrameElement
-                const doc = f.contentDocument
-                if (doc) {
-                    const fr = f.getBoundingClientRect()
-                    const inner = doc.elementFromPoint(x - fr.left, y - fr.top)
-                    const t = toneOf(inner)
-                    if (t) return t
-                }
-            } catch (e) {}
-        }
-        const t = toneOf(el)
-        if (t) return t
-    }
-    return "light"
-}
-
-function useHeaderTone(rootRef: any, forced: string | undefined, isCanvas: boolean): string {
-    const [tone, setTone] = useState(forced === "dark" ? "dark" : "light")
+function useAdaptiveTone(ref: { current: HTMLElement | null }, forced: string | undefined, isCanvas: boolean) {
+    const fixed: Tone | null = forced === "dark" ? "dark" : forced === "light" ? "light" : null
     useEffect(() => {
-        if (forced === "dark" || forced === "light") {
-            setTone(forced)
+        const root = ref.current
+        if (!root) return
+        const apply = (el: Element, t: Tone) => {
+            if (el.getAttribute("data-t") !== t) el.setAttribute("data-t", t)
+        }
+        if (fixed || isCanvas || typeof window === "undefined") {
+            root.querySelectorAll(ZONES).forEach((el) => apply(el, fixed || "light"))
             return
         }
-        if (isCanvas) return
         let raf = 0
-        const check = () => {
+        const measure = () => {
             raf = 0
-            if (rootRef.current) setTone(probe(rootRef.current))
+            const vh = window.innerHeight || document.documentElement.clientHeight
+            const hr = root.getBoundingClientRect()
+            const y = Math.max(1, Math.min(vh - 1, hr.top + Math.min(hr.height || 70, 70) / 2))
+            root.querySelectorAll(ZONES).forEach((el) => {
+                const r = el.getBoundingClientRect()
+                if (!r.width) return
+                const xs = r.width > 60 ? [0.15, 0.5, 0.85] : [0.5]
+                const dy = [-8, 0, 8]
+                let sum = 0
+                let n = 0
+                for (const fx of xs) {
+                    for (const d of dy) {
+                        const l = lumAt(document, r.left + r.width * fx, y + d, root, 0)
+                        if (l !== null) {
+                            sum += l
+                            n++
+                        }
+                    }
+                }
+                const avg = n ? sum / n : 1
+                const cur = (el.getAttribute("data-t") as Tone) || "light"
+                let next: Tone = cur
+                if (avg < DARK_BELOW) next = "dark"
+                else if (avg > LIGHT_ABOVE) next = "light"
+                apply(el, next)
+            })
         }
         const schedule = () => {
-            if (!raf) raf = requestAnimationFrame(check)
+            if (!raf) raf = window.requestAnimationFrame(measure)
         }
         schedule()
-        const timer = window.setInterval(schedule, 800)
-        window.addEventListener("scroll", schedule, { passive: true })
+        const timer = window.setInterval(schedule, 600)
+        window.addEventListener("scroll", schedule, { passive: true, capture: true } as any)
         window.addEventListener("resize", schedule)
+        window.addEventListener("load", schedule)
+        window.addEventListener("hashchange", schedule)
+        window.addEventListener("khd-tone-check", schedule)
         return () => {
-            if (raf) cancelAnimationFrame(raf)
+            if (raf) window.cancelAnimationFrame(raf)
             window.clearInterval(timer)
-            window.removeEventListener("scroll", schedule)
+            window.removeEventListener("scroll", schedule, true)
             window.removeEventListener("resize", schedule)
+            window.removeEventListener("load", schedule)
+            window.removeEventListener("hashchange", schedule)
+            window.removeEventListener("khd-tone-check", schedule)
         }
-    }, [forced, isCanvas])
-    return tone
+    }, [fixed, isCanvas])
 }
 
 function HeaderView(props: { style?: any; tone?: string; logo?: any }) {
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     const rootRef = useRef<HTMLElement>(null)
-    const tone = useHeaderTone(rootRef, props.tone, isCanvas)
+    useAdaptiveTone(rootRef, props.tone, isCanvas)
     const [path, setPath] = useState("")
     const [scrolled, setScrolled] = useState(false)
     const [open, setOpen] = useState(false)
@@ -322,15 +439,13 @@ function HeaderView(props: { style?: any; tone?: string; logo?: any }) {
     }, [isCanvas])
 
     return (
-        <header ref={rootRef} className="khd" data-scrolled={scrolled} data-tone={tone} style={{ width: "100%", height: "100%", ...props.style }}>
+        <header ref={rootRef} className="khd" data-scrolled={scrolled} style={{ width: "100%", height: "100%", ...props.style }}>
             <style dangerouslySetInnerHTML={{ __html: HEADER_CSS + "\n" + TONE_CSS }} />
             <div className="khd-glass" aria-hidden="true">
                 <i />
                 <i />
                 <i />
                 <i />
-                <div className="khd-tint" />
-                <div className="khd-tint-d" />
             </div>
             <div className="khd-inner">
                 <div className="khd-left">
