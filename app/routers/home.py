@@ -39,6 +39,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.lib_cover import lib_image_url
 from app.core.cloudinary_client import (
     MAX_AVATAR_BYTES,
     is_allowed_image,
@@ -193,7 +194,7 @@ def _cours(db: Session) -> dict | None:
         "niveau": d.niveau,
         "plus": d.is_plus,
         "minutes": stats.get("minutes"),
-        "image_url": d.image_url or None,
+        "image_url": lib_image_url(d),
         "description": d.description or None,
         "published_at": iso(d.created_at),
     }
@@ -474,7 +475,7 @@ def _feed_cours(d: LibDocument) -> dict:
         "niveau": d.niveau,
         "plus": d.is_plus,
         "minutes": stats.get("minutes"),
-        "image_url": d.image_url or None,
+        "image_url": lib_image_url(d),
         "author": None,
         "url": None,
     }

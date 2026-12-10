@@ -540,8 +540,9 @@ def test_embed_servi(client):
 
 
 def test_image_encart(client, monkeypatch):
-    """Image de l'encart : envoi (Cloudinary simulé), visible dans la bibliothèque, retrait."""
+    """Image de l'encart : image par défaut, envoi (Cloudinary simulé), visible dans la bibliothèque, retrait."""
     import app.core.cloudinary_client as cc
+    from app.core.lib_cover import DEFAULT_LIB_IMAGE_URL
 
     envois = []
     def faux_upload(data, doc_id, key):
@@ -554,7 +555,10 @@ def test_image_encart(client, monkeypatch):
         files={"file": ("Image.docx", _cours_docx(), "application/octet-stream")},
         data={"publier": "true"},
     ).json()
-    assert doc["image_url"] is None
+    # Sans image envoyée : le livre blanc par défaut, servi publiquement par /assets
+    assert doc["image_url"] == DEFAULT_LIB_IMAGE_URL
+    img = client.get("/assets/lib-cover-default.jpg")
+    assert img.status_code == 200 and img.headers["content-type"] == "image/jpeg"
 
     # Refusé : pas une image, ou sans le code admin
     bad = client.post(f"/lib/admin/documents/{doc['id']}/image", headers=ADMIN,
@@ -574,8 +578,8 @@ def test_image_encart(client, monkeypatch):
     items = client.get("/lib/catalogue", headers=h).json()["items"]
     assert next(d for d in items if d["id"] == doc["id"])["image_url"] == url
 
-    # Retrait
-    assert client.delete(f"/lib/admin/documents/{doc['id']}/image", headers=ADMIN).json()["image_url"] is None
+    # Retrait : retour à l'image par défaut
+    assert client.delete(f"/lib/admin/documents/{doc['id']}/image", headers=ADMIN).json()["image_url"] == DEFAULT_LIB_IMAGE_URL
     items = client.get("/lib/catalogue", headers=h).json()["items"]
-    assert next(d for d in items if d["id"] == doc["id"])["image_url"] is None
+    assert next(d for d in items if d["id"] == doc["id"])["image_url"] == DEFAULT_LIB_IMAGE_URL
     client.delete(f"/lib/admin/documents/{doc['id']}", headers=ADMIN)

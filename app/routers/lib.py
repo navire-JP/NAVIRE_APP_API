@@ -83,6 +83,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import STORAGE_PATH
+from app.core.lib_cover import lib_image_url
 from app.db.database import get_db
 from app.core.limits import check_navire_daily_limit
 from app.core.prepa_adjuris_config import matiere_label
@@ -269,7 +270,7 @@ def _summary(doc: LibDocument, prog: dict[int, LibProgress] | None = None, elo: 
         "kicker": doc.kicker,
         "maj": doc.maj,
         "description": doc.description,
-        "image_url": doc.image_url or None,
+        "image_url": lib_image_url(doc),
         "plus": doc.is_plus,
         "acces": acces_doc(doc),
         "perso": doc.owner_id is not None,

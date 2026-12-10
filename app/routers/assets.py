@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
 from app.core.default_avatars import DEFAULT_AVATAR_FILES
+from app.core.lib_cover import DEFAULT_LIB_IMAGE_FILE
 
 
 router = APIRouter(prefix="/assets", tags=["assets"])
@@ -61,6 +62,9 @@ BRAND_FILES: dict[str, str] = {
     "screen-prepa.png": "screens/screen-prepa.png",
     "screen-copie.png": "screens/screen-copie.png",
     "screen-classement.png": "screens/screen-classement.png",
+    # Image par défaut des documents Lib importés depuis la console
+    # (app/core/lib_cover.py) : livre blanc sur fond noir, 499 px carré.
+    DEFAULT_LIB_IMAGE_FILE: DEFAULT_LIB_IMAGE_FILE,
     # Avatars prédéfinis attribués au hasard à la création d'un compte
     # (app/core/default_avatars.py), 512 px carré.
     **DEFAULT_AVATAR_FILES,
