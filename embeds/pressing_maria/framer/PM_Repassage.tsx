@@ -242,10 +242,10 @@ function makeCoverTexture(THREE: any) {
     const c = document.createElement("canvas")
     c.width = c.height = 512
     const ctx = c.getContext("2d")!
-    ctx.fillStyle = "#d9d6cf"
+    ctx.fillStyle = "#3a3935"
     ctx.fillRect(0, 0, 512, 512)
     // Chevrons discrets, comme une housse de table de presse.
-    ctx.strokeStyle = "rgba(0,0,0,0.05)"
+    ctx.strokeStyle = "rgba(255,255,255,0.045)"
     ctx.lineWidth = 2
     for (let i = -512; i < 1024; i += 16) {
         for (let j = 0; j < 512; j += 32) {
@@ -276,10 +276,9 @@ function makePuffTexture(THREE: any) {
     c.width = c.height = 128
     const ctx = c.getContext("2d")!
     const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62)
-    g.addColorStop(0, "rgba(255,255,255,0.9)")
-    g.addColorStop(0.45, "rgba(250,250,250,0.45)")
-    g.addColorStop(0.8, "rgba(205,205,205,0.12)")
-    g.addColorStop(1, "rgba(200,200,200,0)")
+    g.addColorStop(0, "rgba(255,255,255,0.85)")
+    g.addColorStop(0.5, "rgba(255,255,255,0.32)")
+    g.addColorStop(1, "rgba(255,255,255,0)")
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 128, 128)
     const t = new THREE.CanvasTexture(c)
@@ -333,7 +332,7 @@ async function buildScene(canvas: HTMLCanvasElement) {
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.05
+    renderer.toneMappingExposure = 0.95
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.setClearColor(0x000000, 0)
@@ -345,9 +344,10 @@ async function buildScene(canvas: HTMLCanvasElement) {
 
     const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40)
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xcfcac0, 0.55))
-    const key = new THREE.DirectionalLight(0xffffff, 2.4)
-    key.position.set(1.6, 3.2, 1.2)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcfcac0, 0.45))
+    // Lumière rasante : c'est elle qui fait lire le relief des plis.
+    const key = new THREE.DirectionalLight(0xffffff, 2.7)
+    key.position.set(2.6, 1.7, 0.7)
     key.castShadow = true
     key.shadow.mapSize.set(2048, 2048)
     key.shadow.camera.left = -1.4
@@ -422,8 +422,8 @@ async function buildScene(canvas: HTMLCanvasElement) {
         baseZ[i] = pos.getZ(i)
         // Plis : bruit en crêtes + grands plis obliques (comme un vêtement sorti du sac).
         const r = 1 - Math.abs(2 * fbm(cx * 7, cy * 7) - 1)
-        const diag = Math.sin((cx * 0.85 + cy * 1.25) * 24 + 4 * fbm(cx * 2.5, cy * 2.5))
-        const diag2 = Math.sin((cx * -1.1 + cy * 0.7) * 17 + 3 * fbm(cx * 3 + 5, cy * 3))
+        const diag = Math.sin((cx * 0.85 + cy * 1.25) * 11 + 5 * fbm(cx * 2.5, cy * 2.5))
+        const diag2 = Math.sin((cx * -1.1 + cy * 0.7) * 8 + 4 * fbm(cx * 3 + 5, cy * 3))
         const folds = Math.pow(1 - Math.abs(diag), 3) * 0.6 + Math.pow(1 - Math.abs(diag2), 4) * 0.45
         const fine = fbm(cx * 22, cy * 22)
         wrinkle[i] = Math.pow(r, 2.4) * 0.55 + folds * 0.55 + fine * 0.18
@@ -484,28 +484,18 @@ async function buildScene(canvas: HTMLCanvasElement) {
     })), chrome)
     sole.position.y = 0.003
     iron.add(sole)
-    const body = new THREE.Mesh(flat(new THREE.ExtrudeGeometry(ironShape(0.93), {
-        depth: 0.03, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.016, bevelSegments: 8, curveSegments: 40,
+    // Coque un peu en retrait : la semelle chromée dépasse en liseré.
+    const body = new THREE.Mesh(flat(new THREE.ExtrudeGeometry(ironShape(0.88), {
+        depth: 0.04, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.012, bevelSegments: 10, curveSegments: 48,
     })), lacquer)
-    body.position.y = 0.036
+    body.position.set(-0.006, 0.036, 0)
     iron.add(body)
-    const dome = new THREE.Mesh(flat(new THREE.ExtrudeGeometry(ironShape(0.66), {
-        depth: 0.02, bevelEnabled: true, bevelThickness: 0.024, bevelSize: 0.03, bevelSegments: 10, curveSegments: 40,
-    })), lacquer)
-    dome.position.set(-0.012, 0.07, 0)
-    iron.add(dome)
-    // Liseré clair entre semelle et coque.
-    const band = new THREE.Mesh(flat(new THREE.ExtrudeGeometry(ironShape(0.985), {
-        depth: 0.006, bevelEnabled: false, curveSegments: 40,
-    })), new THREE.MeshStandardMaterial({ color: 0xbdbab3, roughness: 0.6 }))
-    band.position.y = 0.019
-    iron.add(band)
     const handleCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.115, 0.095, 0),
-        new THREE.Vector3(-0.11, 0.16, 0),
-        new THREE.Vector3(-0.04, 0.19, 0),
-        new THREE.Vector3(0.05, 0.175, 0),
-        new THREE.Vector3(0.085, 0.11, 0),
+        new THREE.Vector3(-0.112, 0.098, 0),
+        new THREE.Vector3(-0.108, 0.175, 0),
+        new THREE.Vector3(-0.04, 0.205, 0),
+        new THREE.Vector3(0.045, 0.19, 0),
+        new THREE.Vector3(0.08, 0.1, 0),
     ])
     const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 64, 0.018, 20, false), lacquer)
     iron.add(handle)
@@ -517,10 +507,10 @@ async function buildScene(canvas: HTMLCanvasElement) {
     const grip = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(handleCurve.points.slice(1, 4)), 32, 0.0205, 20, false), satin)
     iron.add(grip)
     const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.012, 40), chrome)
-    dial.position.set(0.04, 0.1, 0)
+    dial.position.set(0.035, 0.103, 0)
     iron.add(dial)
     const dialTop = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.004, 40), satin)
-    dialTop.position.set(0.04, 0.107, 0)
+    dialTop.position.set(0.035, 0.11, 0)
     iron.add(dialTop)
     const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.04, 20), satin)
     tail.rotation.z = Math.PI / 2 - 0.5
@@ -580,7 +570,7 @@ async function buildScene(canvas: HTMLCanvasElement) {
             p.vel.set((Math.random() - 0.5) * 0.06, 0.12 + Math.random() * 0.12, 0).add(
                 new THREE.Vector3(0, 0, side * (0.08 + Math.random() * 0.06)).applyQuaternion(iron.quaternion),
             )
-            p.max = 1.1 + Math.random() * 0.9
+            p.max = 0.8 + Math.random() * 0.7
             p.life = p.max
             p.grow = 0.08 + Math.random() * 0.1
             p.sprite.scale.setScalar(0.03)
@@ -596,7 +586,7 @@ async function buildScene(canvas: HTMLCanvasElement) {
             p.vel.multiplyScalar(1 - 0.9 * dt)
             p.vel.y += 0.03 * dt
             p.sprite.scale.setScalar(0.03 + p.grow * k * 1.6)
-            p.sprite.material.opacity = Math.sin(Math.PI * clamp(k)) * 0.55
+            p.sprite.material.opacity = Math.sin(Math.PI * clamp(k)) * 0.36
             p.sprite.material.rotation += dt * 0.3
             if (p.life <= 0) p.sprite.visible = false
         }
@@ -607,7 +597,7 @@ async function buildScene(canvas: HTMLCanvasElement) {
     const applyPress = (t: number, ironX: number, ironZ: number, ironDown: number) => {
         if (Math.abs(t - lastT) < 1e-5 && ironDown < 0.01) return
         lastT = t
-        const AMP = 0.026
+        const AMP = 0.032
         for (let i = 0; i < n; i++) {
             const pressed = smooth(coverT[i], coverT[i] + 0.012, t)
             let h = wrinkle[i] * AMP * (1 - pressed) + 0.0015 * (1 - pressed)
@@ -646,7 +636,7 @@ async function buildScene(canvas: HTMLCanvasElement) {
         const leave = smooth(0.8, 0.93, p)
         const target = new THREE.Vector3(
             mix(wx, 0.95, leave),
-            mix(0.32, 0, lower) + leave * 0.28 + 0.002,
+            mix(0.2, 0, lower) + leave * 0.28 + 0.002,
             mix(wz, -0.15, leave),
         )
         ironVisual.lerp(target, 1)
@@ -663,17 +653,17 @@ async function buildScene(canvas: HTMLCanvasElement) {
         const speed = prevIron.distanceTo(iron.position) / Math.max(dt, 1e-3)
         prevIron.copy(iron.position)
         const steaming = smooth(0.06, 0.14, p) * (1 - smooth(0.82, 0.9, p))
-        spawn(steaming * (10 + Math.min(40, speed * 90)), dt)
+        spawn(steaming * (6 + Math.min(30, speed * 70)), dt)
         updatePuffs(dt)
 
         // Caméra : vue d'ensemble → suit le fer → vue de dessus du résultat.
         const aspect = camera.aspect
-        const fit = Math.max(1, 1.35 / Math.max(0.35, aspect))
+        const fit = aspect < 0.9 ? Math.max(1, 0.95 / Math.max(0.35, aspect)) : Math.max(1, 1.35 / aspect)
         const a = smooth(0, 0.3, p), b = smooth(0.78, 1, p)
         camPos.set(
             mix(mix(0.0, wx * 0.35, a), 0, b),
-            mix(mix(1.5, 1.08, a), 1.8, b) * fit,
-            mix(mix(1.5, 1.0, a), 0.42, b) * fit,
+            mix(mix(1.75, 1.35, a), 2.15, b) * fit,
+            mix(mix(1.55, 1.2, a), 0.5, b) * fit,
         )
         camTarget.set(mix(mix(0, wx * 0.45, a), 0, b), 0, mix(mix(0.05, wz * 0.4, a), 0.02, b))
         // Le texte occupe la gauche (ordinateur) ou le bas (téléphone) : on décale le cadrage.
@@ -726,6 +716,7 @@ export default function PM_Repassage(props: Props) {
     const barRef = useRef<HTMLDivElement>(null)
     const hintRef = useRef<HTMLDivElement>(null)
     const [failed, setFailed] = useState(false)
+    const [narrow, setNarrow] = useState(false)
     const isCanvas = RenderTarget.current() === RenderTarget.canvas
     const list = steps && steps.length ? steps : DEFAULT_STEPS
 
@@ -751,8 +742,9 @@ export default function PM_Repassage(props: Props) {
                 if (!el) return
                 // Chaque étape occupe une part du défilement ; la dernière reste affichée.
                 const a = i / k, b = (i + 1) / k
-                const fadeIn = i === 0 ? 1 : smooth(a - 0.02, a + 0.05, p)
-                const fadeOut = i === k - 1 ? 1 : 1 - smooth(b - 0.05, b + 0.01, p)
+                // Fondu sans chevauchement : l'étape sort avant que la suivante n'entre.
+                const fadeIn = i === 0 ? 1 : smooth(a, a + 0.05, p)
+                const fadeOut = i === k - 1 ? 1 : 1 - smooth(b - 0.055, b - 0.005, p)
                 const o = fadeIn * fadeOut
                 el.style.opacity = String(o)
                 el.style.transform = `translateY(${(1 - fadeIn) * 24 - (1 - fadeOut) * 24}px)`
@@ -763,6 +755,7 @@ export default function PM_Repassage(props: Props) {
         }
         const resize = () => {
             const r = canvas.getBoundingClientRect()
+            setNarrow(r.width < 760)
             scene && scene.resize(Math.max(1, r.width), Math.max(1, r.height))
         }
         const loop = (now: number) => {
@@ -819,7 +812,9 @@ export default function PM_Repassage(props: Props) {
                 <div
                     style={{
                         position: "absolute", inset: 0, pointerEvents: "none",
-                        background: `linear-gradient(90deg, ${background} 0%, ${hexA(background, 0.75)} 26%, ${hexA(background, 0)} 52%)`,
+                        background: narrow
+                            ? `linear-gradient(0deg, ${background} 0%, ${hexA(background, 0.85)} 38%, ${hexA(background, 0)} 58%)`
+                            : `linear-gradient(90deg, ${background} 0%, ${hexA(background, 0.55)} 22%, ${hexA(background, 0)} 40%)`,
                     }}
                 />
 
@@ -831,7 +826,7 @@ export default function PM_Repassage(props: Props) {
                         {list.map((s, i) => (
                             <div
                                 key={i}
-                                ref={(el) => (stepRefs.current[i] = el)}
+                                ref={(el) => { stepRefs.current[i] = el }}
                                 style={{ position: "absolute", left: 0, bottom: 0, width: "100%", opacity: i === 0 ? 1 : 0, transition: "none" }}
                             >
                                 <h2 style={{ ...heading, margin: 0, fontSize: "clamp(56px, 9vw, 132px)", lineHeight: 0.92, letterSpacing: "-0.02em" }}>
@@ -852,7 +847,7 @@ export default function PM_Repassage(props: Props) {
                 </div>
 
                 {/* Progression : un fil vertical, comme une couture. */}
-                <div style={{ position: "absolute", right: "clamp(16px, 3vw, 40px)", top: "50%", height: 160, marginTop: -80, width: 1, background: hexA(ink, 0.15) }}>
+                <div style={{ display: narrow ? "none" : "block", position: "absolute", right: "clamp(16px, 3vw, 40px)", top: "50%", height: 160, marginTop: -80, width: 1, background: hexA(ink, 0.15) }}>
                     <div ref={barRef} style={{ position: "absolute", inset: 0, background: ink, transformOrigin: "top", transform: "scaleY(0)" }} />
                 </div>
                 <div ref={hintRef} style={{ ...body, position: "absolute", left: "50%", bottom: 22, transform: "translateX(-50%)", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: 0.6 }}>
