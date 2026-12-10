@@ -11,6 +11,10 @@ import { RenderTarget, addPropertyControls, ControlType } from "framer"
 type NavLink = { label: string; href: string }
 
 const CONTACT_EMAIL = "contact@procheetpro.fr"
+// Telephone : lien d'appel et lien WhatsApp (numero international sans + ni 0).
+// Le numero n'est pas affiche en clair dans le header.
+const PHONE_TEL = "tel:+33782753881"
+const PHONE_WA = "https://wa.me/33782753881"
 
 const LINKS = {
     home: { label: "Accueil", href: "/" },
@@ -92,6 +96,19 @@ const HEADER_CSS = [
     ".khd-burger { display: none; width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(10,10,10,.18); background: transparent; color: var(--k-ink); align-items: center; justify-content: center; cursor: pointer; padding: 0; }",
     ".khd-cart { position: relative; display: inline-flex; flex-shrink: 0; width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(10,10,10,.18); background: transparent; color: var(--k-ink); align-items: center; justify-content: center; text-decoration: none; transition: background .15s ease, translate .2s ease; }",
     ".khd-cart:hover { background: rgba(10,10,10,.05); translate: 0 -1px; }",
+    ".khd-call-wrap { position: relative; display: inline-flex; flex-shrink: 0; }",
+    ".khd-call { position: relative; display: inline-flex; flex-shrink: 0; width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(10,10,10,.18); background: transparent; color: var(--k-ink); align-items: center; justify-content: center; cursor: pointer; padding: 0; font: inherit; transition: background .15s ease, translate .2s ease; }",
+    ".khd-call:hover, .khd-call[aria-expanded=\"true\"] { background: rgba(10,10,10,.05); translate: 0 -1px; }",
+    ".khd-call-pop { position: absolute; z-index: 3; top: calc(100% + 10px); right: 0; width: 260px; background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 18px; padding: 8px; box-shadow: 0 16px 40px rgba(10,10,10,.1); display: flex; flex-direction: column; }",
+    ".khd-call-head { padding: 8px 12px 6px; font-size: 12px; font-weight: 700; color: var(--k-mut); }",
+    ".khd-call-pop a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: var(--k-ink); text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1.25; }",
+    ".khd-call-pop a:hover { background: var(--k-grey); }",
+    ".khd-call-pop a small { display: block; font-size: 12px; font-weight: 500; color: var(--k-mut); }",
+    ".khd-call-ic { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; background: var(--k-grey); color: var(--k-ink); }",
+    ".khd-call-ic.wa { background: #e7f8ee; color: #1a8f4c; }",
+    ".khd-menu-call { display: flex; gap: 8px; padding: 8px 6px 4px; margin-top: 4px; border-top: 1px solid var(--k-line); }",
+    ".khd-menu .khd-menu-call a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 999px; border: 1px solid var(--k-line); font-size: 14px; }",
+    ".khd-menu .khd-menu-call a.wa { background: #e7f8ee; border-color: #c9eed8; color: #136b39; }",
     ".khd-menu { position: absolute; z-index: 2; top: calc(100% - 4px); left: 12px; right: 12px; background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 18px; padding: 8px; box-shadow: 0 16px 40px rgba(10,10,10,.08); display: flex; flex-direction: column; }",
     ".khd-menu a { padding: 12px 14px; border-radius: 12px; color: var(--k-ink); text-decoration: none; font-size: 15px; font-weight: 600; }",
     ".khd-menu a:hover { background: var(--k-grey); }",
@@ -108,19 +125,19 @@ const TONE_CSS = [
     // Chaque element du header (logo, liens, boutons) prend son propre ton selon le fond juste en dessous.
     ".khd-logo, .khd-link { transition: color .3s ease; }",
     ".khd-logo i, .khd-mark { transition: color .3s ease; }",
-    ".khd-btn, .khd-cart, .khd-burger { transition: background .3s ease, color .3s ease, border-color .3s ease, translate .2s ease; }",
+    ".khd-btn, .khd-cart, .khd-call, .khd-burger { transition: background .3s ease, color .3s ease, border-color .3s ease, translate .2s ease; }",
     '.khd-logo[data-t="dark"] { color: var(--k-paper); }',
     '.khd-logo[data-t="dark"] i, .khd-logo[data-t="dark"] .khd-mark { color: #ffc2ad; }',
     '.khd-link[data-t="dark"] { color: rgba(255,255,255,.78); }',
     '.khd-logo[data-t="dark"], .khd-link[data-t="dark"] { text-shadow: 0 1px 10px rgba(0,0,0,.28); }',
     '.khd-link[data-t="dark"]:hover, .khd-link[data-t="dark"][aria-current="page"] { color: var(--k-paper); }',
-    '.khd-ghost[data-t="dark"], .khd-burger[data-t="dark"], .khd-cart[data-t="dark"] { color: var(--k-paper); background: transparent; border-color: rgba(255,255,255,.34); }',
-    '.khd-ghost[data-t="dark"]:hover, .khd-burger[data-t="dark"]:hover, .khd-cart[data-t="dark"]:hover { background: rgba(255,255,255,.1); }',
+    '.khd-ghost[data-t="dark"], .khd-burger[data-t="dark"], .khd-cart[data-t="dark"], .khd-call[data-t="dark"] { color: var(--k-paper); background: transparent; border-color: rgba(255,255,255,.34); }',
+    '.khd-ghost[data-t="dark"]:hover, .khd-burger[data-t="dark"]:hover, .khd-cart[data-t="dark"]:hover, .khd-call[data-t="dark"]:hover, .khd-call[data-t="dark"][aria-expanded="true"] { background: rgba(255,255,255,.1); }',
     '.khd-solid[data-t="dark"] { color: var(--k-ink); background: var(--k-paper); border-color: var(--k-paper); }',
     '.khd-solid[data-t="dark"]:hover { background: #e9e9e7; }',
     '.khd-solid[data-t="dark"] .khd-chip { background: rgba(10,10,10,.08); }',
     '.khd-inner [data-t="dark"]:focus-visible { outline-color: var(--k-paper); }',
-    "@media (prefers-reduced-motion: reduce) { .khd-logo, .khd-link, .khd-btn, .khd-cart, .khd-burger { transition: none !important; } }",
+    "@media (prefers-reduced-motion: reduce) { .khd-logo, .khd-link, .khd-btn, .khd-cart, .khd-call, .khd-burger { transition: none !important; } }",
 ].join("\n")
 
 const FOOTER_CSS = [
@@ -213,6 +230,76 @@ function CartLink() {
     )
 }
 
+function PhoneIcon({ size = 18 }: { size?: number }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+        </svg>
+    )
+}
+
+function WhatsAppIcon({ size = 18 }: { size?: number }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.2a7.6 7.6 0 0 1-1.4-1.7c-.1-.2 0-.4.1-.5l.4-.4.3-.4v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.3.3-1 .9-1 2.3s1 2.7 1.1 2.9c.1.2 2 3 4.8 4.2 1.8.8 2.5.8 3.4.7.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3z" />
+        </svg>
+    )
+}
+
+// Bouton telephone : ouvre un petit menu Appeler / WhatsApp.
+function CallMenu() {
+    const [open, setOpen] = useState(false)
+    const wrapRef = useRef<HTMLDivElement>(null)
+    useEffect(() => {
+        if (!open) return
+        const onDown = (e: MouseEvent | TouchEvent) => {
+            const w = wrapRef.current
+            if (w && !w.contains(e.target as Node)) setOpen(false)
+        }
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setOpen(false)
+        }
+        document.addEventListener("mousedown", onDown)
+        document.addEventListener("touchstart", onDown)
+        document.addEventListener("keydown", onKey)
+        return () => {
+            document.removeEventListener("mousedown", onDown)
+            document.removeEventListener("touchstart", onDown)
+            document.removeEventListener("keydown", onKey)
+        }
+    }, [open])
+    return (
+        <div className="khd-call-wrap" ref={wrapRef}>
+            <button type="button" className="khd-call" aria-label="Nous contacter par téléphone ou WhatsApp" title="Nous appeler" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)}>
+                <PhoneIcon />
+            </button>
+            {open ? (
+                <div className="khd-call-pop" role="menu">
+                    <div className="khd-call-head">Une question ? Parlons-en.</div>
+                    <a href={PHONE_TEL} role="menuitem" onClick={() => setOpen(false)}>
+                        <span className="khd-call-ic">
+                            <PhoneIcon size={16} />
+                        </span>
+                        <span>
+                            Appeler
+                            <small>Appel téléphonique</small>
+                        </span>
+                    </a>
+                    <a href={PHONE_WA} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setOpen(false)}>
+                        <span className="khd-call-ic wa">
+                            <WhatsAppIcon size={17} />
+                        </span>
+                        <span>
+                            WhatsApp
+                            <small>Message ou appel</small>
+                        </span>
+                    </a>
+                </div>
+            ) : null}
+        </div>
+    )
+}
+
 // ---------------------------------------------------------------------------
 // TON ADAPTATIF (prop Ton = Auto), meme principe que le header Navire/Kitly :
 // on lit le fond qui passe sous le header (couleur, degrade, image, y compris
@@ -226,7 +313,7 @@ const HINT_DARK = /\[(sombre|dark)\]/i
 const HINT_LIGHT = /\[(clair|light)\]/i
 const DARK_BELOW = 0.17
 const LIGHT_ABOVE = 0.24
-const ZONES = ".khd-logo, .khd-link, .khd-btn, .khd-cart, .khd-burger"
+const ZONES = ".khd-logo, .khd-link, .khd-btn, .khd-cart, .khd-call, .khd-burger"
 const imageLumCache: Record<string, number | null> = {}
 
 function srgbLum(r: number, g: number, b: number): number {
@@ -475,6 +562,7 @@ function HeaderView(props: { style?: any; tone?: string; logo?: any }) {
                             <Chevron />
                         </span>
                     </a>
+                    <CallMenu />
                     <CartLink />
                     <button type="button" className="khd-burger" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
                         <Burger open={open} />
@@ -488,6 +576,16 @@ function HeaderView(props: { style?: any; tone?: string; logo?: any }) {
                             {l.label}
                         </a>
                     ))}
+                    <div className="khd-menu-call">
+                        <a href={PHONE_TEL} onClick={() => setOpen(false)}>
+                            <PhoneIcon size={16} />
+                            Appeler
+                        </a>
+                        <a className="wa" href={PHONE_WA} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+                            <WhatsAppIcon size={17} />
+                            WhatsApp
+                        </a>
+                    </div>
                 </nav>
             ) : null}
         </header>
