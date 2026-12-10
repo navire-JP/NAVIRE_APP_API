@@ -4,7 +4,8 @@
 // Le catalogue est lu dans l'API (modifiable depuis la console admin, onglet
 // Catalogue). Les articles « sur devis » ouvrent le formulaire de demande de
 // prix, pré-rempli ; Maria répond par email depuis la console (onglet Devis).
-// Dans l'éditeur Framer, des données de démonstration s'affichent.
+// Dans l'éditeur Framer, et tant que l'API ne répond pas, le catalogue de départ
+// (identique à celui posé par l'API au premier démarrage) s'affiche.
 
 import * as React from "react"
 import { useEffect, useRef, useState } from "react"
@@ -52,7 +53,6 @@ export default function PM_Tarifs(props: Props) {
     const [cats, setCats] = useState<Category[]>([])
     const [active, setActive] = useState("Tout")
     const [q, setQ] = useState("")
-    const [error, setError] = useState("")
     const [form, setForm] = useState({ name: "", email: "", phone: "", category: "", service_id: null as number | null, description: "", website: "" })
     const [sending, setSending] = useState(false)
     const [sent, setSent] = useState<string>("")
@@ -67,10 +67,10 @@ export default function PM_Tarifs(props: Props) {
     }, [])
 
     useEffect(() => {
-        if (demo) return setCats(DEMO)
+        if (demo) return setCats(DEFAULT_CATALOGUE)
         api(apiUrl, "/catalogue")
-            .then((r) => setCats(r.categories || []))
-            .catch(() => setError("Les tarifs ne peuvent pas être chargés pour le moment."))
+            .then((r) => setCats(r.categories?.length ? r.categories : DEFAULT_CATALOGUE))
+            .catch(() => setCats(DEFAULT_CATALOGUE))
     }, [apiUrl, demo])
 
     const quoteFor = (s?: Service, cat?: string) => {
@@ -88,7 +88,8 @@ export default function PM_Tarifs(props: Props) {
         if (demo) return setSent("DV-DEMO42")
         setSending(true)
         try {
-            const r = await api(apiUrl, "/devis", { method: "POST", body: JSON.stringify(form) })
+            const payload = { ...form, service_id: form.service_id != null && form.service_id > 0 ? form.service_id : null }
+            const r = await api(apiUrl, "/devis", { method: "POST", body: JSON.stringify(payload) })
             setSent(r.ref)
             setForm({ name: form.name, email: form.email, phone: form.phone, category: "", service_id: null, description: "", website: "" })
         } catch (err: any) {
@@ -117,8 +118,13 @@ export default function PM_Tarifs(props: Props) {
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un article" aria-label="Rechercher un article" style={{ height: 40, borderRadius: 999, border: `1px solid ${LINE}`, padding: "0 16px", fontFamily: SANS, fontSize: 14, width: narrow ? "100%" : 240, boxSizing: "border-box", background: "#fff" }} />
             </div>
 
-            {error && <div style={{ padding: 20, border: `1px solid ${INK}`, borderRadius: 16 }}>{error}</div>}
-
+            {!narrow && shown.length > 0 && (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 120px 160px", gap: 16, fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: MUTED, paddingBottom: 12 }}>
+                    <span>Article</span>
+                    <span>Délai</span>
+                    <span style={{ textAlign: "right" }}>Prix TTC</span>
+                </div>
+            )}
             <div style={{ display: "grid", gap: 40 }}>
                 {shown.map((c) => (
                     <section key={c.name}>
@@ -156,7 +162,7 @@ export default function PM_Tarifs(props: Props) {
                         })}
                     </section>
                 ))}
-                {!error && cats.length > 0 && shown.length === 0 && <div style={{ color: MUTED }}>Aucun article ne correspond. Demandez-nous un prix ci-dessous.</div>}
+                {cats.length > 0 && shown.length === 0 && <div style={{ color: MUTED }}>Aucun article ne correspond. Demandez-nous un prix ci-dessous.</div>}
             </div>
 
             <p style={{ fontSize: 13, color: MUTED, marginTop: 24, lineHeight: 1.6 }}>
@@ -225,17 +231,55 @@ const chip: React.CSSProperties = { height: 38, padding: "0 16px", borderRadius:
 const darkInput: React.CSSProperties = { width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.22)", borderRadius: 12, padding: "0 14px", color: "#fff", fontFamily: SANS, fontSize: 15, outline: "none" }
 const btnLight: React.CSSProperties = { height: 48, padding: "0 26px", borderRadius: 999, border: "none", background: PAPER, color: INK, fontFamily: SANS, fontSize: 15, fontWeight: 500, cursor: "pointer" }
 
-const DEMO: Category[] = [
+// Catalogue de départ (copie de app/pressing_maria/defaults.py) : affiché dans l'éditeur
+// et tant que l'API ne répond pas. Une fois l'API en ligne, c'est le catalogue de la console qui s'affiche.
+const DEFAULT_CATALOGUE: Category[] = [
     { name: "Chemises & hauts", services: [
-        { id: 1, category: "Chemises & hauts", name: "Chemise sur cintre", description: "Lavée, repassée, livrée sur cintre", price_cents: 390, from_price: false, unit: "pièce", on_quote: false, delay: "24 h" },
-        { id: 2, category: "Chemises & hauts", name: "Pull / gilet", description: "Nettoyage à sec, mise en forme", price_cents: 750, from_price: false, unit: "pièce", on_quote: false, delay: "48 h" },
+        {id: -1, category: "Chemises & hauts", name: "Chemise sur cintre", description: "Lavée, repassée, livrée sur cintre", price_cents: 390, from_price: false, unit: "pièce", on_quote: false, delay: "24 h"},
+        {id: -2, category: "Chemises & hauts", name: "Chemise pliée", description: "Lavée, repassée et pliée sous film", price_cents: 450, from_price: false, unit: "pièce", on_quote: false, delay: "24 h"},
+        {id: -3, category: "Chemises & hauts", name: "Polo / T-shirt", description: "", price_cents: 400, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -4, category: "Chemises & hauts", name: "Pull / gilet", description: "Nettoyage à sec, mise en forme", price_cents: 750, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -5, category: "Chemises & hauts", name: "Chemisier soie", description: "Traitement délicat", price_cents: 850, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+    ] },
+    { name: "Costumes & tailleurs", services: [
+        {id: -6, category: "Costumes & tailleurs", name: "Veste", description: "", price_cents: 990, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -7, category: "Costumes & tailleurs", name: "Pantalon", description: "Pli marqué sur demande", price_cents: 750, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -8, category: "Costumes & tailleurs", name: "Costume 2 pièces", description: "Veste + pantalon", price_cents: 1690, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -9, category: "Costumes & tailleurs", name: "Costume 3 pièces", description: "Veste + pantalon + gilet", price_cents: 2190, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -10, category: "Costumes & tailleurs", name: "Jupe", description: "", price_cents: 700, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -11, category: "Costumes & tailleurs", name: "Cravate", description: "", price_cents: 500, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
     ] },
     { name: "Robes", services: [
-        { id: 3, category: "Robes", name: "Robe de soirée", description: "Selon tissu et ornements", price_cents: 2200, from_price: true, unit: "pièce", on_quote: false, delay: "3 jours" },
-        { id: 4, category: "Robes", name: "Robe de mariée", description: "Nettoyage et conditionnement en housse", price_cents: null, from_price: false, unit: "pièce", on_quote: true, delay: "Sur rendez-vous" },
+        {id: -12, category: "Robes", name: "Robe simple", description: "", price_cents: 1200, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -13, category: "Robes", name: "Robe de soirée", description: "Selon tissu et ornements", price_cents: 2200, from_price: true, unit: "pièce", on_quote: false, delay: "3 jours"},
+        {id: -14, category: "Robes", name: "Robe de mariée", description: "Nettoyage et conditionnement en housse", price_cents: null, from_price: false, unit: "pièce", on_quote: true, delay: "Sur rendez-vous"},
+    ] },
+    { name: "Manteaux", services: [
+        {id: -15, category: "Manteaux", name: "Manteau", description: "Laine, cachemire", price_cents: 1600, from_price: false, unit: "pièce", on_quote: false, delay: "3 jours"},
+        {id: -16, category: "Manteaux", name: "Doudoune", description: "Plumes ou synthétique", price_cents: 1900, from_price: false, unit: "pièce", on_quote: false, delay: "3 jours"},
+        {id: -17, category: "Manteaux", name: "Imperméable / trench", description: "", price_cents: 1700, from_price: false, unit: "pièce", on_quote: false, delay: "3 jours"},
+        {id: -18, category: "Manteaux", name: "Cuir & daim", description: "Nettoyage et nourrissage du cuir", price_cents: null, from_price: false, unit: "pièce", on_quote: true, delay: "10 jours"},
+    ] },
+    { name: "Linge de maison", services: [
+        {id: -19, category: "Linge de maison", name: "Drap / drap-housse", description: "", price_cents: 600, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -20, category: "Linge de maison", name: "Housse de couette", description: "", price_cents: 950, from_price: false, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -21, category: "Linge de maison", name: "Couette 1 place", description: "", price_cents: 1800, from_price: false, unit: "pièce", on_quote: false, delay: "4 jours"},
+        {id: -22, category: "Linge de maison", name: "Couette 2 places", description: "", price_cents: 2500, from_price: false, unit: "pièce", on_quote: false, delay: "4 jours"},
+        {id: -23, category: "Linge de maison", name: "Nappe", description: "Selon dimensions", price_cents: 800, from_price: true, unit: "pièce", on_quote: false, delay: "48 h"},
+        {id: -24, category: "Linge de maison", name: "Rideaux & voilages", description: "Dépose et repose possibles", price_cents: null, from_price: false, unit: "m²", on_quote: true, delay: "Sur rendez-vous"},
     ] },
     { name: "Repassage", services: [
-        { id: 5, category: "Repassage", name: "Linge repassé au kilo", description: "Lavé, séché, repassé, plié", price_cents: 690, from_price: false, unit: "kg", on_quote: false, delay: "48 h" },
+        {id: -25, category: "Repassage", name: "Repassage seul — chemise", description: "Vêtement déjà lavé", price_cents: 250, from_price: false, unit: "pièce", on_quote: false, delay: "24 h"},
+        {id: -26, category: "Repassage", name: "Linge repassé au kilo", description: "Lavé, séché, repassé, plié", price_cents: 690, from_price: false, unit: "kg", on_quote: false, delay: "48 h"},
+    ] },
+    { name: "Retouches", services: [
+        {id: -27, category: "Retouches", name: "Ourlet pantalon", description: "", price_cents: 1200, from_price: false, unit: "pièce", on_quote: false, delay: "4 jours"},
+        {id: -28, category: "Retouches", name: "Changement de fermeture", description: "", price_cents: 1800, from_price: true, unit: "pièce", on_quote: false, delay: "4 jours"},
+        {id: -29, category: "Retouches", name: "Retouche sur mesure", description: "Cintrage, reprise, ajustement", price_cents: null, from_price: false, unit: "pièce", on_quote: true, delay: "Sur devis"},
+    ] },
+    { name: "Spécial", services: [
+        {id: -30, category: "Spécial", name: "Tapis", description: "Nettoyage en profondeur", price_cents: null, from_price: false, unit: "m²", on_quote: true, delay: "Sur devis"},
+        {id: -31, category: "Spécial", name: "Ameublement & coussins", description: "", price_cents: null, from_price: false, unit: "pièce", on_quote: true, delay: "Sur devis"},
     ] },
 ]
 

@@ -818,7 +818,7 @@ export default function PM_Repassage(props: Props) {
                     }}
                 />
 
-                <div style={{ position: "absolute", inset: 0, padding: "clamp(24px, 5vw, 72px)", display: "flex", flexDirection: "column", justifyContent: "flex-end", pointerEvents: "none" }}>
+                <div style={{ position: "absolute", inset: 0, padding: "clamp(24px, 5vw, 72px)", paddingBottom: "calc(clamp(24px, 5vw, 72px) + 64px)", display: "flex", flexDirection: "column", justifyContent: "flex-end", pointerEvents: "none" }}>
                     <div style={{ ...body, fontSize: 12, letterSpacing: "0.22em", textTransform: "uppercase", marginBottom: 18, opacity: 0.7 }}>
                         {eyebrow}
                     </div>
@@ -864,11 +864,20 @@ const btn: React.CSSProperties = {
     borderRadius: 999, fontSize: 15, fontWeight: 500, textDecoration: "none", whiteSpace: "nowrap",
 }
 
+// Couleur + transparence. Framer passe les couleurs en « rgb(...) », en hex ou en
+// variable CSS (token) : chaque forme est gérée, sinon color-mix() prend le relais.
 function hexA(color: string, a: number) {
-    const m = /^#?([0-9a-f]{6})$/i.exec(color || "")
-    if (!m) return color
-    const v = parseInt(m[1], 16)
-    return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})`
+    const c = (color || "").trim()
+    const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(c)
+    if (hex) {
+        let h = hex[1]
+        if (h.length === 3) h = h.split("").map((x) => x + x).join("")
+        const v = parseInt(h.slice(0, 6), 16)
+        return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})`
+    }
+    const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(c)
+    if (rgb) return `rgba(${rgb[1]},${rgb[2]},${rgb[3]},${a})`
+    return `color-mix(in srgb, ${c} ${Math.round(a * 100)}%, transparent)`
 }
 
 function Fallback({ ink }: { ink: string }) {
