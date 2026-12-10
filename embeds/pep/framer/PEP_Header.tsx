@@ -14,7 +14,7 @@ const CONTACT_EMAIL = "contact@procheetpro.fr"
 
 const LINKS = {
     home: { label: "Accueil", href: "/" },
-    work: { label: "Réalisations", href: "/#comparatif" },
+    work: { label: "Réalisations", href: "/nos-etudes-de-cas" },
     offers: { label: "Formules", href: "/#formules" },
     space: { label: "Votre espace", href: "/#espace" },
     steps: { label: "Le déroulé", href: "/#deroule" },
