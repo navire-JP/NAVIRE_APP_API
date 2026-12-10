@@ -68,9 +68,13 @@ export default function PM_Tarifs(props: Props) {
 
     useEffect(() => {
         if (demo) return setCats(DEFAULT_CATALOGUE)
+        // Serveur en veille (réveil lent) : le catalogue de départ s'affiche en attendant.
+        const wait = setTimeout(() => setCats((c) => (c.length ? c : DEFAULT_CATALOGUE)), 2500)
         api(apiUrl, "/catalogue")
             .then((r) => setCats(r.categories?.length ? r.categories : DEFAULT_CATALOGUE))
             .catch(() => setCats(DEFAULT_CATALOGUE))
+            .finally(() => clearTimeout(wait))
+        return () => clearTimeout(wait)
     }, [apiUrl, demo])
 
     const quoteFor = (s?: Service, cat?: string) => {
