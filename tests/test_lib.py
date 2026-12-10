@@ -583,3 +583,45 @@ def test_image_encart(client, monkeypatch):
     items = client.get("/lib/catalogue", headers=h).json()["items"]
     assert next(d for d in items if d["id"] == doc["id"])["image_url"] == DEFAULT_LIB_IMAGE_URL
     client.delete(f"/lib/admin/documents/{doc['id']}", headers=ADMIN)
+
+
+def test_favoris(client):
+    """Favoris : ajout (idempotent), visible dans le catalogue de l'élève seulement, retrait."""
+    doc = client.post(
+        "/lib/admin/documents", headers=ADMIN,
+        files={"file": ("Favori.docx", _cours_docx(), "application/octet-stream")},
+        data={"publier": "true"},
+    ).json()
+    brouillon = client.post(
+        "/lib/admin/documents", headers=ADMIN,
+        files={"file": ("Brouillon.docx", _cours_docx(), "application/octet-stream")},
+    ).json()
+    _, h = _user("fan")
+    _, autre = _user("autre")
+
+    def favori(headers, doc_id):
+        items = client.get("/lib/catalogue", headers=headers).json()["items"]
+        return next(d for d in items if d["id"] == doc_id)["favori"]
+
+    assert favori(h, doc["id"]) is False
+    # Sans compte, ou document non publié : refusé
+    assert client.put(f"/lib/documents/{doc['id']}/favori").status_code == 401
+    assert client.put(f"/lib/documents/{brouillon['id']}/favori", headers=h).status_code == 404
+    assert client.put(f"/lib/documents/999999/favori", headers=h).status_code == 404
+
+    for _ in range(2):   # idempotent
+        r = client.put(f"/lib/documents/{doc['id']}/favori", headers=h)
+        assert r.status_code == 200 and r.json()["favori"] is True
+    assert favori(h, doc["id"]) is True
+    assert favori(autre, doc["id"]) is False   # propre à chaque élève
+    assert client.get("/lib/catalogue").json()["items"][0].get("favori") is False
+
+    for _ in range(2):
+        assert client.delete(f"/lib/documents/{doc['id']}/favori", headers=h).json()["favori"] is False
+    assert favori(h, doc["id"]) is False
+
+    # Le document supprimé emporte ses favoris
+    client.put(f"/lib/documents/{doc['id']}/favori", headers=h)
+    client.delete(f"/lib/admin/documents/{doc['id']}", headers=ADMIN)
+    client.delete(f"/lib/admin/documents/{brouillon['id']}", headers=ADMIN)
+    assert all(d["id"] != doc["id"] for d in client.get("/lib/catalogue", headers=h).json()["items"])
