@@ -104,9 +104,9 @@ export default function PM_Agenda(props: Props) {
                 <div style={{ ...card, padding: 28 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <span style={{ width: 10, height: 10, borderRadius: 99, background: openNow ? INK : "transparent", border: `1px solid ${INK}`, boxShadow: openNow ? "0 0 0 4px rgba(14,14,14,0.08)" : "none" }} />
-                        <span style={{ fontSize: 13, letterSpacing: "0.16em", textTransform: "uppercase" }}>{openNow ? "Ouvert" : "Fermé"}</span>
+                        <span style={{ fontSize: 13, letterSpacing: "0.16em", textTransform: "uppercase" }}>{!info ? "Horaires" : openNow ? "Ouvert" : "Fermé"}</span>
                     </div>
-                    <div style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 1.05, margin: "12px 0 24px" }}>{nextChange}</div>
+                    <div style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 1.05, margin: "12px 0 24px" }}>{info ? nextChange : "Chargement…"}</div>
                     <div style={{ display: "grid" }}>
                         {(info?.horaires || []).map((h: any) => (
                             <div key={h.day} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderTop: `1px solid ${LINE}`, fontSize: 14, fontWeight: h.day === now.day ? 600 : 400 }}>
