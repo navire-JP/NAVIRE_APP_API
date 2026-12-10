@@ -1,0 +1,86 @@
+<!-- MEOLES · 02 COOKIES — Carrd : Embed > Code, Style « Hidden », emplacement « Body end ».
+     Refuser est aussi simple qu'accepter (règles CNIL). Choix gardé 6 mois.
+     Rouvrir le panneau : un lien vers  #cookies  (le footer en a un). -->
+<style>
+.mkc{position:fixed;left:20px;bottom:20px;z-index:9500;width:min(420px,calc(100vw - 40px));background:#0a0a0a;color:#f2f2ef;border:1px solid rgba(255,255,255,.16);font-family:'Inter Tight',system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5);transform:translateY(20px);opacity:0;transition:.4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.mkc.on{transform:none;opacity:1;pointer-events:auto}
+.mkc *{box-sizing:border-box;margin:0}
+.mkc:before,.mkc:after{content:"";position:absolute;width:10px;height:10px;border:1px solid #d7ff3a}
+.mkc:before{top:-1px;left:-1px;border-width:1px 0 0 1px}.mkc:after{bottom:-1px;right:-1px;border-width:0 1px 1px 0}
+.mkc-hd{display:flex;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1);font:500 10px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#8b8b88}
+.mkc-hd b{color:#d7ff3a;font-weight:500}
+.mkc-bd{padding:18px}
+.mkc-bd h4{font-size:17px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.mkc-bd p{font-size:13px;line-height:1.55;color:#b4b4b0}
+.mkc-bd p a{color:#f2f2ef}
+.mkc-op{display:none;margin-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.mkc.cu .mkc-op{display:block}
+.mkc-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.mkc-r span{font-size:13px}.mkc-r small{display:block;font:400 10px 'JetBrains Mono',monospace;color:#8b8b88;letter-spacing:.06em;margin-top:2px}
+.mkc-t{position:relative;width:38px;height:20px;flex:none}
+.mkc-t input{opacity:0;position:absolute;inset:0;cursor:pointer;z-index:1;margin:0}
+.mkc-t i{position:absolute;inset:0;border:1px solid #555;transition:.2s}
+.mkc-t i:after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:#8b8b88;transition:.2s}
+.mkc-t input:checked+i{border-color:#d7ff3a}.mkc-t input:checked+i:after{left:21px;background:#d7ff3a}
+.mkc-t input:disabled+i{opacity:.5}
+.mkc-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 18px 18px}
+.mkc-ft button{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:13px 10px;cursor:pointer;border:1px solid #f2f2ef;background:transparent;color:#f2f2ef;transition:.2s}
+.mkc-ft button:hover{background:#f2f2ef;color:#0a0a0a}
+.mkc-ft .mkc-cu{grid-column:1/-1;border-color:rgba(255,255,255,.2);color:#8b8b88}
+.mkc-ft .mkc-cu:hover{background:transparent;color:#f2f2ef;border-color:#f2f2ef}
+</style>
+<script>
+(function(){
+  /* ── RÉGLAGES ─────────────────────────────────────────────── */
+  var GA_ID = '';                 // ex. 'G-XXXXXXX' : chargé seulement si « Mesure d'audience » acceptée
+  var POLICY = '#confidentialite'; // lien vers la politique de confidentialité
+  var DAYS = 182;                 // durée du choix
+  /* ─────────────────────────────────────────────────────────── */
+  var KEY = 'meoles_consent';
+  function read(){ try { var c = JSON.parse(localStorage.getItem(KEY)); if (c && Date.now() - c.ts < DAYS * 864e5) return c; } catch (e) {} return null; }
+  function apply(c){
+    window.meolesConsent = c;
+    document.dispatchEvent(new CustomEvent('meoles:consent', { detail: c }));
+    if (c.analytics && GA_ID && !window.gtag) {
+      var s = document.createElement('script'); s.async = 1; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+      gtag('js', new Date()); gtag('config', GA_ID, { anonymize_ip: true });
+    }
+  }
+  var el = document.createElement('div');
+  el.className = 'mkc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Cookies');
+  el.innerHTML =
+    '<div class="mkc-hd"><span><b>◆</b> COOKIES.CFG</span><span>v1.0</span></div>' +
+    '<div class="mkc-bd"><h4>Vos données, vos règles.</h4>' +
+    '<p>Nous utilisons des cookies nécessaires au site et, avec votre accord, des cookies de mesure d\'audience. <a href="' + POLICY + '">En savoir plus</a></p>' +
+    '<div class="mkc-op">' +
+      '<label class="mkc-r"><span>Essentiels<small>Fonctionnement, panier, sécurité</small></span><span class="mkc-t"><input type="checkbox" checked disabled><i></i></span></label>' +
+      '<label class="mkc-r"><span>Mesure d\'audience<small>Statistiques de visite anonymes</small></span><span class="mkc-t"><input type="checkbox" data-k="analytics"><i></i></span></label>' +
+      '<label class="mkc-r"><span>Marketing<small>Publicités et réseaux sociaux</small></span><span class="mkc-t"><input type="checkbox" data-k="marketing"><i></i></span></label>' +
+    '</div></div>' +
+    '<div class="mkc-ft"><button data-a="no">Refuser</button><button data-a="yes">Accepter</button><button class="mkc-cu" data-a="cu">Personnaliser</button></div>';
+  document.body.appendChild(el);
+  var boxes = el.querySelectorAll('input[data-k]');
+  function save(a, m){
+    var c = { analytics: a, marketing: m, ts: Date.now() };
+    localStorage.setItem(KEY, JSON.stringify(c)); el.classList.remove('on'); apply(c);
+  }
+  el.querySelector('.mkc-ft').onclick = function(e){
+    var a = e.target.getAttribute('data-a'); if (!a) return;
+    if (a === 'yes') save(true, true);
+    else if (a === 'no') save(false, false);
+    else if (!el.classList.contains('cu')) { el.classList.add('cu'); e.target.textContent = 'Enregistrer mes choix'; }
+    else save(boxes[0].checked, boxes[1].checked);
+  };
+  window.MeolesCookies = { open: function(){
+    var c = read() || {}; boxes[0].checked = !!c.analytics; boxes[1].checked = !!c.marketing;
+    el.classList.add('cu'); el.querySelector('.mkc-cu').textContent = 'Enregistrer mes choix'; el.classList.add('on');
+  } };
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href="#cookies"]');
+    if (a) { e.preventDefault(); e.stopPropagation(); MeolesCookies.open(); }
+  }, true);
+  var c = read();
+  if (c) apply(c); else setTimeout(function(){ el.classList.add('on'); }, 900);
+})();
+</script>

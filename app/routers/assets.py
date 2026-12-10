@@ -62,6 +62,9 @@ BRAND_FILES: dict[str, str] = {
     "screen-prepa.png": "screens/screen-prepa.png",
     "screen-copie.png": "screens/screen-copie.png",
     "screen-classement.png": "screens/screen-classement.png",
+    # Logo typo MEOLES blanc sur transparent, 720 px, pour le header du site
+    # Carrd (embeds/meoles/01-header.html), depuis « meolestypoblanc (1).png ».
+    "logo-meoles.png": "meoles-logo.png",
     # Image par défaut des documents Lib importés depuis la console
     # (app/core/lib_cover.py) : livre blanc sur fond noir, 499 px carré.
     DEFAULT_LIB_IMAGE_FILE: DEFAULT_LIB_IMAGE_FILE,

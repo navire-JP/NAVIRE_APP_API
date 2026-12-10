@@ -72,6 +72,7 @@ from app.meoles_site.cart_routes import router as meoles_cart_router
 from app.meoles_site.stripe_routes import router as meoles_stripe_router
 from app.meoles_site.custom_routes import router as meoles_custom_router
 from app.meoles_site.admin_routes import router as meoles_admin_router
+from app.meoles_site import rdv_routes as meoles_rdv
 # ============================================================
 # KITLY — import isolé (app/kitly/, routes /kitly, tables kitly_*)
 # ============================================================
@@ -422,7 +423,7 @@ app = FastAPI(
 # CORS séparé : CORS_ORIGINS pour NAVIRE, KITLY_CORS_ORIGINS pour /kitly/*,
 # PRESSING_MARIA_CORS_* pour /pressing-maria/* (voir app/kitly/cors.py et
 # app/pressing_maria/cors.py). Le comportement NAVIRE est inchangé.
-app.add_middleware(SplitCORSMiddleware, navire_origins=CORS_ORIGINS, extra=[pressing_maria_cors()])
+app.add_middleware(SplitCORSMiddleware, navire_origins=CORS_ORIGINS, extra=[pressing_maria_cors(), meoles_rdv.cors()])
 
 # ============================================================
 # Routers
@@ -472,6 +473,7 @@ app.include_router(meoles_cart_router)
 app.include_router(meoles_stripe_router)
 app.include_router(meoles_custom_router)
 app.include_router(meoles_admin_router)
+app.include_router(meoles_rdv.router)
 
 # ============================================================
 # KITLY — Router
