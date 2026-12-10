@@ -2317,6 +2317,21 @@ class LibProgress(Base):
     )
 
 
+class LibFavori(Base):
+    """Document NAVIRE Lib mis en favori par un élève : épinglé en tête de sa bibliothèque."""
+    __tablename__ = "lib_favoris"
+    __table_args__ = (UniqueConstraint("user_id", "document_id", name="uq_lib_favori_user_document"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("lib_documents.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+
+
 # ============================================================
 # Professeurs (chargés de TD) — espace /professeurs
 # ============================================================

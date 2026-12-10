@@ -301,6 +301,31 @@
 #nv-lib .nl-book.has-img > :not(.nl-book-img):not(.nl-lockbadge) { position: relative; z-index: 1; margin-left: 42%; }
 #nv-lib .nl-book.has-img .nl-book-top { flex-wrap: wrap; }
 #nv-lib .nl-book.has-img::after { right: -50px; top: -50px; }
+/* Vues de la bibliothèque : une ligne sobre sous la recherche. Onglets texte
+   (Tout, Mes fichiers, Cours, Fiches d'arrêt…), qui défilent s'ils débordent,
+   et à droite le choix d'une matière. */
+#nv-lib .nl-views { display: flex; align-items: center; gap: 8px; margin: -2px 0 14px; }
+#nv-lib .nl-views-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+#nv-lib .nl-views-tabs::-webkit-scrollbar { display: none; }
+#nv-lib .nl-views-tabs button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border: 0; border-radius: 99px; background: transparent; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--text-3); white-space: nowrap; transition: background .15s, color .15s; }
+#nv-lib .nl-views-tabs button:hover { color: var(--text-2); }
+#nv-lib .nl-views-tabs button.is-on { background: rgba(255,255,255,0.08); color: var(--text); }
+#nv-lib .nl-views-tabs b { font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--text-4); }
+#nv-lib .nl-mat { position: relative; flex-shrink: 0; }
+#nv-lib .nl-mat select { -webkit-appearance: none; appearance: none; height: 30px; max-width: 190px; padding: 0 28px 0 12px; border: 0; border-radius: 99px; background: rgba(255,255,255,0.04); color: var(--text-3); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; outline: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; transition: background .15s, color .15s; }
+#nv-lib .nl-mat select:hover { color: var(--text-2); }
+#nv-lib .nl-mat.is-on select { background: rgba(255,255,255,0.08); color: var(--text); }
+#nv-lib .nl-mat select option { background: #12151f; color: #fff; }
+#nv-lib .nl-mat svg { position: absolute; right: 10px; top: 50%; width: 12px; height: 12px; margin-top: -6px; color: var(--text-4); pointer-events: none; }
+/* Favori : épingle en bas à droite de la carte. Discrète (au survol sur
+   ordinateur), pleine et bleue quand le document est épinglé. */
+#nv-lib .nl-pin { position: relative; z-index: 2; flex-shrink: 0; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-right: -5px; margin-bottom: -4px; border-radius: 8px; color: var(--text-4); transition: color .15s, background .15s, opacity .15s; }
+#nv-lib .nl-pin svg { width: 14px; height: 14px; transform: rotate(35deg); }
+#nv-lib .nl-pin:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+#nv-lib .nl-pin.is-on { color: var(--blue); }
+#nv-lib .nl-pin.is-on svg { fill: currentColor; }
+@media (hover: hover) { #nv-lib .nl-book:not(:hover) .nl-pin:not(.is-on) { opacity: 0; } }
+#nv-lib .nl-views-tabs button svg { width: 12px; height: 12px; transform: rotate(35deg); }
 /* Image par défaut (livre blanc, app/core/lib_cover.py) : petite vignette dans
    le coin haut droit, le texte garde sa place (pas de décalage à gauche). */
 #nv-lib .nl-book.is-cover-default .nl-book-img { left: auto; bottom: auto; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 10px; background-size: cover; -webkit-mask-image: none; mask-image: none; box-shadow: inset 0 0 0 1px var(--line); }
@@ -617,7 +642,7 @@
 
 /* ================= TÉLÉPHONE ================= */
 /* Hors téléphone : onglets et boutons du téléphone cachés */
-#nv-lib .nl-mtabs, #nv-lib .nl-m-btn { display: none; }
+#nv-lib .nl-m-btn { display: none; }
 #nv-lib.is-compact { font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; }
 /* Pas de menu tiroir : onglets en bibliothèque, retour + plan en lecture */
 #nv-lib.is-compact .nv-menu-btn { display: none !important; }
@@ -633,11 +658,10 @@
 #nv-lib.is-compact .nl-mode { height: 28px; padding: 2px; }
 #nv-lib.is-compact .nl-mode button { padding: 0 9px; font-size: 11px; }
 #nv-lib.is-compact .nl-mode i { top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); }
-/* Onglets de la bibliothèque */
-#nv-lib.is-compact .nl-mtabs { display: flex; gap: 2px; padding: 2px; margin: 2px 0 10px; border-radius: 10px; background: rgba(255,255,255,0.05); }
-#nv-lib.is-compact .nl-mtabs button { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .15s, color .15s; }
-#nv-lib.is-compact .nl-mtabs button.is-on { background: rgba(255,255,255,0.1); color: var(--text); box-shadow: 0 1px 8px rgba(0,0,0,0.2); }
-#nv-lib.is-compact .nl-mtabs b { font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--text-4); }
+/* Vues de la bibliothèque, téléphone : un cran plus petites */
+#nv-lib.is-compact .nl-views { margin: -2px 0 10px; }
+#nv-lib.is-compact .nl-views-tabs button, #nv-lib.is-compact .nl-mat select { height: 28px; font-size: 12px; }
+#nv-lib.is-compact .nl-mat select { max-width: 120px; }
 /* Recherche au format de l'onglet Fichiers (16px réduit à 13px : pas de zoom iOS) */
 #nv-lib.is-compact .nl-search { height: 34px; padding: 0 10px; gap: 7px; border: 0; border-radius: 10px; background: rgba(255,255,255,0.05); margin-bottom: 10px; overflow: hidden; }
 #nv-lib.is-compact .nl-search:focus-within { background: rgba(255,255,255,0.08); }
@@ -714,7 +738,6 @@
 #nv-lib.is-compact.is-admin .nl-mrow .nv-icon-btn { display: inline-flex; width: 32px; height: 32px; border-radius: 9px; color: var(--text-4); }
 #nv-lib.is-compact.is-admin .nl-mrow .nv-icon-btn svg { width: 17px; height: 17px; }
 #nv-lib.is-compact:not(.is-doc) .nv-page-inner { padding-top: 10px; }
-#nv-lib.is-compact .nl-mtabs { margin-top: 0; }
 @keyframes nl-popfade { from { opacity: 0; } }
 @keyframes nl-pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 /* ================= MENU LATÉRAL : OVERLAY EN VERRE ================= */
@@ -1042,7 +1065,7 @@ html.nl-fs body { overflow: visible !important; }
 
   var root = document.getElementById("nv-lib");
   var S = {
-    token: null, user: null, cat: null, filter: "all", query: "", doc: null, docId: null, plain: false, current: null,
+    token: null, user: null, cat: null, filter: "all", matiere: "", query: "", doc: null, docId: null, plain: false, current: null,
     mode: "lib",   // "lib" | "plus"
     Q: {},         // question en cours, par point de passage : { q, a, busy, res }
     redo: {},      // points de passage validés que l'élève refait
@@ -1211,6 +1234,7 @@ html.nl-fs body { overflow: visible !important; }
   function voirQ(sep) { return S.voir ? (sep || "?") + "voir_comme=" + S.voir : ""; }
 
   var ICON = {
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
     skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>',
@@ -1575,8 +1599,8 @@ html.nl-fs body { overflow: visible !important; }
   function sideLibrary() {
     var items = visibleItems();
     var counts = { all: items.length };
-    items.forEach(function (d) { counts[d.kind] = (counts[d.kind] || 0) + 1; });
-    var nav = [["all", "Toute la bibliothèque", ICON.grid]].concat(Object.keys(KINDS).filter(function (k) { return counts[k]; }).map(function (k) { return [k, KINDS_PL[k], k === "perso" ? ICON.file : k === "prepa" ? ICON.cap : k === "article" ? '<img class="nl-art-ic" src="' + ART_ICON + '" alt="" aria-hidden="true">' : ICON.book]; }));
+    items.forEach(function (d) { counts[d.kind] = (counts[d.kind] || 0) + 1; if (d.favori) counts.fav = (counts.fav || 0) + 1; });
+    var nav = [["all", "Toute la bibliothèque", ICON.grid]].concat(counts.fav ? [["fav", "Favoris", ICON.pin]] : []).concat(Object.keys(KINDS).filter(function (k) { return counts[k]; }).map(function (k) { return [k, KINDS_PL[k], k === "perso" ? ICON.file : k === "prepa" ? ICON.cap : k === "article" ? '<img class="nl-art-ic" src="' + ART_ICON + '" alt="" aria-hidden="true">' : ICON.book]; }));
     var lib = S.view === "library";
     el("side").innerHTML =
       nav.map(function (n) {
@@ -1606,9 +1630,11 @@ html.nl-fs body { overflow: visible !important; }
     var items = visibleItems();
     var q = S.query.toLowerCase();
     var list = items.filter(function (d) {
-      return (S.filter === "all" || d.kind === S.filter) &&
+      return kindOk(d) && matOk(d) &&
         (!q || [d.titre, d.matiere, d.niveau, d.sous_titre].join(" ").toLowerCase().indexOf(q) !== -1);
     });
+    // Favoris épinglés en tête, dans toutes les vues (tri stable : l'ordre reste sinon le même)
+    list.sort(function (a, b) { return (b.favori ? 1 : 0) - (a.favori ? 1 : 0); });
     var html;
     if (plus()) {
       var docs = items.filter(function (d) { return !d.article; });
@@ -1627,15 +1653,15 @@ html.nl-fs body { overflow: visible !important; }
         : '<div class="nv-page-head"><h2>Bibliothèque</h2><p>Les cours en libre consultation, et les PDF de tes fichiers.</p></div>';
     }
     if (hasPrepa()) html += prepaBanner();
-    html += mtabsHtml(items);
     html += '<div class="nl-mrow"><div class="nl-search">' + ICON.search + '<input id="lib-search" placeholder="' + (root.classList.contains("is-compact") ? "Rechercher…" : "Rechercher un cours, une matière…") + '" value="' + esc(S.query) + '"></div>' +
       '<div class="nl-mode' + (plus() ? " is-plus" : "") + '"><i></i><button data-mode="lib" class="' + (plus() ? "" : "is-on") + '">Lib</button><button data-mode="plus" class="' + (plus() ? "is-on" : "") + '">Lib+</button></div>' +
       '<button class="nv-icon-btn" data-act="admin-pop" aria-label="Pass admin" title="Pass admin · voir comme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></button></div>';
+    html += viewsHtml(items);
     if (!items.length) html += '<div class="nv-empty"><b>La bibliothèque arrive</b>Les premiers cours sont en préparation.</div>';
-    else if (!list.length) html += '<div class="nv-empty"><b>Aucun résultat</b>Essaie un autre mot.</div>';
+    else if (!list.length) html += '<div class="nv-empty"><b>Aucun résultat</b>' + (S.filter !== "all" || S.matiere ? "Rien dans cette vue pour l'instant." : "Essaie un autre mot.") + '</div>';
     else {
       // Par paquets de 12 : « Voir plus » ajoute la suite sans recharger la page.
-      var listKey = S.mode + "|" + S.filter + "|" + q;
+      var listKey = S.mode + "|" + S.filter + "|" + S.matiere + "|" + q;
       if (S.listKey !== listKey) { S.listKey = listKey; S.shown = 12; }
       S.list = list;
       html += '<div class="nl-grid" data-el="grid">' + list.slice(0, S.shown).map(bookCard).join("") + '</div>' + moreBtn();
@@ -1646,6 +1672,8 @@ html.nl-fs body { overflow: visible !important; }
         (extra ? extra + " document" + (extra > 1 ? "s" : "") + " en plus, " : "") + 'une question à chaque étape et NAVIRE AI sous le cours.</span></div><span class="nv-tag solid">LIB+</span></button>';
     }
     setPage(html);
+    var ms = document.getElementById("lib-matiere");
+    if (ms) ms.addEventListener("change", function (e) { S.matiere = e.target.value; viewLibrary(); });
     var s = document.getElementById("lib-search");
     if (s) s.addEventListener("input", function (e) {
       S.query = e.target.value;
@@ -1654,13 +1682,33 @@ html.nl-fs body { overflow: visible !important; }
       var n = document.getElementById("lib-search"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {}
     });
   }
-  // Téléphone : « Toute la bibliothèque / Mes fichiers / Cours » à la place du menu
-  function mtabsHtml(items) {
-    var n = { all: items.length };
-    items.forEach(function (d) { n[d.kind] = (n[d.kind] || 0) + 1; });
-    return '<div class="nl-mtabs" role="tablist">' + [["all", "Toute la bibliothèque"], ["perso", "Mes fichiers"], ["cours", "Cours"]].map(function (t) {
-      return '<button type="button" data-mtab="' + t[0] + '" class="' + (S.filter === t[0] ? "is-on" : "") + '">' + t[1] + (t[0] !== "all" && n[t[0]] ? '<b>' + n[t[0]] + '</b>' : "") + '</button>';
-    }).join("") + '</div>';
+  // Matière choisie dans la vue (comparaison sans casse ni espaces autour)
+  function matKey(m) { return (m || "").trim().toLowerCase(); }
+  function kindOk(d) { return S.filter === "all" || (S.filter === "fav" ? !!d.favori : d.kind === S.filter); }
+  function matOk(d) { return !S.matiere || matKey(d.matiere) === matKey(S.matiere); }
+  // Vues de la bibliothèque, sous la recherche : Tout, Mes fichiers, Cours,
+  // Fiches d'arrêt (toujours proposés), les autres types s'il y en a, puis le
+  // choix d'une matière. Les compteurs tiennent compte de la matière choisie.
+  function viewsHtml(items) {
+    var mats = {};
+    items.forEach(function (d) { var m = (d.matiere || "").trim(); if (m && !mats[matKey(m)]) mats[matKey(m)] = m; });
+    var matList = Object.keys(mats).map(function (k) { return mats[k]; }).sort(function (a, b) { return a.localeCompare(b, "fr"); });
+    if (S.matiere && !mats[matKey(S.matiere)]) S.matiere = "";   // matière disparue du catalogue
+    var n = { all: 0 };
+    items.filter(matOk).forEach(function (d) { n.all++; n[d.kind] = (n[d.kind] || 0) + 1; if (d.favori) n.fav = (n.fav || 0) + 1; });
+    var always = { all: 1, perso: 1, cours: 1, fiche_arret: 1 };
+    var anyFav = items.some(function (d) { return d.favori; });
+    var tabs = [["all", "Tout"]].concat(anyFav || S.filter === "fav" ? [["fav", "Favoris"]] : []).concat(Object.keys(KINDS).filter(function (k) {
+      return (always[k] && !(k === "perso" && visitor())) || n[k] || S.filter === k;
+    }).map(function (k) { return [k, KINDS_PL[k]]; }));
+    var chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    return '<div class="nl-views"><div class="nl-views-tabs" role="tablist">' + tabs.map(function (t) {
+        return '<button type="button" role="tab" data-mtab="' + t[0] + '" aria-selected="' + (S.filter === t[0]) + '" class="' + (S.filter === t[0] ? "is-on" : "") + '">' + (t[0] === "fav" ? ICON.pin : "") + esc(t[1]) + (t[0] !== "all" && n[t[0]] ? '<b>' + n[t[0]] + '</b>' : "") + '</button>';
+      }).join("") + '</div>' +
+      (matList.length ? '<label class="nl-mat' + (S.matiere ? " is-on" : "") + '"><select id="lib-matiere" aria-label="Matière"><option value="">' + (root.classList.contains("is-compact") ? "Matière" : "Toutes les matières") + '</option>' +
+        matList.map(function (m) { return '<option value="' + esc(m) + '"' + (matKey(m) === matKey(S.matiere) ? " selected" : "") + '>' + esc(m) + '</option>'; }).join("") +
+        '</select>' + chev + '</label>' : "") +
+    '</div>';
   }
   function articleCard(d, i) {
     return '<a class="nl-book is-article" href="' + esc(d.url) + '" data-go style="animation-delay:' + (i * 0.04) + 's">' +
@@ -1671,6 +1719,27 @@ html.nl-fs body { overflow: visible !important; }
         '<span>Publié par <b>' + esc(d.auteur.name || "") + '</b></span>' + (d.auteur.role ? '<span class="nv-tag">' + esc(d.auteur.role) + '</span>' : "") + '</div>' : "") +
       '<div class="nl-book-foot"><span>' + (d.minutes || 1) + ' min de lecture</span></div>' +
     '</a>';
+  }
+  // Épingle « favori » (pas pour un visiteur, ni pour les articles, hors bibliothèque).
+  // Un <span> : la carte est déjà un <button>.
+  function pinBtn(d) {
+    if (visitor() || d.article) return "";
+    return '<span class="nl-pin' + (d.favori ? " is-on" : "") + '" role="button" tabindex="0" data-fav="' + d.id + '" aria-pressed="' + !!d.favori + '" aria-label="' + (d.favori ? "Retirer des favoris" : "Épingler en favori") + '" title="' + (d.favori ? "Retirer des favoris" : "Épingler en favori") + '">' + ICON.pin + '</span>';
+  }
+  function toggleFav(id) {
+    var d = ((S.cat && S.cat.items) || []).filter(function (x) { return x.id === id; })[0];
+    if (!d || d.favBusy) return;
+    var on = !d.favori;
+    d.favori = on; d.favBusy = true;
+    if (S.view === "library") viewLibrary(); else sideLibrary();
+    api(on ? "PUT" : "DELETE", "/lib/documents/" + id + "/favori").then(function () {
+      d.favBusy = false;
+      toast(on ? "Épinglé dans tes favoris." : "Retiré des favoris.");
+    }).catch(function (x) {
+      d.favBusy = false; d.favori = !on;
+      if (S.view === "library") viewLibrary(); else sideLibrary();
+      toast(x.message || "Impossible pour le moment.", true);
+    });
   }
   function bookCard(d, i) {
     if (d.article) return articleCard(d, i);
@@ -1687,7 +1756,7 @@ html.nl-fs body { overflow: visible !important; }
       '<div class="nl-book-top"><span class="nv-tag ' + (d.perso ? "white" : d.prepa ? "solid" : "blue") + '">' + (d.prepa ? ico("cap", 11) : "") + esc(KINDS[d.kind] || d.kind) + '</span>' + (d.niveau ? '<span class="nv-tag">' + esc(d.niveau) + '</span>' : "") + (d.prepa && d.matiere ? '<span class="nv-tag blue">' + esc(d.matiere) + '</span>' : "") + (d.groupe ? '<span class="nv-tag">' + esc(d.groupe) + '</span>' : "") + (d.plus ? '<span class="nv-tag solid">LIB+</span>' : "") + (d.brouillon ? '<span class="nv-tag white">Brouillon</span>' : "") + state + '</div>' +
       '<h3>' + esc(d.titre) + '</h3>' +
       '<p>' + esc(d.description || d.sous_titre || d.matiere || "") + '</p>' +
-      '<div class="nl-book-foot">' + foot + '</div>' +
+      '<div class="nl-book-foot">' + foot + pinBtn(d) + '</div>' +
     '</button>';
   }
 
@@ -2259,6 +2328,8 @@ html.nl-fs body { overflow: visible !important; }
   // ================= ÉVÉNEMENTS =================
   root.addEventListener("click", function (e) {
     if (e.target === el("pop")) return closePop();   // clic sur le voile, hors de la carte
+    var fv = e.target.closest("[data-fav]");
+    if (fv) { e.preventDefault(); e.stopPropagation(); return toggleFav(+fv.getAttribute("data-fav")); }
     var mt = e.target.closest("[data-mtab]");
     if (mt) {
       var k = mt.getAttribute("data-mtab");
@@ -2364,6 +2435,7 @@ html.nl-fs body { overflow: visible !important; }
   });
   root.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && (e.target.id === "l-email" || e.target.id === "l-pass")) login($('[data-act="login"]'));
+    if ((e.key === "Enter" || e.key === " ") && e.target.hasAttribute && e.target.hasAttribute("data-fav")) { e.preventDefault(); e.stopPropagation(); return toggleFav(+e.target.getAttribute("data-fav")); }
     if (e.key === "Enter" && e.target.hasAttribute && e.target.hasAttribute("data-short")) { e.preventDefault(); submitQuestion(+e.target.getAttribute("data-short")); }
   });
   document.addEventListener("keydown", function (e) {

@@ -91,6 +91,7 @@ from app.db.models import (
     File,
     LibCheckpoint,
     LibDocument,
+    LibFavori,
     LibProgress,
     PrepaAdjurisEnrollment,
     PrepaAdjurisRessource,
@@ -493,15 +494,72 @@ def catalogue(
             select(LibDocument).where(LibDocument.owner_id == user.id).order_by(LibDocument.id.desc())
         ).scalars().all() + docs_prepa_visibles(db, user, apercu) + docs
     prog = _progress_map(db, user, [d.id for d in docs])
+    favs = _favoris(db, user)
     elo = _elo(user)
     card = _user_card(user, has_plus(db, user))
     if card is not None:
         card["prepa"] = apercu or niveau_prepa(db, user)
         card["apercu"] = apercu
     return {
-        "items": [{**_summary(d, prog, elo), "brouillon": not d.is_published and not _auto(d)} for d in docs],
+        "items": [
+            {**_summary(d, prog, elo), "brouillon": not d.is_published and not _auto(d), "favori": d.id in favs}
+            for d in docs
+        ],
         "user": card,
     }
+
+
+def _favoris(db: Session, user: User | None) -> set[int]:
+    if not user:
+        return set()
+    return set(db.execute(select(LibFavori.document_id).where(LibFavori.user_id == user.id)).scalars())
+
+
+def _doc_visible(db: Session, doc_id: int, user: User) -> LibDocument:
+    """Document que l'élève voit dans sa bibliothèque (sans effet de bord, contrairement à _get_published)."""
+    doc = db.get(LibDocument, doc_id)
+    if not doc:
+        raise HTTPException(404, detail="Document introuvable.")
+    if doc.owner_id is not None:
+        if doc.owner_id != user.id:
+            raise HTTPException(404, detail="Document introuvable.")
+    elif doc.prepa_ressource_id is not None:
+        from app.routers.lib_prepa import ressource_accessible
+
+        r = db.get(PrepaAdjurisRessource, doc.prepa_ressource_id)
+        if not r or not ressource_accessible(db, user, r):
+            raise HTTPException(404, detail="Document introuvable.")
+    elif not (doc.is_published or _is_admin(user)):
+        raise HTTPException(404, detail="Document introuvable.")
+    return doc
+
+
+@router.put("/documents/{doc_id}/favori")
+def favori_ajouter(doc_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Met le document en favori : il est épinglé en tête de la bibliothèque. Idempotent."""
+    _doc_visible(db, doc_id, user)
+    exists = db.execute(
+        select(LibFavori.id).where(LibFavori.user_id == user.id, LibFavori.document_id == doc_id)
+    ).scalar()
+    if not exists:
+        db.add(LibFavori(user_id=user.id, document_id=doc_id))
+        try:
+            db.commit()
+        except IntegrityError:   # double clic : l'autre requête l'a déjà ajouté
+            db.rollback()
+    return {"id": doc_id, "favori": True}
+
+
+@router.delete("/documents/{doc_id}/favori")
+def favori_retirer(doc_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Retire le document des favoris. Idempotent."""
+    fav = db.execute(
+        select(LibFavori).where(LibFavori.user_id == user.id, LibFavori.document_id == doc_id)
+    ).scalar()
+    if fav:
+        db.delete(fav)
+        db.commit()
+    return {"id": doc_id, "favori": False}
 
 
 @router.get("/adjuris")
