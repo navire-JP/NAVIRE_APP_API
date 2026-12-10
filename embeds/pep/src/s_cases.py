@@ -1,0 +1,328 @@
+from base import *
+
+# ---------------- Études de cas ----------------
+# Page liste /nos-etudes-de-cas (une carte par projet) et une page par projet /nos-etudes-de-cas/<slug>.
+# Une page projet = deux embeds Framer : « … hero [sombre] » (bandeau couleur du client) puis « … contenu [clair] ».
+# Ajouter un projet : une entrée dans CASES + ses deux embeds dans build.py + une page Framer.
+# Les images sont hébergées par Framer (framerusercontent.com) ; leurs sources sont dans embeds/pep/img/<slug>/.
+
+FFD = {
+    "slug": "ffdebat",
+    "name": "Fédération Francophone de Débat",
+    "short": "FFD",
+    "site": "ffdebat.org",
+    "url": "https://ffdebat.org",
+    "color": "#7a1626",       # bordeaux de la FFD
+    "color_dark": "#3b0a11",
+    "logo": "https://framerusercontent.com/images/bWAaAiEuL9K0m90DTAxeZLVGKU.png",
+    "photo": "https://framerusercontent.com/images/PYdeMmvxVdyiHwloTdBmbdMZdU.jpg",
+    "title": "Fédération Francophone de Débat : une vitrine à la hauteur de l’art oratoire",
+    "card_title": "FFD : donner à la première fédération d’éloquence de France un site à la hauteur de sa parole",
+    "card_stat": ("+90", "associations réunies sur un même site"),
+    "sector": "Association · éloquence et débat",
+    "scope": "Refonte du site, identité éditoriale, parcours d’inscription",
+    "img": {
+        "actus": ("https://framerusercontent.com/images/qxXeNOmNEokitd9CMgAfB7Xdw.jpg", 1200, 908),
+        "president": ("https://framerusercontent.com/images/VIm7PO8e46dThCe2C66rEExdYTs.jpg", 1200, 767),
+        "parcours": ("https://framerusercontent.com/images/y5hdcUaahb2jwQ6pNRDfpqFlu6c.jpg", 1200, 700),
+        "evenements": ("https://framerusercontent.com/images/YqJZn9chYWdSivsB37HAkOd3wM.jpg", 1200, 500),
+        "regions": ("https://framerusercontent.com/images/hHZc6SeRsxFiN6u8EFYMAOhV6uw.jpg", 1200, 817),
+        "champs": ("https://framerusercontent.com/images/HvAoKvS4Rv7SozeN8ycOiCVtXM.jpg", 1200, 475),
+        "mobile": ("https://framerusercontent.com/images/OVW9EZAWKAX2yuvjYpkmEms9nw.jpg", 390, 844),
+    },
+    "stats": [("+90", "associations adhérentes"), ("7", "antennes régionales"), ("+7 000", "adhérents étudiants et jeunes actifs"), ("20", "pays où la FFD est présente")],
+}
+
+CASES = [FFD]
+
+
+def mock(img, url, alt, cls=""):
+    src, w, h = img
+    return ('<figure class="mock %s"><div class="mock-bar"><i></i><i></i><i></i><span>%s</span></div>'
+            '<img src="%s" width="%d" height="%d" alt="%s" loading="lazy"></figure>') % (cls, url, src, w, h, alt)
+
+
+def phone(img, alt):
+    src, w, h = img
+    return '<figure class="phone"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy"></figure>' % (src, w, h, alt)
+
+
+CASES_CSS = r"""
+  #pp .mock { margin: 0; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 12px 32px rgba(0,0,0,.12); border: 1px solid rgba(10,10,10,.08); }
+  #pp .mock-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; background: #f5f5f4; border-bottom: 1px solid #ececec; }
+  #pp .mock-bar i { width: 9px; height: 9px; border-radius: 50%; background: #d6d6d3; }
+  #pp .mock-bar span { margin-left: 10px; padding: 3px 12px; border-radius: 99px; background: #fff; color: var(--mut); font-size: 11.5px; }
+  #pp .mock img { display: block; width: 100%; height: auto; }
+  #pp .phone { margin: 0; border-radius: 34px; padding: 10px; background: #0a0a0a; box-shadow: 0 20px 50px rgba(0,0,0,.22); }
+  #pp .phone img { display: block; width: 100%; height: auto; border-radius: 25px; }
+  #pp .arrow { position: absolute; top: 22px; right: 22px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; color: #fff; transition: background .2s, transform .2s; }
+  #pp .arrow svg { width: 15px; height: 15px; }
+  #pp .chip { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.14); }
+  #pp .chip img { display: block; height: 40px; width: auto; }
+"""
+
+ARROW_UR = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg>'
+
+# ---------------- Page liste ----------------
+INDEX_CSS = CASES_CSS + r"""
+  #pp .ix { background: var(--paper); padding: 150px 0 112px; }
+  #pp .ix h1 { font-size: clamp(32px, 3.6vw, 48px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin: 12px 0 0; max-width: 820px; }
+  #pp .ix-head { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .ix-head .intro { margin: 0; }
+  #pp .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
+  #pp .card { position: relative; display: block; min-height: 400px; border-radius: 20px; overflow: hidden; color: #fff; text-decoration: none; background: var(--c); isolation: isolate; }
+  #pp .card.big { grid-column: 1 / -1; min-height: 460px; }
+  #pp .card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 120% at 0% 0%, rgba(255,255,255,.12), transparent 60%), linear-gradient(160deg, transparent 40%, var(--cd) 100%); }
+  #pp .card-in { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; min-height: inherit; padding: 28px; max-width: 470px; }
+  #pp .card h2 { font-size: 20px; font-weight: 500; letter-spacing: -.015em; line-height: 1.35; margin: 22px 0 0; max-width: 440px; color: #fff; }
+  #pp .card .st { margin-top: auto; padding-top: 40px; }
+  #pp .card .st b { display: block; font-size: clamp(44px, 5vw, 64px); font-weight: 600; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  #pp .card .st span { display: block; margin-top: 8px; font-size: 14px; color: rgba(255,255,255,.75); }
+  #pp .card .shot { position: absolute; z-index: 1; right: -40px; bottom: -60px; width: 58%; transform: rotate(-2deg); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  #pp .card.big .shot { width: 52%; right: 4%; bottom: -90px; }
+  #pp .card:hover .shot { transform: rotate(-2deg) translateY(-8px); }
+  #pp .card:hover .arrow { background: #fff; color: var(--c); }
+  #pp .card.cta { background: #f5f5f4; color: var(--ink); }
+  #pp .card.cta::before { content: none; }
+  #pp .card.cta h2 { color: var(--ink); font-size: 26px; font-weight: 600; letter-spacing: -.025em; }
+  #pp .card.cta p { color: var(--mut); font-size: 15.5px; line-height: 1.6; margin: 14px 0 0; }
+  #pp .card.cta .actions { margin-top: auto; padding-top: 32px; }
+  #pp .card.cta .card-in { max-width: none; }
+  #pp .card.soon { background: #fff; border: 1px dashed #d6d6d3; color: var(--mut); }
+  #pp .card.soon::before { content: none; }
+  #pp .card.soon .card-in { justify-content: center; align-items: center; text-align: center; max-width: none; }
+  #pp .card.soon b { color: var(--ink); font-size: 17px; font-weight: 600; }
+  #pp .card.soon p { margin: 8px 0 0; font-size: 14.5px; max-width: 300px; }
+  @media (max-width: 900px) {
+    #pp .ix { padding: 120px 0 80px; }
+    #pp .ix-head { grid-template-columns: 1fr; gap: 20px; }
+    #pp .cards { grid-template-columns: 1fr; }
+    #pp .card, #pp .card.big { min-height: 0; }
+    #pp .card-in { height: auto; min-height: 0; padding: 24px 24px 0; }
+    #pp .card .st { padding-top: 28px; }
+    #pp .card .shot, #pp .card.big .shot { position: relative; right: auto; bottom: auto; display: block; width: auto; margin: 28px 24px -24px 48px; transform: rotate(-2deg); }
+    #pp .card.cta .card-in, #pp .card.soon .card-in { padding-bottom: 28px; }
+  }
+  @media (max-width: 560px) { #pp .ix { padding: 104px 0 72px; } #pp .card .shot, #pp .card.big .shot { margin: 24px -12px -20px 24px; } }
+"""
+
+
+def case_card(c, big=False):
+    return """<a class="card%s rv" href="/nos-etudes-de-cas/%s" style="--c:%s;--cd:%s" aria-label="Étude de cas : %s">
+  <span class="arrow" aria-hidden="true">%s</span>
+  <div class="card-in"><span class="chip"><img src="%s" alt="%s"></span><h2>%s</h2><div class="st"><b>%s</b><span>%s</span></div></div>
+  %s
+</a>""" % (" big" if big else "", c["slug"], c["color"], c["color_dark"], c["name"], ARROW_UR, c["logo"], c["short"], c["card_title"], c["card_stat"][0], c["card_stat"][1], mock(c["img"]["actus"], c["site"], "Le site " + c["site"], "shot"))
+
+
+def build_index(contact):
+    cards = case_card(CASES[0], big=True) + "".join(case_card(c) for c in CASES[1:])
+    if len(CASES) % 2 == 1:
+        cards += """<div class="card soon rv"><div class="card-in"><b>Prochaine étude de cas</b><p>Un commerce de proximité, bientôt raconté ici de la première rencontre à la mise en ligne.</p></div></div>"""
+    cards += """<div class="card cta rv"><div class="card-in"><span class="tag">Votre projet</span><h2>Et si la prochaine histoire était la vôtre ?</h2><p>Racontez-nous votre commerce : nous vous répondons avec une direction claire et la formule adaptée.</p><div class="actions"><a class="btn" href="mailto:%s?subject=Mon%%20projet%%20de%%20site">Parler de mon projet</a><a class="btn ghost" href="/#formules">Voir les formules</a></div></div></div>""" % contact
+    html = """<section class="ix" data-framer-name="Études de cas [clair]"><div class="wrap">
+  <div class="ix-head rv">
+    <div><span class="tag">Études de cas</span><h1>Ce que nous avons construit, et ce que ça a changé.</h1></div>
+    <p class="intro">Pour chaque projet : d’où partait le client, ce que nous avons mis en ligne, et comment le site sert aujourd’hui son activité.</p>
+  </div>
+  <div class="cards">%s</div>
+</div></section>""" % cards
+    return page("Études de cas [clair]", "page « Nos études de cas » (16)", "  Liste des études de cas : une carte par projet. Page Framer /nos-etudes-de-cas.", INDEX_CSS, html)
+
+
+# ---------------- Page projet : hero ----------------
+HERO_CSS = CASES_CSS + r"""
+  #pp .ch { position: relative; color: #fff; background: radial-gradient(110% 80% at 30% -10%, color-mix(in srgb, var(--c) 70%, #fff 12%) 0%, transparent 60%), linear-gradient(180deg, var(--c) 0%, var(--cd) 100%); padding: 136px 0 0; overflow: hidden; }
+  #pp .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: rgba(255,255,255,.62); }
+  #pp .crumbs a { color: rgba(255,255,255,.62); text-decoration: none; }
+  #pp .crumbs a:hover { color: #fff; }
+  #pp .crumbs span[aria-current] { color: #fff; }
+  #pp .ch-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: center; margin-top: 36px; }
+  #pp .ch h1 { font-size: clamp(32px, 3.8vw, 52px); font-weight: 600; letter-spacing: -.03em; line-height: 1.08; margin: 26px 0 0; }
+  #pp .ch .lead { color: rgba(255,255,255,.78); font-size: 17px; line-height: 1.65; margin: 22px 0 0; max-width: 560px; }
+  #pp .ch .actions { margin-top: 30px; }
+  #pp .ch .btn { background: #fff; border-color: #fff; color: var(--ink); }
+  #pp .ch .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .ch .btn.ghost:hover { background: rgba(255,255,255,.1); }
+  #pp .ch-visual { position: relative; justify-self: end; width: 100%; max-width: 440px; }
+  #pp .ch-visual > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; box-shadow: 0 30px 60px rgba(0,0,0,.3); }
+  #pp .float { position: absolute; background: rgba(255,255,255,.96); color: var(--ink); border-radius: 16px; padding: 14px 18px; box-shadow: 0 16px 40px rgba(0,0,0,.22); min-width: 150px; }
+  #pp .float b { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  #pp .float span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--mut); line-height: 1.35; }
+  #pp .float.f1 { top: 36px; left: -56px; }
+  #pp .float.f2 { bottom: 120px; right: -32px; }
+  #pp .float.f3 { bottom: 24px; left: -36px; }
+  #pp .band { margin-top: 88px; background: rgba(0,0,0,.22); border-top: 1px solid rgba(255,255,255,.1); padding: 64px 0 96px; }
+  #pp .band-grid { display: grid; grid-template-columns: 300px 1fr; gap: 64px; }
+  #pp .band dl { margin: 0; display: grid; gap: 22px; align-content: start; }
+  #pp .band dt { font-size: 12.5px; color: rgba(255,255,255,.55); }
+  #pp .band dd { margin: 4px 0 0; font-size: 15.5px; font-weight: 500; }
+  #pp .band dd a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.4); }
+  #pp .band p { margin: 0 0 16px; color: rgba(255,255,255,.82); font-size: 16.5px; line-height: 1.7; max-width: 720px; }
+  #pp .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 40px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.12); }
+  #pp .kpis b { display: block; font-size: clamp(30px, 3vw, 42px); font-weight: 600; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+  #pp .kpis span { display: block; margin-top: 8px; font-size: 13.5px; color: rgba(255,255,255,.62); line-height: 1.4; }
+  #pp .band .kpis-note { margin: 16px 0 0; font-size: 12.5px; color: rgba(255,255,255,.45); }
+  @media (max-width: 1000px) {
+    #pp .ch-grid { grid-template-columns: 1fr; gap: 56px; }
+    #pp .ch-visual { justify-self: center; max-width: 380px; }
+    #pp .float.f1 { left: -24px; } #pp .float.f2 { right: -20px; } #pp .float.f3 { left: -20px; }
+    #pp .band-grid { grid-template-columns: 1fr; gap: 36px; }
+    #pp .band dl { grid-template-columns: 1fr 1fr; }
+    #pp .kpis { grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+  }
+  @media (max-width: 560px) {
+    #pp .ch { padding-top: 104px; }
+    #pp .ch-visual { max-width: 300px; }
+    #pp .float { padding: 10px 14px; min-width: 0; }
+    #pp .float b { font-size: 22px; }
+    #pp .float.f1 { left: -14px; top: 20px; } #pp .float.f2 { right: -14px; bottom: 96px; } #pp .float.f3 { left: -14px; bottom: 16px; }
+    #pp .band { margin-top: 64px; padding: 48px 0 72px; }
+    #pp .band dl { grid-template-columns: 1fr; gap: 16px; }
+  }
+"""
+
+
+def build_ffd_hero():
+    c = FFD
+    s = c["stats"]
+    html = """<section class="ch" style="--c:%(color)s;--cd:%(color_dark)s" data-framer-name="Étude FFD hero [sombre]"><div class="wrap">
+  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span>›</span><a href="/nos-etudes-de-cas">Études de cas</a><span>›</span><span aria-current="page">%(short)s</span></nav>
+  <div class="ch-grid">
+    <div class="rv">
+      <span class="chip"><img src="%(logo)s" alt="%(name)s"></span>
+      <h1>%(title)s</h1>
+      <p class="lead">Première fédération de clubs d’éloquence de France, la FFD fait débattre étudiants, lycéens, ministres et journalistes. Son site devait porter la même exigence que ses tribunes.</p>
+      <div class="actions"><a class="btn" href="%(url)s" target="_blank" rel="noopener">Voir le site en ligne</a><a class="btn ghost" href="/nos-etudes-de-cas">Toutes les études de cas</a></div>
+    </div>
+    <div class="ch-visual rv">
+      <img src="%(photo)s" alt="Une oratrice à la tribune lors d’une finale de la FFD" width="709" height="1067">
+      <div class="float f1"><b>""" % c + s[0][0] + "</b><span>" + s[0][1] + """</span></div>
+      <div class="float f2"><b>""" + s[1][0] + "</b><span>" + s[1][1] + """</span></div>
+      <div class="float f3"><b>2012</b><span>au service du débat</span></div>
+    </div>
+  </div>
+</div>
+<div class="band"><div class="wrap band-grid">
+  <dl class="rv"><div><dt>Client</dt><dd>%(name)s</dd></div><div><dt>Secteur</dt><dd>%(sector)s</dd></div><div><dt>Site</dt><dd><a href="%(url)s" target="_blank" rel="noopener">%(site)s</a></dd></div><div><dt>Périmètre</dt><dd>%(scope)s</dd></div></dl>
+  <div class="rv">
+    <p>Fondée en 2012, la FFD fédère plus de 40 clubs de débat universitaires et plus de 30 clubs lycéens. Elle organise la Coupe de France de débat, des prix d’éloquence (Cicéron, Périclès, Joute Talleyrand), des concerts d’éloquence, des formations ouvertes à tous et des rencontres internationales avec le monde francophone.</p>
+    <p>Une activité aussi riche se perd vite sur un site mal organisé. L’enjeu était de la rendre lisible en quelques secondes, de rassurer partenaires et presse, et de transformer la curiosité d’un visiteur en adhésion, en inscription ou en don.</p>
+    <div class="kpis">""" % c + "".join("<div><b>%s</b><span>%s</span></div>" % k for k in s) + """</div>
+    <p class="kpis-note">Chiffres de la fédération, tels que présentés sur son site.</p>
+  </div>
+</div></div>
+</section>"""
+    return page("Étude FFD hero [sombre]", "étude de cas FFD : en-tête (17)", "  Bandeau couleur du client, chiffres clés. Page Framer /nos-etudes-de-cas/ffdebat, 1er embed.", HERO_CSS, html)
+
+
+# ---------------- Page projet : contenu ----------------
+BODY_CSS = CASES_CSS + r"""
+  #pp .cb { background: var(--paper); padding: 96px 0 112px; }
+  #pp .gal { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 1080px; margin: 0 auto; }
+  #pp .gal-row { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: center; }
+  #pp .gal-row .phone { max-width: 280px; }
+  #pp .cap { margin: 10px 0 0; font-size: 13px; color: var(--mut); text-align: center; }
+  #pp .doc { max-width: 760px; margin: 96px auto 0; }
+  #pp .art { padding: 36px 0; border-top: 1px solid var(--line); }
+  #pp .art:first-child { border-top: 0; padding-top: 0; }
+  #pp .art h2 { font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; margin: 0; max-width: none; }
+  #pp .art p { color: #3a3a3a; font-size: 16px; line-height: 1.75; margin: 16px 0 0; }
+  #pp .art strong { color: var(--ink); font-weight: 600; }
+  #pp .art ul.li { margin-top: 20px; }
+  #pp .art ul.li li { color: #3a3a3a; font-size: 15.5px; line-height: 1.6; }
+  #pp .bricks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1080px; margin: 24px auto 0; }
+  #pp .brick { background: #f5f5f4; border-radius: 20px; padding: 22px 22px 26px; display: flex; flex-direction: column; }
+  #pp .brick .mock { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.08); }
+  #pp .brick .mock img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
+  #pp .brick .mock.wide img { object-fit: contain; background: #fff; }
+  #pp .brick small { display: block; margin-top: 22px; }
+  #pp .brick h3 { font-size: 18px; letter-spacing: -.015em; line-height: 1.3; margin: 6px 0 0; }
+  #pp .brick p { color: var(--mut); font-size: 14.5px; line-height: 1.6; margin: 8px 0 0; }
+  #pp .bricks-head { max-width: 760px; margin: 0 auto; }
+  #pp .bricks-wrap { margin-top: 24px; padding-top: 36px; border-top: 1px solid var(--line); }
+  #pp .quote { max-width: 760px; margin: 72px auto 0; padding: 36px 40px; border-radius: 20px; background: var(--c); color: #fff; }
+  #pp .quote p { margin: 0; font-size: clamp(20px, 2vw, 24px); font-weight: 500; letter-spacing: -.015em; line-height: 1.45; }
+  #pp .quote span { display: block; margin-top: 16px; font-size: 13.5px; color: rgba(255,255,255,.7); }
+  #pp .cta { max-width: 1080px; margin: 96px auto 0; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; background: var(--ink); color: #fff; border-radius: 20px; padding: 52px 56px; }
+  #pp .cta h2 { margin: 0; color: #fff; max-width: 560px; }
+  #pp .cta h2 em { color: rgba(255,255,255,.55); }
+  #pp .cta p { margin: 14px 0 0; color: rgba(255,255,255,.72); font-size: 16px; line-height: 1.6; }
+  #pp .cta .actions { justify-content: flex-end; }
+  #pp .cta .btn { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .cta .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .cta .btn.ghost:hover { background: rgba(255,255,255,.1); }
+  @media (max-width: 900px) {
+    #pp .cb { padding: 72px 0 80px; }
+    #pp .gal-row { grid-template-columns: 1fr; }
+    #pp .gal-row .phone { max-width: 240px; margin: 0 auto; }
+    #pp .doc { margin-top: 72px; }
+    #pp .bricks { grid-template-columns: 1fr; }
+    #pp .cta { grid-template-columns: 1fr; padding: 36px 26px; }
+    #pp .cta .actions { justify-content: flex-start; }
+    #pp .quote { padding: 28px 24px; }
+  }
+"""
+
+_BRICKS = [
+    ("actus", "Page d’accueil", "L’actualité et la presse au premier plan", "Les dernières actualités et les passages dans les médias (France 3, BFMTV, Figaro Live, Conseil constitutionnel) apparaissent dès l’accueil : la fédération est vivante, et cela se voit."),
+    ("president", "Éditorial", "Le mot du Président", "Une page de manifeste, composée comme une tribune : une citation forte, un texte aéré, une signature. La voix de la fédération, avant ses chiffres."),
+    ("parcours", "Formation", "Le Parcours Oratoire, pensé par profil", "« Je n’ose pas parler » ou « Je dois performer » : le visiteur choisit sa situation et lit un discours qui lui parle. Format, lieu et tarif sont affichés avant la réservation."),
+    ("regions", "Réseau", "Sept antennes sur une carte", "Les antennes régionales et la nouvelle antenne au Royaume-Uni sont placées sur une carte, avec les chiffres clés du réseau. Chaque étudiant trouve le club le plus proche."),
+    ("champs", "Activités", "Cinq champs d’activité en un coup d’œil", "Débat parlementaire, modèles des Nations unies, procès fictif, formation, éloquence : une liste courte, illustrée par les photos des événements eux-mêmes."),
+    ("evenements", "Crédibilité", "Ils ont participé aux événements", "Ministres, journalistes, avocats : les personnalités passées par les tribunes de la FFD rassurent partenaires et futurs adhérents mieux qu’un long discours."),
+]
+
+
+def build_ffd_body(contact):
+    c = FFD
+    im = c["img"]
+    bricks = "".join('<div class="brick rv">%s<small class="tag">%s</small><h3>%s</h3><p>%s</p></div>' % (mock(im[k], c["site"], t, "wide" if im[k][1] / im[k][2] > 1.8 else ""), kicker, t, p) for k, kicker, t, p in _BRICKS)
+    html = """<section class="cb" style="--c:%(color)s;--cd:%(color_dark)s" data-framer-name="Étude FFD contenu [clair]"><div class="wrap">
+  <div class="gal rv">
+    """ % c + mock(im["actus"], c["site"], "Page d’accueil de ffdebat.org : actualités et revue de presse") + """
+    <div class="gal-row">""" + phone(im["mobile"], "ffdebat.org sur téléphone") + mock(im["parcours"], c["site"], "Le Parcours Oratoire sur ffdebat.org") + """</div>
+    <p class="cap">ffdebat.org sur ordinateur et sur téléphone.</p>
+  </div>
+
+  <div class="doc">
+    <article class="art rv"><span class="tag">Le contexte</span><h2>Une fédération qui fait parler la France entière</h2>
+      <p>La Fédération Francophone de Débat est un centre de débat, une école d’art oratoire et un réservoir de talents. Ses équipes s’affrontent lors de la Coupe de France, ses lauréats montent sur les tribunes de l’Assemblée nationale, du Sénat ou du Grand Rex, et ses formations gratuites sont ouvertes à tous, chaque mois.</p>
+      <p>Elle est aussi <strong>association reconnue d’intérêt général</strong> et agréée Jeunesse et Éducation populaire : son site s’adresse autant aux étudiants qu’aux institutions, aux journalistes et aux donateurs.</p>
+    </article>
+    <article class="art rv"><span class="tag">Le défi</span><h2>Tout dire, sans rien noyer</h2>
+      <p>Championnats, prix d’éloquence, formations, antennes régionales, rencontres internationales : l’activité de la FFD tient sur des dizaines de pages. Le site devait répondre à quatre publics en même temps.</p>
+      """ + li(["<strong>Le lycéen ou l’étudiant</strong> qui veut rejoindre un club ou participer à une compétition.",
+                "<strong>Le particulier ou le professionnel</strong> qui veut apprendre à prendre la parole.",
+                "<strong>Le partenaire, l’élu ou le journaliste</strong> qui doit comprendre en quelques secondes à qui il a affaire.",
+                "<strong>Le donateur</strong> qui cherche une raison, et un moyen simple, de soutenir l’association."], "ok") + """
+    </article>
+    <article class="art rv"><span class="tag">Notre approche</span><h2>Un site qui a la voix d’un orateur</h2>
+      <p>Nous avons construit une identité éditoriale qui ressemble à la FFD : des titres puissants, une italique qui apporte la nuance de la parole, les photographies des vraies finales en plein écran, et la couleur bordeaux de la fédération comme seul accent.</p>
+      <p>Chaque section répond à une question simple, dans l’ordre où le visiteur se la pose : <strong>qui êtes-vous, que faites-vous, pourquoi est-ce que cela me concerne, comment vous rejoindre ?</strong> Les appels à l’action (adhérer, réserver, faire un don) restent visibles à chaque étape, y compris sur téléphone.</p>
+    </article>
+  </div>
+
+  <div class="bricks-head bricks-wrap rv"><span class="tag">Ce que nous avons livré</span><h2 style="font-size:clamp(24px,2.4vw,30px);margin-top:12px">Les briques du site</h2></div>
+  <div class="bricks">""" + bricks + """</div>
+
+  <div class="doc">
+    <article class="art rv"><span class="tag">Ce que ça change</span><h2>Une fédération qui se comprend du premier coup d’œil</h2>
+      """ + li(["Une image à la hauteur des institutions partenaires et des médias qui relaient la FFD.",
+                "Une actualité visible dès l’accueil : la fédération montre qu’elle est active, toute l’année.",
+                "Un Parcours Oratoire présenté selon le profil du visiteur, avec toutes les informations avant de réserver.",
+                "Un réseau lisible : chacun trouve son antenne régionale et comprend l’étendue de la fédération.",
+                "Adhérer, nous écrire ou faire un don : chaque action est à portée de clic, sur ordinateur comme sur téléphone."], "ok") + """
+    </article>
+    <article class="art rv"><span class="tag">En conclusion</span><h2>La même exigence, pour votre commerce</h2>
+      <p>La FFD n’avait pas besoin de plus de pages : elle avait besoin qu’on organise sa parole. C’est exactement ce que nous faisons pour les commerces de proximité : partir de ce qui fait votre singularité, le dire clairement, et guider vos clients jusqu’à l’action qui compte pour vous : venir, réserver, commander.</p>
+    </article>
+  </div>
+
+  <div class="cta rv">
+    <div><h2>Votre commerce mérite lui aussi <em>un site à sa hauteur.</em></h2><p>Racontez-nous votre activité : nous vous répondons avec une direction claire et la formule la plus adaptée.</p></div>
+    <div class="actions"><a class="btn" href="mailto:%%CONTACT%%?subject=Mon%%20projet%%20de%%20site">Parler de mon projet</a><a class="btn ghost" href="/nos-etudes-de-cas">Toutes les études de cas</a></div>
+  </div>
+</div></section>"""
+    html = html.replace("%%CONTACT%%", contact).replace("%%20", "%20")
+    return page("Étude FFD contenu [clair]", "étude de cas FFD : contenu (18)", "  Captures, contexte, défi, approche, briques livrées, résultats, appel à l’action. Page Framer /nos-etudes-de-cas/ffdebat, 2e embed.", BODY_CSS, html)

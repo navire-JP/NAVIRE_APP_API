@@ -31,6 +31,17 @@ L'identité de l'entreprise (dénomination, siège, SIREN, TVA, directeur de la 
 
 CGV : création sur devis, 3 tours de modifications inclus, validation tacite sans demande de modification sous 14 jours après une livraison (article 5).
 
+## Études de cas
+
+| Fichier | Page Framer | Nom du cadre |
+|---|---|---|
+| `16_etudes_de_cas.html` | `/nos-etudes-de-cas` | Études de cas [clair] |
+| `17_ffd_hero.html` | `/nos-etudes-de-cas/ffdebat` (1er embed) | Étude FFD hero [sombre] |
+| `18_ffd_contenu.html` | `/nos-etudes-de-cas/ffdebat` (2e embed) | Étude FFD contenu [clair] |
+
+Contenu dans `src/s_cases.py` (`CASES`). Les images sont hébergées par Framer ; leurs sources sont dans `img/ffd/`.
+Ajouter un projet : une entrée dans `CASES` (la carte s'ajoute à la liste), deux fonctions hero / contenu sur le modèle de la FFD, deux lignes dans `build.py`, puis une page Framer obtenue en dupliquant celle de la FFD.
+
 ## Regénérer
 
 ```bash
