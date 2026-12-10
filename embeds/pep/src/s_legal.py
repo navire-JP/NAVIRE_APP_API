@@ -135,8 +135,12 @@ def _mentions(contact):
 <p>Les données sont destinées à l’éditeur et à ses prestataires techniques (hébergement, messagerie, paiement), dans la limite de leurs missions. Elles ne sont jamais vendues. Lorsqu’un prestataire est situé hors de l’Union européenne, le transfert est encadré par les garanties prévues par le RGPD.</p>
 <h3>Vos droits</h3>
 <p>Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité, ainsi que du droit de définir des directives relatives au sort de vos données après votre décès. Pour les exercer : <a href="mailto:%s">%s</a>. Vous pouvez aussi introduire une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>""" % (contact, contact)),
-        ("Cookies et mesure d’audience", """<p>Le site n’utilise pas de cookies publicitaires. La mesure d’audience fournie par l’hébergeur est réalisée sans cookie et sans suivi d’un site à l’autre.</p>
-<p>Les polices de caractères sont chargées depuis Google Fonts : votre adresse IP est alors transmise à Google pour l’affichage. Si un outil nécessitant votre consentement était ajouté, un bandeau vous permettrait de l’accepter ou de le refuser.</p>"""),
+        ("Cookies et mesure d’audience", """<p>Lors de votre première visite, un panneau vous permet d’accepter, de refuser ou de choisir par catégorie les cookies et traceurs non essentiels. Refuser est aussi simple qu’accepter, et rien n’est déposé avant votre choix.</p>
+<ul><li><strong>Nécessaires</strong> (toujours actifs) : mémorisation de votre choix, sécurité, fonctionnement de l’espace client. Ils ne nécessitent pas de consentement.</li>
+<li><strong>Statistiques</strong> : mesure d’audience (par exemple Google Analytics), uniquement avec votre accord.</li>
+<li><strong>Marketing</strong> : mesure de l’efficacité de nos publicités et annonces adaptées à vos centres d’intérêt (par exemple Meta), uniquement avec votre accord.</li></ul>
+<p>Votre choix est conservé 6 mois, puis vous est redemandé. Vous pouvez le modifier à tout moment via le lien « Gestion des cookies » en bas de chaque page, ou ici : <a href="#cookies">modifier mes choix</a>. Le retrait de votre consentement supprime les cookies de mesure concernés.</p>
+<p>La mesure d’audience fournie par l’hébergeur est réalisée sans cookie. Les polices de caractères sont chargées depuis Google Fonts : votre adresse IP est alors transmise à Google pour l’affichage.</p>"""),
         ("Liens", "<p>Le site peut contenir des liens vers d’autres sites, notamment ceux de nos clients. L’éditeur n’exerce aucun contrôle sur ces sites et décline toute responsabilité quant à leur contenu.</p>"),
         ("Conditions applicables", "<p>L’utilisation du site est régie par les <a href=\"/cgu\">conditions générales d’utilisation</a>. Les prestations de création et de suivi sont régies par les <a href=\"/cgv\">conditions générales de vente</a>.</p>"),
     ]
