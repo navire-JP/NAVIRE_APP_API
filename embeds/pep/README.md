@@ -45,3 +45,4 @@ Le contenu se modifie dans `embeds/pep/src/` (`base.py` : styles et script commu
 - Les liens `#ancre` font défiler la page Framer jusqu'au cadre portant cet elementId.
 - L'image du hero est servie par l'API (`/pep/static/hero-home.webp`), avec repli sur `/kitly/static/hero-home.webp` tant que l'API n'est pas redéployée.
 - Header et footer : composant code `framer/PEP_Header.tsx` (propriété `bloc` = header / footer).
+- Cookies : composant code `framer/PEP_Cookies.tsx`, une instance par page (Fixed, 1 × 1 px, en bas à gauche). Panneau de consentement (Nécessaires / Statistiques / Marketing), Google Consent Mode, chargement de Google Analytics et du Meta Pixel seulement après accord. Tout lien `#cookies` rouvre le panneau.

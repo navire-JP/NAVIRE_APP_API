@@ -533,6 +533,9 @@ function FooterView(props: { tagline?: string; style?: any; logo?: any }) {
                                 {l.label}
                             </a>
                         ))}
+                        <a href="#cookies" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("pep-cookies-open")) }}>
+                            Gestion des cookies
+                        </a>
                     </nav>
                     <a className="kft-top-link" href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }) }}>
                         Haut de page ↑
