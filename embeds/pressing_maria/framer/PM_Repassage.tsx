@@ -850,7 +850,7 @@ export default function PM_Repassage(props: Props) {
                 <div style={{ display: narrow ? "none" : "block", position: "absolute", right: "clamp(16px, 3vw, 40px)", top: "50%", height: 160, marginTop: -80, width: 1, background: hexA(ink, 0.15) }}>
                     <div ref={barRef} style={{ position: "absolute", inset: 0, background: ink, transformOrigin: "top", transform: "scaleY(0)" }} />
                 </div>
-                <div ref={hintRef} style={{ ...body, position: "absolute", left: "50%", bottom: 22, transform: "translateX(-50%)", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: 0.6 }}>
+                <div ref={hintRef} style={{ ...body, position: "absolute", left: "50%", bottom: 22, visibility: narrow ? "hidden" : "visible", transform: "translateX(-50%)", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: 0.6 }}>
                     Faites défiler
                     <span style={{ width: 1, height: 28, background: ink, display: "block" }} />
                 </div>
