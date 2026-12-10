@@ -22,7 +22,9 @@ const LINKS = {
     contact: { label: "Nous écrire", href: "mailto:" + CONTACT_EMAIL },
     login: { label: "Connexion", href: "/#espace" },
     project: { label: "Mon projet", href: "/#contact" },
-    legal: { label: "Informations légales", href: "/mentions-legales" },
+    legal: { label: "Mentions légales", href: "/mentions-legales" },
+    cgu: { label: "CGU", href: "/cgu" },
+    cgv: { label: "CGV", href: "/cgv" },
 }
 
 const NAV: NavLink[] = [LINKS.home, LINKS.work, LINKS.offers, LINKS.space]
@@ -141,6 +143,9 @@ const FOOTER_CSS = [
     ".kft a:focus-visible { outline: 2px solid var(--k-ink); outline-offset: 3px; }",
     ".kft-bottom { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--k-line); display: flex; justify-content: space-between; gap: 16px; color: var(--k-mut); font-size: 12.5px; }",
     ".kft-top-link { color: var(--k-ink); text-decoration: none; font-weight: 600; }",
+    ".kft-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }",
+    ".kft-legal a { color: var(--k-mut); text-decoration: none; }",
+    ".kft-legal a:hover { color: var(--k-ink); text-decoration: underline; text-underline-offset: 3px; }",
     "@container (max-width: 809px) { .kft-inner { padding: 40px 16px 24px; } .kft-top { flex-direction: column; gap: 32px; } .kft-cols { flex-wrap: wrap; gap: 32px 40px; } .kft-bottom { flex-direction: column; margin-top: 32px; } }",
 ].join("\n")
 
@@ -522,6 +527,13 @@ function FooterView(props: { tagline?: string; style?: any; logo?: any }) {
                 </div>
                 <div className="kft-bottom">
                     <span>© {year} Proche &amp; Pro — Le web à votre image.</span>
+                    <nav className="kft-legal" aria-label="Informations légales">
+                        {[LINKS.legal, LINKS.cgu, LINKS.cgv].map((l) => (
+                            <a key={l.href} href={l.href} target="_top">
+                                {l.label}
+                            </a>
+                        ))}
+                    </nav>
                     <a className="kft-top-link" href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }) }}>
                         Haut de page ↑
                     </a>
