@@ -1,0 +1,57 @@
+<!-- MEOLES · 05 FOOTER — Carrd : Embed > Code, Style « Hidden », emplacement « Body end ».
+     Le footer s'ajoute tout en bas de la page, sur toute la largeur. Supprimer l'ancien footer Carrd. -->
+<style>
+.mkf{width:100%;align-self:stretch;background:#0a0a0a;color:#f2f2ef;font-family:'Inter Tight',system-ui,sans-serif;border-top:1px solid rgba(255,255,255,.12);text-align:left;position:relative;z-index:1}
+.mkf *{box-sizing:border-box;margin:0}
+.mkf a{color:inherit;text-decoration:none;transition:color .2s}
+.mkf-in{max-width:1400px;margin:0 auto;padding:64px clamp(18px,4vw,48px) 0}
+.mkf-top{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px;padding-bottom:56px}
+.mkf-top h5{font:500 10px 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#8b8b88;margin-bottom:18px}
+.mkf-top h5 b{color:#d7ff3a;font-weight:500;margin-right:6px}
+.mkf-top ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.mkf-top li a{font-size:15px;color:#c8c8c4}.mkf-top li a:hover{color:#fff}
+.mkf-pitch p{font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em;max-width:22ch;margin-bottom:22px}
+.mkf-pitch a.mkf-btn{display:inline-flex;gap:14px;align-items:center;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;border:1px solid #f2f2ef;padding:13px 18px}
+.mkf-pitch a.mkf-btn:hover{background:#f2f2ef;color:#0a0a0a}
+.mkf-word{font-weight:900;font-style:italic;font-size:clamp(64px,24vw,340px);line-height:.78;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.22);user-select:none;padding-top:8px;transition:color .6s}
+.mkf-word:hover{color:#f2f2ef}
+.mkf-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:18px 0 22px;border-top:1px solid rgba(255,255,255,.12);font:400 10px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#8b8b88}
+.mkf-bot span{display:inline-flex;align-items:center;gap:8px}
+.mkf-bot a:hover{color:#fff}
+.mkf-dot{width:6px;height:6px;border-radius:50%;background:#d7ff3a;box-shadow:0 0 8px #d7ff3a}
+.mkf-up{cursor:pointer}
+@media(max-width:860px){.mkf-top{grid-template-columns:1fr 1fr}.mkf-pitch{grid-column:1/-1}}
+</style>
+<script>
+(function(){
+  /* ── RÉGLAGES ─────────────────────────────────────────────── */
+  var PITCH = 'Bijoux en argent 925, pensés comme des objets à garder.';
+  var COLS = [
+    ['Boutique', [['Collection', '#collection'], ['Sur-mesure', '#custom'], ['Prendre RDV', '#rdv']]],
+    ['Aide', [['Contact', 'mailto:meoles.shop@gmail.com'], ['Livraison & retours', '#livraison'], ['Entretien de l\'argent', '#entretien'], ['Instagram', 'https://www.instagram.com/meoles/']]],
+    ['Légal', [['Mentions légales', '#mentions-legales'], ['CGV', '#cgv'], ['Confidentialité', '#confidentialite'], ['Gérer les cookies', '#cookies']]]
+  ];
+  /* ─────────────────────────────────────────────────────────── */
+  if (document.querySelector('.mkf')) return;
+  var f = document.createElement('footer');
+  f.className = 'mkf';
+  f.innerHTML = '<div class="mkf-in"><div class="mkf-top">' +
+    '<div class="mkf-pitch"><h5><b>◆</b>MEOLES</h5><p>' + PITCH + '</p><a class="mkf-btn" href="#rdv">Prendre rendez-vous <span>→</span></a></div>' +
+    COLS.map(function(c, k){
+      return '<div><h5><b>0' + (k + 1) + '</b>' + c[0] + '</h5><ul>' + c[1].map(function(l){
+        var ext = /^https?:/.test(l[1]);
+        return '<li><a href="' + l[1] + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + l[0] + '</a></li>';
+      }).join('') + '</ul></div>';
+    }).join('') +
+    '</div><div class="mkf-word" aria-hidden="true">MEOLES</div>' +
+    '<div class="mkf-bot"><span>© ' + new Date().getFullYear() + ' MEOLES — Tous droits réservés</span>' +
+    '<span><i class="mkf-dot"></i>SYS.ONLINE — FR <b class="mkf-clk" style="font-weight:400"></b></span>' +
+    '<span><a href="mailto:meoles.shop@gmail.com">meoles.shop@gmail.com</a></span>' +
+    '<span class="mkf-up">Haut de page ↑</span></div></div>';
+  (document.getElementById('wrapper') || document.body).appendChild(f);
+  f.querySelector('.mkf-up').onclick = function(){ scrollTo({ top: 0, behavior: 'smooth' }); };
+  var clk = f.querySelector('.mkf-clk');
+  function tick(){ clk.textContent = new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris' }); }
+  tick(); setInterval(tick, 1000);
+})();
+</script>

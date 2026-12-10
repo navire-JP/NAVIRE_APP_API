@@ -1,0 +1,148 @@
+<!-- MEOLES · 04 PRISE DE RDV — Carrd : Embed > Code, Style « Inline », dans la section #rdv.
+     Les demandes partent par mail à meoles.shop@gmail.com (API NAVIRE, route /meoles/rdv/submit).
+     Si l'API ne répond pas, le formulaire ouvre un mail prérempli : aucune demande perdue. -->
+<div class="mkr" id="mkr">
+  <aside class="mkr-a">
+    <small>[ RDV ] — PROTOCOLE</small>
+    <h2>Prendre<br>rendez-vous</h2>
+    <p>Création sur-mesure, essayage ou retrait : choisissez un jour et un créneau, nous confirmons par mail.</p>
+    <ol>
+      <li><b>01</b><span>Demande<em>Vous choisissez le motif et le créneau</em></span></li>
+      <li><b>02</b><span>Confirmation<em>Réponse par mail sous 48 h</em></span></li>
+      <li><b>03</b><span>Rendez-vous<em>À l'atelier, en visio ou par téléphone</em></span></li>
+    </ol>
+  </aside>
+  <form class="mkr-f" novalidate>
+    <div class="mkr-row"><label>Prénom*<input name="prenom" required maxlength="60" autocomplete="given-name"></label>
+      <label>Nom<input name="nom" maxlength="60" autocomplete="family-name"></label></div>
+    <div class="mkr-row"><label>Email*<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+      <label>Téléphone<input name="telephone" type="tel" maxlength="30" autocomplete="tel"></label></div>
+    <fieldset><legend>Motif*</legend><div class="mkr-ch" data-n="motif"></div></fieldset>
+    <fieldset><legend>Format</legend><div class="mkr-ch" data-n="mode"></div></fieldset>
+    <div class="mkr-row"><label>Date souhaitée*<input name="date" type="date" required></label>
+      <fieldset><legend>Créneau</legend><div class="mkr-ch" data-n="creneau"></div></fieldset></div>
+    <label>Message<textarea name="message" rows="4" maxlength="1500" placeholder="Votre projet, une référence, une taille…"></textarea></label>
+    <input name="website" tabindex="-1" autocomplete="off" class="mkr-hp" aria-hidden="true">
+    <label class="mkr-ok"><input type="checkbox" name="consent"> <span>J'accepte que MEOLES utilise ces informations pour me recontacter au sujet de ma demande.</span></label>
+    <button type="submit"><span>Envoyer la demande</span><i>→</i></button>
+    <p class="mkr-msg" role="status"></p>
+  </form>
+</div>
+<style>
+.mkr{--l:rgba(255,255,255,.14);display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,5vw,72px);font-family:'Inter Tight',system-ui,sans-serif;color:#f2f2ef;text-align:left;width:100%}
+.mkr *{box-sizing:border-box;margin:0}
+.mkr-a small,.mkr legend,.mkr label{font:500 10px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#8b8b88}
+.mkr-a h2{font-size:clamp(36px,6vw,72px);font-weight:900;line-height:.9;letter-spacing:-.04em;text-transform:uppercase;margin:14px 0 18px}
+.mkr-a p{font-size:15px;line-height:1.6;color:#b4b4b0;max-width:38ch}
+.mkr-a ol{list-style:none;padding:0;margin-top:32px;border-top:1px solid var(--l)}
+.mkr-a li{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid var(--l)}
+.mkr-a li b{font:500 11px 'JetBrains Mono',monospace;color:#d7ff3a;padding-top:3px}
+.mkr-a li span{font-size:16px;font-weight:700;text-transform:uppercase}
+.mkr-a li em{display:block;font-style:normal;font-weight:400;font-size:13px;color:#8b8b88;text-transform:none;margin-top:3px}
+.mkr-f{display:flex;flex-direction:column;gap:18px;border:1px solid var(--l);padding:clamp(18px,3vw,32px);position:relative;background:rgba(255,255,255,.02)}
+.mkr-f:before{content:"FORM.RDV // SECURE";position:absolute;top:-8px;right:16px;background:#0a0a0a;padding:0 8px;font:500 9px 'JetBrains Mono',monospace;letter-spacing:.16em;color:#d7ff3a}
+.mkr-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mkr label{display:flex;flex-direction:column;gap:8px}
+.mkr fieldset{border:0;padding:0;min-width:0}.mkr legend{padding:0;margin-bottom:8px}
+.mkr input:not([type=checkbox]),.mkr textarea{font:400 15px 'Inter Tight',system-ui,sans-serif;color:#f2f2ef;background:transparent;border:0;border-bottom:1px solid var(--l);padding:10px 0;outline:0;border-radius:0;width:100%;letter-spacing:0;text-transform:none;transition:border-color .2s;color-scheme:dark}
+.mkr textarea{border:1px solid var(--l);padding:12px;resize:vertical}
+.mkr input:focus,.mkr textarea:focus{border-color:#f2f2ef}
+.mkr .bad{border-color:#ff5a4e!important}
+.mkr-ch{display:flex;flex-wrap:wrap;gap:6px}
+.mkr-ch button{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:9px 12px;background:none;color:#b4b4b0;border:1px solid var(--l);cursor:pointer;transition:.2s}
+.mkr-ch button:hover{color:#f2f2ef;border-color:#8b8b88}
+.mkr-ch button.on{background:#f2f2ef;color:#0a0a0a;border-color:#f2f2ef}
+.mkr-ch.bad button{border-color:#ff5a4e}
+.mkr-hp{position:absolute!important;left:-9999px!important;height:0;width:0;opacity:0}
+.mkr .mkr-ok{flex-direction:row;align-items:flex-start;gap:10px;text-transform:none;letter-spacing:0;font:400 12px/1.5 'Inter Tight',sans-serif;color:#8b8b88;cursor:pointer}
+.mkr-ok input{accent-color:#d7ff3a;margin-top:2px;width:16px;height:16px;flex:none}
+.mkr-ok.bad{color:#ff5a4e}
+.mkr-f>button{display:flex;justify-content:space-between;align-items:center;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;background:#f2f2ef;color:#0a0a0a;border:0;padding:18px 20px;cursor:pointer;transition:.2s}
+.mkr-f>button i{font-style:normal;font-size:18px;transition:transform .3s}
+.mkr-f>button:hover{background:#d7ff3a}.mkr-f>button:hover i{transform:translateX(4px)}
+.mkr-f>button:disabled{opacity:.6;cursor:wait}
+.mkr-msg{font:400 12px/1.5 'JetBrains Mono',monospace;min-height:18px}
+.mkr-msg.err{color:#ff5a4e}.mkr-msg.ok{color:#d7ff3a}
+.mkr-done{text-align:center;padding:40px 10px}
+.mkr-done b{display:block;font:500 11px 'JetBrains Mono',monospace;color:#d7ff3a;letter-spacing:.16em;margin-bottom:14px}
+.mkr-done h3{font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:-.03em;margin-bottom:10px}
+.mkr-done p{color:#b4b4b0;font-size:14px;line-height:1.6}
+@media(max-width:860px){.mkr{grid-template-columns:1fr}.mkr-row{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+  /* ── RÉGLAGES ─────────────────────────────────────────────── */
+  var API = 'https://navire-app-api.onrender.com/meoles/rdv';
+  var MAIL = 'meoles.shop@gmail.com';
+  var OPTS = {
+    motif: ['Création sur-mesure', 'Essayage', 'Retrait de commande', 'Conseil / SAV', 'Autre'],
+    mode: ['Atelier', 'Visio', 'Téléphone'],
+    creneau: ['Matin', 'Midi', 'Après-midi', 'Soir']
+  };
+  /* ─────────────────────────────────────────────────────────── */
+  var root = document.getElementById('mkr'), f = root.querySelector('form'), msg = root.querySelector('.mkr-msg');
+  var val = { motif: '', mode: 'Atelier', creneau: '' };
+  fetch(API + '/ping').catch(function(){}); // réveille l'API pendant que le client remplit
+  root.querySelectorAll('.mkr-ch').forEach(function(box){
+    var n = box.getAttribute('data-n');
+    box.innerHTML = OPTS[n].map(function(o){ return '<button type="button" class="' + (val[n] === o ? 'on' : '') + '">' + o + '</button>'; }).join('');
+    box.onclick = function(e){
+      if (e.target.tagName !== 'BUTTON') return;
+      var on = !e.target.classList.contains('on') || n === 'mode';
+      box.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+      if (on) e.target.classList.add('on');
+      val[n] = on ? e.target.textContent : ''; box.classList.remove('bad');
+    };
+  });
+  var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  f.date.min = d.toISOString().slice(0, 10);
+  f.addEventListener('input', function(e){ e.target.classList.remove('bad'); if (e.target.name === 'consent') e.target.parentNode.classList.remove('bad'); });
+  function data(){
+    return { prenom: f.prenom.value.trim(), nom: f.nom.value.trim(), email: f.email.value.trim(), telephone: f.telephone.value.trim(),
+      motif: val.motif, mode: val.mode, date: f.date.value, creneau: val.creneau, message: f.message.value.trim(),
+      consent: f.consent.checked, website: f.website.value };
+  }
+  function check(b){
+    var bad = [];
+    if (!b.prenom) bad.push(f.prenom);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) bad.push(f.email);
+    if (!b.date || b.date < f.date.min) bad.push(f.date);
+    if (!b.motif) bad.push(root.querySelector('[data-n=motif]'));
+    if (!b.consent) bad.push(f.consent.parentNode);
+    bad.forEach(function(x){ x.classList.add('bad'); });
+    return !bad.length;
+  }
+  function mailto(b){
+    var body = ['Demande de rendez-vous', '', 'Nom : ' + b.prenom + ' ' + b.nom, 'Email : ' + b.email, 'Téléphone : ' + (b.telephone || '—'),
+      'Motif : ' + b.motif, 'Format : ' + b.mode, 'Date : ' + b.date, 'Créneau : ' + (b.creneau || 'Indifférent'), '', b.message].join('\n');
+    location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('RDV — ' + b.prenom + ' ' + b.nom + ' — ' + b.motif) + '&body=' + encodeURIComponent(body);
+  }
+  function done(ref){
+    f.innerHTML = '<div class="mkr-done"><b>[ ' + ref + ' ] — TRANSMIS</b><h3>Demande envoyée</h3>' +
+      '<p>Merci ! Un mail de confirmation vient de partir.<br>Nous revenons vers vous très vite pour valider le créneau.</p></div>';
+  }
+  f.onsubmit = function(e){
+    e.preventDefault();
+    var b = data(), btn = f.querySelector('button[type=submit]');
+    msg.className = 'mkr-msg'; msg.textContent = '';
+    if (!check(b)) { msg.className = 'mkr-msg err'; msg.textContent = '> Champs à compléter en rouge.'; return; }
+    btn.disabled = true; btn.querySelector('span').textContent = 'Transmission…';
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function(){ ctl && ctl.abort(); }, 45000);
+    fetch(API + '/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: ctl && ctl.signal })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(r){
+        clearTimeout(t);
+        if (r.ok) return done(r.j.ref || 'RDV');
+        btn.disabled = false; btn.querySelector('span').textContent = 'Envoyer la demande';
+        msg.className = 'mkr-msg err'; msg.textContent = '> ' + (r.j.error || 'Erreur, réessayez.');
+      })
+      .catch(function(){
+        clearTimeout(t);
+        btn.disabled = false; btn.querySelector('span').textContent = 'Envoyer la demande';
+        msg.className = 'mkr-msg err'; msg.textContent = '> Connexion impossible : ouverture de votre messagerie…';
+        mailto(b);
+      });
+  };
+})();
+</script>
