@@ -1,0 +1,383 @@
+<!--
+  PROCHE & PRO : Démo boulangerie [clair]
+  Site de démonstration (commerce fictif). Composant Framer : Embed HTML, largeur Fill, hauteur auto.
+  Source : embeds/pep/ (généré par embeds/pep/build.py, src/s_demos.py).
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  #pp, #pp * { box-sizing: border-box; }
+  #pp { width: 100%; min-width: 0; -webkit-font-smoothing: antialiased; line-height: 1.5; overflow: hidden; }
+  #pp img, #pp svg { display: block; max-width: 100%; }
+  #pp a { color: inherit; }
+  #pp button, #pp input, #pp select { font: inherit; color: inherit; }
+  #pp .rv { opacity: 0; transform: translateY(16px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+  #pp .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #pp .rv { opacity: 1; transform: none; transition: none; } }
+  #pp .pp-bar { display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; padding: 9px 20px; background: #0a0a0a; color: rgba(255,255,255,.78); font: 500 12.5px/1.4 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; text-align: center; }
+  #pp .pp-bar b { color: #fff; font-weight: 600; }
+  #pp .pp-bar b i { font-style: normal; color: #e0563b; }
+  #pp .pp-bar a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
+  #pp .pp-foot-note { padding: 14px 20px; text-align: center; font: 12px/1.5 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; opacity: .7; }
+  #pp .pp-foot-note a { text-decoration: underline; text-underline-offset: 3px; }
+  #pp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  #pp { --bg: #f7f3ec; --card: #fbf8f2; --ink: #1f1b16; --mut: #7b7165; --gold: #a3814f; --gold2: #8a6a3d; --line: #e5dccd; background: var(--bg); color: var(--ink); font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; }
+  #pp .serif { font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif; }
+  #pp .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+  #pp .caps { font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold2); font-weight: 500; }
+  #pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 28px; border-radius: 0; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background .2s, color .2s; }
+  #pp .btn:hover { background: transparent; color: var(--ink); }
+  #pp .btn.line { background: transparent; color: var(--ink); }
+  #pp .btn.line:hover { background: var(--ink); color: var(--bg); }
+  #pp .lnk { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--gold); padding-bottom: 4px; }
+  /* en-tête */
+  #pp .hd { border-bottom: 1px solid var(--line); }
+  #pp .hd .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 84px; }
+  #pp .hd nav { display: flex; gap: 28px; font-size: 13px; letter-spacing: .08em; }
+  #pp .hd nav a { text-decoration: none; color: var(--mut); }
+  #pp .hd nav a:hover { color: var(--ink); }
+  #pp .logo { text-align: center; text-decoration: none; }
+  #pp .logo b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; font-weight: 500; letter-spacing: .04em; line-height: 1; }
+  #pp .logo span { display: block; margin-top: 5px; font-size: 9.5px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold2); }
+  #pp .hd-r { display: flex; justify-content: flex-end; gap: 14px; align-items: center; }
+  #pp .cartpill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--line); background: var(--card); font-size: 12.5px; letter-spacing: .06em; text-decoration: none; }
+  #pp .cartpill b { display: inline-flex; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; align-items: center; justify-content: center; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 600; }
+  /* hero */
+  #pp .hero { padding: 72px 0 88px; }
+  #pp .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 64px; align-items: center; }
+  #pp .hero h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(48px, 6.2vw, 92px); line-height: .98; letter-spacing: -.01em; margin: 22px 0 0; }
+  #pp .hero h1 i { color: var(--gold2); font-weight: 400; }
+  #pp .hero p { color: var(--mut); font-size: 17px; line-height: 1.7; max-width: 470px; margin: 26px 0 0; }
+  #pp .hero .acts { display: flex; gap: 26px; align-items: center; flex-wrap: wrap; margin-top: 36px; }
+  #pp .facts { display: flex; gap: 0; margin-top: 52px; border-top: 1px solid var(--line); }
+  #pp .facts div { flex: 1; padding: 18px 18px 0 0; font-size: 13px; color: var(--mut); line-height: 1.5; }
+  #pp .facts b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 500; color: var(--ink); }
+  #pp .arch { position: relative; aspect-ratio: 4 / 5; border-radius: 999px 999px 0 0; background: radial-gradient(70% 55% at 50% 38%, #fffaf0 0%, rgba(255,250,240,0) 70%), linear-gradient(180deg, #eee2cd 0%, #e2d0b1 100%); overflow: hidden; color: var(--gold2); }
+  #pp .arch .big { position: absolute; left: 12%; right: 12%; top: 34%; }
+  #pp .arch .ble { position: absolute; width: 13%; top: 12%; }
+  #pp .arch .ble.l { left: 16%; transform: rotate(-14deg); }
+  #pp .arch .ble.r { right: 16%; transform: rotate(14deg) scaleX(-1); }
+  #pp .arch .tag { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); white-space: nowrap; background: rgba(251,248,242,.92); padding: 10px 18px; font-size: 12px; letter-spacing: .1em; color: var(--ink); }
+  /* bandeau */
+  #pp .band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--card); }
+  #pp .band .wrap { display: flex; justify-content: center; gap: 12px 40px; flex-wrap: wrap; padding: 18px 40px; font-size: 13px; letter-spacing: .06em; color: var(--mut); }
+  #pp .band b { color: var(--ink); font-weight: 500; }
+  /* maison */
+  #pp .sec { padding: 112px 0; }
+  #pp .sec-h { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 56px; }
+  #pp .sec-h h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(36px, 4.2vw, 58px); line-height: 1.02; margin: 16px 0 0; }
+  #pp .sec-h h2 i { color: var(--gold2); font-weight: 400; }
+  #pp .sec-h p { color: var(--mut); font-size: 16px; line-height: 1.7; margin: 0; max-width: 480px; }
+  #pp .vals { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  #pp .vals div { padding: 36px 36px 0 0; }
+  #pp .vals div + div { padding-left: 36px; border-left: 1px solid var(--line); }
+  #pp .vals .n { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; color: var(--gold2); font-style: italic; }
+  #pp .vals h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; font-weight: 500; margin: 10px 0 0; }
+  #pp .vals p { color: var(--mut); font-size: 15px; line-height: 1.7; margin: 12px 0 0; }
+  /* commande */
+  #pp .order { background: var(--card); border-top: 1px solid var(--line); }
+  #pp .tabs { display: flex; gap: 32px; border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+  #pp .tabs button { border: 0; background: none; padding: 0 0 14px; margin-bottom: -1px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); cursor: pointer; border-bottom: 1px solid transparent; }
+  #pp .tabs button.on { color: var(--ink); border-color: var(--ink); }
+  #pp .og { display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: start; }
+  #pp .prods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  #pp .prod { background: var(--bg); border: 1px solid var(--line); display: flex; flex-direction: column; }
+  #pp .prod .ill { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; color: var(--gold2); background: radial-gradient(70% 70% at 50% 45%, #fffaf1 0%, #f0e6d4 100%); }
+  #pp .prod .ill svg { width: 62%; }
+  #pp .prod .in { padding: 18px 18px 20px; display: flex; flex-direction: column; flex: 1; }
+  #pp .prod h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 23px; font-weight: 500; line-height: 1.15; margin: 0; }
+  #pp .prod p { color: var(--mut); font-size: 13px; line-height: 1.55; margin: 6px 0 0; }
+  #pp .prod .row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 16px; }
+  #pp .prod .pr { font-size: 15px; font-variant-numeric: tabular-nums; }
+  #pp .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); background: var(--card); }
+  #pp .qty button { width: 34px; height: 34px; border: 0; background: none; cursor: pointer; font-size: 17px; color: var(--ink); }
+  #pp .qty button:hover { background: #efe7da; }
+  #pp .qty span { min-width: 26px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  #pp .basket { border: 1px solid var(--line); background: var(--bg); padding: 28px; }
+  #pp .basket h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; font-weight: 500; margin: 0; }
+  #pp .basket .empty { color: var(--mut); font-size: 14px; line-height: 1.6; margin: 12px 0 0; }
+  #pp .lines { list-style: none; margin: 18px 0 0; padding: 0; }
+  #pp .lines li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  #pp .lines li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #pp .tot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+  #pp .tot b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .f { margin-top: 20px; }
+  #pp .f label { display: block; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--mut); margin-bottom: 8px; }
+  #pp .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  #pp .chips button { border: 1px solid var(--line); background: var(--card); padding: 9px 12px; font-size: 13px; cursor: pointer; }
+  #pp .chips button.on { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  #pp .f input, #pp .f select { width: 100%; height: 46px; border: 1px solid var(--line); background: var(--card); padding: 0 14px; font-size: 14px; border-radius: 0; outline: none; }
+  #pp .f input:focus, #pp .f select:focus { border-color: var(--gold); }
+  #pp .basket .btn { width: 100%; margin-top: 24px; }
+  #pp .basket .btn[disabled] { opacity: .35; cursor: not-allowed; }
+  #pp .basket .hint { color: var(--mut); font-size: 12.5px; line-height: 1.5; margin: 12px 0 0; text-align: center; }
+  #pp .done { text-align: center; padding: 12px 0; }
+  #pp .done .seal { width: 64px; height: 64px; margin: 0 auto; border: 1px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gold2); }
+  #pp .done h3 { margin-top: 18px; }
+  #pp .done p { color: var(--mut); font-size: 14.5px; line-height: 1.7; margin: 12px 0 0; }
+  #pp .done .no { display: inline-block; margin-top: 16px; padding: 8px 14px; border: 1px dashed var(--gold); font-size: 13px; letter-spacing: .14em; }
+  /* infos */
+  #pp .info { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  #pp .hours { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 15px; }
+  #pp .hours td { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  #pp .hours td:last-child { text-align: right; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .hours tr.today td { color: var(--ink); font-weight: 500; }
+  #pp .addr { margin-top: 28px; font-size: 15px; line-height: 1.8; color: var(--mut); }
+  #pp .addr b { color: var(--ink); font-weight: 500; }
+  #pp .map { aspect-ratio: 1 / 1; background: #efe6d6; border: 1px solid var(--line); position: relative; overflow: hidden; color: #d9c9ad; }
+  #pp .map svg { width: 100%; height: 100%; }
+  #pp .pin { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -100%); text-align: center; }
+  #pp .pin i { display: block; width: 18px; height: 18px; margin: 0 auto; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 8px rgba(31,27,22,.12); }
+  #pp .pin span { display: block; margin-top: 14px; background: var(--card); padding: 8px 14px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 18px; color: var(--ink); white-space: nowrap; }
+  #pp .ft { border-top: 1px solid var(--line); padding: 48px 0 28px; }
+  #pp .ft .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; color: var(--mut); font-size: 13px; }
+  #pp .ft .logo { text-align: left; }
+  @media (max-width: 1000px) {
+    #pp .og { grid-template-columns: 1fr; }
+    #pp .prods { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 860px) {
+    #pp .wrap { padding: 0 22px; }
+    #pp .hd .wrap { grid-template-columns: 1fr auto; height: 72px; }
+    #pp .hd nav { display: none; }
+    #pp .logo { text-align: left; }
+    #pp .logo b { font-size: 25px; }
+    #pp .hd-r .btn { display: none; }
+    #pp .hero { padding: 44px 0 64px; }
+    #pp .hero .wrap { grid-template-columns: 1fr; gap: 44px; }
+    #pp .arch { max-width: 420px; width: 100%; margin: 0 auto; }
+    #pp .sec { padding: 80px 0; }
+    #pp .sec-h { grid-template-columns: 1fr; gap: 18px; margin-bottom: 40px; }
+    #pp .vals { grid-template-columns: 1fr; }
+    #pp .vals div, #pp .vals div + div { padding: 28px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+    #pp .info { grid-template-columns: 1fr; gap: 40px; }
+    #pp .band .wrap { padding: 16px 22px; gap: 8px 20px; }
+  }
+  @media (max-width: 560px) {
+    #pp .prods { grid-template-columns: 1fr 1fr; gap: 12px; }
+    #pp .prod .in { padding: 14px; }
+    #pp .prod h3 { font-size: 19px; }
+    #pp .prod p { display: none; }
+    #pp .prod .row { flex-direction: column; align-items: flex-start; gap: 10px; }
+    #pp .facts { flex-direction: column; }
+    #pp .facts div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    #pp .basket { padding: 22px; }
+    #pp .hero .acts .btn { width: 100%; }
+    #pp .tabs { gap: 20px; overflow-x: auto; }
+  }
+</style>
+
+<div id="pp" data-framer-name="Démo boulangerie [clair]">
+<div class="pp-bar"><span>Exemple de site conçu par <b>Proche <i>&amp;</i> Pro</b>. Ce commerce est fictif.</span><a href="/nos-etudes-de-cas">Voir nos réalisations</a><a href="/#formules">Créer le site de mon commerce</a></div>
+<header class="hd"><div class="wrap">
+  <nav aria-label="Navigation"><a href="#maison">La maison</a><a href="#commander">La carte</a><a href="#boutique">Nous trouver</a></nav>
+  <a class="logo" href="#commander"><b>Maison Ondine</b><span>Boulangerie · Pâtisserie</span></a>
+  <div class="hd-r"><a class="cartpill" href="#commander">Panier <b data-el="count">0</b></a><a class="btn line" href="#commander">Commander</a></div>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div class="rv">
+    <span class="caps">Au fournil chaque matin dès 5 h</span>
+    <h1>Le pain,<br><i>à la lumière du matin.</i></h1>
+    <p>Des farines de meuniers, un levain que l’on nourrit depuis douze ans et le temps qu’il faut. Commandez la veille, votre pain vous attend, encore tiède, à l’heure qui vous arrange.</p>
+    <div class="acts"><a class="btn" href="#commander">Commander en ligne</a><a class="lnk" href="#maison">Découvrir la maison</a></div>
+    <div class="facts"><div><b>48 h</b>de fermentation pour nos pains</div><div><b>Levain</b>naturel, entretenu chaque jour</div><div><b>Sole</b>cuisson sur pierre, à l’ancienne</div></div>
+  </div>
+  <div class="arch rv" aria-hidden="true">
+    <div class="ble l"><svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 118V20"/><path d="M20 30c-7-3-11-9-11-17 7 2 11 8 11 17zM20 30c7-3 11-9 11-17-7 2-11 8-11 17zM20 50c-7-3-11-9-11-17 7 2 11 8 11 17zM20 50c7-3 11-9 11-17-7 2-11 8-11 17zM20 70c-7-3-11-9-11-17 7 2 11 8 11 17zM20 70c7-3 11-9 11-17-7 2-11 8-11 17zM20 20c-3-5-3-11 0-16 3 5 3 11 0 16z"/></svg></div><div class="ble r"><svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 118V20"/><path d="M20 30c-7-3-11-9-11-17 7 2 11 8 11 17zM20 30c7-3 11-9 11-17-7 2-11 8-11 17zM20 50c-7-3-11-9-11-17 7 2 11 8 11 17zM20 50c7-3 11-9 11-17-7 2-11 8-11 17zM20 70c-7-3-11-9-11-17 7 2 11 8 11 17zM20 70c7-3 11-9 11-17-7 2-11 8-11 17zM20 20c-3-5-3-11 0-16 3 5 3 11 0 16z"/></svg></div>
+    <div class="big"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 40c4-12 18-24 44-24s40 12 44 24c1 4-3 6-7 4l-10-6c-6 6-16 9-27 9s-21-3-27-9l-10 6c-4 2-8 0-7-4z"/><path d="M44 22c3 7 4 14 3 21M60 16v29M76 22c-3 7-4 14-3 21"/></svg></div>
+    <span class="tag">Croissant pur beurre · 1,40 €</span>
+  </div>
+</div></section>
+
+<div class="band"><div class="wrap"><span><b>Click &amp; collect</b> : commandez avant 22 h</span><span>Retrait dès 7 h, sans attendre</span><span>Paiement sur place</span></div></div>
+
+<section class="sec" id="maison"><div class="wrap">
+  <div class="sec-h rv"><div><span class="caps">La maison</span><h2>Trois choses, <i>faites lentement.</i></h2></div><p>Maison Ondine, c’est un fournil, une vitrine et une conviction : un bon pain ne se presse pas. Tout est façonné à la main, ici, chaque nuit.</p></div>
+  <div class="vals rv">
+    <div><span class="n">I.</span><h3>Le temps</h3><p>Nos pâtes reposent jusqu’à quarante-huit heures. C’est ce qui donne la mie alvéolée, la croûte qui chante et le goût qui reste.</p></div>
+    <div><span class="n">II.</span><h3>La farine</h3><p>Des blés anciens, moulus sur meule de pierre par deux meuniers que nous connaissons par leur prénom.</p></div>
+    <div><span class="n">III.</span><h3>Le geste</h3><p>Pas de machine pour façonner : chaque pain, chaque croissant passe entre les mains de nos boulangers.</p></div>
+  </div>
+</div></section>
+
+<section class="sec order" id="commander"><div class="wrap">
+  <div class="sec-h rv"><div><span class="caps">Click &amp; collect</span><h2>La carte <i>de demain matin.</i></h2></div><p>Choisissez, indiquez votre créneau, réglez en boutique. Votre commande est prête à l’heure dite, emballée et à votre nom.</p></div>
+  <div class="og">
+    <div class="rv">
+      <div class="tabs" role="tablist"><button type="button" class="on" data-tab="pains">Pains</button><button type="button" data-tab="viennoiseries">Viennoiseries</button><button type="button" data-tab="patisseries">Pâtisseries</button></div>
+      <div class="prods" data-el="prods"><article class="prod" data-cat="pains"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 44c8-12 70-36 92-34 6 1 6 7 1 10-20 13-72 32-88 31-6 0-8-3-5-7z"/><path d="M36 32l8 6M52 26l8 6M68 20l8 6M84 15l7 5"/></svg></div><div class="in"><h3>Baguette de tradition</h3><p>Farine de meule, 24 h de pousse lente</p><div class="row"><span class="pr">1,30 €</span><span class="qty" data-id="tradi"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article><article class="prod" data-cat="pains"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 46c-6-18 16-34 42-34s48 16 42 34c-2 5-8 6-42 6s-40-1-42-6z"/><path d="M40 26c6 4 10 10 10 18M60 22c4 6 6 13 5 22M80 26c-5 5-8 11-8 18"/></svg></div><div class="in"><h3>Grand pain au levain</h3><p>Levain naturel, croûte épaisse, 800 g</p><div class="row"><span class="pr">6,40 €</span><span class="qty" data-id="levain"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article><article class="prod" data-cat="pains"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 46c-6-18 16-34 42-34s48 16 42 34c-2 5-8 6-42 6s-40-1-42-6z"/><path d="M40 26c6 4 10 10 10 18M60 22c4 6 6 13 5 22M80 26c-5 5-8 11-8 18"/></svg></div><div class="in"><h3>Pain de seigle aux noix</h3><p>Seigle bio, noix du Périgord, 500 g</p><div class="row"><span class="pr">5,20 €</span><span class="qty" data-id="seigle"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article><article class="prod" data-cat="viennoiseries"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 40c4-12 18-24 44-24s40 12 44 24c1 4-3 6-7 4l-10-6c-6 6-16 9-27 9s-21-3-27-9l-10 6c-4 2-8 0-7-4z"/><path d="M44 22c3 7 4 14 3 21M60 16v29M76 22c-3 7-4 14-3 21"/></svg></div><div class="in"><h3>Croissant pur beurre</h3><p>Beurre AOP Charentes-Poitou, feuilletage trois jours</p><div class="row"><span class="pr">1,40 €</span><span class="qty" data-id="croissant"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article><article class="prod" data-cat="viennoiseries"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="16" width="76" height="30" rx="9"/><path d="M22 27c18 4 58 4 76 0M22 36c18 4 58 4 76 0"/><path d="M44 16v-2M76 16v-2" stroke-width="2.2"/></svg></div><div class="in"><h3>Pain au chocolat</h3><p>Deux barres de chocolat noir 64 %</p><div class="row"><span class="pr">1,55 €</span><span class="qty" data-id="choc"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article><article class="prod" data-cat="viennoiseries"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 48h76l-6-20H28z"/><circle cx="44" cy="22" r="8"/><circle cx="60" cy="18" r="9"/><circle cx="76" cy="22" r="8"/></svg></div><div class="in"><h3>Brioche feuilletée</h3><p>À partager, pour quatre à six personnes</p><div class="row"><span class="pr">9,50 €</span><span class="qty" data-id="brioche"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article><article class="prod" data-cat="patisseries"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="34" rx="42" ry="14"/><path d="M18 34v6c0 8 19 14 42 14s42-6 42-14v-6"/><path d="M38 28c4 3 8 3 12 0s8-3 12 0 8 3 12 0 8-3 10 0"/></svg></div><div class="in"><h3>Tarte citron, meringue brûlée</h3><p>Six parts, citrons de Menton</p><div class="row"><span class="pr">26,00 €</span><span class="qty" data-id="citron"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article><article class="prod" data-cat="patisseries"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 22h60l-6 28H36z"/><ellipse cx="60" cy="22" rx="30" ry="7"/><path d="M48 36h24"/></svg></div><div class="in"><h3>Flan à la vanille</h3><p>Vanille de Madagascar, la part</p><div class="row"><span class="pr">4,20 €</span><span class="qty" data-id="flan"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article><article class="prod" data-cat="patisseries"><div class="ill"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="32" rx="40" ry="16"/><ellipse cx="60" cy="32" rx="16" ry="6"/><path d="M30 26c6-5 14-7 30-7s24 2 30 7"/><circle cx="40" cy="24" r="1.4"/><circle cx="58" cy="20" r="1.4"/><circle cx="78" cy="23" r="1.4"/></svg></div><div class="in"><h3>Paris-Brest</h3><p>Praliné noisette maison, individuel</p><div class="row"><span class="pr">6,20 €</span><span class="qty" data-id="pb"><button type="button" data-q="-1" aria-label="Retirer">−</button><span>0</span><button type="button" data-q="1" aria-label="Ajouter">+</button></span></div></div></article></div>
+    </div>
+    <aside class="basket rv" data-el="basket" aria-live="polite"></aside>
+  </div>
+</div></section>
+
+<section class="sec" id="boutique"><div class="wrap info">
+  <div class="rv">
+    <span class="caps">La boutique</span>
+    <div class="sec-h" style="display:block;margin:0"><h2>Nous trouver</h2></div>
+    <p class="addr"><b>Maison Ondine</b><br>8 place du Marché<br>01 23 45 67 89 · bonjour@maison-ondine.fr</p>
+    <table class="hours" data-el="hours"></table>
+  </div>
+  <div class="map rv" aria-hidden="true"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><path d="M-20 120C80 110 180 150 420 90"/><path d="M-20 260C120 250 240 290 420 240"/><path d="M110 -20C120 120 90 260 130 420"/><path d="M290 -20C280 140 320 260 300 420"/><path d="M200 -20V420" stroke-width="5"/><path d="M-20 190H420" stroke-width="5"/><path d="M40 330l90-60M250 60l80 50" stroke-width="5"/><circle cx="200" cy="190" r="46" fill="#e6dac4" stroke-width="5"/></svg><div class="pin"><i></i><span>Maison Ondine</span></div></div>
+</div></section>
+
+<footer class="ft"><div class="wrap"><a class="logo" href="#commander"><b>Maison Ondine</b><span>Boulangerie · Pâtisserie</span></a><span>Du mardi au dimanche · Pain cuit sur place chaque matin</span></div></footer>
+<p class="pp-foot-note">Site de démonstration réalisé par Proche &amp; Pro : commerce, adresse, numéros et prix sont fictifs, et aucune commande n’est envoyée. <a href="/nos-etudes-de-cas">Retour aux réalisations</a></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById('pp');
+
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function fmtDay(d) { return JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()]; }
+  function euro(n) { return n.toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+  function euro2(n) { return n.toFixed(2).replace(".", ",") + " €"; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ref(prefix) { return prefix + "-" + String(Math.floor(1000 + Math.random() * 9000)); }
+
+  var P = [["tradi", "pains", "Baguette de tradition", "Farine de meule, 24 h de pousse lente", 1.3], ["levain", "pains", "Grand pain au levain", "Levain naturel, croûte épaisse, 800 g", 6.4], ["seigle", "pains", "Pain de seigle aux noix", "Seigle bio, noix du Périgord, 500 g", 5.2], ["croissant", "viennoiseries", "Croissant pur beurre", "Beurre AOP Charentes-Poitou, feuilletage trois jours", 1.4], ["choc", "viennoiseries", "Pain au chocolat", "Deux barres de chocolat noir 64 %", 1.55], ["brioche", "viennoiseries", "Brioche feuilletée", "À partager, pour quatre à six personnes", 9.5], ["citron", "patisseries", "Tarte citron, meringue brûlée", "Six parts, citrons de Menton", 26.0], ["flan", "patisseries", "Flan à la vanille", "Vanille de Madagascar, la part", 4.2], ["pb", "patisseries", "Paris-Brest", "Praliné noisette maison, individuel", 6.2]];
+  var byId = {}; P.forEach(function (p) { byId[p[0]] = p; });
+  var cart = {}, slot = { day: 1, time: "" }, done = null;
+  var HOURS = [["lundi", "Fermé"], ["mardi", "6 h 30 – 19 h 30"], ["mercredi", "6 h 30 – 19 h 30"], ["jeudi", "6 h 30 – 19 h 30"], ["vendredi", "6 h 30 – 19 h 30"], ["samedi", "7 h – 19 h 30"], ["dimanche", "7 h – 13 h"]];
+  var SLOTS = ["7 h – 8 h", "8 h – 9 h", "9 h – 10 h", "10 h – 11 h", "11 h – 12 h", "16 h – 17 h", "17 h – 18 h", "18 h – 19 h"];
+  function $(n) { return root.querySelector('[data-el="' + n + '"]'); }
+  var today = new Date();
+  // jours de retrait : les trois prochains jours d'ouverture (fermé le lundi)
+  var days = []; for (var i = 1; days.length < 3 && i < 8; i++) { var d = addDays(today, i); if (d.getDay() !== 1) days.push(d); }
+  $("hours").innerHTML = HOURS.map(function (h) { return '<tr class="' + (JOURS[today.getDay()] === h[0] ? "today" : "") + '"><td>' + h[0].charAt(0).toUpperCase() + h[0].slice(1) + '</td><td>' + h[1] + '</td></tr>'; }).join("");
+  function count() { var n = 0; for (var k in cart) n += cart[k]; return n; }
+  function total() { var t = 0; for (var k in cart) t += cart[k] * byId[k][4]; return t; }
+  function syncQty() {
+    Array.prototype.forEach.call(root.querySelectorAll(".qty"), function (q) { q.querySelector("span").textContent = cart[q.getAttribute("data-id")] || 0; });
+    $("count").textContent = count();
+  }
+  function paint() {
+    var b = $("basket");
+    if (done) {
+      b.innerHTML = '<div class="done"><div class="seal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+        '<h3>Merci, ' + esc(done.name) + '.</h3><p>Votre commande sera prête <b>' + done.day + '</b>, entre <b>' + done.time + '</b>. Réglez-la en boutique, en donnant votre nom.</p>' +
+        '<span class="no">' + done.no + '</span><p class="hint">Démonstration : aucune commande n’a été envoyée.</p><button type="button" class="btn line" data-act="again" style="margin-top:18px">Nouvelle commande</button></div>';
+      return;
+    }
+    var n = count(), lines = Object.keys(cart).filter(function (k) { return cart[k] > 0; });
+    var h = '<h3>Votre commande</h3>';
+    if (!n) h += '<p class="empty">Votre panier est vide. Ajoutez vos pains et vos gourmandises avec le bouton +.</p>';
+    else h += '<ul class="lines">' + lines.map(function (k) { return '<li><span>' + cart[k] + ' × ' + byId[k][2] + '</span><span>' + euro2(cart[k] * byId[k][4]) + '</span></li>'; }).join("") + '</ul><div class="tot"><span>Total</span><b>' + euro2(total()) + '</b></div>';
+    h += '<div class="f"><label>Jour de retrait</label><div class="chips">' + days.map(function (d, i) { return '<button type="button" data-day="' + i + '" class="' + (slot.day === i ? "on" : "") + '">' + (d.toDateString() === addDays(today, 1).toDateString() ? "Demain" : JOURS[d.getDay()].charAt(0).toUpperCase() + JOURS[d.getDay()].slice(1) + " " + d.getDate()) + '</button>'; }).join("") + '</div></div>';
+    var isSun = days[slot.day] && days[slot.day].getDay() === 0;
+    var sl = isSun ? SLOTS.slice(0, 5) : SLOTS;
+    if (sl.indexOf(slot.time) < 0) slot.time = "";
+    h += '<div class="f"><label for="bk-slot">Créneau</label><select id="bk-slot" data-el="slot"><option value="">Choisir un créneau</option>' + sl.map(function (s) { return '<option' + (slot.time === s ? " selected" : "") + '>' + s + '</option>'; }).join("") + '</select></div>';
+    h += '<div class="f"><label for="bk-name">Votre nom</label><input id="bk-name" data-el="name" autocomplete="name" placeholder="Camille Martin"></div>';
+    h += '<div class="f"><label for="bk-tel">Téléphone</label><input id="bk-tel" data-el="tel" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"></div>';
+    h += '<button type="button" class="btn" data-act="send"' + (n ? "" : " disabled") + '>Valider ma commande</button><p class="hint">Paiement en boutique au retrait. Commande modifiable jusqu’à 22 h la veille.</p>';
+    var keep = { name: $("name") ? $("name").value : "", tel: $("tel") ? $("tel").value : "" };
+    b.innerHTML = h;
+    $("name").value = keep.name; $("tel").value = keep.tel;
+  }
+  root.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.hasAttribute("data-tab")) {
+      Array.prototype.forEach.call(root.querySelectorAll(".tabs button"), function (b) { b.classList.toggle("on", b === t); });
+      Array.prototype.forEach.call(root.querySelectorAll(".prod"), function (p) { p.style.display = p.getAttribute("data-cat") === t.getAttribute("data-tab") ? "" : "none"; });
+    } else if (t.hasAttribute("data-q")) {
+      var id = t.parentNode.getAttribute("data-id"); cart[id] = Math.max(0, Math.min(30, (cart[id] || 0) + +t.getAttribute("data-q")));
+      if (done) done = null; syncQty(); paint();
+    } else if (t.hasAttribute("data-day")) { slot.day = +t.getAttribute("data-day"); paint(); }
+    else if (t.getAttribute("data-act") === "send") {
+      var name = $("name").value.trim(), tel = $("tel").value.trim(); slot.time = $("slot").value;
+      if (!slot.time) { $("slot").focus(); return; }
+      if (!name) { $("name").focus(); return; }
+      if (tel.replace(/\D/g, "").length < 10) { $("tel").focus(); return; }
+      done = { name: name.split(" ")[0], day: fmtDay(days[slot.day]), time: slot.time, no: ref("MO") }; paint();
+    } else if (t.getAttribute("data-act") === "again") { cart = {}; done = null; slot = { day: 0, time: "" }; syncQty(); paint(); }
+  });
+  root.addEventListener("change", function (e) { if (e.target.getAttribute("data-el") === "slot") slot.time = e.target.value; });
+  Array.prototype.forEach.call(root.querySelectorAll(".prod"), function (p) { if (p.getAttribute("data-cat") !== "pains") p.style.display = "none"; });
+  slot.day = 0; paint();
+
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("pp");
+  var HOST = window, frameEl = null;
+  try { if (window.frameElement && window.parent.document) { HOST = window.parent; frameEl = window.frameElement; } } catch (e) {}
+  var origin = "";
+  try { origin = window.top.location.origin; } catch (e) { try { origin = window.location.origin; } catch (e2) {} }
+  if (!origin || origin === "null") origin = "";
+
+  // Liens : « #formules » fait défiler la page Framer jusqu'à la section (id posé sur le calque Framer),
+  // « /page » est complété avec l'adresse du site qui affiche l'embed.
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && href.length > 1) {
+      ev.preventDefault();
+      var id = href.slice(1), el = null;
+      try { el = HOST.document.getElementById(id); } catch (e) {}
+      if (!el) { try { el = document.getElementById(id); } catch (e) {} }
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else { try { window.top.location.hash = id; } catch (e) {} }
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('a[href^="/"]'), function (a) {
+    if (origin) a.setAttribute("href", origin + a.getAttribute("href"));
+    a.setAttribute("target", "_top");
+  });
+
+  window.PP = { root: root, HOST: HOST, frameEl: frameEl };
+  if (window.PP_INIT) { try { window.PP_INIT(window.PP); } catch (e) {} }
+
+  // Apparition au défilement (calculée sur la fenêtre du site quand l'embed est en iframe)
+  var items = Array.prototype.slice.call(root.querySelectorAll(".rv"));
+  function reveal() {
+    var vh = 0, offset = 0;
+    try { vh = HOST.innerHeight; offset = frameEl ? frameEl.getBoundingClientRect().top : 0; } catch (e) { vh = window.innerHeight; }
+    items = items.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (offset + r.top < vh * 0.92) { el.classList.add("in"); return false; }
+      return true;
+    });
+  }
+  try { HOST.addEventListener("scroll", reveal, { passive: true }); HOST.addEventListener("resize", reveal); } catch (e) {}
+  setTimeout(reveal, 60); setTimeout(reveal, 600);
+  setTimeout(function () { items.forEach(function (el) { el.classList.add("in"); }); items = []; }, 4000);
+
+  // Hauteur de l'iframe = hauteur du contenu
+  (function () {
+    if (!frameEl) {
+      if (window.parent !== window) {
+        try { new ResizeObserver(function () { window.parent.postMessage({ type: "PEP_EMBED_HEIGHT", height: Math.ceil(root.getBoundingClientRect().height) }, "*"); }).observe(root); } catch (e) {}
+      }
+      return;
+    }
+    var wrappers = [];
+    try {
+      for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+      var st = document.createElement("style"); st.textContent = "html,body{overflow:hidden}"; document.head.appendChild(st);
+    } catch (e) {}
+    var last = 0;
+    function report() {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      frameEl.style.height = h + "px"; frameEl.style.minHeight = h + "px";
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) { w.style.height = "auto"; w.style.minHeight = h + "px"; } });
+    }
+    try { new ResizeObserver(report).observe(root); } catch (e) { setInterval(report, 500); }
+    window.addEventListener("load", report);
+    setTimeout(report, 50);
+  })();
+})();
+</script>
