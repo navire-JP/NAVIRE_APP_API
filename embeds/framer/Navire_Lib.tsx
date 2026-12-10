@@ -462,9 +462,10 @@ function kindLabel(k: string) {
 // Import
 // ══════════════════════════════════════════════════════════
 
-function ImportForm({ onDone }: { onDone: (d: Doc) => void }) {
+function ImportForm({ onDone, defaultKind }: { onDone: (d: Doc) => void; defaultKind?: Kind }) {
     const [file, setFile] = React.useState<File | null>(null)
-    const [kind, setKind] = React.useState<Kind>("cours")
+    // Type pré-rempli avec le filtre actif de la liste (« Fiche d'arrêt » → Fiche d'arrêt)
+    const [kind, setKind] = React.useState<Kind>(defaultKind || "cours")
     const [niveau, setNiveau] = React.useState("M1")
     const [matiere, setMatiere] = React.useState("")
     const [titre, setTitre] = React.useState("")
@@ -1746,8 +1747,14 @@ export function LibSection() {
             <div style={{ flex: 1, overflowY: "auto" }}>
                 {showImport && (
                     <ImportForm
+                        defaultKind={filtre === "tous" ? undefined : filtre}
                         onDone={(d) => {
                             setShowImport(false)
+                            // Le document importé doit être visible : on lève les filtres
+                            // (sinon un cours importé sous le filtre « Fiche d'arrêt » reste caché).
+                            setFiltre("tous")
+                            setFiltreAcces("tous")
+                            setSearch("")
                             setMsg(
                                 `✓ « ${d.titre} » importé · ${d.detection?.points_passage ?? 0} point(s) de passage · ${d.nb_blocs} blocs`
                             )
