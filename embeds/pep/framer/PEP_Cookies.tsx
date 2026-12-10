@@ -140,7 +140,9 @@ const CSS = [
     ".pck.inline { position: relative; inset: auto; width: 100%; height: 100%; z-index: auto; background: rgba(10,10,10,.45); }",
     ".pck-back { position: absolute; inset: 0; background: rgba(10,10,10,.45); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: pck-fade .25s ease; }",
     ".pck-card { position: relative; width: 100%; max-width: 620px; max-height: calc(100vh - 40px); overflow: auto; background: #fff; border-radius: 18px; padding: 28px 28px 20px; box-shadow: 0 24px 60px rgba(0,0,0,.18), 0 4px 12px rgba(0,0,0,.08); animation: pck-in .35s cubic-bezier(.2,.8,.2,1); outline: none; }",
-    ".pck-logo { display: block; height: 34px; width: auto; margin: 0 0 18px; }",
+    ".pck-brand { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 20px; font-weight: 800; letter-spacing: -.035em; line-height: 1; white-space: nowrap; }",
+    ".pck-brand i { font-style: normal; color: #c2361f; }",
+    ".pck-logo { display: block; height: 30px; width: auto; }",
     ".pck h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }",
     ".pck-txt { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #3a3a3a; }",
     ".pck-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 13px; }",
@@ -165,7 +167,7 @@ const CSS = [
     ".pck-btn.ghost:hover { background: rgba(10,10,10,.05); }",
     ".pck-btn:focus-visible { outline: 2px solid #c2361f; outline-offset: 2px; }",
     ".pck-note { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: #6b6b6b; text-align: center; }",
-    "@media (max-width: 600px) { .pck { align-items: flex-end; padding: 10px; } .pck-card { padding: 22px 18px 16px; max-height: calc(100vh - 20px); } .pck-logo { height: 28px; margin-bottom: 14px; } .pck-btns { grid-template-columns: 1fr; gap: 8px; } .pck-btns .pck-sel { order: 3; } }",
+    "@media (max-width: 600px) { .pck { align-items: flex-end; padding: 10px; } .pck-card { padding: 22px 18px 16px; max-height: calc(100vh - 20px); } .pck-brand { margin-bottom: 14px; font-size: 18px; } .pck-logo { height: 26px; } .pck-btns { grid-template-columns: 1fr; gap: 8px; } .pck-btns .pck-sel { order: 3; } }",
     "@keyframes pck-fade { from { opacity: 0; } to { opacity: 1; } }",
     "@keyframes pck-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }",
     "@media (prefers-reduced-motion: reduce) { .pck-back, .pck-card { animation: none; } .pck-track, .pck-track::after { transition: none; } }",
@@ -208,7 +210,10 @@ function Panel(props: {
             <style dangerouslySetInnerHTML={{ __html: CSS }} />
             {props.inline ? null : <div className="pck-back" />}
             <div className="pck-card" ref={cardRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="pck-title" aria-describedby="pck-text">
-                {logoSrc ? <img className="pck-logo" src={logoSrc} alt={(props.logo && props.logo.alt) || "Proche & Pro"} /> : null}
+                <span className="pck-brand">
+                    {logoSrc ? <img className="pck-logo" src={logoSrc} alt="" /> : null}
+                    <span>Proche <i>&amp;</i> Pro</span>
+                </span>
                 <h2 id="pck-title">Paramètres de confidentialité</h2>
                 <p className="pck-txt" id="pck-text">{props.text}</p>
                 <div className="pck-links">
