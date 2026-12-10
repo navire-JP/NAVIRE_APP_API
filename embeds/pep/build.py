@@ -27,6 +27,8 @@ FILES = [
     ("16_etudes_de_cas.html", s_cases.build_index(CONTACT)),
     ("17_ffd_hero.html", s_cases.build_ffd_hero()),
     ("18_ffd_contenu.html", s_cases.build_ffd_body(CONTACT)),
+    ("19_navire_hero.html", s_cases.build_navire_hero()),
+    ("20_navire_contenu.html", s_cases.build_navire_body(CONTACT)),
 ]
 for name, html in FILES:
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:

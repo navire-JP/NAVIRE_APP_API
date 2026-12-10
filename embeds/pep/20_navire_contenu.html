@@ -1,0 +1,243 @@
+<!--
+  PROCHE & PRO : étude de cas NAVIRE : contenu (20)
+  ==================================================
+  Captures, contexte, défi, approche, briques livrées, résultats, appel à l’action. Page Framer /nos-etudes-de-cas/navire, 2e embed.
+  Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).
+  Source : embeds/pep/ (généré par embeds/pep/build.py).
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  html, body { margin: 0; padding: 0; background: transparent !important; }
+  body { display: block !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  #pp {
+    --ink: #0a0a0a; --ink2: #161412; --paper: #ffffff; --cream: #fdf6f1; --peach: #fbe6dc; --peach2: #f7d9cb;
+    --red: #c2361f; --red2: #a82c17; --redl: #f08b6e; --line: #ebe5df; --lined: rgba(255,255,255,.12); --mut: #6b6662; --mutd: rgba(255,255,255,.64);
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+    width: 100%; min-width: 0; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  #pp a { color: inherit; }
+  #pp button { font-family: inherit; }
+  #pp em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  #pp .sec { padding: 112px 0; position: relative; }
+  #pp .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  #pp .dark { background: var(--ink); color: var(--paper); }
+  #pp .tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: var(--peach); color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  #pp .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  #pp .dark .tag { background: rgba(194,54,31,.16); color: var(--redl); }
+  #pp h2 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 22px 0 0; max-width: 900px; }
+  #pp h2 em { display: block; color: var(--red); font-size: 1.04em; letter-spacing: -.02em; }
+  #pp .dark h2 em { color: var(--redl); }
+  #pp .intro { color: var(--mut); font-size: 18px; line-height: 1.6; max-width: 620px; margin: 22px 0 0; }
+  #pp .dark .intro { color: var(--mutd); }
+  #pp .head2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .head2 .intro { margin: 0; }
+  #pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 15px 26px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, transform .2s, border-color .15s; }
+  #pp .btn:hover { transform: translateY(-1px); }
+  #pp .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  #pp .btn.red:hover { background: var(--red2); border-color: var(--red2); }
+  #pp .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(10,10,10,.22); }
+  #pp .btn.ghost:hover { background: rgba(10,10,10,.05); }
+  #pp .dark .btn.ghost, #pp .btn.ghost.w { color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .dark .btn.ghost:hover, #pp .btn.ghost.w:hover { background: rgba(255,255,255,.1); }
+  #pp .btn.white { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .btn .ar { transition: transform .2s; }
+  #pp .btn:hover .ar { transform: translateX(3px); }
+  #pp .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  #pp .num { font-family: var(--serif); font-style: italic; color: var(--red); font-size: 22px; line-height: 1; }
+  #pp .dark .num { color: var(--redl); }
+  #pp ul.li { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  #pp ul.li li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+  #pp .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: -1px; }
+  #pp .ic svg { width: 12px; height: 12px; }
+  #pp .ic.ok { background: var(--red); color: #fff; }
+  #pp .ic.ko { background: #efebe7; color: #8b847e; }
+  #pp .dark .ic.ko { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+  #pp .ic.go { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+  #pp .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+  #pp .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #pp .rv { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    #pp .sec { padding: 80px 0; }
+    #pp .wrap { padding: 0 20px; }
+    #pp .head2 { grid-template-columns: 1fr; gap: 0; }
+    #pp .head2 .intro { margin-top: 20px; }
+    #pp .intro { font-size: 16.5px; }
+  }
+  @media (max-width: 560px) {
+    #pp .sec { padding: 72px 0; }
+    #pp .wrap { padding: 0 18px; }
+    #pp .actions { flex-direction: column; align-items: stretch; }
+    #pp .btn { width: 100%; white-space: normal; text-align: center; padding: 15px 22px; }
+    #pp .tag { font-size: 11.5px; }
+  }
+
+  #pp .mock { margin: 0; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 12px 32px rgba(0,0,0,.12); border: 1px solid rgba(10,10,10,.08); }
+  #pp .mock-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; background: #f5f5f4; border-bottom: 1px solid #ececec; }
+  #pp .mock-bar i { width: 9px; height: 9px; border-radius: 50%; background: #d6d6d3; }
+  #pp .mock-bar span { margin-left: 10px; padding: 3px 12px; border-radius: 99px; background: #fff; color: var(--mut); font-size: 11.5px; }
+  #pp .mock img { display: block; width: 100%; height: auto; }
+  #pp .phone { margin: 0; border-radius: 34px; padding: 10px; background: #0a0a0a; box-shadow: 0 20px 50px rgba(0,0,0,.22); }
+  #pp .phone img { display: block; width: 100%; height: auto; border-radius: 25px; }
+  #pp .arrow { position: absolute; top: 22px; right: 22px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; color: #fff; transition: background .2s, transform .2s; }
+  #pp .arrow svg { width: 15px; height: 15px; }
+  #pp .chip { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.14); }
+  #pp .chip img { display: block; height: 40px; width: auto; }
+  #pp .chip.full { overflow: hidden; }
+  #pp .chip.full img { width: 100%; height: 100%; }
+
+  #pp .cb { background: var(--paper); padding: 96px 0 112px; }
+  #pp .gal { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 1080px; margin: 0 auto; }
+  #pp .gal-row { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: center; }
+  #pp .gal-row .phone { max-width: 280px; }
+  #pp .cap { margin: 10px 0 0; font-size: 13px; color: var(--mut); text-align: center; }
+  #pp .doc { max-width: 760px; margin: 96px auto 0; }
+  #pp .art { padding: 36px 0; border-top: 1px solid var(--line); }
+  #pp .art:first-child { border-top: 0; padding-top: 0; }
+  #pp .art h2 { font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; margin: 0; max-width: none; }
+  #pp .art p { color: #3a3a3a; font-size: 16px; line-height: 1.75; margin: 16px 0 0; }
+  #pp .art strong { color: var(--ink); font-weight: 600; }
+  #pp .art ul.li { margin-top: 20px; }
+  #pp .art ul.li li { color: #3a3a3a; font-size: 15.5px; line-height: 1.6; }
+  #pp .bricks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1080px; margin: 24px auto 0; }
+  #pp .brick { background: #f5f5f4; border-radius: 20px; padding: 22px 22px 26px; display: flex; flex-direction: column; }
+  #pp .brick .mock { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.08); }
+  #pp .brick .mock img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
+  #pp .brick .mock.wide img { object-fit: contain; background: var(--sb, #fff); }
+  #pp .brick small { display: block; margin-top: 22px; }
+  #pp .brick h3 { font-size: 18px; letter-spacing: -.015em; line-height: 1.3; margin: 6px 0 0; }
+  #pp .brick p { color: var(--mut); font-size: 14.5px; line-height: 1.6; margin: 8px 0 0; }
+  #pp .bricks-head { max-width: 760px; margin: 0 auto; }
+  #pp .bricks-wrap { margin-top: 24px; padding-top: 36px; border-top: 1px solid var(--line); }
+  #pp .quote { max-width: 760px; margin: 72px auto 0; padding: 36px 40px; border-radius: 20px; background: var(--c); color: #fff; }
+  #pp .quote p { margin: 0; font-size: clamp(20px, 2vw, 24px); font-weight: 500; letter-spacing: -.015em; line-height: 1.45; }
+  #pp .quote span { display: block; margin-top: 16px; font-size: 13.5px; color: rgba(255,255,255,.7); }
+  #pp .cta { max-width: 1080px; margin: 96px auto 0; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; background: var(--ink); color: #fff; border-radius: 20px; padding: 52px 56px; }
+  #pp .cta h2 { margin: 0; color: #fff; max-width: 560px; }
+  #pp .cta h2 em { color: rgba(255,255,255,.55); }
+  #pp .cta p { margin: 14px 0 0; color: rgba(255,255,255,.72); font-size: 16px; line-height: 1.6; }
+  #pp .cta .actions { justify-content: flex-end; }
+  #pp .cta .btn { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .cta .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .cta .btn.ghost:hover { background: rgba(255,255,255,.1); }
+  @media (max-width: 900px) {
+    #pp .cb { padding: 72px 0 80px; }
+    #pp .gal-row { grid-template-columns: 1fr; }
+    #pp .gal-row .phone { max-width: 240px; margin: 0 auto; }
+    #pp .doc { margin-top: 72px; }
+    #pp .bricks { grid-template-columns: 1fr; }
+    #pp .cta { grid-template-columns: 1fr; padding: 36px 26px; }
+    #pp .cta .actions { justify-content: flex-start; }
+    #pp .quote { padding: 28px 24px; }
+  }
+
+  #pp { --serif: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; --cream: #ffffff; --peach: #f5f5f4; --line: #ececec; --mut: #6b6b6b; color: #111; }
+  #pp em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+  #pp .tag { display: block; padding: 0; border-radius: 0; background: none !important; color: var(--mut) !important; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .tag::before { content: none; }
+  #pp .dark .tag { color: var(--mutd) !important; }
+  #pp h2 { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; margin-top: 12px; max-width: 760px; }
+  #pp h2 em, #pp .dark h2 em { display: inline; color: var(--mut); font-size: 1em; }
+  #pp .dark h2 em { color: rgba(255,255,255,.55); }
+  #pp .intro { font-size: 16.5px; }
+  #pp h3 { font-weight: 600 !important; letter-spacing: -.015em !important; }
+  #pp .num, #pp .dark .num { font-family: inherit; font-style: normal; font-size: 13px !important; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .dark .num { color: var(--mutd); }
+  #pp .btn { font-weight: 500; font-size: 14.5px; padding: 13px 22px; gap: 0; }
+  #pp .btn:hover { transform: none; }
+  #pp .ic, #pp .ic.ok, #pp .ic.ko, #pp .ic.go, #pp .dark .ic.ko { background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; }
+  #pp .ic.ok { color: var(--red); }
+  #pp .ic.ko, #pp .ic.go { color: #a3a3a3; }
+  #pp .ic svg { width: 14px; height: 14px; }
+  #pp ul.li li { font-size: 15px; }
+  #pp .k, #pp small { letter-spacing: .02em !important; text-transform: none !important; font-weight: 500 !important; font-size: 13px !important; }
+  #pp .dark .k, #pp .best-r .k, #pp .ba-card.after .k, #pp .plan.dk .k { color: var(--mutd) !important; }
+  @media (max-width: 560px) { #pp .tag { font-size: 13px; } }
+</style>
+
+<div id="pp" data-framer-name="Étude NAVIRE contenu [clair]">
+<section class="cb" style="--c:#1b2350;--cd:#05060d;--sb:#0b0c18" data-framer-name="Étude NAVIRE contenu [clair]"><div class="wrap"><div class="gal rv"><figure class="mock "><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/cYySiW61NGlXtc9QpmKbMC2mzs.jpg" width="1600" height="911" alt="Page d’accueil de navire-ai.com" loading="lazy"></figure><div class="gal-row"><figure class="phone"><img src="https://framerusercontent.com/images/QWAZXO6si52aDR9XOWGeUGo0D1k.jpg" width="390" height="844" alt="navire-ai.com sur téléphone" loading="lazy"></figure><figure class="mock "><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/cZKBQDAs8xVPmo8SuD9PIkaCeXk.jpg" width="1200" height="909" alt="La veille juridique sur navire-ai.com" loading="lazy"></figure></div><p class="cap">navire-ai.com sur ordinateur et sur téléphone.</p></div><div class="doc"><article class="art rv"><span class="tag">Le contexte</span><h2>Réviser le droit, sans jongler entre dix outils</h2><p>Un étudiant en droit révise avec ses cours, ses fiches, des annales, l’actualité juridique, un groupe de travail et, souvent, des cours particuliers. Tout cela vit d’habitude à des endroits différents.</p><p>NAVIRE voulait <strong>une seule adresse</strong> pour tout cela : lire un cours, s’entraîner, suivre l’actualité, poser une question, rejoindre un groupe de Prép’AdJuris et rendre ses copies.</p></article><article class="art rv"><span class="tag">Le défi</span><h2>Un site vitrine ne suffisait pas</h2><p>Il fallait une vraie application, ouverte aux visiteurs pour donner envie, et capable de servir chaque jour cinq publics différents.</p><ul class="li"><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span><strong>Le visiteur</strong> qui découvre NAVIRE et doit en voir assez pour créer son compte.</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span><strong>L’étudiant inscrit</strong> qui révise au quotidien : cours, QCM, flashcards, veille.</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span><strong>L’élève de la Prép’AdJuris</strong>, avec son calendrier, ses copies corrigées et son groupe.</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span><strong>Le professeur</strong>, qui suit ses groupes, corrige les copies et relève les présences.</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span><strong>L’équipe</strong>, qui gère le catalogue, les professeurs, les mails et les avis.</span></li></ul></article><article class="art rv"><span class="tag">Notre approche</span><h2>Un outil de travail, pas une brochure</h2><p>Une interface sombre, bleue et blanche, sobre comme un bureau bien rangé : rien ne détourne de ce qu’on est venu faire. Chaque page s’ouvre <strong>sans compte</strong> et montre une partie du contenu avant d’inviter à créer un compte gratuit.</p><p>Chaque cours et chaque actu a sa propre adresse, lisible par Google. Et l’inscription à la Prép’AdJuris tient dans un seul formulaire : niveau, matières, compte, code promo et paiement sécurisé par Stripe.</p></article></div><div class="bricks-head bricks-wrap rv"><span class="tag">Ce que nous avons livré</span><h2 style="font-size:clamp(24px,2.4vw,30px);margin-top:12px">Les briques de la plateforme</h2></div><div class="bricks"><div class="brick rv"><figure class="mock "><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/s1Pxx4SUGsEIo6uWE8CKaUFjr4I.jpg" width="1200" height="909" alt="NAVIRE Lib, une librairie complète de cours" loading="lazy"></figure><small class="tag">Bibliothèque</small><h3>NAVIRE Lib, une librairie complète de cours</h3><p>Des cours classés par matière et par niveau, avec leur durée de lecture. Le début de chaque cours se lit sans compte, et chaque cours a sa propre adresse pour être partagé et trouvé sur Google.</p></div><div class="brick rv"><figure class="mock wide"><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/qxKPCUZ8yNgXU0hgACFpy0cCsYo.jpg" width="1200" height="574" alt="Un lecteur pensé pour réviser" loading="lazy"></figure><small class="tag">Lecture</small><h3>Un lecteur pensé pour réviser</h3><p>Un plan détaillé, des étapes avec leur objectif, une mise en page de manuel. En Lib+, une question à chaque point de passage pour vérifier que l’essentiel est acquis.</p></div><div class="brick rv"><figure class="mock wide"><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/px74JUuasHG3lvYxlEZCMqoocw.jpg" width="1200" height="584" alt="Le calendrier des séances et des copies" loading="lazy"></figure><small class="tag">Espace Prépa</small><h3>Le calendrier des séances et des copies</h3><p>Les élèves de la Prép’AdJuris retrouvent leurs séances à la semaine ou au mois, leurs épreuves, leurs copies corrigées et les liens vers leur groupe.</p></div><div class="brick rv"><figure class="mock "><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/s1PC2vg7wNguFYgyfctq94Wfs.jpg" width="1200" height="676" alt="Écrire une copie en conditions réelles" loading="lazy"></figure><small class="tag">Entraînement</small><h3>Écrire une copie en conditions réelles</h3><p>Un écran blanc, un chronomètre et la mise en forme d’une vraie copie. Le correcteur la reçoit, l’annote en marge, et l’élève retrouve ses commentaires.</p></div><div class="brick rv"><figure class="mock "><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/c8LBe0x0p7ruC9JOrk8vtryUAMw.jpg" width="1200" height="920" alt="De la découverte au paiement, en un seul formulaire" loading="lazy"></figure><small class="tag">Inscription</small><h3>De la découverte au paiement, en un seul formulaire</h3><p>Niveau, matières, compte, code promo vérifié en direct et paiement Stripe : l’inscription à la Prép’AdJuris se fait au même endroit, sans changer de page.</p></div><div class="brick rv"><figure class="mock "><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/cZKBQDAs8xVPmo8SuD9PIkaCeXk.jpg" width="1200" height="909" alt="L’actualité du droit, chaque semaine" loading="lazy"></figure><small class="tag">Veille juridique</small><h3>L’actualité du droit, chaque semaine</h3><p>Des actus classées par rubrique, des articles de doctorants vérifiés et des liens directs vers les cours concernés : l’étudiant relie ce qu’il apprend à l’actualité.</p></div></div><figure class="quote rv"><p>« Les cours sont clairs et m’ont beaucoup aidé, le site est super. »</p><span>Un étudiant de L3, Université Paris-Saclay, avis publié sur navire-ai.com</span></figure><div class="doc"><article class="art rv"><span class="tag">Ce que ça change</span><h2>Tout le parcours d’un étudiant, au même endroit</h2><ul class="li"><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Le visiteur voit tout de suite la valeur : cours, actus et classement s’ouvrent sans compte, puis l’invitent à s’inscrire gratuitement.</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Cours et actus se trouvent sur Google, chacun à sa propre adresse.</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>S’inscrire à la Prép’AdJuris et payer se fait en un seul formulaire, sur ordinateur comme sur téléphone.</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>Élèves, professeurs et équipe travaillent dans le même outil, chacun dans son espace.</span></li><li><span class="ic ok"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg></span><span>L’équipe gère seule le catalogue, les professeurs, les mails et les avis depuis sa console, sans toucher au code.</span></li></ul></article><article class="art rv"><span class="tag">En conclusion</span><h2>Le même soin, à l’échelle de votre commerce</h2><p>NAVIRE montre ce qu’un site peut faire quand il est pensé pour ceux qui l’utilisent : présenter, convaincre, encaisser et accompagner, au même endroit. Pour un commerce de proximité, c’est la même logique à une autre échelle : une vitrine claire, la réservation ou la commande en quelques clics, et un espace pour garder le lien avec vos clients.</p></article></div><div class="cta rv">
+    <div><h2>Votre commerce mérite lui aussi <em>un site à sa hauteur.</em></h2><p>Racontez-nous votre activité : nous vous répondons avec une direction claire et la formule la plus adaptée.</p></div>
+    <div class="actions"><a class="btn" href="mailto:contact@procheetpro.fr?subject=Mon%20projet%20de%20site">Parler de mon projet</a><a class="btn ghost" href="/nos-etudes-de-cas">Toutes les études de cas</a></div>
+  </div>
+</div></section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("pp");
+  var HOST = window, frameEl = null;
+  try { if (window.frameElement && window.parent.document) { HOST = window.parent; frameEl = window.frameElement; } } catch (e) {}
+  var origin = "";
+  try { origin = window.top.location.origin; } catch (e) { try { origin = window.location.origin; } catch (e2) {} }
+  if (!origin || origin === "null") origin = "";
+
+  // Liens : « #formules » fait défiler la page Framer jusqu'à la section (id posé sur le calque Framer),
+  // « /page » est complété avec l'adresse du site qui affiche l'embed.
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && href.length > 1) {
+      ev.preventDefault();
+      var id = href.slice(1), el = null;
+      try { el = HOST.document.getElementById(id); } catch (e) {}
+      if (!el) { try { el = document.getElementById(id); } catch (e) {} }
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else { try { window.top.location.hash = id; } catch (e) {} }
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('a[href^="/"]'), function (a) {
+    if (origin) a.setAttribute("href", origin + a.getAttribute("href"));
+    a.setAttribute("target", "_top");
+  });
+
+  window.PP = { root: root, HOST: HOST, frameEl: frameEl };
+  if (window.PP_INIT) { try { window.PP_INIT(window.PP); } catch (e) {} }
+
+  // Apparition au défilement (calculée sur la fenêtre du site quand l'embed est en iframe)
+  var items = Array.prototype.slice.call(root.querySelectorAll(".rv"));
+  function reveal() {
+    var vh = 0, offset = 0;
+    try { vh = HOST.innerHeight; offset = frameEl ? frameEl.getBoundingClientRect().top : 0; } catch (e) { vh = window.innerHeight; }
+    items = items.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (offset + r.top < vh * 0.92) { el.classList.add("in"); return false; }
+      return true;
+    });
+  }
+  try { HOST.addEventListener("scroll", reveal, { passive: true }); HOST.addEventListener("resize", reveal); } catch (e) {}
+  setTimeout(reveal, 60); setTimeout(reveal, 600);
+  setTimeout(function () { items.forEach(function (el) { el.classList.add("in"); }); items = []; }, 4000);
+
+  // Hauteur de l'iframe = hauteur du contenu
+  (function () {
+    if (!frameEl) {
+      if (window.parent !== window) {
+        try { new ResizeObserver(function () { window.parent.postMessage({ type: "PEP_EMBED_HEIGHT", height: Math.ceil(root.getBoundingClientRect().height) }, "*"); }).observe(root); } catch (e) {}
+      }
+      return;
+    }
+    var wrappers = [];
+    try {
+      for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+      var st = document.createElement("style"); st.textContent = "html,body{overflow:hidden}"; document.head.appendChild(st);
+    } catch (e) {}
+    var last = 0;
+    function report() {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      frameEl.style.height = h + "px"; frameEl.style.minHeight = h + "px";
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) { w.style.height = "auto"; w.style.minHeight = h + "px"; } });
+    }
+    try { new ResizeObserver(report).observe(root); } catch (e) { setInterval(report, 500); }
+    window.addEventListener("load", report);
+    setTimeout(report, 50);
+  })();
+})();
+</script>

@@ -59,6 +59,8 @@ CASES_CSS = r"""
   #pp .arrow svg { width: 15px; height: 15px; }
   #pp .chip { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.14); }
   #pp .chip img { display: block; height: 40px; width: auto; }
+  #pp .chip.full { overflow: hidden; }
+  #pp .chip.full img { width: 100%; height: 100%; }
 """
 
 ARROW_UR = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg>'
@@ -110,9 +112,9 @@ INDEX_CSS = CASES_CSS + r"""
 def case_card(c, big=False):
     return """<a class="card%s rv" href="/nos-etudes-de-cas/%s" style="--c:%s;--cd:%s" aria-label="Étude de cas : %s">
   <span class="arrow" aria-hidden="true">%s</span>
-  <div class="card-in"><span class="chip"><img src="%s" alt="%s"></span><h2>%s</h2><div class="st"><b>%s</b><span>%s</span></div></div>
+  <div class="card-in"><span class="chip%s"><img src="%s" alt="%s"></span><h2>%s</h2><div class="st"><b>%s</b><span>%s</span></div></div>
   %s
-</a>""" % (" big" if big else "", c["slug"], c["color"], c["color_dark"], c["name"], ARROW_UR, c["logo"], c["short"], c["card_title"], c["card_stat"][0], c["card_stat"][1], mock(c["img"]["actus"], c["site"], "Le site " + c["site"], "shot"))
+</a>""" % (" big" if big else "", c["slug"], c["color"], c["color_dark"], c["name"], ARROW_UR, " full" if c.get("logo_full") else "", c["logo"], c["short"], c["card_title"], c["card_stat"][0], c["card_stat"][1], mock(c["img"][c.get("card_img", "actus")], c["site"], "Le site " + c["site"], "shot"))
 
 
 def build_index(contact):
@@ -146,6 +148,7 @@ HERO_CSS = CASES_CSS + r"""
   #pp .ch .btn.ghost:hover { background: rgba(255,255,255,.1); }
   #pp .ch-visual { position: relative; justify-self: end; width: 100%; max-width: 440px; }
   #pp .ch-visual > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; box-shadow: 0 30px 60px rgba(0,0,0,.3); }
+  #pp .ch-visual .phone { max-width: 300px; margin: 0 auto; }
   #pp .float { position: absolute; background: rgba(255,255,255,.96); color: var(--ink); border-radius: 16px; padding: 14px 18px; box-shadow: 0 16px 40px rgba(0,0,0,.22); min-width: 150px; }
   #pp .float b { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
   #pp .float span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--mut); line-height: 1.35; }
@@ -183,37 +186,30 @@ HERO_CSS = CASES_CSS + r"""
 """
 
 
-def build_ffd_hero():
-    c = FFD
-    s = c["stats"]
-    html = """<section class="ch" style="--c:%(color)s;--cd:%(color_dark)s" data-framer-name="Étude FFD hero [sombre]"><div class="wrap">
+def build_case_hero(c):
+    """1er embed d'une page projet : bandeau couleur du client, visuel, fiche et chiffres clés."""
+    fl = "".join('<div class="float f%d"><b>%s</b><span>%s</span></div>' % (i + 1, b, t) for i, (b, t) in enumerate(c["floats"]))
+    about = "".join("<p>%s</p>" % p for p in c["about"])
+    kpis = "".join("<div><b>%s</b><span>%s</span></div>" % k for k in c["stats"])
+    v = dict(c, chipcls=" full" if c.get("logo_full") else "", fl=fl, about=about, kpis=kpis, frame="Étude %s hero [sombre]" % c["short"])
+    html = """<section class="ch" style="--c:%(color)s;--cd:%(color_dark)s" data-framer-name="%(frame)s"><div class="wrap">
   <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span>›</span><a href="/nos-etudes-de-cas">Études de cas</a><span>›</span><span aria-current="page">%(short)s</span></nav>
   <div class="ch-grid">
     <div class="rv">
-      <span class="chip"><img src="%(logo)s" alt="%(name)s"></span>
+      <span class="chip%(chipcls)s"><img src="%(logo)s" alt="%(name)s"></span>
       <h1>%(title)s</h1>
-      <p class="lead">Première fédération de clubs d’éloquence de France, la FFD fait débattre étudiants, lycéens, ministres et journalistes. Son site devait porter la même exigence que ses tribunes.</p>
+      <p class="lead">%(lead)s</p>
       <div class="actions"><a class="btn" href="%(url)s" target="_blank" rel="noopener">Voir le site en ligne</a><a class="btn ghost" href="/nos-etudes-de-cas">Toutes les études de cas</a></div>
     </div>
-    <div class="ch-visual rv">
-      <img src="%(photo)s" alt="Une oratrice à la tribune lors d’une finale de la FFD" width="709" height="1067">
-      <div class="float f1"><b>""" % c + s[0][0] + "</b><span>" + s[0][1] + """</span></div>
-      <div class="float f2"><b>""" + s[1][0] + "</b><span>" + s[1][1] + """</span></div>
-      <div class="float f3"><b>2012</b><span>au service du débat</span></div>
-    </div>
+    <div class="ch-visual rv">%(visual)s%(fl)s</div>
   </div>
 </div>
 <div class="band"><div class="wrap band-grid">
   <dl class="rv"><div><dt>Client</dt><dd>%(name)s</dd></div><div><dt>Secteur</dt><dd>%(sector)s</dd></div><div><dt>Site</dt><dd><a href="%(url)s" target="_blank" rel="noopener">%(site)s</a></dd></div><div><dt>Périmètre</dt><dd>%(scope)s</dd></div></dl>
-  <div class="rv">
-    <p>Fondée en 2012, la FFD fédère plus de 40 clubs de débat universitaires et plus de 30 clubs lycéens. Elle organise la Coupe de France de débat, des prix d’éloquence (Cicéron, Périclès, Joute Talleyrand), des concerts d’éloquence, des formations ouvertes à tous et des rencontres internationales avec le monde francophone.</p>
-    <p>Une activité aussi riche se perd vite sur un site mal organisé. L’enjeu était de la rendre lisible en quelques secondes, de rassurer partenaires et presse, et de transformer la curiosité d’un visiteur en adhésion, en inscription ou en don.</p>
-    <div class="kpis">""" % c + "".join("<div><b>%s</b><span>%s</span></div>" % k for k in s) + """</div>
-    <p class="kpis-note">Chiffres de la fédération, tels que présentés sur son site.</p>
-  </div>
+  <div class="rv">%(about)s<div class="kpis">%(kpis)s</div><p class="kpis-note">%(kpis_note)s</p></div>
 </div></div>
-</section>"""
-    return page("Étude FFD hero [sombre]", "étude de cas FFD : en-tête (17)", "  Bandeau couleur du client, chiffres clés. Page Framer /nos-etudes-de-cas/ffdebat, 1er embed.", HERO_CSS, html)
+</section>""" % v
+    return page(v["frame"], "étude de cas %s : en-tête (%s)" % (c["short"], c["files"][0]), "  Bandeau couleur du client, chiffres clés. Page Framer /nos-etudes-de-cas/%s, 1er embed." % c["slug"], HERO_CSS, html)
 
 
 # ---------------- Page projet : contenu ----------------
@@ -235,7 +231,7 @@ BODY_CSS = CASES_CSS + r"""
   #pp .brick { background: #f5f5f4; border-radius: 20px; padding: 22px 22px 26px; display: flex; flex-direction: column; }
   #pp .brick .mock { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.08); }
   #pp .brick .mock img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
-  #pp .brick .mock.wide img { object-fit: contain; background: #fff; }
+  #pp .brick .mock.wide img { object-fit: contain; background: var(--sb, #fff); }
   #pp .brick small { display: block; margin-top: 22px; }
   #pp .brick h3 { font-size: 18px; letter-spacing: -.015em; line-height: 1.3; margin: 6px 0 0; }
   #pp .brick p { color: var(--mut); font-size: 14.5px; line-height: 1.6; margin: 8px 0 0; }
@@ -264,65 +260,161 @@ BODY_CSS = CASES_CSS + r"""
   }
 """
 
-_BRICKS = [
-    ("actus", "Page d’accueil", "L’actualité et la presse au premier plan", "Les dernières actualités et les passages dans les médias (France 3, BFMTV, Figaro Live, Conseil constitutionnel) apparaissent dès l’accueil : la fédération est vivante, et cela se voit."),
-    ("president", "Éditorial", "Le mot du Président", "Une page de manifeste, composée comme une tribune : une citation forte, un texte aéré, une signature. La voix de la fédération, avant ses chiffres."),
-    ("parcours", "Formation", "Le Parcours Oratoire, pensé par profil", "« Je n’ose pas parler » ou « Je dois performer » : le visiteur choisit sa situation et lit un discours qui lui parle. Format, lieu et tarif sont affichés avant la réservation."),
-    ("regions", "Réseau", "Sept antennes sur une carte", "Les antennes régionales et la nouvelle antenne au Royaume-Uni sont placées sur une carte, avec les chiffres clés du réseau. Chaque étudiant trouve le club le plus proche."),
-    ("champs", "Activités", "Cinq champs d’activité en un coup d’œil", "Débat parlementaire, modèles des Nations unies, procès fictif, formation, éloquence : une liste courte, illustrée par les photos des événements eux-mêmes."),
-    ("evenements", "Crédibilité", "Ils ont participé aux événements", "Ministres, journalistes, avocats : les personnalités passées par les tribunes de la FFD rassurent partenaires et futurs adhérents mieux qu’un long discours."),
-]
+def _art(tag, h2, body):
+    return '<article class="art rv"><span class="tag">%s</span><h2>%s</h2>%s</article>' % (tag, h2, body)
+
+
+def build_case_body(c, contact):
+    """2e embed d'une page projet : captures, récit, briques livrées, résultats, appel à l'action."""
+    im = c["img"]
+    bricks = "".join('<div class="brick rv">%s<small class="tag">%s</small><h3>%s</h3><p>%s</p></div>' % (mock(im[k], c["site"], t, "wide" if im[k][1] / im[k][2] > 1.8 else ""), kicker, t, p) for k, kicker, t, p in c["bricks"])
+    quote = ('<figure class="quote rv"><p>« %s »</p><span>%s</span></figure>' % c["quote"]) if c.get("quote") else ""
+    frame = "Étude %s contenu [clair]" % c["short"]
+    html = ('<section class="cb" style="--c:%s;--cd:%s;--sb:%s" data-framer-name="%s"><div class="wrap">' % (c["color"], c["color_dark"], c.get("shot_bg", "#fff"), frame)
+            + '<div class="gal rv">' + c["gallery"] + '<p class="cap">%s sur ordinateur et sur téléphone.</p></div>' % c["site"]
+            + '<div class="doc">' + "".join(_art(*a) for a in c["story"]) + '</div>'
+            + '<div class="bricks-head bricks-wrap rv"><span class="tag">Ce que nous avons livré</span><h2 style="font-size:clamp(24px,2.4vw,30px);margin-top:12px">%s</h2></div>' % c.get("bricks_title", "Les briques du site")
+            + '<div class="bricks">' + bricks + '</div>' + quote
+            + '<div class="doc">' + _art("Ce que ça change", c["results"][0], li(c["results"][1], "ok")) + _art("En conclusion", c["conclusion"][0], "<p>%s</p>" % c["conclusion"][1]) + '</div>'
+            + """<div class="cta rv">
+    <div><h2>Votre commerce mérite lui aussi <em>un site à sa hauteur.</em></h2><p>Racontez-nous votre activité : nous vous répondons avec une direction claire et la formule la plus adaptée.</p></div>
+    <div class="actions"><a class="btn" href="mailto:""" + contact + """?subject=Mon%20projet%20de%20site">Parler de mon projet</a><a class="btn ghost" href="/nos-etudes-de-cas">Toutes les études de cas</a></div>
+  </div>
+</div></section>""")
+    return page(frame, "étude de cas %s : contenu (%s)" % (c["short"], c["files"][1]), "  Captures, contexte, défi, approche, briques livrées, résultats, appel à l’action. Page Framer /nos-etudes-de-cas/%s, 2e embed." % c["slug"], BODY_CSS, html)
+
+
+# ---------------- Récit de chaque projet ----------------
+FFD.update({
+    "files": ("17", "18"),
+    "lead": "Première fédération de clubs d’éloquence de France, la FFD fait débattre étudiants, lycéens, ministres et journalistes. Son site devait porter la même exigence que ses tribunes.",
+    "visual": '<img src="%s" alt="Une oratrice à la tribune lors d’une finale de la FFD" width="709" height="1067">' % FFD["photo"],
+    "floats": [FFD["stats"][0], FFD["stats"][1], ("2012", "au service du débat")],
+    "about": ["Fondée en 2012, la FFD fédère plus de 40 clubs de débat universitaires et plus de 30 clubs lycéens. Elle organise la Coupe de France de débat, des prix d’éloquence (Cicéron, Périclès, Joute Talleyrand), des concerts d’éloquence, des formations ouvertes à tous et des rencontres internationales avec le monde francophone.",
+              "Une activité aussi riche se perd vite sur un site mal organisé. L’enjeu était de la rendre lisible en quelques secondes, de rassurer partenaires et presse, et de transformer la curiosité d’un visiteur en adhésion, en inscription ou en don."],
+    "kpis_note": "Chiffres de la fédération, tels que présentés sur son site.",
+    "gallery": mock(FFD["img"]["actus"], FFD["site"], "Page d’accueil de ffdebat.org : actualités et revue de presse")
+               + '<div class="gal-row">' + phone(FFD["img"]["mobile"], "ffdebat.org sur téléphone") + mock(FFD["img"]["parcours"], FFD["site"], "Le Parcours Oratoire sur ffdebat.org") + '</div>',
+    "story": [
+        ("Le contexte", "Une fédération qui fait parler la France entière",
+         "<p>La Fédération Francophone de Débat est un centre de débat, une école d’art oratoire et un réservoir de talents. Ses équipes s’affrontent lors de la Coupe de France, ses lauréats montent sur les tribunes de l’Assemblée nationale, du Sénat ou du Grand Rex, et ses formations gratuites sont ouvertes à tous, chaque mois.</p>"
+         "<p>Elle est aussi <strong>association reconnue d’intérêt général</strong> et agréée Jeunesse et Éducation populaire : son site s’adresse autant aux étudiants qu’aux institutions, aux journalistes et aux donateurs.</p>"),
+        ("Le défi", "Tout dire, sans rien noyer",
+         "<p>Championnats, prix d’éloquence, formations, antennes régionales, rencontres internationales : l’activité de la FFD tient sur des dizaines de pages. Le site devait répondre à quatre publics en même temps.</p>"
+         + li(["<strong>Le lycéen ou l’étudiant</strong> qui veut rejoindre un club ou participer à une compétition.",
+               "<strong>Le particulier ou le professionnel</strong> qui veut apprendre à prendre la parole.",
+               "<strong>Le partenaire, l’élu ou le journaliste</strong> qui doit comprendre en quelques secondes à qui il a affaire.",
+               "<strong>Le donateur</strong> qui cherche une raison, et un moyen simple, de soutenir l’association."], "ok")),
+        ("Notre approche", "Un site qui a la voix d’un orateur",
+         "<p>Nous avons construit une identité éditoriale qui ressemble à la FFD : des titres puissants, une italique qui apporte la nuance de la parole, les photographies des vraies finales en plein écran, et la couleur bordeaux de la fédération comme seul accent.</p>"
+         "<p>Chaque section répond à une question simple, dans l’ordre où le visiteur se la pose : <strong>qui êtes-vous, que faites-vous, pourquoi est-ce que cela me concerne, comment vous rejoindre ?</strong> Les appels à l’action (adhérer, réserver, faire un don) restent visibles à chaque étape, y compris sur téléphone.</p>"),
+    ],
+    "bricks": [
+        ("actus", "Page d’accueil", "L’actualité et la presse au premier plan", "Les dernières actualités et les passages dans les médias (France 3, BFMTV, Figaro Live, Conseil constitutionnel) apparaissent dès l’accueil : la fédération est vivante, et cela se voit."),
+        ("president", "Éditorial", "Le mot du Président", "Une page de manifeste, composée comme une tribune : une citation forte, un texte aéré, une signature. La voix de la fédération, avant ses chiffres."),
+        ("parcours", "Formation", "Le Parcours Oratoire, pensé par profil", "« Je n’ose pas parler » ou « Je dois performer » : le visiteur choisit sa situation et lit un discours qui lui parle. Format, lieu et tarif sont affichés avant la réservation."),
+        ("regions", "Réseau", "Sept antennes sur une carte", "Les antennes régionales et la nouvelle antenne au Royaume-Uni sont placées sur une carte, avec les chiffres clés du réseau. Chaque étudiant trouve le club le plus proche."),
+        ("champs", "Activités", "Cinq champs d’activité en un coup d’œil", "Débat parlementaire, modèles des Nations unies, procès fictif, formation, éloquence : une liste courte, illustrée par les photos des événements eux-mêmes."),
+        ("evenements", "Crédibilité", "Ils ont participé aux événements", "Ministres, journalistes, avocats : les personnalités passées par les tribunes de la FFD rassurent partenaires et futurs adhérents mieux qu’un long discours."),
+    ],
+    "quote": ("On ne naît pas orateur, on ne naît pas oratrice : on le devient.", "Hugo Rousselle, président de la FFD, sur ffdebat.org"),
+    "results": ("Une fédération qui se comprend du premier coup d’œil", [
+        "Une image à la hauteur des institutions partenaires et des médias qui relaient la FFD.",
+        "Une actualité visible dès l’accueil : la fédération montre qu’elle est active, toute l’année.",
+        "Un Parcours Oratoire présenté selon le profil du visiteur, avec toutes les informations avant de réserver.",
+        "Un réseau lisible : chacun trouve son antenne régionale et comprend l’étendue de la fédération.",
+        "Adhérer, nous écrire ou faire un don : chaque action est à portée de clic, sur ordinateur comme sur téléphone."]),
+    "conclusion": ("La même exigence, pour votre commerce", "La FFD n’avait pas besoin de plus de pages : elle avait besoin qu’on organise sa parole. C’est exactement ce que nous faisons pour les commerces de proximité : partir de ce qui fait votre singularité, le dire clairement, et guider vos clients jusqu’à l’action qui compte pour vous : venir, réserver, commander."),
+})
+
+_NV = "https://framerusercontent.com/images/"
+NAVIRE = {
+    "slug": "navire",
+    "name": "NAVIRE",
+    "short": "NAVIRE",
+    "site": "navire-ai.com",
+    "url": "https://navire-ai.com",
+    "color": "#1b2350",       # bleu nuit de NAVIRE
+    "color_dark": "#05060d",
+    "logo": _NV + "8P9hr3YylWhD0LxZ4Wr7JT0GPNA.png",
+    "logo_full": True,
+    "shot_bg": "#0b0c18",    # fond des captures larges (interface sombre)
+    "files": ("19", "20"),
+    "title": "NAVIRE : la plateforme qui accompagne les étudiants en droit toute l’année",
+    "card_title": "NAVIRE : une plateforme de révision complète pour les étudiants en droit, de la vitrine au paiement",
+    "card_stat": ("6", "outils réunis dans un seul espace"),
+    "card_img": "hero",
+    "sector": "Éducation · études de droit",
+    "scope": "Conception et développement de la plateforme, paiement en ligne, espaces élèves, professeurs et équipe",
+    "img": {
+        "hero": (_NV + "cYySiW61NGlXtc9QpmKbMC2mzs.jpg", 1600, 911),
+        "mobile": (_NV + "QWAZXO6si52aDR9XOWGeUGo0D1k.jpg", 390, 844),
+        "actus": (_NV + "cZKBQDAs8xVPmo8SuD9PIkaCeXk.jpg", 1200, 909),
+        "lib": (_NV + "s1Pxx4SUGsEIo6uWE8CKaUFjr4I.jpg", 1200, 909),
+        "adjuris": (_NV + "c8LBe0x0p7ruC9JOrk8vtryUAMw.jpg", 1200, 920),
+        "lecture": (_NV + "qxKPCUZ8yNgXU0hgACFpy0cCsYo.jpg", 1200, 574),
+        "prepa": (_NV + "px74JUuasHG3lvYxlEZCMqoocw.jpg", 1200, 584),
+        "copie": (_NV + "s1PC2vg7wNguFYgyfctq94Wfs.jpg", 1200, 676),
+    },
+    "stats": [("6", "outils dans un même espace"), ("19", "matières en Prép’AdJuris"), ("3", "niveaux de réponse pour NAVIRE AI"), ("20 €", "la séance en petit groupe")],
+}
+NAVIRE.update({
+    "lead": "Cours, veille juridique, intelligence artificielle et cours particuliers en petit groupe : NAVIRE réunit tout ce qu’un étudiant en droit utilise pour réviser, dans un seul espace ouvert aux visiteurs.",
+    "visual": phone(NAVIRE["img"]["mobile"], "navire-ai.com sur téléphone"),
+    "floats": [("19", "matières en Prép’AdJuris"), ("10", "places par groupe"), ("L1 → M1", "niveaux couverts")],
+    "about": ["NAVIRE est une plateforme de révision pour les étudiants en droit, de la L1 au M1. On y trouve une bibliothèque de cours rédigés et structurés, une veille juridique, des articles de doctorants, des QCM et des flashcards générés depuis ses propres PDF, et NAVIRE AI, un assistant qui répond en s’appuyant sur ces contenus.",
+              "S’y ajoute la Prép’AdJuris : des cours en petit groupe, une fois par semaine et par matière, avec des chargés de TD et des professionnels du droit. L’enjeu était de tout réunir dans un outil simple, et de mener un étudiant de la découverte à l’inscription payante sans le perdre en route."],
+    "kpis_note": "Chiffres tirés du site et du catalogue Prép’AdJuris, décembre 2026.",
+    "gallery": mock(NAVIRE["img"]["hero"], NAVIRE["site"], "Page d’accueil de navire-ai.com")
+               + '<div class="gal-row">' + phone(NAVIRE["img"]["mobile"], "navire-ai.com sur téléphone") + mock(NAVIRE["img"]["actus"], NAVIRE["site"], "La veille juridique sur navire-ai.com") + '</div>',
+    "story": [
+        ("Le contexte", "Réviser le droit, sans jongler entre dix outils",
+         "<p>Un étudiant en droit révise avec ses cours, ses fiches, des annales, l’actualité juridique, un groupe de travail et, souvent, des cours particuliers. Tout cela vit d’habitude à des endroits différents.</p>"
+         "<p>NAVIRE voulait <strong>une seule adresse</strong> pour tout cela : lire un cours, s’entraîner, suivre l’actualité, poser une question, rejoindre un groupe de Prép’AdJuris et rendre ses copies.</p>"),
+        ("Le défi", "Un site vitrine ne suffisait pas",
+         "<p>Il fallait une vraie application, ouverte aux visiteurs pour donner envie, et capable de servir chaque jour cinq publics différents.</p>"
+         + li(["<strong>Le visiteur</strong> qui découvre NAVIRE et doit en voir assez pour créer son compte.",
+               "<strong>L’étudiant inscrit</strong> qui révise au quotidien : cours, QCM, flashcards, veille.",
+               "<strong>L’élève de la Prép’AdJuris</strong>, avec son calendrier, ses copies corrigées et son groupe.",
+               "<strong>Le professeur</strong>, qui suit ses groupes, corrige les copies et relève les présences.",
+               "<strong>L’équipe</strong>, qui gère le catalogue, les professeurs, les mails et les avis."], "ok")),
+        ("Notre approche", "Un outil de travail, pas une brochure",
+         "<p>Une interface sombre, bleue et blanche, sobre comme un bureau bien rangé : rien ne détourne de ce qu’on est venu faire. Chaque page s’ouvre <strong>sans compte</strong> et montre une partie du contenu avant d’inviter à créer un compte gratuit.</p>"
+         "<p>Chaque cours et chaque actu a sa propre adresse, lisible par Google. Et l’inscription à la Prép’AdJuris tient dans un seul formulaire : niveau, matières, compte, code promo et paiement sécurisé par Stripe.</p>"),
+    ],
+    "bricks_title": "Les briques de la plateforme",
+    "bricks": [
+        ("lib", "Bibliothèque", "NAVIRE Lib, une librairie complète de cours", "Des cours classés par matière et par niveau, avec leur durée de lecture. Le début de chaque cours se lit sans compte, et chaque cours a sa propre adresse pour être partagé et trouvé sur Google."),
+        ("lecture", "Lecture", "Un lecteur pensé pour réviser", "Un plan détaillé, des étapes avec leur objectif, une mise en page de manuel. En Lib+, une question à chaque point de passage pour vérifier que l’essentiel est acquis."),
+        ("prepa", "Espace Prépa", "Le calendrier des séances et des copies", "Les élèves de la Prép’AdJuris retrouvent leurs séances à la semaine ou au mois, leurs épreuves, leurs copies corrigées et les liens vers leur groupe."),
+        ("copie", "Entraînement", "Écrire une copie en conditions réelles", "Un écran blanc, un chronomètre et la mise en forme d’une vraie copie. Le correcteur la reçoit, l’annote en marge, et l’élève retrouve ses commentaires."),
+        ("adjuris", "Inscription", "De la découverte au paiement, en un seul formulaire", "Niveau, matières, compte, code promo vérifié en direct et paiement Stripe : l’inscription à la Prép’AdJuris se fait au même endroit, sans changer de page."),
+        ("actus", "Veille juridique", "L’actualité du droit, chaque semaine", "Des actus classées par rubrique, des articles de doctorants vérifiés et des liens directs vers les cours concernés : l’étudiant relie ce qu’il apprend à l’actualité."),
+    ],
+    "quote": ("Les cours sont clairs et m’ont beaucoup aidé, le site est super.", "Un étudiant de L3, Université Paris-Saclay, avis publié sur navire-ai.com"),
+    "results": ("Tout le parcours d’un étudiant, au même endroit", [
+        "Le visiteur voit tout de suite la valeur : cours, actus et classement s’ouvrent sans compte, puis l’invitent à s’inscrire gratuitement.",
+        "Cours et actus se trouvent sur Google, chacun à sa propre adresse.",
+        "S’inscrire à la Prép’AdJuris et payer se fait en un seul formulaire, sur ordinateur comme sur téléphone.",
+        "Élèves, professeurs et équipe travaillent dans le même outil, chacun dans son espace.",
+        "L’équipe gère seule le catalogue, les professeurs, les mails et les avis depuis sa console, sans toucher au code."]),
+    "conclusion": ("Le même soin, à l’échelle de votre commerce", "NAVIRE montre ce qu’un site peut faire quand il est pensé pour ceux qui l’utilisent : présenter, convaincre, encaisser et accompagner, au même endroit. Pour un commerce de proximité, c’est la même logique à une autre échelle : une vitrine claire, la réservation ou la commande en quelques clics, et un espace pour garder le lien avec vos clients."),
+})
+
+CASES = [FFD, NAVIRE]
+
+
+def build_ffd_hero():
+    return build_case_hero(FFD)
 
 
 def build_ffd_body(contact):
-    c = FFD
-    im = c["img"]
-    bricks = "".join('<div class="brick rv">%s<small class="tag">%s</small><h3>%s</h3><p>%s</p></div>' % (mock(im[k], c["site"], t, "wide" if im[k][1] / im[k][2] > 1.8 else ""), kicker, t, p) for k, kicker, t, p in _BRICKS)
-    html = """<section class="cb" style="--c:%(color)s;--cd:%(color_dark)s" data-framer-name="Étude FFD contenu [clair]"><div class="wrap">
-  <div class="gal rv">
-    """ % c + mock(im["actus"], c["site"], "Page d’accueil de ffdebat.org : actualités et revue de presse") + """
-    <div class="gal-row">""" + phone(im["mobile"], "ffdebat.org sur téléphone") + mock(im["parcours"], c["site"], "Le Parcours Oratoire sur ffdebat.org") + """</div>
-    <p class="cap">ffdebat.org sur ordinateur et sur téléphone.</p>
-  </div>
+    return build_case_body(FFD, contact)
 
-  <div class="doc">
-    <article class="art rv"><span class="tag">Le contexte</span><h2>Une fédération qui fait parler la France entière</h2>
-      <p>La Fédération Francophone de Débat est un centre de débat, une école d’art oratoire et un réservoir de talents. Ses équipes s’affrontent lors de la Coupe de France, ses lauréats montent sur les tribunes de l’Assemblée nationale, du Sénat ou du Grand Rex, et ses formations gratuites sont ouvertes à tous, chaque mois.</p>
-      <p>Elle est aussi <strong>association reconnue d’intérêt général</strong> et agréée Jeunesse et Éducation populaire : son site s’adresse autant aux étudiants qu’aux institutions, aux journalistes et aux donateurs.</p>
-    </article>
-    <article class="art rv"><span class="tag">Le défi</span><h2>Tout dire, sans rien noyer</h2>
-      <p>Championnats, prix d’éloquence, formations, antennes régionales, rencontres internationales : l’activité de la FFD tient sur des dizaines de pages. Le site devait répondre à quatre publics en même temps.</p>
-      """ + li(["<strong>Le lycéen ou l’étudiant</strong> qui veut rejoindre un club ou participer à une compétition.",
-                "<strong>Le particulier ou le professionnel</strong> qui veut apprendre à prendre la parole.",
-                "<strong>Le partenaire, l’élu ou le journaliste</strong> qui doit comprendre en quelques secondes à qui il a affaire.",
-                "<strong>Le donateur</strong> qui cherche une raison, et un moyen simple, de soutenir l’association."], "ok") + """
-    </article>
-    <article class="art rv"><span class="tag">Notre approche</span><h2>Un site qui a la voix d’un orateur</h2>
-      <p>Nous avons construit une identité éditoriale qui ressemble à la FFD : des titres puissants, une italique qui apporte la nuance de la parole, les photographies des vraies finales en plein écran, et la couleur bordeaux de la fédération comme seul accent.</p>
-      <p>Chaque section répond à une question simple, dans l’ordre où le visiteur se la pose : <strong>qui êtes-vous, que faites-vous, pourquoi est-ce que cela me concerne, comment vous rejoindre ?</strong> Les appels à l’action (adhérer, réserver, faire un don) restent visibles à chaque étape, y compris sur téléphone.</p>
-    </article>
-  </div>
 
-  <div class="bricks-head bricks-wrap rv"><span class="tag">Ce que nous avons livré</span><h2 style="font-size:clamp(24px,2.4vw,30px);margin-top:12px">Les briques du site</h2></div>
-  <div class="bricks">""" + bricks + """</div>
+def build_navire_hero():
+    return build_case_hero(NAVIRE)
 
-  <div class="doc">
-    <article class="art rv"><span class="tag">Ce que ça change</span><h2>Une fédération qui se comprend du premier coup d’œil</h2>
-      """ + li(["Une image à la hauteur des institutions partenaires et des médias qui relaient la FFD.",
-                "Une actualité visible dès l’accueil : la fédération montre qu’elle est active, toute l’année.",
-                "Un Parcours Oratoire présenté selon le profil du visiteur, avec toutes les informations avant de réserver.",
-                "Un réseau lisible : chacun trouve son antenne régionale et comprend l’étendue de la fédération.",
-                "Adhérer, nous écrire ou faire un don : chaque action est à portée de clic, sur ordinateur comme sur téléphone."], "ok") + """
-    </article>
-    <article class="art rv"><span class="tag">En conclusion</span><h2>La même exigence, pour votre commerce</h2>
-      <p>La FFD n’avait pas besoin de plus de pages : elle avait besoin qu’on organise sa parole. C’est exactement ce que nous faisons pour les commerces de proximité : partir de ce qui fait votre singularité, le dire clairement, et guider vos clients jusqu’à l’action qui compte pour vous : venir, réserver, commander.</p>
-    </article>
-  </div>
 
-  <div class="cta rv">
-    <div><h2>Votre commerce mérite lui aussi <em>un site à sa hauteur.</em></h2><p>Racontez-nous votre activité : nous vous répondons avec une direction claire et la formule la plus adaptée.</p></div>
-    <div class="actions"><a class="btn" href="mailto:%%CONTACT%%?subject=Mon%%20projet%%20de%%20site">Parler de mon projet</a><a class="btn ghost" href="/nos-etudes-de-cas">Toutes les études de cas</a></div>
-  </div>
-</div></section>"""
-    html = html.replace("%%CONTACT%%", contact).replace("%%20", "%20")
-    return page("Étude FFD contenu [clair]", "étude de cas FFD : contenu (18)", "  Captures, contexte, défi, approche, briques livrées, résultats, appel à l’action. Page Framer /nos-etudes-de-cas/ffdebat, 2e embed.", BODY_CSS, html)
+def build_navire_body(contact):
+    return build_case_body(NAVIRE, contact)

@@ -38,9 +38,11 @@ CGV : création sur devis, 3 tours de modifications inclus, validation tacite sa
 | `16_etudes_de_cas.html` | `/nos-etudes-de-cas` | Études de cas [clair] |
 | `17_ffd_hero.html` | `/nos-etudes-de-cas/ffdebat` (1er embed) | Étude FFD hero [sombre] |
 | `18_ffd_contenu.html` | `/nos-etudes-de-cas/ffdebat` (2e embed) | Étude FFD contenu [clair] |
+| `19_navire_hero.html` | `/nos-etudes-de-cas/navire` (1er embed) | Étude NAVIRE hero [sombre] |
+| `20_navire_contenu.html` | `/nos-etudes-de-cas/navire` (2e embed) | Étude NAVIRE contenu [clair] |
 
-Contenu dans `src/s_cases.py` (`CASES`). Les images sont hébergées par Framer ; leurs sources sont dans `img/ffd/`.
-Ajouter un projet : une entrée dans `CASES` (la carte s'ajoute à la liste), deux fonctions hero / contenu sur le modèle de la FFD, deux lignes dans `build.py`, puis une page Framer obtenue en dupliquant celle de la FFD.
+Contenu dans `src/s_cases.py` : un dictionnaire par projet (`FFD`, `NAVIRE`), rendu par le même gabarit (`build_case_hero`, `build_case_body`). Les images sont hébergées par Framer ; leurs sources sont dans `img/ffd/` et `img/navire/`.
+Ajouter un projet : un dictionnaire sur le modèle de `NAVIRE`, ajouté à `CASES` (sa carte s'ajoute à la liste), deux lignes dans `build.py`, puis une page Framer obtenue en dupliquant celle de la FFD.
 
 ## Regénérer
 
