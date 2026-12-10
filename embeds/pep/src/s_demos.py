@@ -4,15 +4,16 @@ from base import BASE_JS
 # ---------------- Sites vitrines de démonstration ----------------
 # Trois exemples de ce que Proche & Pro peut construire pour un commerce. Les commerces, adresses,
 # numéros et prix sont fictifs : chaque page le dit en haut et en bas.
+# Aperçus (img) : haut de chaque page, sources dans embeds/pep/img/demos/.
 # Une page Framer par exemple (/exemples/<slug>), sans le header ni le footer Proche & Pro :
 # l'embed est le site entier. Pas de photo : illustrations SVG dessinées ici, remplaçables par de vraies photos.
 
 DEMOS = [
-    {"slug": "boulangerie", "name": "Maison Ondine", "kind": "Boulangerie · click & collect", "file": "21_demo_boulangerie.html",
+    {"slug": "boulangerie", "img": "https://framerusercontent.com/images/pHxEL06girwvpapx3x4yN8PNFHg.jpg", "name": "Maison Ondine", "kind": "Boulangerie · click & collect", "file": "21_demo_boulangerie.html",
      "pitch": "Une boulangerie haut de gamme, sobre et lumineuse : la carte du jour et la commande à retirer en boutique."},
-    {"slug": "pressing", "name": "Atelier Lavande", "kind": "Pressing · retouches", "file": "22_demo_pressing.html",
+    {"slug": "pressing", "img": "https://framerusercontent.com/images/wRqzGoxomY6E2NnqNFDqhHDUBmk.jpg", "name": "Atelier Lavande", "kind": "Pressing · retouches", "file": "22_demo_pressing.html",
      "pitch": "Un pressing de quartier : tarifs clairs, estimation du prix et de la date de retrait, collecte à domicile."},
-    {"slug": "epicerie", "name": "Racines", "kind": "Épicerie locale", "file": "23_demo_epicerie.html",
+    {"slug": "epicerie", "img": "https://framerusercontent.com/images/CBflwcqd2ucp7gwMWNpRDP7EBCk.jpg", "name": "Racines", "kind": "Épicerie locale", "file": "23_demo_epicerie.html",
      "pitch": "Une épicerie de producteurs : ce qui est de saison ce mois-ci, qui le cultive, et le panier de la semaine à réserver."},
 ]
 

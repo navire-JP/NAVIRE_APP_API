@@ -118,7 +118,28 @@
   #pp .card.soon .card-in { justify-content: center; align-items: center; text-align: center; max-width: none; }
   #pp .card.soon b { color: var(--ink); font-size: 17px; font-weight: 600; }
   #pp .card.soon p { margin: 8px 0 0; font-size: 14.5px; max-width: 300px; }
+  #pp .demos { margin-top: 112px; padding-top: 56px; border-top: 1px solid var(--line); }
+  #pp .demos-h { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .demos-h h2 { margin-top: 12px; }
+  #pp .demos-h .intro { margin: 0; }
+  #pp .dg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  #pp .dc { position: relative; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #f5f5f4; color: var(--ink); text-decoration: none; }
+  #pp .dc .shot { margin: 18px 18px 0; border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 10px 26px rgba(0,0,0,.1); aspect-ratio: 16 / 10; }
+  #pp .dc .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  #pp .dc:hover .shot img { transform: scale(1.03); }
+  #pp .dc .bd { padding: 22px 22px 24px; background: #fff; border-top: 1px solid var(--line); flex: 1; display: flex; flex-direction: column; }
+  #pp .dc .ex { display: inline-flex; align-self: flex-start; padding: 4px 10px; border-radius: 99px; background: #f5f5f4; font-size: 12px; font-weight: 500; color: var(--mut); }
+  #pp .dc h3 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; margin: 14px 0 0; }
+  #pp .dc .k { font-size: 14px; color: var(--mut); margin-top: 2px; }
+  #pp .dc p { color: var(--mut); font-size: 14.5px; line-height: 1.6; margin: 12px 0 0; }
+  #pp .dc .go { margin-top: auto; padding-top: 18px; font-size: 14.5px; font-weight: 500; display: inline-flex; gap: 8px; align-items: center; }
+  #pp .dc .go svg { width: 14px; height: 14px; transition: transform .2s; }
+  #pp .dc:hover .go svg { transform: translate(2px, -2px); }
+  #pp .demos-note { margin: 18px 0 0; font-size: 13px; color: var(--mut); }
   @media (max-width: 900px) {
+    #pp .demos { margin-top: 80px; padding-top: 44px; }
+    #pp .demos-h { grid-template-columns: 1fr; gap: 16px; }
+    #pp .dg { grid-template-columns: 1fr; }
     #pp .ix { padding: 120px 0 80px; }
     #pp .ix-head { grid-template-columns: 1fr; gap: 20px; }
     #pp .cards { grid-template-columns: 1fr; }
@@ -169,6 +190,14 @@
   <div class="card-in"><span class="chip full clear"><img src="https://framerusercontent.com/images/pYXnVF8SystWxT7QHY7cERd7yDI.png" alt="NAVIRE"></span><h2>NAVIRE : une plateforme de révision complète pour les étudiants en droit, de la vitrine au paiement</h2><div class="st"><b>6</b><span>outils réunis dans un seul espace</span></div></div>
   <figure class="mock shot"><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/QuWCI9RD580KxoG2DgHH6WalZo.jpg" width="1600" height="968" alt="Le site navire-ai.com" loading="lazy"></figure>
 </a><div class="card cta rv"><div class="card-in"><span class="tag">Votre projet</span><h2>Et si la prochaine histoire était la vôtre ?</h2><p>Racontez-nous votre commerce : nous vous répondons avec une direction claire et la formule adaptée.</p><div class="actions"><a class="btn" href="mailto:contact@procheetpro.fr?subject=Mon%20projet%20de%20site">Parler de mon projet</a><a class="btn ghost" href="/#formules">Voir les formules</a></div></div></div></div>
+  <div class="demos">
+    <div class="demos-h rv"><div><span class="tag">Sites vitrines</span><h2>Ce que nous pouvons faire pour votre commerce.</h2></div><p class="intro">Trois sites d’exemple, conçus par notre équipe pour montrer ce qu’un site Proche &amp; Pro sait faire. Ouvrez-les : ils fonctionnent vraiment.</p></div>
+    <div class="dg"><a class="dc rv" href="/exemples/boulangerie"><div class="shot"><img src="https://framerusercontent.com/images/pHxEL06girwvpapx3x4yN8PNFHg.jpg" alt="Aperçu du site Maison Ondine" width="1280" height="800" loading="lazy"></div>
+  <div class="bd"><span class="ex">Exemple · commerce fictif</span><h3>Maison Ondine</h3><span class="k">Boulangerie · click & collect</span><p>Une boulangerie haut de gamme, sobre et lumineuse : la carte du jour et la commande à retirer en boutique.</p><span class="go">Ouvrir le site <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></div></a><a class="dc rv" href="/exemples/pressing"><div class="shot"><img src="https://framerusercontent.com/images/wRqzGoxomY6E2NnqNFDqhHDUBmk.jpg" alt="Aperçu du site Atelier Lavande" width="1280" height="800" loading="lazy"></div>
+  <div class="bd"><span class="ex">Exemple · commerce fictif</span><h3>Atelier Lavande</h3><span class="k">Pressing · retouches</span><p>Un pressing de quartier : tarifs clairs, estimation du prix et de la date de retrait, collecte à domicile.</p><span class="go">Ouvrir le site <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></div></a><a class="dc rv" href="/exemples/epicerie"><div class="shot"><img src="https://framerusercontent.com/images/CBflwcqd2ucp7gwMWNpRDP7EBCk.jpg" alt="Aperçu du site Racines" width="1280" height="800" loading="lazy"></div>
+  <div class="bd"><span class="ex">Exemple · commerce fictif</span><h3>Racines</h3><span class="k">Épicerie locale</span><p>Une épicerie de producteurs : ce qui est de saison ce mois-ci, qui le cultive, et le panier de la semaine à réserver.</p><span class="go">Ouvrir le site <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></div></a></div>
+    <p class="demos-note">Ces commerces sont fictifs : noms, adresses, prix et coordonnées sont inventés, et aucune commande n’est envoyée.</p>
+  </div>
 </div></section>
 </div>
 

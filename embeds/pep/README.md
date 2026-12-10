@@ -44,6 +44,18 @@ CGV : création sur devis, 3 tours de modifications inclus, validation tacite sa
 Contenu dans `src/s_cases.py` : un dictionnaire par projet (`FFD`, `NAVIRE`), rendu par le même gabarit (`build_case_hero`, `build_case_body`). Les images sont hébergées par Framer ; leurs sources sont dans `img/ffd/` et `img/navire/`.
 Ajouter un projet : un dictionnaire sur le modèle de `NAVIRE`, ajouté à `CASES` (sa carte s'ajoute à la liste), deux lignes dans `build.py`, puis une page Framer obtenue en dupliquant celle de la FFD.
 
+## Sites vitrines (exemples)
+
+Trois sites de démonstration, présentés sous les études de cas (section « Sites vitrines » de `16_etudes_de_cas.html`). Les commerces sont fictifs, ce qui est affiché en haut et en bas de chaque page ; aucune commande n'est envoyée.
+
+| Fichier | Page Framer | Commerce |
+|---|---|---|
+| `21_demo_boulangerie.html` | `/exemples/boulangerie` | Maison Ondine : boulangerie, click & collect (jour, créneau, panier) |
+| `22_demo_pressing.html` | `/exemples/pressing` | Atelier Lavande : pressing, tarifs, estimation du prix et de la date, collecte |
+| `23_demo_epicerie.html` | `/exemples/epicerie` | Racines : épicerie locale, calendrier de saison, producteurs, panier à réserver |
+
+Contenu dans `src/s_demos.py` (liste `DEMOS` pour les cartes, une fonction par site). Chaque page Framer contient un seul embed pleine largeur, sans header ni footer PEP (le site a sa propre navigation), avec le composant Cookies. Les visuels sont des illustrations SVG ; les aperçus des cartes sont dans `img/demos/`.
+
 ## Regénérer
 
 ```bash

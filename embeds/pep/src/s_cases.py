@@ -1,4 +1,5 @@
 from base import *
+from s_demos import DEMOS
 
 # ---------------- Études de cas ----------------
 # Page liste /nos-etudes-de-cas (une carte par projet) et une page par projet /nos-etudes-de-cas/<slug>.
@@ -96,7 +97,28 @@ INDEX_CSS = CASES_CSS + r"""
   #pp .card.soon .card-in { justify-content: center; align-items: center; text-align: center; max-width: none; }
   #pp .card.soon b { color: var(--ink); font-size: 17px; font-weight: 600; }
   #pp .card.soon p { margin: 8px 0 0; font-size: 14.5px; max-width: 300px; }
+  #pp .demos { margin-top: 112px; padding-top: 56px; border-top: 1px solid var(--line); }
+  #pp .demos-h { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .demos-h h2 { margin-top: 12px; }
+  #pp .demos-h .intro { margin: 0; }
+  #pp .dg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  #pp .dc { position: relative; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #f5f5f4; color: var(--ink); text-decoration: none; }
+  #pp .dc .shot { margin: 18px 18px 0; border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 10px 26px rgba(0,0,0,.1); aspect-ratio: 16 / 10; }
+  #pp .dc .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  #pp .dc:hover .shot img { transform: scale(1.03); }
+  #pp .dc .bd { padding: 22px 22px 24px; background: #fff; border-top: 1px solid var(--line); flex: 1; display: flex; flex-direction: column; }
+  #pp .dc .ex { display: inline-flex; align-self: flex-start; padding: 4px 10px; border-radius: 99px; background: #f5f5f4; font-size: 12px; font-weight: 500; color: var(--mut); }
+  #pp .dc h3 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; margin: 14px 0 0; }
+  #pp .dc .k { font-size: 14px; color: var(--mut); margin-top: 2px; }
+  #pp .dc p { color: var(--mut); font-size: 14.5px; line-height: 1.6; margin: 12px 0 0; }
+  #pp .dc .go { margin-top: auto; padding-top: 18px; font-size: 14.5px; font-weight: 500; display: inline-flex; gap: 8px; align-items: center; }
+  #pp .dc .go svg { width: 14px; height: 14px; transition: transform .2s; }
+  #pp .dc:hover .go svg { transform: translate(2px, -2px); }
+  #pp .demos-note { margin: 18px 0 0; font-size: 13px; color: var(--mut); }
   @media (max-width: 900px) {
+    #pp .demos { margin-top: 80px; padding-top: 44px; }
+    #pp .demos-h { grid-template-columns: 1fr; gap: 16px; }
+    #pp .dg { grid-template-columns: 1fr; }
     #pp .ix { padding: 120px 0 80px; }
     #pp .ix-head { grid-template-columns: 1fr; gap: 20px; }
     #pp .cards { grid-template-columns: 1fr; }
@@ -122,6 +144,16 @@ def case_card(c, big=False):
 </a>""" % (" big" if big else "", c["slug"], c["color"], c["color_dark"], c["name"], ARROW_UR, _chipcls(c), c["logo"], c["short"], c["card_title"], c["card_stat"][0], c["card_stat"][1], mock(c["img"][c.get("card_img", "actus")], c["site"], "Le site " + c["site"], "shot"))
 
 
+def demos_section():
+    cards = "".join("""<a class="dc rv" href="/exemples/%s"><div class="shot"><img src="%s" alt="Aperçu du site %s" width="1280" height="800" loading="lazy"></div>
+  <div class="bd"><span class="ex">Exemple · commerce fictif</span><h3>%s</h3><span class="k">%s</span><p>%s</p><span class="go">Ouvrir le site %s</span></div></a>""" % (d["slug"], d["img"], d["name"], d["name"], d["kind"], d["pitch"], ARROW_UR) for d in DEMOS)
+    return """<div class="demos">
+    <div class="demos-h rv"><div><span class="tag">Sites vitrines</span><h2>Ce que nous pouvons faire pour votre commerce.</h2></div><p class="intro">Trois sites d’exemple, conçus par notre équipe pour montrer ce qu’un site Proche &amp; Pro sait faire. Ouvrez-les : ils fonctionnent vraiment.</p></div>
+    <div class="dg">%s</div>
+    <p class="demos-note">Ces commerces sont fictifs : noms, adresses, prix et coordonnées sont inventés, et aucune commande n’est envoyée.</p>
+  </div>""" % cards
+
+
 def build_index(contact):
     cards = case_card(CASES[0], big=True) + "".join(case_card(c) for c in CASES[1:])
     if len(CASES) % 2 == 1:
@@ -133,7 +165,8 @@ def build_index(contact):
     <p class="intro">Pour chaque projet : d’où partait le client, ce que nous avons mis en ligne, et comment le site sert aujourd’hui son activité.</p>
   </div>
   <div class="cards">%s</div>
-</div></section>""" % cards
+  %s
+</div></section>""" % (cards, demos_section())
     return page("Études de cas [clair]", "page « Nos études de cas » (16)", "  Liste des études de cas : une carte par projet. Page Framer /nos-etudes-de-cas.", INDEX_CSS, html)
 
 
