@@ -61,6 +61,7 @@ CASES_CSS = r"""
   #pp .chip img { display: block; height: 40px; width: auto; }
   #pp .chip.full { overflow: hidden; }
   #pp .chip.full img { width: 100%; height: 100%; }
+  #pp .chip.clear { background: transparent; box-shadow: none; }
 """
 
 ARROW_UR = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg>'
@@ -109,12 +110,16 @@ INDEX_CSS = CASES_CSS + r"""
 """
 
 
+def _chipcls(c):
+    return (" full" if c.get("logo_full") else "") + (" clear" if c.get("logo_clear") else "")
+
+
 def case_card(c, big=False):
     return """<a class="card%s rv" href="/nos-etudes-de-cas/%s" style="--c:%s;--cd:%s" aria-label="Étude de cas : %s">
   <span class="arrow" aria-hidden="true">%s</span>
   <div class="card-in"><span class="chip%s"><img src="%s" alt="%s"></span><h2>%s</h2><div class="st"><b>%s</b><span>%s</span></div></div>
   %s
-</a>""" % (" big" if big else "", c["slug"], c["color"], c["color_dark"], c["name"], ARROW_UR, " full" if c.get("logo_full") else "", c["logo"], c["short"], c["card_title"], c["card_stat"][0], c["card_stat"][1], mock(c["img"][c.get("card_img", "actus")], c["site"], "Le site " + c["site"], "shot"))
+</a>""" % (" big" if big else "", c["slug"], c["color"], c["color_dark"], c["name"], ARROW_UR, _chipcls(c), c["logo"], c["short"], c["card_title"], c["card_stat"][0], c["card_stat"][1], mock(c["img"][c.get("card_img", "actus")], c["site"], "Le site " + c["site"], "shot"))
 
 
 def build_index(contact):
@@ -191,7 +196,7 @@ def build_case_hero(c):
     fl = "".join('<div class="float f%d"><b>%s</b><span>%s</span></div>' % (i + 1, b, t) for i, (b, t) in enumerate(c["floats"]))
     about = "".join("<p>%s</p>" % p for p in c["about"])
     kpis = "".join("<div><b>%s</b><span>%s</span></div>" % k for k in c["stats"])
-    v = dict(c, chipcls=" full" if c.get("logo_full") else "", fl=fl, about=about, kpis=kpis, frame="Étude %s hero [sombre]" % c["short"])
+    v = dict(c, chipcls=_chipcls(c), fl=fl, about=about, kpis=kpis, frame="Étude %s hero [sombre]" % c["short"])
     html = """<section class="ch" style="--c:%(color)s;--cd:%(color_dark)s" data-framer-name="%(frame)s"><div class="wrap">
   <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span>›</span><a href="/nos-etudes-de-cas">Études de cas</a><span>›</span><span aria-current="page">%(short)s</span></nav>
   <div class="ch-grid">
@@ -271,7 +276,7 @@ def build_case_body(c, contact):
     quote = ('<figure class="quote rv"><p>« %s »</p><span>%s</span></figure>' % c["quote"]) if c.get("quote") else ""
     frame = "Étude %s contenu [clair]" % c["short"]
     html = ('<section class="cb" style="--c:%s;--cd:%s;--sb:%s" data-framer-name="%s"><div class="wrap">' % (c["color"], c["color_dark"], c.get("shot_bg", "#fff"), frame)
-            + '<div class="gal rv">' + c["gallery"] + '<p class="cap">%s sur ordinateur et sur téléphone.</p></div>' % c["site"]
+            + '<div class="gal rv">' + c["gallery"] + '<p class="cap">%s</p></div>' % c.get("caption", c["site"] + " sur ordinateur et sur téléphone.")
             + '<div class="doc">' + "".join(_art(*a) for a in c["story"]) + '</div>'
             + '<div class="bricks-head bricks-wrap rv"><span class="tag">Ce que nous avons livré</span><h2 style="font-size:clamp(24px,2.4vw,30px);margin-top:12px">%s</h2></div>' % c.get("bricks_title", "Les briques du site")
             + '<div class="bricks">' + bricks + '</div>' + quote
@@ -336,18 +341,21 @@ NAVIRE = {
     "url": "https://navire-ai.com",
     "color": "#1b2350",       # bleu nuit de NAVIRE
     "color_dark": "#05060d",
-    "logo": _NV + "8P9hr3YylWhD0LxZ4Wr7JT0GPNA.png",
+    "logo": _NV + "pYXnVF8SystWxT7QHY7cERd7yDI.png",   # logo blanc, l’étoile laisse voir le fond
     "logo_full": True,
+    "logo_clear": True,
     "shot_bg": "#0b0c18",    # fond des captures larges (interface sombre)
     "files": ("19", "20"),
     "title": "NAVIRE : la plateforme qui accompagne les étudiants en droit toute l’année",
     "card_title": "NAVIRE : une plateforme de révision complète pour les étudiants en droit, de la vitrine au paiement",
     "card_stat": ("6", "outils réunis dans un seul espace"),
-    "card_img": "hero",
+    "card_img": "dashboard",
     "sector": "Éducation · études de droit",
     "scope": "Conception et développement de la plateforme, paiement en ligne, espaces élèves, professeurs et équipe",
     "img": {
         "hero": (_NV + "cYySiW61NGlXtc9QpmKbMC2mzs.jpg", 1600, 911),
+        "dashboard": (_NV + "QuWCI9RD580KxoG2DgHH6WalZo.jpg", 1600, 968),
+        "perso": (_NV + "plz84NKqdEek12zoAmBfkiaFnoQ.jpg", 1200, 588),
         "mobile": (_NV + "QWAZXO6si52aDR9XOWGeUGo0D1k.jpg", 390, 844),
         "actus": (_NV + "cZKBQDAs8xVPmo8SuD9PIkaCeXk.jpg", 1200, 909),
         "lib": (_NV + "s1Pxx4SUGsEIo6uWE8CKaUFjr4I.jpg", 1200, 909),
@@ -365,8 +373,9 @@ NAVIRE.update({
     "about": ["NAVIRE est une plateforme de révision pour les étudiants en droit, de la L1 au M1. On y trouve une bibliothèque de cours rédigés et structurés, une veille juridique, des articles de doctorants, des QCM et des flashcards générés depuis ses propres PDF, et NAVIRE AI, un assistant qui répond en s’appuyant sur ces contenus.",
               "S’y ajoute la Prép’AdJuris : des cours en petit groupe, une fois par semaine et par matière, avec des chargés de TD et des professionnels du droit. L’enjeu était de tout réunir dans un outil simple, et de mener un étudiant de la découverte à l’inscription payante sans le perdre en route."],
     "kpis_note": "Chiffres tirés du site et du catalogue Prép’AdJuris, décembre 2026.",
-    "gallery": mock(NAVIRE["img"]["hero"], NAVIRE["site"], "Page d’accueil de navire-ai.com")
-               + '<div class="gal-row">' + phone(NAVIRE["img"]["mobile"], "navire-ai.com sur téléphone") + mock(NAVIRE["img"]["actus"], NAVIRE["site"], "La veille juridique sur navire-ai.com") + '</div>',
+    "gallery": mock(NAVIRE["img"]["dashboard"], NAVIRE["site"], "Le tableau de bord personnalisable d’un étudiant sur navire-ai.com")
+               + '<div class="gal-row">' + phone(NAVIRE["img"]["mobile"], "navire-ai.com sur téléphone") + mock(NAVIRE["img"]["hero"], NAVIRE["site"], "Page d’accueil de navire-ai.com") + '</div>',
+    "caption": "Le tableau de bord d’un étudiant (compte de démonstration), puis le site sur téléphone et sur ordinateur.",
     "story": [
         ("Le contexte", "Réviser le droit, sans jongler entre dix outils",
          "<p>Un étudiant en droit révise avec ses cours, ses fiches, des annales, l’actualité juridique, un groupe de travail et, souvent, des cours particuliers. Tout cela vit d’habitude à des endroits différents.</p>"
@@ -380,20 +389,21 @@ NAVIRE.update({
                "<strong>L’équipe</strong>, qui gère le catalogue, les professeurs, les mails et les avis."], "ok")),
         ("Notre approche", "Un outil de travail, pas une brochure",
          "<p>Une interface sombre, bleue et blanche, sobre comme un bureau bien rangé : rien ne détourne de ce qu’on est venu faire. Chaque page s’ouvre <strong>sans compte</strong> et montre une partie du contenu avant d’inviter à créer un compte gratuit.</p>"
-         "<p>Chaque cours et chaque actu a sa propre adresse, lisible par Google. Et l’inscription à la Prép’AdJuris tient dans un seul formulaire : niveau, matières, compte, code promo et paiement sécurisé par Stripe.</p>"),
+         "<p>Une fois connecté, l’étudiant arrive sur <strong>un tableau de bord qu’il compose lui-même</strong> : il choisit ses encarts, les range, les fusionne. Chaque cours et chaque actu a sa propre adresse, lisible par Google. Et l’inscription à la Prép’AdJuris tient dans un seul formulaire : niveau, matières, compte, code promo et paiement sécurisé par Stripe.</p>"),
     ],
     "bricks_title": "Les briques de la plateforme",
     "bricks": [
+        ("perso", "Tableau de bord", "Un accueil que chaque étudiant compose", "Six cases à remplir parmi une vingtaine d’encarts : agenda, classement, fichiers, actus, cours favoris, notes, Discord… On les range en les glissant, on en fusionne deux en carrousel, et le choix est retenu d’une visite à l’autre."),
         ("lib", "Bibliothèque", "NAVIRE Lib, une librairie complète de cours", "Des cours classés par matière et par niveau, avec leur durée de lecture. Le début de chaque cours se lit sans compte, et chaque cours a sa propre adresse pour être partagé et trouvé sur Google."),
         ("lecture", "Lecture", "Un lecteur pensé pour réviser", "Un plan détaillé, des étapes avec leur objectif, une mise en page de manuel. En Lib+, une question à chaque point de passage pour vérifier que l’essentiel est acquis."),
         ("prepa", "Espace Prépa", "Le calendrier des séances et des copies", "Les élèves de la Prép’AdJuris retrouvent leurs séances à la semaine ou au mois, leurs épreuves, leurs copies corrigées et les liens vers leur groupe."),
         ("copie", "Entraînement", "Écrire une copie en conditions réelles", "Un écran blanc, un chronomètre et la mise en forme d’une vraie copie. Le correcteur la reçoit, l’annote en marge, et l’élève retrouve ses commentaires."),
         ("adjuris", "Inscription", "De la découverte au paiement, en un seul formulaire", "Niveau, matières, compte, code promo vérifié en direct et paiement Stripe : l’inscription à la Prép’AdJuris se fait au même endroit, sans changer de page."),
-        ("actus", "Veille juridique", "L’actualité du droit, chaque semaine", "Des actus classées par rubrique, des articles de doctorants vérifiés et des liens directs vers les cours concernés : l’étudiant relie ce qu’il apprend à l’actualité."),
     ],
     "quote": ("Les cours sont clairs et m’ont beaucoup aidé, le site est super.", "Un étudiant de L3, Université Paris-Saclay, avis publié sur navire-ai.com"),
     "results": ("Tout le parcours d’un étudiant, au même endroit", [
         "Le visiteur voit tout de suite la valeur : cours, actus et classement s’ouvrent sans compte, puis l’invitent à s’inscrire gratuitement.",
+        "Chaque étudiant a un accueil à son image : ce qui lui sert est devant lui dès la connexion.",
         "Cours et actus se trouvent sur Google, chacun à sa propre adresse.",
         "S’inscrire à la Prép’AdJuris et payer se fait en un seul formulaire, sur ordinateur comme sur téléphone.",
         "Élèves, professeurs et équipe travaillent dans le même outil, chacun dans son espace.",
