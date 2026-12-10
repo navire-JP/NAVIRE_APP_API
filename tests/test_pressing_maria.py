@@ -294,7 +294,7 @@ def test_admin_catalogue_et_reglages(client):
 
 
 def test_cors_separe(client):
-    origin = "https://pressing-maria.framer.website"
+    origin = "https://pressingmaria.framer.website"
     r = client.options("/pressing-maria/catalogue", headers={
         "Origin": origin, "Access-Control-Request-Method": "GET"})
     assert r.status_code == 200

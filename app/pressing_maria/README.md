@@ -16,7 +16,7 @@ Le site (Framer) est dans `embeds/pressing_maria/`.
 | `PRESSING_MARIA_SENDER_EMAIL` | Expéditeur des emails (adresse validée dans Brevo). |
 | `PRESSING_MARIA_NOTIFY_EMAILS` | Emails de la boutique prévenus à chaque nouvelle demande (séparés par des virgules). |
 | `PRESSING_MARIA_BREVO_API_KEY` | Facultatif : sinon `BREVO_API_KEY` est réutilisée. |
-| `PRESSING_MARIA_FRONTEND_URL` | URL du site (liens de suivi dans les emails). Défaut : `https://pressing-maria.framer.website`. |
+| `PRESSING_MARIA_FRONTEND_URL` | URL du site (liens de suivi dans les emails). Défaut : `https://pressingmaria.framer.website`. |
 | `PRESSING_MARIA_CORS_ORIGINS` | Domaines en plus (ex. nom de domaine personnalisé), séparés par des virgules. |
 | `PRESSING_MARIA_JWT_SECRET` | Facultatif : sinon dérivé de `JWT_SECRET`. |
 | `PRESSING_MARIA_SENDER_NAME` | Facultatif, défaut « Pressing Maria ». |

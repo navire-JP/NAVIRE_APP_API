@@ -41,7 +41,7 @@ PREFIX = "/pressing-maria"
 TZ = ZoneInfo("Europe/Paris")
 
 # Site Framer du pressing (liens des emails : suivi / annulation d'un rendez-vous).
-FRONTEND_URL = os.getenv("PRESSING_MARIA_FRONTEND_URL", "https://pressing-maria.framer.website").rstrip("/")
+FRONTEND_URL = os.getenv("PRESSING_MARIA_FRONTEND_URL", "https://pressingmaria.framer.website").rstrip("/")
 
 # CORS propre aux routes /pressing-maria/* : la liste ci-dessous, plus tous les
 # sous-domaines Framer (site publié *.framer.website / *.framer.app et aperçu
