@@ -301,6 +301,12 @@
 #nv-lib .nl-book.has-img > :not(.nl-book-img):not(.nl-lockbadge) { position: relative; z-index: 1; margin-left: 42%; }
 #nv-lib .nl-book.has-img .nl-book-top { flex-wrap: wrap; }
 #nv-lib .nl-book.has-img::after { right: -50px; top: -50px; }
+/* Image par défaut (livre blanc, app/core/lib_cover.py) : petite vignette dans
+   le coin haut droit, le texte garde sa place (pas de décalage à gauche). */
+#nv-lib .nl-book.is-cover-default .nl-book-img { left: auto; bottom: auto; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 10px; background-size: cover; -webkit-mask-image: none; mask-image: none; box-shadow: inset 0 0 0 1px var(--line); }
+#nv-lib .nl-book.is-cover-default > :not(.nl-book-img):not(.nl-lockbadge) { margin-left: 0; }
+#nv-lib .nl-book.is-cover-default .nl-book-top, #nv-lib .nl-book.is-cover-default h3 { padding-right: 48px; }
+#nv-lib .nl-book.is-cover-default .nl-lockbadge { right: 62px; }
 #nv-lib .nl-banner { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px; border-radius: 16px; border: 1px solid var(--blue-line); background: var(--blue-soft); cursor: pointer; text-align: left; width: 100%; transition: background .2s; }
 #nv-lib .nl-banner:hover { background: rgba(122,167,255,0.15); }
 #nv-lib .nl-banner div { flex: 1; min-width: 0; }
@@ -662,6 +668,10 @@
 #nv-lib.is-compact .nl-book .nl-lockbadge { right: 8px; top: 8px; }
 #nv-lib.is-compact .nl-book-img { width: 46%; }
 #nv-lib.is-compact .nl-book.has-img > :not(.nl-book-img):not(.nl-lockbadge) { margin-left: 34%; }
+#nv-lib.is-compact .nl-book.is-cover-default .nl-book-img { top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 8px; }
+#nv-lib.is-compact .nl-book.is-cover-default > :not(.nl-book-img):not(.nl-lockbadge) { margin-left: 0; }
+#nv-lib.is-compact .nl-book.is-cover-default .nl-book-top, #nv-lib.is-compact .nl-book.is-cover-default h3 { padding-right: 36px; }
+#nv-lib.is-compact .nl-book.is-cover-default .nl-lockbadge { right: 46px; }
 #nv-lib.is-compact .nv-empty { font-size: 12.5px; }
 #nv-lib.is-compact .nv-chip { font-size: 12px; }
 /* Rien ne défile à l'intérieur : le chat s'allonge avec la page */
@@ -1672,7 +1682,8 @@ html.nl-fs body { overflow: visible !important; }
       : d.minutes ? '<span>' + (visitor() ? "Aperçu gratuit · " : "") + d.minutes + ' min de lecture</span>'
       : '<span>' + (d.perso ? (p ? "Ton PDF : points de passage à l'ouverture" : "Ton PDF") : d.prepa ? (d.professeur ? "De ton chargé de TD" : "Prép'AdJuris") : "? min de lecture") + '</span>';
     var img = /^https:\/\//.test(d.image_url || "") ? '<span class="nl-book-img" aria-hidden="true" style="background-image:url(&quot;' + esc(d.image_url.replace(/"/g, "%22")) + '&quot;)"></span>' : "";
-    return '<button class="nl-book' + (img ? " has-img" : "") + (p && d.verrouille ? " is-locked" : "") + (d.plus ? " is-plus" : "") + '" data-open="' + d.id + '" style="animation-delay:' + (i * 0.04) + 's">' + img + lock +
+    var coverDefault = img && /\/assets\/lib-cover-default\.jpg$/.test(d.image_url);
+    return '<button class="nl-book' + (img ? " has-img" : "") + (coverDefault ? " is-cover-default" : "") + (p && d.verrouille ? " is-locked" : "") + (d.plus ? " is-plus" : "") + '" data-open="' + d.id + '" style="animation-delay:' + (i * 0.04) + 's">' + img + lock +
       '<div class="nl-book-top"><span class="nv-tag ' + (d.perso ? "white" : d.prepa ? "solid" : "blue") + '">' + (d.prepa ? ico("cap", 11) : "") + esc(KINDS[d.kind] || d.kind) + '</span>' + (d.niveau ? '<span class="nv-tag">' + esc(d.niveau) + '</span>' : "") + (d.prepa && d.matiere ? '<span class="nv-tag blue">' + esc(d.matiere) + '</span>' : "") + (d.groupe ? '<span class="nv-tag">' + esc(d.groupe) + '</span>' : "") + (d.plus ? '<span class="nv-tag solid">LIB+</span>' : "") + (d.brouillon ? '<span class="nv-tag white">Brouillon</span>' : "") + state + '</div>' +
       '<h3>' + esc(d.titre) + '</h3>' +
       '<p>' + esc(d.description || d.sous_titre || d.matiere || "") + '</p>' +
