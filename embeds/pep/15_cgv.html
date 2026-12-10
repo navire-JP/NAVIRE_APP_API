@@ -1,0 +1,283 @@
+<!--
+  PROCHE & PRO : page « Conditions générales de vente » (15)
+  ===========================================================
+  Devis, 3 tours de modifications, validation tacite à 14 jours, abonnement. Page Framer /cgv.
+  Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).
+  Source : embeds/pep/ (généré par embeds/pep/build.py).
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  html, body { margin: 0; padding: 0; background: transparent !important; }
+  body { display: block !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  #pp {
+    --ink: #0a0a0a; --ink2: #161412; --paper: #ffffff; --cream: #fdf6f1; --peach: #fbe6dc; --peach2: #f7d9cb;
+    --red: #c2361f; --red2: #a82c17; --redl: #f08b6e; --line: #ebe5df; --lined: rgba(255,255,255,.12); --mut: #6b6662; --mutd: rgba(255,255,255,.64);
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+    width: 100%; min-width: 0; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  #pp a { color: inherit; }
+  #pp button { font-family: inherit; }
+  #pp em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  #pp .sec { padding: 112px 0; position: relative; }
+  #pp .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  #pp .dark { background: var(--ink); color: var(--paper); }
+  #pp .tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: var(--peach); color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  #pp .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  #pp .dark .tag { background: rgba(194,54,31,.16); color: var(--redl); }
+  #pp h2 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 22px 0 0; max-width: 900px; }
+  #pp h2 em { display: block; color: var(--red); font-size: 1.04em; letter-spacing: -.02em; }
+  #pp .dark h2 em { color: var(--redl); }
+  #pp .intro { color: var(--mut); font-size: 18px; line-height: 1.6; max-width: 620px; margin: 22px 0 0; }
+  #pp .dark .intro { color: var(--mutd); }
+  #pp .head2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .head2 .intro { margin: 0; }
+  #pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 15px 26px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, transform .2s, border-color .15s; }
+  #pp .btn:hover { transform: translateY(-1px); }
+  #pp .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  #pp .btn.red:hover { background: var(--red2); border-color: var(--red2); }
+  #pp .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(10,10,10,.22); }
+  #pp .btn.ghost:hover { background: rgba(10,10,10,.05); }
+  #pp .dark .btn.ghost, #pp .btn.ghost.w { color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .dark .btn.ghost:hover, #pp .btn.ghost.w:hover { background: rgba(255,255,255,.1); }
+  #pp .btn.white { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .btn .ar { transition: transform .2s; }
+  #pp .btn:hover .ar { transform: translateX(3px); }
+  #pp .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  #pp .num { font-family: var(--serif); font-style: italic; color: var(--red); font-size: 22px; line-height: 1; }
+  #pp .dark .num { color: var(--redl); }
+  #pp ul.li { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  #pp ul.li li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+  #pp .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: -1px; }
+  #pp .ic svg { width: 12px; height: 12px; }
+  #pp .ic.ok { background: var(--red); color: #fff; }
+  #pp .ic.ko { background: #efebe7; color: #8b847e; }
+  #pp .dark .ic.ko { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+  #pp .ic.go { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+  #pp .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+  #pp .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #pp .rv { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    #pp .sec { padding: 80px 0; }
+    #pp .wrap { padding: 0 20px; }
+    #pp .head2 { grid-template-columns: 1fr; gap: 0; }
+    #pp .head2 .intro { margin-top: 20px; }
+    #pp .intro { font-size: 16.5px; }
+  }
+  @media (max-width: 560px) {
+    #pp .sec { padding: 72px 0; }
+    #pp .wrap { padding: 0 18px; }
+    #pp .actions { flex-direction: column; align-items: stretch; }
+    #pp .btn { width: 100%; white-space: normal; text-align: center; padding: 15px 22px; }
+    #pp .tag { font-size: 11.5px; }
+  }
+
+  #pp .lg { background: var(--paper); padding: 150px 0 112px; }
+  #pp .lg-head { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .lg h1 { font-size: clamp(32px, 3.6vw, 48px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin: 12px 0 0; }
+  #pp .lg-head .intro { margin: 0; }
+  #pp .lg-meta { margin-top: 14px; color: var(--mut); font-size: 13.5px; }
+  #pp .lg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; padding-bottom: 36px; border-bottom: 1px solid var(--line); }
+  #pp .lg-tabs a { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(10,10,10,.14); font-size: 14px; font-weight: 500; text-decoration: none; color: var(--ink); transition: background .15s; }
+  #pp .lg-tabs a:hover { background: rgba(10,10,10,.05); }
+  #pp .lg-tabs a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #pp .ess { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 36px; }
+  #pp .ess div { background: #f5f5f4; border-radius: 14px; padding: 20px 22px; }
+  #pp .ess b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  #pp .ess p { margin: 8px 0 0; color: var(--mut); font-size: 14px; line-height: 1.55; }
+  #pp .lg-grid { display: grid; grid-template-columns: 260px 1fr; gap: 64px; margin-top: 48px; align-items: start; }
+  #pp .toc p { margin: 0 0 12px; color: var(--mut); font-size: 13px; font-weight: 500; }
+  #pp .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: toc; }
+  #pp .toc a { display: grid; grid-template-columns: 28px 1fr; padding: 7px 0; font-size: 14px; line-height: 1.4; text-decoration: none; color: #3a3a3a; }
+  #pp .toc a:hover { color: var(--red); }
+  #pp .toc a span { color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .doc { max-width: 760px; }
+  #pp .art { padding: 30px 0; border-top: 1px solid var(--line); scroll-margin-top: 96px; }
+  #pp .art:first-child { border-top: 0; padding-top: 0; }
+  #pp .art h2 { font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; margin: 0; max-width: none; }
+  #pp .art h2 span { color: var(--mut); font-weight: 500; margin-right: 10px; font-variant-numeric: tabular-nums; }
+  #pp .art h3 { font-size: 16px; margin: 22px 0 0; letter-spacing: -.01em; }
+  #pp .art p, #pp .art li { color: #3a3a3a; font-size: 15.5px; line-height: 1.7; }
+  #pp .art p { margin: 12px 0 0; }
+  #pp .art ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+  #pp .art a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(10,10,10,.3); }
+  #pp .art a:hover { text-decoration-color: var(--ink); }
+  #pp .art strong { color: var(--ink); font-weight: 600; }
+  #pp .art .box { margin-top: 16px; background: #f5f5f4; border-radius: 14px; padding: 18px 22px; }
+  #pp .art .box p:first-child { margin-top: 0; }
+  #pp dl { display: grid; grid-template-columns: 220px 1fr; gap: 10px 24px; margin: 16px 0 0; font-size: 15.5px; line-height: 1.6; }
+  #pp dt { color: var(--mut); }
+  #pp dd { margin: 0; color: var(--ink); }
+  #pp .ph { background: #fff1b8; color: #6b4e00; border-radius: 4px; padding: 1px 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  @media (max-width: 1000px) {
+    #pp .ess { grid-template-columns: 1fr 1fr; }
+    #pp .lg-grid { grid-template-columns: 1fr; gap: 36px; }
+    #pp .toc { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  }
+  @media (max-width: 900px) {
+    #pp .lg { padding: 120px 0 80px; }
+    #pp .lg-head { grid-template-columns: 1fr; gap: 20px; }
+  }
+  @media (max-width: 560px) {
+    #pp .lg { padding: 104px 0 72px; }
+    #pp .ess { grid-template-columns: 1fr; }
+    #pp dl { grid-template-columns: 1fr; gap: 2px; }
+    #pp dd { margin-bottom: 10px; }
+    #pp .art p, #pp .art li { font-size: 15px; }
+  }
+
+  #pp { --serif: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; --cream: #ffffff; --peach: #f5f5f4; --line: #ececec; --mut: #6b6b6b; color: #111; }
+  #pp em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+  #pp .tag { display: block; padding: 0; border-radius: 0; background: none !important; color: var(--mut) !important; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .tag::before { content: none; }
+  #pp .dark .tag { color: var(--mutd) !important; }
+  #pp h2 { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; margin-top: 12px; max-width: 760px; }
+  #pp h2 em, #pp .dark h2 em { display: inline; color: var(--mut); font-size: 1em; }
+  #pp .dark h2 em { color: rgba(255,255,255,.55); }
+  #pp .intro { font-size: 16.5px; }
+  #pp h3 { font-weight: 600 !important; letter-spacing: -.015em !important; }
+  #pp .num, #pp .dark .num { font-family: inherit; font-style: normal; font-size: 13px !important; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .dark .num { color: var(--mutd); }
+  #pp .btn { font-weight: 500; font-size: 14.5px; padding: 13px 22px; gap: 0; }
+  #pp .btn:hover { transform: none; }
+  #pp .ic, #pp .ic.ok, #pp .ic.ko, #pp .ic.go, #pp .dark .ic.ko { background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; }
+  #pp .ic.ok { color: var(--red); }
+  #pp .ic.ko, #pp .ic.go { color: #a3a3a3; }
+  #pp .ic svg { width: 14px; height: 14px; }
+  #pp ul.li li { font-size: 15px; }
+  #pp .k, #pp small { letter-spacing: .02em !important; text-transform: none !important; font-weight: 500 !important; font-size: 13px !important; }
+  #pp .dark .k, #pp .best-r .k, #pp .ba-card.after .k, #pp .plan.dk .k { color: var(--mutd) !important; }
+  @media (max-width: 560px) { #pp .tag { font-size: 13px; } }
+</style>
+
+<div id="pp" data-framer-name="CGV [clair]">
+<section class="lg" data-framer-name="Conditions générales de vente [clair]"><div class="wrap">
+  <div class="lg-head">
+    <div><span class="tag">Informations légales</span><h1>Conditions générales de vente</h1><p class="lg-meta">Dernière mise à jour : 10 décembre 2026</p></div>
+    <p class="intro">Comment se déroule la création de votre site, du devis à la mise en ligne, puis le suivi par abonnement.</p>
+  </div>
+  <nav class="lg-tabs" aria-label="Documents juridiques"><a href="/mentions-legales">Mentions légales</a><a href="/cgu">CGU</a><a href="/cgv" aria-current="page">CGV</a></nav>
+  <div class="ess"><div><b>Un devis avant tout</b><p>Chaque création fait l’objet d’un devis personnalisé. Le projet démarre quand vous l’acceptez.</p></div><div><b>3 tours de modifications</b><p>Le prix de création comprend trois tours de modifications sur les versions que nous vous livrons.</p></div><div><b>14 jours pour répondre</b><p>Sans demande de modification sous 14 jours après une livraison, la version est considérée comme validée.</p></div><div><b>Un abonnement pour le suivi</b><p>Après la mise en ligne, l’abonnement couvre domaine, hébergement, maintenance et accompagnement.</p></div></div>
+  <div class="lg-grid">
+    <nav class="toc" aria-label="Sommaire"><p>Sommaire</p><ol><li><a href="#pp-cgv-1"><span>1</span>Objet et champ d’application</a></li><li><a href="#pp-cgv-2"><span>2</span>Les prestations</a></li><li><a href="#pp-cgv-3"><span>3</span>Devis et commande</a></li><li><a href="#pp-cgv-4"><span>4</span>Déroulement de la création</a></li><li><a href="#pp-cgv-5"><span>5</span>Versions, modifications et validation</a></li><li><a href="#pp-cgv-6"><span>6</span>Mise en ligne et délais</a></li><li><a href="#pp-cgv-7"><span>7</span>Prix et paiement</a></li><li><a href="#pp-cgv-8"><span>8</span>Abonnement de suivi</a></li><li><a href="#pp-cgv-9"><span>9</span>Nom de domaine</a></li><li><a href="#pp-cgv-10"><span>10</span>Propriété intellectuelle</a></li><li><a href="#pp-cgv-11"><span>11</span>Responsabilité</a></li><li><a href="#pp-cgv-12"><span>12</span>Données personnelles</a></li><li><a href="#pp-cgv-13"><span>13</span>Droit de rétractation</a></li><li><a href="#pp-cgv-14"><span>14</span>Force majeure</a></li><li><a href="#pp-cgv-15"><span>15</span>Réclamations et médiation</a></li><li><a href="#pp-cgv-16"><span>16</span>Droit applicable et litiges</a></li></ol></nav>
+    <div class="doc"><article class="art" id="pp-cgv-1"><h2><span>1</span>Objet et champ d’application</h2><p>Les présentes conditions générales de vente (« CGV ») s’appliquent aux prestations de création de sites internet et de suivi (abonnement) proposées sous le nom Proche &amp; Pro par <span class="ph">[Dénomination sociale ou nom de l’entrepreneur]</span> (le « Prestataire ») à ses clients (le « Client »).</p>
+<p>Elles s’appliquent à toute commande, à l’exclusion de toutes autres conditions, sauf dérogation écrite figurant au devis. En cas de contradiction, le devis accepté prévaut sur les CGV. Elles sont accessibles à tout moment sur le site et communiquées avec chaque devis.</p></article><article class="art" id="pp-cgv-2"><h2><span>2</span>Les prestations</h2><p>Le Prestataire propose :</p>
+<ul><li><strong>la création d’un site internet</strong>, selon l’une des formules présentées sur le site (Vitrine &amp; Réservation, Click &amp; Collect, E-commerce) ou selon un périmètre sur mesure ;</li>
+<li><strong>un abonnement mensuel de suivi</strong>, qui comprend selon la formule : le nom de domaine, l’hébergement, les mises à jour et la protection technique, les copies de sécurité, l’accès à l’espace de gestion et un interlocuteur pour conseiller le Client.</li></ul>
+<p>Les formules et prix affichés sur le site sont des points de départ indicatifs. Le contenu exact de chaque prestation est celui décrit dans le devis.</p></article><article class="art" id="pp-cgv-3"><h2><span>3</span>Devis et commande</h2><p>Toute création fait l’objet d’un <strong>devis personnalisé</strong>, établi après un premier échange sur l’activité, les besoins et les objectifs du Client. Le devis précise notamment :</p>
+<ul><li>le périmètre de la création (pages, fonctionnalités, contenus pris en charge) ;</li>
+<li>le prix de la création et le montant de l’abonnement mensuel ;</li>
+<li>les modalités de paiement, dont l’éventuel acompte ;</li>
+<li>un calendrier prévisionnel.</li></ul>
+<p>Sauf mention contraire, le devis est valable 30 jours. La commande est ferme dès l’acceptation du devis par le Client (signature, mention « bon pour accord » ou acceptation électronique), accompagnée, le cas échéant, du versement de l’acompte prévu. L’acceptation du devis emporte acceptation des CGV.</p>
+<p>Toute demande sortant du périmètre du devis (page ou fonctionnalité supplémentaire, changement de formule) fait l’objet d’un devis complémentaire.</p></article><article class="art" id="pp-cgv-4"><h2><span>4</span>Déroulement de la création</h2><p>La création suit les étapes présentées sur le site : échange sur le fonctionnement du commerce, conception du site par le Prestataire, relecture et ajustements par le Client, puis mise en ligne.</p>
+<p>Le Client s’engage à collaborer activement : il transmet dans les délais convenus les éléments nécessaires (textes, photos, logo, informations pratiques, accès éventuels) et désigne un interlocuteur. Les retards dans la transmission de ces éléments décalent d’autant le calendrier, sans que la responsabilité du Prestataire puisse être engagée.</p></article><article class="art" id="pp-cgv-5"><h2><span>5</span>Versions, modifications et validation</h2><h3>5.1 Livraison des versions</h3>
+<p>Le Prestataire livre au Client une première version du site (maquette ou site consultable sur une adresse de prévisualisation), puis les versions corrigées après chaque série de retours. Chaque livraison est notifiée par écrit (e-mail ou espace client).</p>
+<h3>5.2 Trois tours de modifications inclus</h3>
+<p>Le prix de la création comprend <strong>trois (3) tours de modifications</strong>. Un tour correspond à l’ensemble des demandes formulées par le Client <strong>en un seul envoi écrit</strong> sur une version livrée ; le Prestataire livre ensuite une version corrigée qui intègre ces demandes.</p>
+<p>Les modifications portent sur les éléments compris dans le devis : textes, images, couleurs, ordre et contenu des sections, informations pratiques. Un ajout de page ou de fonctionnalité, ou la remise en cause d’une orientation déjà validée, ne constitue pas une modification et relève d’un devis complémentaire.</p>
+<h3>5.3 Au-delà des trois tours</h3>
+<p>Les demandes formulées après le troisième tour font l’objet d’un devis complémentaire, que le Client est libre d’accepter ou non.</p>
+<h3>5.4 Délai de réponse de 14 jours et validation tacite</h3>
+<div class="box"><p>À chaque livraison, le Client dispose d’un délai de <strong>quatorze (14) jours calendaires</strong> pour transmettre ses demandes de modifications ou valider la version.</p>
+<p><strong>En l’absence de demande de modification dans ce délai, le silence du Client vaut validation</strong> de la version livrée, sans réserve. Le message de livraison rappelle la date à laquelle ce délai expire.</p></div>
+<h3>5.5 Effets de la validation</h3>
+<p>La validation de la version finale, expresse ou tacite, clôt la phase de création : elle autorise la mise en ligne et rend exigible le solde du prix de création. Les tours de modifications non utilisés ne sont ni reportés ni remboursés. Les évolutions ultérieures se font par le Client depuis son espace de gestion, ou sur devis.</p></article><article class="art" id="pp-cgv-6"><h2><span>6</span>Mise en ligne et délais</h2><p>Le site est mis en ligne sur le nom de domaine du Client après validation de la version finale et paiement des sommes exigibles.</p>
+<p>Les délais indiqués au devis sont donnés à titre indicatif. Le Prestataire met tout en œuvre pour les respecter ; un dépassement raisonnable ne peut justifier l’annulation de la commande ni donner lieu à pénalités.</p></article><article class="art" id="pp-cgv-7"><h2><span>7</span>Prix et paiement</h2><p>Les prix sont exprimés en euros. Les prix affichés sur le site sont des prix de départ toutes taxes comprises ; le prix applicable est celui du devis accepté.</p>
+<ul><li><strong>Création</strong> : payable selon l’échéancier du devis (acompte éventuel à la commande, solde à la validation de la version finale).</li>
+<li><strong>Abonnement</strong> : payable mensuellement et d’avance, à compter du mois de mise en ligne, selon le moyen de paiement indiqué au devis.</li></ul>
+<p>Les factures sont payables à réception, sauf délai mentionné au devis. Pour les Clients professionnels, tout retard de paiement entraîne de plein droit, sans rappel préalable, des pénalités au taux d’intérêt appliqué par la Banque centrale européenne à son opération de refinancement la plus récente majoré de 10 points, ainsi qu’une indemnité forfaitaire de 40 € pour frais de recouvrement (articles L441-10 et D441-5 du Code de commerce).</p>
+<p>Après une mise en demeure restée sans effet pendant 15 jours, le Prestataire peut suspendre l’exécution des prestations, y compris la mise en ligne du site, jusqu’au complet paiement.</p></article><article class="art" id="pp-cgv-8"><h2><span>8</span>Abonnement de suivi</h2><p>L’abonnement démarre à la mise en ligne du site. Son montant dépend de la formule (à titre indicatif : 69 €, 89 € ou 99 € par mois) et figure au devis.</p>
+<p>Sauf durée minimale indiquée au devis, l’abonnement est conclu pour une durée indéterminée. Le Client peut le résilier à tout moment par écrit (e-mail à <a href="mailto:contact@procheetpro.fr">contact@procheetpro.fr</a>), avec effet à la fin du mois en cours ; tout mois commencé reste dû. Le Prestataire peut le résilier avec un préavis d’un mois, ou sans préavis en cas de manquement grave du Client resté sans effet 15 jours après mise en demeure.</p>
+<p>À la date d’effet de la résiliation, l’hébergement et la maintenance du site prennent fin. Sur demande, le Prestataire remet au Client ses contenus (textes, images) ainsi que le code de transfert de son nom de domaine.</p>
+<p>Le Prestataire peut faire évoluer le prix de l’abonnement en informant le Client au moins deux mois à l’avance ; le Client peut alors résilier sans frais avant l’entrée en vigueur du nouveau prix.</p></article><article class="art" id="pp-cgv-9"><h2><span>9</span>Nom de domaine</h2><p>Le nom de domaine est enregistré <strong>au nom du Client</strong>, qui en est titulaire. Le Prestataire en assure la gestion technique (réservation, renouvellement, configuration) pendant la durée de l’abonnement. Le Client reste responsable du choix du nom et de son caractère non contrefaisant.</p></article><article class="art" id="pp-cgv-10"><h2><span>10</span>Propriété intellectuelle</h2><p>Après paiement complet du prix de la création, le Client devient titulaire des droits patrimoniaux sur les éléments créés spécifiquement pour lui (textes rédigés, visuels, mise en forme de ses pages), pour le monde entier et pour la durée légale des droits, aux fins d’exploitation de son site et de sa communication.</p>
+<p>Les outils, modèles, composants techniques et savoir-faire préexistants ou réutilisables du Prestataire restent sa propriété ; le Client en dispose d’un droit d’usage pour le fonctionnement de son site pendant la durée de l’abonnement.</p>
+<p>Le Client garantit détenir les droits sur les contenus qu’il fournit (photos, logo, textes) et garantit le Prestataire contre toute réclamation à ce titre.</p>
+<p>Sauf refus écrit du Client, le Prestataire peut mentionner la réalisation et en présenter des visuels parmi ses références.</p></article><article class="art" id="pp-cgv-11"><h2><span>11</span>Responsabilité</h2><p>Le Prestataire est tenu d’une obligation de moyens. Il n’est pas responsable des contenus publiés par le Client, de l’usage que le Client fait de son site, ni des interruptions dues à des tiers (hébergeur, registre de noms de domaine, opérateurs) ou à un cas de force majeure.</p>
+<p>Pour les Clients professionnels, la responsabilité du Prestataire est limitée aux dommages directs et, tous préjudices confondus, au montant payé par le Client au titre des douze derniers mois.</p>
+<p>Il appartient au Client de veiller à ce que son site respecte les règles propres à son activité (mentions obligatoires de son commerce, conditions de vente en ligne, prix). Le Prestataire peut le conseiller, sans se substituer à lui.</p></article><article class="art" id="pp-cgv-12"><h2><span>12</span>Données personnelles</h2><p>Le Prestataire traite les données du Client conformément à la rubrique « Données personnelles » des <a href="/mentions-legales">mentions légales</a>.</p>
+<p>Pour les données des visiteurs et clients du site du Client (réservations, commandes, formulaires), le Client est responsable de traitement et le Prestataire agit en qualité de sous-traitant au sens de l’article 28 du RGPD : il ne traite ces données que sur instruction du Client, pour les besoins du fonctionnement du site, et en assure la sécurité et la confidentialité.</p></article><article class="art" id="pp-cgv-13"><h2><span>13</span>Droit de rétractation</h2><p>Les prestations sont destinées aux professionnels. Toutefois, le Client consommateur, ou le Client professionnel employant cinq salariés au plus qui conclut le contrat à distance ou hors établissement pour un objet n’entrant pas dans le champ de son activité principale (article L221-3 du Code de la consommation), dispose d’un délai de <strong>quatorze jours</strong> à compter de l’acceptation du devis pour se rétracter, sans motif, par écrit à <a href="mailto:contact@procheetpro.fr">contact@procheetpro.fr</a>.</p>
+<p>Si ce Client demande expressément que la création commence avant la fin de ce délai et se rétracte ensuite, il verse un montant proportionnel aux prestations déjà fournies. Le droit de rétractation ne peut plus être exercé lorsque la prestation a été pleinement exécutée avec son accord préalable.</p></article><article class="art" id="pp-cgv-14"><h2><span>14</span>Force majeure</h2><p>Aucune des parties n’est responsable d’un manquement causé par un événement de force majeure au sens de l’article 1218 du Code civil. Les obligations concernées sont suspendues pendant la durée de l’empêchement ; si celui-ci dure plus de deux mois, chaque partie peut résilier le contrat par écrit.</p></article><article class="art" id="pp-cgv-15"><h2><span>15</span>Réclamations et médiation</h2><p>Toute réclamation est à adresser par écrit à <a href="mailto:contact@procheetpro.fr">contact@procheetpro.fr</a>. Nous nous engageons à y répondre dans les meilleurs délais.</p>
+<p>Le Client consommateur peut, après une réclamation écrite restée sans solution, recourir gratuitement au médiateur de la consommation : <span class="ph">[Nom, adresse postale et site internet du médiateur de la consommation]</span>.</p></article><article class="art" id="pp-cgv-16"><h2><span>16</span>Droit applicable et litiges</h2><p>Les CGV sont soumises au droit français. Les parties recherchent d’abord une solution amiable. À défaut, et si le Client est un professionnel, tout litige relève de la compétence exclusive du tribunal de commerce de <span class="ph">[ville du siège]</span>. Le Client consommateur peut saisir la juridiction de son choix dans les conditions prévues par la loi.</p></article></div>
+  </div>
+</div></section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("pp");
+  var HOST = window, frameEl = null;
+  try { if (window.frameElement && window.parent.document) { HOST = window.parent; frameEl = window.frameElement; } } catch (e) {}
+  var origin = "";
+  try { origin = window.top.location.origin; } catch (e) { try { origin = window.location.origin; } catch (e2) {} }
+  if (!origin || origin === "null") origin = "";
+
+  // Liens : « #formules » fait défiler la page Framer jusqu'à la section (id posé sur le calque Framer),
+  // « /page » est complété avec l'adresse du site qui affiche l'embed.
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && href.length > 1) {
+      ev.preventDefault();
+      var id = href.slice(1), el = null;
+      try { el = HOST.document.getElementById(id); } catch (e) {}
+      if (!el) { try { el = document.getElementById(id); } catch (e) {} }
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else { try { window.top.location.hash = id; } catch (e) {} }
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('a[href^="/"]'), function (a) {
+    if (origin) a.setAttribute("href", origin + a.getAttribute("href"));
+    a.setAttribute("target", "_top");
+  });
+
+  window.PP = { root: root, HOST: HOST, frameEl: frameEl };
+  if (window.PP_INIT) { try { window.PP_INIT(window.PP); } catch (e) {} }
+
+  // Apparition au défilement (calculée sur la fenêtre du site quand l'embed est en iframe)
+  var items = Array.prototype.slice.call(root.querySelectorAll(".rv"));
+  function reveal() {
+    var vh = 0, offset = 0;
+    try { vh = HOST.innerHeight; offset = frameEl ? frameEl.getBoundingClientRect().top : 0; } catch (e) { vh = window.innerHeight; }
+    items = items.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (offset + r.top < vh * 0.92) { el.classList.add("in"); return false; }
+      return true;
+    });
+  }
+  try { HOST.addEventListener("scroll", reveal, { passive: true }); HOST.addEventListener("resize", reveal); } catch (e) {}
+  setTimeout(reveal, 60); setTimeout(reveal, 600);
+  setTimeout(function () { items.forEach(function (el) { el.classList.add("in"); }); items = []; }, 4000);
+
+  // Hauteur de l'iframe = hauteur du contenu
+  (function () {
+    if (!frameEl) {
+      if (window.parent !== window) {
+        try { new ResizeObserver(function () { window.parent.postMessage({ type: "PEP_EMBED_HEIGHT", height: Math.ceil(root.getBoundingClientRect().height) }, "*"); }).observe(root); } catch (e) {}
+      }
+      return;
+    }
+    var wrappers = [];
+    try {
+      for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+      var st = document.createElement("style"); st.textContent = "html,body{overflow:hidden}"; document.head.appendChild(st);
+    } catch (e) {}
+    var last = 0;
+    function report() {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      frameEl.style.height = h + "px"; frameEl.style.minHeight = h + "px";
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) { w.style.height = "auto"; w.style.minHeight = h + "px"; } });
+    }
+    try { new ResizeObserver(report).observe(root); } catch (e) { setInterval(report, 500); }
+    window.addEventListener("load", report);
+    setTimeout(report, 50);
+  })();
+})();
+</script>

@@ -17,6 +17,20 @@ Un fichier HTML autonome par section de la page d'accueil Proche & Pro, à colle
 | 11_faq.html | FAQ | `faq` |
 | 12_contact.html | Appel à l'action final | `contact` |
 
+## Pages juridiques
+
+Une page Framer par document, chacune avec le header, un seul Embed et le footer (mêmes réglages que l'accueil).
+
+| Fichier | Page Framer |
+|---|---|
+| 13_mentions_legales.html | `/mentions-legales` |
+| 14_cgu.html | `/cgu` |
+| 15_cgv.html | `/cgv` |
+
+L'identité de l'entreprise (dénomination, siège, SIREN, TVA, directeur de la publication, médiateur…) se renseigne une seule fois dans `ENTITY` (`src/s_legal.py`). Tant qu'une valeur est entre crochets, elle apparaît surlignée en jaune sur le site.
+
+CGV : création sur devis, 3 tours de modifications inclus, validation tacite sans demande de modification sous 14 jours après une livraison (article 5).
+
 ## Regénérer
 
 ```bash

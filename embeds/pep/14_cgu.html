@@ -1,0 +1,255 @@
+<!--
+  PROCHE & PRO : page « Conditions générales d’utilisation » (14)
+  ================================================================
+  Utilisation du site et de l’espace client. Page Framer /cgu.
+  Composant Framer : Embed HTML, largeur Fill, hauteur auto (la hauteur suit le contenu).
+  Source : embeds/pep/ (généré par embeds/pep/build.py).
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  html, body { margin: 0; padding: 0; background: transparent !important; }
+  body { display: block !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  #pp {
+    --ink: #0a0a0a; --ink2: #161412; --paper: #ffffff; --cream: #fdf6f1; --peach: #fbe6dc; --peach2: #f7d9cb;
+    --red: #c2361f; --red2: #a82c17; --redl: #f08b6e; --line: #ebe5df; --lined: rgba(255,255,255,.12); --mut: #6b6662; --mutd: rgba(255,255,255,.64);
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+    width: 100%; min-width: 0; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  #pp a { color: inherit; }
+  #pp button { font-family: inherit; }
+  #pp em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  #pp .sec { padding: 112px 0; position: relative; }
+  #pp .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+  #pp .dark { background: var(--ink); color: var(--paper); }
+  #pp .tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: var(--peach); color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  #pp .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  #pp .dark .tag { background: rgba(194,54,31,.16); color: var(--redl); }
+  #pp h2 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 22px 0 0; max-width: 900px; }
+  #pp h2 em { display: block; color: var(--red); font-size: 1.04em; letter-spacing: -.02em; }
+  #pp .dark h2 em { color: var(--redl); }
+  #pp .intro { color: var(--mut); font-size: 18px; line-height: 1.6; max-width: 620px; margin: 22px 0 0; }
+  #pp .dark .intro { color: var(--mutd); }
+  #pp .head2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .head2 .intro { margin: 0; }
+  #pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 15px 26px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, transform .2s, border-color .15s; }
+  #pp .btn:hover { transform: translateY(-1px); }
+  #pp .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  #pp .btn.red:hover { background: var(--red2); border-color: var(--red2); }
+  #pp .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(10,10,10,.22); }
+  #pp .btn.ghost:hover { background: rgba(10,10,10,.05); }
+  #pp .dark .btn.ghost, #pp .btn.ghost.w { color: #fff; border-color: rgba(255,255,255,.4); }
+  #pp .dark .btn.ghost:hover, #pp .btn.ghost.w:hover { background: rgba(255,255,255,.1); }
+  #pp .btn.white { background: #fff; color: var(--ink); border-color: #fff; }
+  #pp .btn .ar { transition: transform .2s; }
+  #pp .btn:hover .ar { transform: translateX(3px); }
+  #pp .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  #pp .num { font-family: var(--serif); font-style: italic; color: var(--red); font-size: 22px; line-height: 1; }
+  #pp .dark .num { color: var(--redl); }
+  #pp ul.li { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  #pp ul.li li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+  #pp .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-top: -1px; }
+  #pp .ic svg { width: 12px; height: 12px; }
+  #pp .ic.ok { background: var(--red); color: #fff; }
+  #pp .ic.ko { background: #efebe7; color: #8b847e; }
+  #pp .dark .ic.ko { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+  #pp .ic.go { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+  #pp .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+  #pp .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { #pp .rv { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    #pp .sec { padding: 80px 0; }
+    #pp .wrap { padding: 0 20px; }
+    #pp .head2 { grid-template-columns: 1fr; gap: 0; }
+    #pp .head2 .intro { margin-top: 20px; }
+    #pp .intro { font-size: 16.5px; }
+  }
+  @media (max-width: 560px) {
+    #pp .sec { padding: 72px 0; }
+    #pp .wrap { padding: 0 18px; }
+    #pp .actions { flex-direction: column; align-items: stretch; }
+    #pp .btn { width: 100%; white-space: normal; text-align: center; padding: 15px 22px; }
+    #pp .tag { font-size: 11.5px; }
+  }
+
+  #pp .lg { background: var(--paper); padding: 150px 0 112px; }
+  #pp .lg-head { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: end; }
+  #pp .lg h1 { font-size: clamp(32px, 3.6vw, 48px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin: 12px 0 0; }
+  #pp .lg-head .intro { margin: 0; }
+  #pp .lg-meta { margin-top: 14px; color: var(--mut); font-size: 13.5px; }
+  #pp .lg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; padding-bottom: 36px; border-bottom: 1px solid var(--line); }
+  #pp .lg-tabs a { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(10,10,10,.14); font-size: 14px; font-weight: 500; text-decoration: none; color: var(--ink); transition: background .15s; }
+  #pp .lg-tabs a:hover { background: rgba(10,10,10,.05); }
+  #pp .lg-tabs a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #pp .ess { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 36px; }
+  #pp .ess div { background: #f5f5f4; border-radius: 14px; padding: 20px 22px; }
+  #pp .ess b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  #pp .ess p { margin: 8px 0 0; color: var(--mut); font-size: 14px; line-height: 1.55; }
+  #pp .lg-grid { display: grid; grid-template-columns: 260px 1fr; gap: 64px; margin-top: 48px; align-items: start; }
+  #pp .toc p { margin: 0 0 12px; color: var(--mut); font-size: 13px; font-weight: 500; }
+  #pp .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: toc; }
+  #pp .toc a { display: grid; grid-template-columns: 28px 1fr; padding: 7px 0; font-size: 14px; line-height: 1.4; text-decoration: none; color: #3a3a3a; }
+  #pp .toc a:hover { color: var(--red); }
+  #pp .toc a span { color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .doc { max-width: 760px; }
+  #pp .art { padding: 30px 0; border-top: 1px solid var(--line); scroll-margin-top: 96px; }
+  #pp .art:first-child { border-top: 0; padding-top: 0; }
+  #pp .art h2 { font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; margin: 0; max-width: none; }
+  #pp .art h2 span { color: var(--mut); font-weight: 500; margin-right: 10px; font-variant-numeric: tabular-nums; }
+  #pp .art h3 { font-size: 16px; margin: 22px 0 0; letter-spacing: -.01em; }
+  #pp .art p, #pp .art li { color: #3a3a3a; font-size: 15.5px; line-height: 1.7; }
+  #pp .art p { margin: 12px 0 0; }
+  #pp .art ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+  #pp .art a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(10,10,10,.3); }
+  #pp .art a:hover { text-decoration-color: var(--ink); }
+  #pp .art strong { color: var(--ink); font-weight: 600; }
+  #pp .art .box { margin-top: 16px; background: #f5f5f4; border-radius: 14px; padding: 18px 22px; }
+  #pp .art .box p:first-child { margin-top: 0; }
+  #pp dl { display: grid; grid-template-columns: 220px 1fr; gap: 10px 24px; margin: 16px 0 0; font-size: 15.5px; line-height: 1.6; }
+  #pp dt { color: var(--mut); }
+  #pp dd { margin: 0; color: var(--ink); }
+  #pp .ph { background: #fff1b8; color: #6b4e00; border-radius: 4px; padding: 1px 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  @media (max-width: 1000px) {
+    #pp .ess { grid-template-columns: 1fr 1fr; }
+    #pp .lg-grid { grid-template-columns: 1fr; gap: 36px; }
+    #pp .toc { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  }
+  @media (max-width: 900px) {
+    #pp .lg { padding: 120px 0 80px; }
+    #pp .lg-head { grid-template-columns: 1fr; gap: 20px; }
+  }
+  @media (max-width: 560px) {
+    #pp .lg { padding: 104px 0 72px; }
+    #pp .ess { grid-template-columns: 1fr; }
+    #pp dl { grid-template-columns: 1fr; gap: 2px; }
+    #pp dd { margin-bottom: 10px; }
+    #pp .art p, #pp .art li { font-size: 15px; }
+  }
+
+  #pp { --serif: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif; --cream: #ffffff; --peach: #f5f5f4; --line: #ececec; --mut: #6b6b6b; color: #111; }
+  #pp em { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
+  #pp .tag { display: block; padding: 0; border-radius: 0; background: none !important; color: var(--mut) !important; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  #pp .tag::before { content: none; }
+  #pp .dark .tag { color: var(--mutd) !important; }
+  #pp h2 { font-size: clamp(28px, 3.1vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; margin-top: 12px; max-width: 760px; }
+  #pp h2 em, #pp .dark h2 em { display: inline; color: var(--mut); font-size: 1em; }
+  #pp .dark h2 em { color: rgba(255,255,255,.55); }
+  #pp .intro { font-size: 16.5px; }
+  #pp h3 { font-weight: 600 !important; letter-spacing: -.015em !important; }
+  #pp .num, #pp .dark .num { font-family: inherit; font-style: normal; font-size: 13px !important; font-weight: 500; color: var(--mut); font-variant-numeric: tabular-nums; }
+  #pp .dark .num { color: var(--mutd); }
+  #pp .btn { font-weight: 500; font-size: 14.5px; padding: 13px 22px; gap: 0; }
+  #pp .btn:hover { transform: none; }
+  #pp .ic, #pp .ic.ok, #pp .ic.ko, #pp .ic.go, #pp .dark .ic.ko { background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; }
+  #pp .ic.ok { color: var(--red); }
+  #pp .ic.ko, #pp .ic.go { color: #a3a3a3; }
+  #pp .ic svg { width: 14px; height: 14px; }
+  #pp ul.li li { font-size: 15px; }
+  #pp .k, #pp small { letter-spacing: .02em !important; text-transform: none !important; font-weight: 500 !important; font-size: 13px !important; }
+  #pp .dark .k, #pp .best-r .k, #pp .ba-card.after .k, #pp .plan.dk .k { color: var(--mutd) !important; }
+  @media (max-width: 560px) { #pp .tag { font-size: 13px; } }
+</style>
+
+<div id="pp" data-framer-name="CGU [clair]">
+<section class="lg" data-framer-name="Conditions générales d’utilisation [clair]"><div class="wrap">
+  <div class="lg-head">
+    <div><span class="tag">Informations légales</span><h1>Conditions générales d’utilisation</h1><p class="lg-meta">Dernière mise à jour : 10 décembre 2026</p></div>
+    <p class="intro">Les règles d’utilisation du site Proche &amp; Pro et de l’espace client depuis lequel vous gérez votre site.</p>
+  </div>
+  <nav class="lg-tabs" aria-label="Documents juridiques"><a href="/mentions-legales">Mentions légales</a><a href="/cgu" aria-current="page">CGU</a><a href="/cgv">CGV</a></nav>
+  
+  <div class="lg-grid">
+    <nav class="toc" aria-label="Sommaire"><p>Sommaire</p><ol><li><a href="#pp-cgu-1"><span>1</span>Objet</a></li><li><a href="#pp-cgu-2"><span>2</span>Acceptation</a></li><li><a href="#pp-cgu-3"><span>3</span>Accès au site</a></li><li><a href="#pp-cgu-4"><span>4</span>Espace client</a></li><li><a href="#pp-cgu-5"><span>5</span>Contenus publiés par le client</a></li><li><a href="#pp-cgu-6"><span>6</span>Comportement attendu</a></li><li><a href="#pp-cgu-7"><span>7</span>Propriété intellectuelle</a></li><li><a href="#pp-cgu-8"><span>8</span>Responsabilité</a></li><li><a href="#pp-cgu-9"><span>9</span>Données personnelles</a></li><li><a href="#pp-cgu-10"><span>10</span>Modification des CGU</a></li><li><a href="#pp-cgu-11"><span>11</span>Droit applicable</a></li></ol></nav>
+    <div class="doc"><article class="art" id="pp-cgu-1"><h2><span>1</span>Objet</h2><p>Les présentes conditions générales d’utilisation (« CGU ») encadrent l’accès et l’utilisation du site procheetpro.fr et de l’espace client Proche &amp; Pro, édités par <span class="ph">[Dénomination sociale ou nom de l’entrepreneur]</span> (« Proche &amp; Pro », « nous »).</p>
+<p>Elles ne régissent pas les prestations de création et de suivi de sites, qui relèvent des <a href="/cgv">conditions générales de vente</a>.</p></article><article class="art" id="pp-cgu-2"><h2><span>2</span>Acceptation</h2><p>En naviguant sur le site ou en utilisant l’espace client, vous acceptez les CGU en vigueur. Si vous ne les acceptez pas, nous vous invitons à ne pas utiliser le site.</p></article><article class="art" id="pp-cgu-3"><h2><span>3</span>Accès au site</h2><p>Le site est accessible gratuitement à toute personne disposant d’un accès à internet. Les frais de connexion et d’équipement restent à votre charge.</p>
+<p>Nous nous efforçons de maintenir le site accessible en permanence, sans obligation de résultat. L’accès peut être suspendu, notamment pour maintenance ou en cas de force majeure, sans que cela ouvre droit à une indemnité.</p></article><article class="art" id="pp-cgu-4"><h2><span>4</span>Espace client</h2><p>L’espace client est réservé aux clients ayant souscrit une formule. Il leur permet de suivre leur projet et de mettre à jour les contenus de leur site (textes, horaires, prix, photos, actualités, catalogue selon la formule).</p>
+<ul><li>Vos identifiants sont personnels et confidentiels. Vous êtes responsable de leur conservation et des actions réalisées avec eux.</li>
+<li>En cas de perte ou d’utilisation non autorisée, prévenez-nous sans délai à <a href="mailto:contact@procheetpro.fr">contact@procheetpro.fr</a>.</li>
+<li>Vous pouvez donner accès à des collaborateurs ; vous restez responsable de leur utilisation de l’espace.</li></ul></article><article class="art" id="pp-cgu-5"><h2><span>5</span>Contenus publiés par le client</h2><p>Vous êtes seul responsable des contenus que vous publiez sur votre site depuis l’espace client (textes, images, prix, informations légales de votre commerce). Vous garantissez qu’ils sont exacts, licites et que vous détenez les droits nécessaires, notamment sur les photographies.</p>
+<p>Sont notamment interdits les contenus illicites, trompeurs, diffamatoires, contrefaisants ou portant atteinte aux droits de tiers. Nous pouvons retirer ou rendre inaccessible un contenu manifestement illicite qui nous est signalé, et suspendre l’accès concerné, après vous en avoir informé lorsque c’est possible.</p></article><article class="art" id="pp-cgu-6"><h2><span>6</span>Comportement attendu</h2><p>Vous vous engagez à ne pas :</p>
+<ul><li>tenter d’accéder sans autorisation à l’espace d’un autre client ou aux systèmes de Proche &amp; Pro ;</li>
+<li>perturber le fonctionnement du site (surcharge, code malveillant, extraction automatisée massive) ;</li>
+<li>utiliser le site à des fins contraires à la loi ou à l’ordre public.</li></ul></article><article class="art" id="pp-cgu-7"><h2><span>7</span>Propriété intellectuelle</h2><p>Le site, sa structure, ses textes, son logo et ses éléments graphiques sont protégés. Toute reproduction ou réutilisation sans autorisation écrite est interdite. Les droits sur le site réalisé pour un client sont régis par les <a href="/cgv">CGV</a>.</p></article><article class="art" id="pp-cgu-8"><h2><span>8</span>Responsabilité</h2><p>Les informations présentées sur le site (formules, prix de départ, exemples) sont fournies à titre indicatif ; seul le devis accepté engage les parties.</p>
+<p>Nous ne saurions être tenus responsables des dommages résultant d’une utilisation du site non conforme aux CGU, d’une indisponibilité temporaire, ou du contenu de sites tiers accessibles par lien.</p></article><article class="art" id="pp-cgu-9"><h2><span>9</span>Données personnelles</h2><p>Les traitements de données réalisés via le site et l’espace client sont décrits dans les <a href="/mentions-legales">mentions légales</a>, rubrique « Données personnelles ».</p></article><article class="art" id="pp-cgu-10"><h2><span>10</span>Modification des CGU</h2><p>Nous pouvons faire évoluer les CGU, notamment pour suivre les évolutions du site ou de la réglementation. La version applicable est celle en ligne au moment de votre visite ; les clients sont informés par e-mail de toute modification importante.</p></article><article class="art" id="pp-cgu-11"><h2><span>11</span>Droit applicable</h2><p>Les CGU sont soumises au droit français. En cas de difficulté, nous vous invitons à nous écrire en priorité à <a href="mailto:contact@procheetpro.fr">contact@procheetpro.fr</a> afin de trouver une solution amiable. À défaut, les tribunaux français sont compétents, dans les conditions prévues par la loi.</p></article></div>
+  </div>
+</div></section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("pp");
+  var HOST = window, frameEl = null;
+  try { if (window.frameElement && window.parent.document) { HOST = window.parent; frameEl = window.frameElement; } } catch (e) {}
+  var origin = "";
+  try { origin = window.top.location.origin; } catch (e) { try { origin = window.location.origin; } catch (e2) {} }
+  if (!origin || origin === "null") origin = "";
+
+  // Liens : « #formules » fait défiler la page Framer jusqu'à la section (id posé sur le calque Framer),
+  // « /page » est complété avec l'adresse du site qui affiche l'embed.
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && href.length > 1) {
+      ev.preventDefault();
+      var id = href.slice(1), el = null;
+      try { el = HOST.document.getElementById(id); } catch (e) {}
+      if (!el) { try { el = document.getElementById(id); } catch (e) {} }
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else { try { window.top.location.hash = id; } catch (e) {} }
+    }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('a[href^="/"]'), function (a) {
+    if (origin) a.setAttribute("href", origin + a.getAttribute("href"));
+    a.setAttribute("target", "_top");
+  });
+
+  window.PP = { root: root, HOST: HOST, frameEl: frameEl };
+  if (window.PP_INIT) { try { window.PP_INIT(window.PP); } catch (e) {} }
+
+  // Apparition au défilement (calculée sur la fenêtre du site quand l'embed est en iframe)
+  var items = Array.prototype.slice.call(root.querySelectorAll(".rv"));
+  function reveal() {
+    var vh = 0, offset = 0;
+    try { vh = HOST.innerHeight; offset = frameEl ? frameEl.getBoundingClientRect().top : 0; } catch (e) { vh = window.innerHeight; }
+    items = items.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (offset + r.top < vh * 0.92) { el.classList.add("in"); return false; }
+      return true;
+    });
+  }
+  try { HOST.addEventListener("scroll", reveal, { passive: true }); HOST.addEventListener("resize", reveal); } catch (e) {}
+  setTimeout(reveal, 60); setTimeout(reveal, 600);
+  setTimeout(function () { items.forEach(function (el) { el.classList.add("in"); }); items = []; }, 4000);
+
+  // Hauteur de l'iframe = hauteur du contenu
+  (function () {
+    if (!frameEl) {
+      if (window.parent !== window) {
+        try { new ResizeObserver(function () { window.parent.postMessage({ type: "PEP_EMBED_HEIGHT", height: Math.ceil(root.getBoundingClientRect().height) }, "*"); }).observe(root); } catch (e) {}
+      }
+      return;
+    }
+    var wrappers = [];
+    try {
+      for (var n = frameEl.parentElement, i = 0; n && i < 4 && n !== HOST.document.body; i++, n = n.parentElement) wrappers.push(n);
+      var st = document.createElement("style"); st.textContent = "html,body{overflow:hidden}"; document.head.appendChild(st);
+    } catch (e) {}
+    var last = 0;
+    function report() {
+      var h = Math.ceil(root.getBoundingClientRect().height);
+      if (!h || h === last) return;
+      last = h;
+      frameEl.style.height = h + "px"; frameEl.style.minHeight = h + "px";
+      wrappers.forEach(function (w) { if (w.childElementCount === 1) { w.style.height = "auto"; w.style.minHeight = h + "px"; } });
+    }
+    try { new ResizeObserver(report).observe(root); } catch (e) { setInterval(report, 500); }
+    window.addEventListener("load", report);
+    setTimeout(report, 50);
+  })();
+})();
+</script>

@@ -1,7 +1,7 @@
 """Génère les embeds de la landing Proche & Pro (un fichier HTML par section)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
-import s_hero, s_a, s_b, s_c, s_d
+import s_hero, s_a, s_b, s_c, s_d, s_legal
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 CONTACT = "contact@procheetpro.fr"   # adresse du bouton « Parler de mon projet » : à remplacer par la vraie
@@ -19,6 +19,10 @@ FILES = [
     ("10_deroule.html", s_d.build_s8()),
     ("11_faq.html", s_d.build_s9()),
     ("12_contact.html", s_d.build_s10(CONTACT)),
+    # Pages juridiques : une page Framer chacune (identité de l'entreprise : ENTITY dans src/s_legal.py)
+    ("13_mentions_legales.html", s_legal.build_mentions(CONTACT)),
+    ("14_cgu.html", s_legal.build_cgu(CONTACT)),
+    ("15_cgv.html", s_legal.build_cgv(CONTACT)),
 ]
 for name, html in FILES:
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
