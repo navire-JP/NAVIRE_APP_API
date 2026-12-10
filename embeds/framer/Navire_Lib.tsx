@@ -442,6 +442,13 @@ const VIDE: React.CSSProperties = {
     color: t2,
 }
 
+// Image par défaut des documents de la console (app/core/lib_cover.py) : l'API
+// la renvoie quand aucune image n'a été envoyée. « Retirer » n'a alors pas de sens.
+const isDefaultImage = (url: string | null) => !!url && url.endsWith("/assets/lib-cover-default.jpg")
+
+// Fichier accepté par l'import : Word (.docx) ou PDF.
+const isCoursFile = (f: File) => /\.(docx|pdf)$/i.test(f.name)
+
 function fmtSize(b: number): string {
     if (b < 1024 * 1024) return `${Math.round(b / 1024)} Ko`
     return `${(b / 1024 / 1024).toFixed(1)} Mo`
@@ -469,7 +476,35 @@ function ImportForm({ onDone }: { onDone: (d: Doc) => void }) {
     const [acces, setAcces] = React.useState<Acces>("compte")
     const [busy, setBusy] = React.useState(false)
     const [msg, setMsg] = React.useState("")
+    const [drag, setDrag] = React.useState(false)
     const ref = React.useRef<HTMLInputElement>(null)
+
+    function choisir(f: File | null | undefined) {
+        if (!f) return
+        if (!isCoursFile(f)) return setMsg("ERR: fichier .docx ou .pdf uniquement")
+        setMsg("")
+        setFile(f)
+    }
+    // Glisser-déposer : dragenter/dragleave se déclenchent aussi sur les enfants,
+    // on ne retire la surbrillance qu'en quittant vraiment la zone.
+    const dnd = {
+        onDragEnter: (e: React.DragEvent) => {
+            e.preventDefault()
+            setDrag(true)
+        },
+        onDragOver: (e: React.DragEvent) => {
+            e.preventDefault()
+            e.dataTransfer.dropEffect = "copy"
+        },
+        onDragLeave: (e: React.DragEvent) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false)
+        },
+        onDrop: (e: React.DragEvent) => {
+            e.preventDefault()
+            setDrag(false)
+            choisir(e.dataTransfer.files?.[0])
+        },
+    }
 
     async function envoyer() {
         if (!file) return
@@ -515,26 +550,30 @@ function ImportForm({ onDone }: { onDone: (d: Doc) => void }) {
         >
             <div
                 onClick={() => ref.current?.click()}
+                {...dnd}
                 style={{
-                    border: `1px dashed ${file ? "rgba(91,227,163,0.45)" : b1}`,
+                    border: `1px dashed ${drag ? "rgba(122,167,255,0.7)" : file ? "rgba(91,227,163,0.45)" : b1}`,
                     borderRadius: 12,
-                    padding: "14px 12px",
+                    padding: drag ? "28px 12px" : "14px 12px",
                     textAlign: "center" as const,
                     cursor: "pointer",
                     fontSize: 11.5,
                     fontFamily: mono,
-                    color: file ? OK : t1,
-                    background: file ? "rgba(91,227,163,0.05)" : "transparent",
+                    color: drag ? "#7AA7FF" : file ? OK : t1,
+                    background: drag ? "rgba(122,167,255,0.08)" : file ? "rgba(91,227,163,0.05)" : "transparent",
+                    transition: "padding 0.15s, background 0.15s",
                 }}
             >
-                {file
-                    ? `${file.name} · ${fmtSize(file.size)}`
-                    : "Choisir le cours (.docx conseillé, ou .pdf)"}
+                {drag
+                    ? "Dépose ton fichier ici"
+                    : file
+                      ? `${file.name} · ${fmtSize(file.size)}`
+                      : "Glisse ton Word ici, ou clique pour choisir (.docx conseillé, ou .pdf)"}
                 <input
                     ref={ref}
                     type="file"
                     accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    onChange={(e) => setFile(e.target.files?.[0] || null)}
+                    onChange={(e) => choisir(e.target.files?.[0] || null)}
                     style={{ display: "none" }}
                 />
             </div>
@@ -1155,7 +1194,7 @@ function ImageEncart({ doc, onChanged }: { doc: Doc; onChanged: () => void }) {
         setMsg("")
         try {
             await api(`/lib/admin/documents/${doc.id}/image`, "DELETE")
-            setMsg("✓ Image retirée")
+            setMsg("✓ Image retirée (image par défaut)")
             onChanged()
         } catch (e: any) {
             setMsg(`ERR: ${e.message}`)
@@ -1227,9 +1266,9 @@ function ImageEncart({ doc, onChanged }: { doc: Doc; onChanged: () => void }) {
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" as const }}>
                 <Btn onClick={() => ref.current?.click()} disabled={busy} style={{ fontSize: 10 }}>
-                    {busy ? "Envoi…" : doc.image_url ? "Changer l'image" : "Choisir une image"}
+                    {busy ? "Envoi…" : doc.image_url && !isDefaultImage(doc.image_url) ? "Changer l'image" : "Choisir une image"}
                 </Btn>
-                {doc.image_url && (
+                {doc.image_url && !isDefaultImage(doc.image_url) && (
                     <Btn danger onClick={retirer} disabled={busy} style={{ fontSize: 10 }}>
                         Retirer
                     </Btn>

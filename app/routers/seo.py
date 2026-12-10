@@ -33,6 +33,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import FRONTEND_URL
+from app.core.lib_cover import lib_image_url
 from app.db.database import get_db
 from app.db.models import LibDocument, VeilleItem
 from app.services import articles as articles_svc
@@ -241,7 +242,7 @@ def lib_cms(doc: LibDocument) -> dict:
         "sous_titre": doc.sous_titre,
         "description": lib_description(doc),
         "contenu_html": lib_html(doc),
-        "image_url": doc.image_url or None,
+        "image_url": lib_image_url(doc),
         "temps_lecture": stats.get("minutes") or None,
         "mise_a_jour": doc.maj,
         "date_mise_a_jour": _date_cms(doc.updated_at),
