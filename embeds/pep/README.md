@@ -40,8 +40,10 @@ CGV : création sur devis, 3 tours de modifications inclus, validation tacite sa
 | `18_ffd_contenu.html` | `/nos-etudes-de-cas/ffdebat` (2e embed) | Étude FFD contenu [clair] |
 | `19_navire_hero.html` | `/nos-etudes-de-cas/navire` (1er embed) | Étude NAVIRE hero [sombre] |
 | `20_navire_contenu.html` | `/nos-etudes-de-cas/navire` (2e embed) | Étude NAVIRE contenu [clair] |
+| `24_meoles_hero.html` | `/nos-etudes-de-cas/meoles` (1er embed) | Étude MEOLES hero [sombre] |
+| `25_meoles_contenu.html` | `/nos-etudes-de-cas/meoles` (2e embed) | Étude MEOLES contenu [clair] |
 
-Contenu dans `src/s_cases.py` : un dictionnaire par projet (`FFD`, `NAVIRE`), rendu par le même gabarit (`build_case_hero`, `build_case_body`). Les images sont hébergées par Framer ; leurs sources sont dans `img/ffd/` et `img/navire/`.
+Contenu dans `src/s_cases.py` : un dictionnaire par projet (`FFD`, `NAVIRE`, `MEOLES`), rendu par le même gabarit (`build_case_hero`, `build_case_body`). Les images sont hébergées par Framer ; leurs sources sont dans `img/ffd/`, `img/navire/` et `img/meoles/`. Avec un nombre impair de petites cartes, la carte « Votre projet » prend toute la largeur.
 Ajouter un projet : un dictionnaire sur le modèle de `NAVIRE`, ajouté à `CASES` (sa carte s'ajoute à la liste), deux lignes dans `build.py`, puis une page Framer obtenue en dupliquant celle de la FFD.
 
 ## Sites vitrines (exemples)

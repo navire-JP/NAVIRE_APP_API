@@ -113,6 +113,10 @@
   #pp .card.cta p { color: var(--mut); font-size: 15.5px; line-height: 1.6; margin: 14px 0 0; }
   #pp .card.cta .actions { margin-top: auto; padding-top: 32px; }
   #pp .card.cta .card-in { max-width: none; }
+  #pp .card.cta.full { grid-column: 1 / -1; min-height: 0; }
+  #pp .card.cta.full .card-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; align-items: center; }
+  #pp .card.cta.full .card-in > * { grid-column: 1; }
+  #pp .card.cta.full .actions { grid-column: 2; grid-row: 1 / span 3; padding-top: 0; margin-top: 0; }
   #pp .card.soon { background: #fff; border: 1px dashed #d6d6d3; color: var(--mut); }
   #pp .card.soon::before { content: none; }
   #pp .card.soon .card-in { justify-content: center; align-items: center; text-align: center; max-width: none; }
@@ -143,6 +147,8 @@
     #pp .ix { padding: 120px 0 80px; }
     #pp .ix-head { grid-template-columns: 1fr; gap: 20px; }
     #pp .cards { grid-template-columns: 1fr; }
+    #pp .card.cta.full .card-in { display: flex; }
+    #pp .card.cta.full .actions { padding-top: 32px; }
     #pp .card, #pp .card.big { min-height: 0; }
     #pp .card-in { height: auto; min-height: 0; padding: 24px 24px 0; }
     #pp .card .st { padding-top: 28px; }
@@ -189,7 +195,11 @@
   <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span>
   <div class="card-in"><span class="chip full clear"><img src="https://framerusercontent.com/images/pYXnVF8SystWxT7QHY7cERd7yDI.png" alt="NAVIRE"></span><h2>NAVIRE : une plateforme de révision complète pour les étudiants en droit, de la vitrine au paiement</h2><div class="st"><b>6</b><span>outils réunis dans un seul espace</span></div></div>
   <figure class="mock shot"><div class="mock-bar"><i></i><i></i><i></i><span>navire-ai.com</span></div><img src="https://framerusercontent.com/images/QuWCI9RD580KxoG2DgHH6WalZo.jpg" width="1600" height="968" alt="Le site navire-ai.com" loading="lazy"></figure>
-</a><div class="card cta rv"><div class="card-in"><span class="tag">Votre projet</span><h2>Et si la prochaine histoire était la vôtre ?</h2><p>Racontez-nous votre commerce : nous vous répondons avec une direction claire et la formule adaptée.</p><div class="actions"><a class="btn" href="mailto:contact@procheetpro.fr?subject=Mon%20projet%20de%20site">Parler de mon projet</a><a class="btn ghost" href="/#formules">Voir les formules</a></div></div></div></div>
+</a><a class="card rv" href="/nos-etudes-de-cas/meoles" style="--c:#1c1c1b;--cd:#050505" aria-label="Étude de cas : MEOLES">
+  <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span>
+  <div class="card-in"><span class="chip full"><img src="https://framerusercontent.com/images/Ox444gt6Xvv1o7XPZdzXWzQs4Jg.png" alt="MEOLES"></span><h2>MEOLES : la vitrine d’une marque de bijoux faits main, de la collection au rendez-vous sur-mesure</h2><div class="st"><b>48 h</b><span>pour confirmer un rendez-vous</span></div></div>
+  <figure class="mock shot"><div class="mock-bar"><i></i><i></i><i></i><span>meoles.com</span></div><img src="https://framerusercontent.com/images/aWi72J1RKIGVpe4cvbMwkLArQ.jpg" width="1440" height="900" alt="Le site meoles.com" loading="lazy"></figure>
+</a><div class="card cta full rv"><div class="card-in"><span class="tag">Votre projet</span><h2>Et si la prochaine histoire était la vôtre ?</h2><p>Racontez-nous votre commerce : nous vous répondons avec une direction claire et la formule adaptée.</p><div class="actions"><a class="btn" href="mailto:contact@procheetpro.fr?subject=Mon%20projet%20de%20site">Parler de mon projet</a><a class="btn ghost" href="/#formules">Voir les formules</a></div></div></div></div>
   <div class="demos">
     <div class="demos-h rv"><div><span class="tag">Sites vitrines</span><h2>Ce que nous pouvons faire pour votre commerce.</h2></div><p class="intro">Trois sites d’exemple, conçus par notre équipe pour montrer ce qu’un site Proche &amp; Pro sait faire. Ouvrez-les : ils fonctionnent vraiment.</p></div>
     <div class="dg"><a class="dc rv" href="/exemples/boulangerie"><div class="shot"><img src="https://framerusercontent.com/images/pHxEL06girwvpapx3x4yN8PNFHg.jpg" alt="Aperçu du site Maison Ondine" width="1280" height="800" loading="lazy"></div>

@@ -29,6 +29,8 @@ FILES = [
     ("18_ffd_contenu.html", s_cases.build_ffd_body(CONTACT)),
     ("19_navire_hero.html", s_cases.build_navire_hero()),
     ("20_navire_contenu.html", s_cases.build_navire_body(CONTACT)),
+    ("24_meoles_hero.html", s_cases.build_meoles_hero()),
+    ("25_meoles_contenu.html", s_cases.build_meoles_body(CONTACT)),
     # Sites vitrines de démonstration (commerces fictifs) : /exemples/<slug>, une page Framer sans header ni footer
     ("21_demo_boulangerie.html", s_demos.build_boulangerie()),
     ("22_demo_pressing.html", s_demos.build_pressing()),

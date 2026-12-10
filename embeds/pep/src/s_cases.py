@@ -92,6 +92,10 @@ INDEX_CSS = CASES_CSS + r"""
   #pp .card.cta p { color: var(--mut); font-size: 15.5px; line-height: 1.6; margin: 14px 0 0; }
   #pp .card.cta .actions { margin-top: auto; padding-top: 32px; }
   #pp .card.cta .card-in { max-width: none; }
+  #pp .card.cta.full { grid-column: 1 / -1; min-height: 0; }
+  #pp .card.cta.full .card-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; align-items: center; }
+  #pp .card.cta.full .card-in > * { grid-column: 1; }
+  #pp .card.cta.full .actions { grid-column: 2; grid-row: 1 / span 3; padding-top: 0; margin-top: 0; }
   #pp .card.soon { background: #fff; border: 1px dashed #d6d6d3; color: var(--mut); }
   #pp .card.soon::before { content: none; }
   #pp .card.soon .card-in { justify-content: center; align-items: center; text-align: center; max-width: none; }
@@ -122,6 +126,8 @@ INDEX_CSS = CASES_CSS + r"""
     #pp .ix { padding: 120px 0 80px; }
     #pp .ix-head { grid-template-columns: 1fr; gap: 20px; }
     #pp .cards { grid-template-columns: 1fr; }
+    #pp .card.cta.full .card-in { display: flex; }
+    #pp .card.cta.full .actions { padding-top: 32px; }
     #pp .card, #pp .card.big { min-height: 0; }
     #pp .card-in { height: auto; min-height: 0; padding: 24px 24px 0; }
     #pp .card .st { padding-top: 28px; }
@@ -156,9 +162,9 @@ def demos_section():
 
 def build_index(contact):
     cards = case_card(CASES[0], big=True) + "".join(case_card(c) for c in CASES[1:])
-    if len(CASES) % 2 == 1:
-        cards += """<div class="card soon rv"><div class="card-in"><b>Prochaine étude de cas</b><p>Un commerce de proximité, bientôt raconté ici de la première rencontre à la mise en ligne.</p></div></div>"""
-    cards += """<div class="card cta rv"><div class="card-in"><span class="tag">Votre projet</span><h2>Et si la prochaine histoire était la vôtre ?</h2><p>Racontez-nous votre commerce : nous vous répondons avec une direction claire et la formule adaptée.</p><div class="actions"><a class="btn" href="mailto:%s?subject=Mon%%20projet%%20de%%20site">Parler de mon projet</a><a class="btn ghost" href="/#formules">Voir les formules</a></div></div></div>""" % contact
+    # Nombre impair de petites cartes : la carte « Votre projet » occupe toute la ligne.
+    full = " full" if len(CASES) % 2 == 1 else ""
+    cards += """<div class="card cta%s rv"><div class="card-in"><span class="tag">Votre projet</span><h2>Et si la prochaine histoire était la vôtre ?</h2><p>Racontez-nous votre commerce : nous vous répondons avec une direction claire et la formule adaptée.</p><div class="actions"><a class="btn" href="mailto:%s?subject=Mon%%20projet%%20de%%20site">Parler de mon projet</a><a class="btn ghost" href="/#formules">Voir les formules</a></div></div></div>""" % (full, contact)
     html = """<section class="ix" data-framer-name="Études de cas [clair]"><div class="wrap">
   <div class="ix-head rv">
     <div><span class="tag">Études de cas</span><h1>Ce que nous avons construit, et ce que ça a changé.</h1></div>
@@ -444,7 +450,77 @@ NAVIRE.update({
     "conclusion": ("Le même soin, à l’échelle de votre commerce", "NAVIRE montre ce qu’un site peut faire quand il est pensé pour ceux qui l’utilisent : présenter, convaincre, encaisser et accompagner, au même endroit. Pour un commerce de proximité, c’est la même logique à une autre échelle : une vitrine claire, la réservation ou la commande en quelques clics, et un espace pour garder le lien avec vos clients."),
 })
 
-CASES = [FFD, NAVIRE]
+MEOLES = {
+    "slug": "meoles",
+    "name": "MEOLES",
+    "short": "MEOLES",
+    "site": "meoles.com",
+    "url": "https://meoles.com",
+    "color": "#1c1c1b",       # noir d’atelier de MEOLES
+    "color_dark": "#050505",
+    "logo": _NV + "Ox444gt6Xvv1o7XPZdzXWzQs4Jg.png",   # logo blanc sur carré noir
+    "logo_full": True,
+    "files": ("24", "25"),
+    "title": "MEOLES : un site à l’image d’une bijouterie d’atelier",
+    "card_title": "MEOLES : la vitrine d’une marque de bijoux faits main, de la collection au rendez-vous sur-mesure",
+    "card_stat": ("48 h", "pour confirmer un rendez-vous"),
+    "card_img": "hero",
+    "sector": "Bijouterie artisanale · argent 925",
+    "scope": "Design et blocs sur-mesure du site, galerie, prise de rendez-vous, paiement Stripe et e-mails de commande",
+    "img": {
+        "hero": (_NV + "aWi72J1RKIGVpe4cvbMwkLArQ.jpg", 1440, 900),
+        "mobile": (_NV + "whorMOBLGnsgGIq6nLSVRShjC54.jpg", 390, 844),
+        "mobile_rdv": (_NV + "WG7MAqVwIqxDRLMySSo0uYlb7c4.jpg", 390, 844),
+        "rdv": (_NV + "kRwxaZwMxy3QF4lJAiZ4Hrdvq0.jpg", 1280, 885),
+        "avis": (_NV + "nulTIMz6du3wSr6Q4Lc9O8mCeQ0.jpg", 1280, 530),
+        "footer": (_NV + "Kbqhzilv10HAttpKfoIKUgitgc.jpg", 1440, 598),
+        "photo": (_NV + "RRnKUiQ0gsAEBQu0fs5rh8pg2A.jpg", 674, 1200),
+        "atelier": (_NV + "qLkJodH7rF3VHwpBmuIX9ze2EMA.jpg", 900, 1600),
+    },
+    "stats": [("925", "argent massif, fondu en France"), ("3", "étapes de fabrication : cire, fonte, finitions"), ("3", "formats de rendez-vous : atelier, visio, téléphone"), ("48 h", "pour confirmer un rendez-vous")],
+}
+MEOLES.update({
+    "lead": "Bagues, colliers et pièces uniques en argent 925, fondus et finis à la main en France : MEOLES avait besoin d’un site aussi soigné que ses bijoux, qui présente la collection et transforme une envie de sur-mesure en rendez-vous.",
+    "visual": '<img src="%s" alt="Un collier et des bagues MEOLES en argent 925, portés à la main" width="674" height="1200">' % MEOLES["img"]["photo"][0],
+    "floats": [("925", "argent massif"), ("48 h", "réponse aux demandes de rendez-vous"), ("3", "formats : atelier, visio, téléphone")],
+    "about": ["MEOLES est une marque de bijouterie artisanale fondée par JVLIEN. Ses pièces sont sculptées en cire, fondues en argent 925 en France par la technique de la fonte à la cire perdue, puis finies à la main, en séries limitées. La marque propose aussi un t-shirt, et des créations sur-mesure en places limitées.",
+              "Une partie de la collection se vend en précommande : la pièce est réglée avant d’être fabriquée. Le sur-mesure, lui, commence toujours par une conversation. Le site devait donc à la fois montrer, vendre et ouvrir cette conversation."],
+    "kpis_note": "Chiffres tirés de meoles.com, décembre 2026.",
+    "gallery": mock(MEOLES["img"]["rdv"], MEOLES["site"], "Le formulaire de prise de rendez-vous de meoles.com")
+               + '<div class="gal-row">' + phone(MEOLES["img"]["mobile"], "La section sur-mesure de meoles.com sur téléphone") + mock(MEOLES["img"]["hero"], MEOLES["site"], "La section sur-mesure de meoles.com sur ordinateur") + '</div>',
+    "caption": "La prise de rendez-vous, puis la section sur-mesure sur téléphone et sur ordinateur.",
+    "story": [
+        ("Le contexte", "Des bijoux faits main, et une marque qui a son caractère",
+         "<p>Chaque bijou MEOLES passe par trois étapes à l’atelier : <strong>la cire</strong>, sculptée à la main, <strong>la fonte</strong> en argent 925, et <strong>les finitions</strong>, pièce par pièce.</p>"
+         "<p>La marque voulait un site qui raconte ce travail sans en faire trop, et qui ressemble à ses pièces : brut, précis, sans fioritures.</p>"),
+        ("Le défi", "Montrer, vendre et ouvrir la conversation",
+         "<p>Un même site devait servir des personnes qui ne cherchent pas la même chose.</p>"
+         + li(["<strong>Le curieux</strong> qui découvre la marque et parcourt la collection.",
+               "<strong>L’acheteur</strong> d’une bague, d’un collier ou d’un t-shirt, qui paie en ligne, parfois en précommande.",
+               "<strong>Le client sur-mesure</strong>, qui a une idée, un dessin ou une référence, et veut en parler.",
+               "<strong>Le fondateur</strong>, qui reçoit les commandes et les demandes de rendez-vous, et répond lui-même."], "ok")),
+        ("Notre approche", "L’esthétique d’un atelier, la simplicité d’une boutique",
+         "<p>Noir et blanc, une typographie très grasse, des repères numérotés en police machine, et une seule couleur d’accent, orange, comme une étincelle de fonte. Les photos de l’atelier montrent le travail tel qu’il est.</p>"
+         "<p>Le site tourne sur Carrd, que la marque sait faire vivre seule. Nous y avons ajouté <strong>des blocs développés sur-mesure</strong> : le header, la galerie filtrable, la bannière cookies, le formulaire de rendez-vous et le pied de page. Leurs réglages (liens, photos, motifs de rendez-vous) se changent en tête de bloc, sans développeur. Les demandes et les paiements passent par notre serveur, qui envoie les e-mails à la marque et à ses clients.</p>"),
+    ],
+    "bricks_title": "Les briques du site",
+    "bricks": [
+        ("hero", "Sur-mesure", "Du dessin à la pièce unique", "Cire, fonte, finitions : la fabrication tient en trois étapes, illustrées par les photos de l’atelier, et mène tout droit à la prise de rendez-vous."),
+        ("rdv", "Rendez-vous", "Une demande complète en une minute", "Motif, format (atelier, visio ou téléphone), date et créneau : la demande arrive dans la boîte mail de la marque, et le client reçoit aussitôt un accusé de réception. Un piège à robots et une limite de demandes écartent le spam."),
+        ("avis", "La maison", "Le fondateur, puis ceux qui portent MEOLES", "Le texte de la maison, signé par son fondateur, et les avis de clients, marqués « achat vérifié »."),
+        ("footer", "Pied de page", "La signature de la marque, jusqu’en bas", "Boutique, aide et pages légales, gestion des cookies, et le nom MEOLES en grand, tracé en contour."),
+    ],
+    "results": ("Une marque d’atelier, ouverte à ses clients", [
+        "La collection se parcourt par catégorie : colliers, bagues, textile, sur-mesure. Chaque photo s’ouvre en grand.",
+        "Les demandes de sur-mesure arrivent complètes : motif, format, date, créneau et message.",
+        "Le client reçoit tout de suite un accusé de réception, et la marque confirme sous 48 h.",
+        "Le paiement passe par Stripe, avec un e-mail de confirmation au client et un récapitulatif de commande pour la marque.",
+        "Bannière cookies, mentions légales, CGV et confidentialité sont intégrées au site.",
+        "Sur téléphone, tout reste lisible, avec un menu compact et le bouton de rendez-vous toujours à portée."]),
+    "conclusion": ("Le même soin, pour votre savoir-faire", "MEOLES montre qu’un site d’artisan peut vendre et prendre des rendez-vous sans perdre son caractère. Bijoutier, céramiste, couturière ou fleuriste : vos pièces méritent une vitrine à votre image, et vos clients un moyen simple de vous rencontrer."),
+})
+
+CASES = [FFD, NAVIRE, MEOLES]
 
 
 def build_ffd_hero():
@@ -461,3 +537,11 @@ def build_navire_hero():
 
 def build_navire_body(contact):
     return build_case_body(NAVIRE, contact)
+
+
+def build_meoles_hero():
+    return build_case_hero(MEOLES)
+
+
+def build_meoles_body(contact):
+    return build_case_body(MEOLES, contact)
