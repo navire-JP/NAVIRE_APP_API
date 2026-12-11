@@ -53,7 +53,8 @@ export async function api<T = any>(
 ): Promise<T> {
   const { method = 'GET', body, query, timeoutMs = 45000, auth = true } = opts;
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (auth && token) headers.Authorization = `Bearer ${token}`;
 
   const ctrl = new AbortController();
@@ -63,7 +64,7 @@ export async function api<T = any>(
     res = await fetch(buildUrl(path, query), {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
       signal: ctrl.signal,
     });
   } catch (e: any) {

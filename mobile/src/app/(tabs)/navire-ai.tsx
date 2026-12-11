@@ -3,7 +3,7 @@ import {
   ActivityIndicator, Animated, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -97,6 +97,20 @@ function Chat() {
   };
 
   const newChat = () => { setMessages([]); setConversationId(null); setInput(''); };
+
+  // Question posée depuis l'encart « NAVIRE AI » de l'accueil (?q=…)
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const lastQ = useRef<string | null>(null);
+  useEffect(() => {
+    if (q && q !== lastQ.current && !sending) {
+      lastQ.current = q;
+      router.setParams({ q: undefined });
+      setMessages([]);
+      setConversationId(null);
+      send(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
 
   const currentTier = quota?.tiers.find((t) => t.id === tier);
   const quotaLabel = tier === 'rapide'

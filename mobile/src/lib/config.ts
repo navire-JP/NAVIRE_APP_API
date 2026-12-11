@@ -17,4 +17,7 @@ export const LINKS = {
   flashcards: `${SITE_URL}/flashcards`,
   fichiers: `${SITE_URL}/files`,
   profilWeb: `${SITE_URL}/profil`,
+  parrainage: `${SITE_URL}/parrainage`,
+  ambassadeur: `${SITE_URL}/ambassadeur`,
+  linkedin: 'https://www.linkedin.com/company/navire-ai/',
 };

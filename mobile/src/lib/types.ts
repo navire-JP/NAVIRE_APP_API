@@ -146,7 +146,52 @@ export type Dashboard = {
   fichiers: { total: number; items: { id: number; name: string; size_bytes: number; created_at: string }[] };
   calendrier: CalItem[];
   annonces: { id: number; titre: string; sous_titre: string | null; image_url: string | null; bouton_label: string | null; bouton_url: string | null }[];
+  discord?: { linked: boolean; invite_url: string | null; server_url: string | null; cours_url: string | null; channel_url: string | null };
+  devoir?: {
+    mode: 'prepa' | 'promo';
+    a_faire?: { id: number; titre: string; ouvre_le: string; ferme_le: string; etat: 'ouverte' | 'a_venir'; matiere: string | null }[];
+  };
 };
+
+export type VeilleState = { read_today: number; goal: number; goal_reached: boolean; streak: number };
+
+/* ---------------------------------------------------------------- QCM */
+
+export type UserFile = { id: number; filename_original: string; size_bytes: number; created_at: string; expires_at: string | null };
+export type FilesPage = { items: UserFile[]; quota: { used: number; limit: number | null } };
+
+export type QcmState =
+  | { status: 'ready'; index: number; total: number; question: string; choices: string[]; generated_count?: number }
+  | { status: 'generating'; detail?: string; generated_count?: number; total: number }
+  | { status: 'done'; detail?: string; total: number }
+  | { status: 'error'; detail?: string; total: number };
+
+export type QcmAnswer = {
+  status: 'answered' | 'already_answered' | 'done';
+  index: number;
+  total: number;
+  correct_index: number;
+  is_correct: boolean;
+  explanation: string;
+  elo_delta: number;
+  new_elo: number;
+};
+
+/* ---------------------------------------------------------------- Flashcards */
+
+export type Deck = { id: number; title: string; description: string | null; cards_count: number };
+export type FlashCard = {
+  id: number;
+  deck_id: number;
+  front: string;
+  back: string;
+  tags: string | null;
+  source_type: string | null;
+  source_file_id: number | null;
+  source_pages: string | null;
+};
+export type StudyStart = { session_id: string; total: number; index: number; card: FlashCard };
+export type StudyNext = { status: 'ready' | 'done'; total: number; index: number; card: FlashCard | null; stats: { correct?: number; wrong?: number } | null };
 
 export type ClassementItem = {
   rank: number;

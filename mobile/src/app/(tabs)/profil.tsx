@@ -88,9 +88,9 @@ function ProfilMembre() {
         <SectionTitle title="Progresser" />
         <View style={st.group}>
           <Row icon="trophy" label="Classement" onPress={() => router.push('/classement')} />
-          <Row icon="target" label="QCM" sub={me.qcm_per_day ? `${me.qcm_per_day} par jour` : undefined} external onPress={() => WebBrowser.openBrowserAsync(LINKS.qcm)} />
-          <Row icon="layers" label="Flashcards" external onPress={() => WebBrowser.openBrowserAsync(LINKS.flashcards)} />
-          <Row icon="file" label="Mes fichiers" sub={dash.data ? `${dash.data.fichiers.total}${me.files_limit ? ` / ${me.files_limit}` : ''} PDF` : undefined} external onPress={() => WebBrowser.openBrowserAsync(LINKS.fichiers)} last />
+          <Row icon="target" label="QCM" sub={me.qcm_per_day ? `${me.qcm_per_day} par jour` : undefined} onPress={() => router.push('/qcm')} />
+          <Row icon="layers" label="Flashcards" onPress={() => router.push('/flashcards')} />
+          <Row icon="file" label="Mes fichiers" sub={dash.data ? `${dash.data.fichiers.total}${me.files_limit ? ` / ${me.files_limit}` : ''} PDF` : undefined} onPress={() => router.push('/fichiers')} last />
         </View>
 
         <SectionTitle title="Prép'AdJuris" />

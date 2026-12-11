@@ -7,14 +7,17 @@ composants natifs, le jeton est rangé dans le trousseau iOS / Keystore Android
 (`expo-secure-store`), la navigation, les retours haptiques et le clavier sont
 ceux du téléphone.
 
-## Ce que fait la V0.1
+## Ce que fait l'app (V0.1)
 
 | Écran | Fichier | Routes de l'API |
 |---|---|---|
 | Bienvenue (hero du site, sans compte) | `src/app/bienvenue.tsx` | `GET /landing/hero` |
 | Connexion email + mot de passe | `src/app/connexion.tsx` | `POST /auth/login`, `GET /auth/me` |
 | Mot de passe oublié (code à 6 chiffres) | `src/app/mot-de-passe.tsx` | `POST /auth/password/forgot`, `POST /auth/password/reset` |
-| **Accueil** : profil (Elo, rang, palier, série), annonces, agenda Prép'AdJuris, « À la une », fil Pour toi / Posts / Veille / Articles / Cours | `src/app/(tabs)/accueil.tsx` | `GET /home/dashboard`, `GET /home/feed` |
+| **Accueil** : le tableau de bord de `home_minimal.html` : annonce verticale qui défile + encarts modifiables (Personnaliser : ajouter, retirer, ordonner, fusionner deux encarts en carrousel, rétablir ; six cases, un encart haut en compte deux ; gardé sur le téléphone). 23 encarts : Profil, Classement, Agenda (mois, points, aperçu du jour), Prép'AdJuris, actu (orange), article (violet), cours, favoris, fichiers, séries, QCM, Flashcards, NAVIRE AI (question directe), posts, Discord, notes, parrainage, ambassadeur, LinkedIn, et les grands Fichiers / Fil / Classement. Puis le fil Pour toi / Posts / Veille / Articles / Cours | `src/app/(tabs)/accueil.tsx`, `src/components/home/` | `GET /home/dashboard`, `GET /home/feed`, `GET /leaderboard/classement`, `GET /veille/state`, `GET /parrainage/me`, `GET /ambassadors/me` |
+| **QCM** : choix du PDF, difficulté, pages ; génération par l'IA, réponse, correction ligne par ligne, elo gagné, score | `src/app/qcm.tsx` | `POST /qcm/start`, `GET /qcm/{id}/current`, `POST …/answer`, `POST …/next`, `POST …/close` |
+| **Flashcards** : decks, cartes (créer, modifier, supprimer), génération depuis un PDF (abonnés), révision carte retournée « Je savais / À revoir » | `src/app/flashcards/`, `src/components/flash/Forms.tsx` | `/flash/decks…`, `POST /flash/decks/{id}/generate-from-pdf`, `POST …/study/start`, `POST /flash/study/{id}/grade` |
+| **Mes fichiers** : PDF déposés depuis le téléphone, lancer un QCM ou des flashcards dessus | `src/app/fichiers.tsx` | `GET /files`, `POST /files/upload`, `DELETE /files/{id}` |
 | **Lib** : bibliothèque, recherche, formats, niveaux, favoris, Mes fichiers | `src/app/(tabs)/lib.tsx` | `GET /lib/catalogue` |
 | Lecteur Lib : fond papier ou sombre, taille du texte, plan, partage, favori, bascule Lib / Lib+, **points de passage** (QCM / réponse courte, 3 essais, passer) | `src/app/lib/[id].tsx`, `src/components/LibReader.tsx` | `GET /lib/documents/{id}?mode=lib\|plus`, `PUT\|DELETE /lib/documents/{id}/favori`, `GET /lib/checkpoints/{id}/question`, `POST …/submit`, `POST …/passer` |
 | **NAVIRE AI** : chat, modes Question / Cas pratique / Note de synthèse, modèles Rapide / Avancé / Expert avec quota et crédits, historique, sources cliquables (ouvrent le cours ou l'actu dans l'app) | `src/app/(tabs)/navire-ai.tsx` | `POST /navire/chat`, `GET /navire/quota`, `GET /navire/conversations[/{id}]` |
@@ -28,8 +31,12 @@ Lib parcourable (aperçu des cours « compte », puis encart de création de
 compte), 8 actus puis l'encart, l'essentiel seul sur une actu, podium + 10 au
 classement, NAVIRE AI présenté mais fermé.
 
+Le dock du bas est en verre transparent : flou natif sur iOS, et sur Android
+le flou de l'onglet affiché (`BlurTargetView` autour de chaque onglet, voir
+`src/app/(tabs)/_layout.tsx`).
+
 Encore sur le site (ouverts dans le navigateur intégré) : inscription, offres
-et paiement, QCM, Flashcards, Fichiers, espace Prépa, paramètres du compte.
+et paiement, espace Prépa, parrainage, paramètres du compte.
 
 ## Charte
 
@@ -76,5 +83,5 @@ npx eas-cli@latest submit --platform ios
   `POST /auth/oauth` dans l'app (`expo-web-browser` `openAuthSessionAsync`).
 - Inscription dans l'app (le parcours en 6 étapes d'`inscription.html`).
 - Notifications push (séance Prép'AdJuris qui commence, copie corrigée, actu du jour).
-- QCM et Flashcards natifs, écrire un post, Fichiers (envoi de PDF), espace Prépa.
+- Écrire un post, espace Prépa, glisser-déposer des encarts sur l'accueil.
 - Liens universels `navire-ai.com/lib/<slug>` et `/actus/<slug>` ouverts dans l'app.

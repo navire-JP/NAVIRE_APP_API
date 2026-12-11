@@ -1,19 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { ActuRow, FeedRow, LibCard } from '@/components/cards';
 import { Icon } from '@/components/Icon';
-import { Avatar, Button, Card, Empty, ErrorState, Glow, ProgressBar, SectionTitle, Skeleton, T, Tabs, Tag } from '@/components/ui';
+import { Avatar, Button, Card, Empty, ErrorState, Glow, SectionTitle, Skeleton, T, Tabs } from '@/components/ui';
+import { HomeGrid, useExtra } from '@/components/home/HomeGrid';
+import { CustomizeSheet, FavPicker } from '@/components/home/Customize';
+import { loadWidgets, saveFavs, saveWidgets, type Slot } from '@/components/home/catalog';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { LINKS } from '@/lib/config';
-import { eventDate, greeting, tierColor, tierLabel } from '@/lib/format';
+import { greeting, tierColor } from '@/lib/format';
 import { useApi } from '@/lib/useApi';
-import type { ActusPage, CalItem, Classement, Dashboard, FeedItem, FeedPage, LibItem } from '@/lib/types';
+import type { ActusPage, Classement, Dashboard, FeedItem, FeedPage, LibItem } from '@/lib/types';
 import { TAB_BAR_SPACE, colors, fonts } from '@/theme';
 
 type FeedTab = 'tout' | 'post' | 'actu' | 'article' | 'cours';
@@ -35,11 +37,17 @@ export default function Accueil() {
 
 function AccueilMembre() {
   const dash = useApi(() => api<Dashboard>('/home/dashboard'));
+  const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [custom, setCustom] = useState(false);
+  const [favOpen, setFavOpen] = useState(false);
+  const [extra, reloadExtra] = useExtra(slots ?? [], dash.data);
   const [tab, setTab] = useState<FeedTab>('tout');
   const [items, setItems] = useState<FeedItem[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loadingFeed, setLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
+
+  useEffect(() => { loadWidgets().then(setSlots); }, []);
 
   const loadFeed = useCallback(async (reset: boolean, t: FeedTab = tab) => {
     setLoadingFeed(true);
@@ -58,15 +66,28 @@ function AccueilMembre() {
 
   useEffect(() => { loadFeed(true, tab); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [tab]);
 
-  const onRefresh = () => { dash.refresh(); loadFeed(true); };
+  const onRefresh = () => { dash.refresh(); reloadExtra(); loadFeed(true); };
+  const u = dash.data?.user;
 
   const header = (
     <View>
-      <TopBar elo={dash.data?.user.elo} rank={dash.data?.user.rank} />
-      {dash.loading && !dash.data ? <DashSkeleton /> : dash.error && !dash.data ? (
+      <TopBar elo={u?.elo} rank={u?.rank} />
+      <View style={st.hello}>
+        <Text style={st.helloSmall}>{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
+        <Text style={st.helloH}>{greeting()}{u ? <>, <Text style={st.helloB}>{u.username}</Text></> : null}</Text>
+      </View>
+      {(dash.loading && !dash.data) || !slots ? <GridSkeleton /> : dash.error && !dash.data ? (
         <View style={{ height: 260 }}><ErrorState message={dash.error} onRetry={dash.reload} /></View>
-      ) : dash.data ? <DashboardBlocks d={dash.data} /> : null}
-      <View style={{ marginTop: 26, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line2 }}>
+      ) : dash.data ? (
+        <HomeGrid d={dash.data} slots={slots} extra={extra} onPickFav={() => setFavOpen(true)} onCustomize={() => setCustom(true)} />
+      ) : null}
+      <View style={{ alignItems: 'center', marginTop: 14 }}>
+        <Pressable onPress={() => setCustom(true)} style={({ pressed }) => [st.custom, pressed && { backgroundColor: colors.panel2 }]}>
+          <Icon name="settings" size={14} color={colors.text3} />
+          <Text style={st.customTxt}>Personnaliser</Text>
+        </Pressable>
+      </View>
+      <View style={{ marginTop: 18, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line2 }}>
         <Tabs items={FEED_TABS} value={tab} onChange={(k) => { setItems([]); setHasMore(true); setTab(k); }} />
       </View>
     </View>
@@ -87,158 +108,28 @@ function AccueilMembre() {
         ) : <Empty title="Rien pour l'instant" text="Le fil se remplit avec les posts, la veille et les nouveaux cours." />}
         ListFooterComponent={items.length && loadingFeed ? <View style={{ padding: 20 }}><Skeleton h={80} r={14} /></View> : undefined}
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       />
+      {slots && (
+        <CustomizeSheet visible={custom} value={slots} onClose={() => setCustom(false)}
+          onSave={async (v) => { setSlots(await saveWidgets(v)); setCustom(false); }} />
+      )}
+      <FavPicker visible={favOpen} value={extra.favs ?? []} onClose={() => setFavOpen(false)}
+        onSave={async (v) => { await saveFavs(v); setFavOpen(false); reloadExtra(); }} />
     </Screen>
   );
 }
 
-function DashboardBlocks({ d }: { d: Dashboard }) {
-  const u = d.user;
-  const next = d.calendrier.filter((c) => !c.annule && new Date(c.date).getTime() > Date.now() - 2 * 3600e3).slice(0, 3);
-  const tc = tierColor(u.tier);
-
+function GridSkeleton() {
+  const { width } = useWindowDimensions();
+  const W = Math.min(width, 520) - 40;
+  const c = (W - 10) / 2;
   return (
-    <View>
-      <View style={{ paddingHorizontal: 20, marginTop: 8 }}>
-        <T v="display">{greeting()}, {u.username}</T>
-        <T v="small" style={{ marginTop: 4 }}>{[u.study_level, u.university].filter(Boolean).join(' · ') || 'Bienvenue sur NAVIRE'}</T>
-      </View>
-
-      {/* Profil : rang, Elo, palier */}
-      <View style={{ paddingHorizontal: 20, marginTop: 18 }}>
-        <Card onPress={() => router.push('/classement')} padded={false}>
-          {u.banner_url ? (
-            <Image source={{ uri: u.banner_url }} style={StyleSheet.absoluteFill} contentFit="cover" />
-          ) : null}
-          {u.banner_url ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,18,0.72)' }]} /> : null}
-          <View style={{ padding: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Avatar uri={u.avatar_url} name={u.username} size={46} ring />
-              <View style={{ flex: 1 }}>
-                <Text style={[st.tier, { color: tc }]}>{tierLabel(u.tier)}</Text>
-                <Text style={st.elo}>{u.elo} <Text style={st.eloUnit}>elo</Text></Text>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={st.rank}>#{u.rank}</Text>
-                <T v="label">rang</T>
-              </View>
-            </View>
-            <ProgressBar value={u.progress} style={{ marginTop: 16 }} />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-              <T v="caption">{u.next_tier ? `${Math.max(0, (u.next_tier_min ?? 0) - u.elo)} elo avant ${tierLabel(u.next_tier)}` : 'Palier maximal atteint'}</T>
-              {u.streak > 0 && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Icon name="flame" size={13} color={colors.orange} />
-                  <T v="caption" style={{ color: colors.orange }}>{u.streak} j</T>
-                </View>
-              )}
-            </View>
-          </View>
-        </Card>
-      </View>
-
-      {/* Annonces de la console */}
-      {d.annonces.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 20, marginTop: 14 }} snapToInterval={292} decelerationRate="fast">
-          {d.annonces.map((a) => (
-            <Card key={a.id} padded={false} glow={false} style={{ width: 280, height: 150 }} onPress={a.bouton_url ? () => WebBrowser.openBrowserAsync(a.bouton_url!) : undefined}>
-              {a.image_url && <Image source={{ uri: a.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" />}
-              <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,18,0.45)' }]} />
-              <View style={{ flex: 1, justifyContent: 'flex-end', padding: 14 }}>
-                <Text style={st.annTitle} numberOfLines={2}>{a.titre}</Text>
-                {!!a.sous_titre && <T v="small" numberOfLines={1} style={{ color: colors.text2 }}>{a.sous_titre}</T>}
-                {!!a.bouton_label && <Text style={st.annBtn}>{a.bouton_label} →</Text>}
-              </View>
-            </Card>
-          ))}
-        </ScrollView>
-      )}
-
-      {/* Agenda / Prép'AdJuris */}
-      <SectionTitle title={d.prepa.inscrit ? "Prép'AdJuris · prochainement" : 'Agenda'} />
-      <View style={{ paddingHorizontal: 20 }}>
-        {next.length ? (
-          <Card glow={false} padded={false}>
-            {next.map((c, i) => <AgendaRow key={c.id} c={c} last={i === next.length - 1} />)}
-          </Card>
-        ) : d.prepa.inscrit ? (
-          <Card><T v="small">Aucune séance prévue dans les prochains jours.</T></Card>
-        ) : (
-          <Card onPress={() => WebBrowser.openBrowserAsync(LINKS.subscribe)}>
-            <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-              <Image source={require('../../../assets/certification.png')} style={{ width: 44, height: 44 }} contentFit="contain" />
-              <View style={{ flex: 1 }}>
-                <T v="h3">Prép'AdJuris</T>
-                <T v="small" style={{ marginTop: 2 }}>Cours hebdo avec des chargés de TD, copies corrigées, Lib+ et Discord.</T>
-              </View>
-              <Icon name="chevron" color={colors.text3} />
-            </View>
-          </Card>
-        )}
-      </View>
-
-      {/* Dernières publications */}
-      <SectionTitle title="À la une" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}>
-        {d.actu && (
-          <Tile tint={colors.orange} label={d.actu.today ? "Actu du jour" : 'Dernière actu'} title={d.actu.title}
-            icon={require('../../../assets/home-veilles.png')} onPress={() => router.push(`/actus/${d.actu!.id}`)} />
-        )}
-        {d.article && (
-          <Tile tint={colors.violet} label="Dernier article" title={d.article.title}
-            icon={require('../../../assets/NAVIRE_Articles_icon.png')} onPress={() => router.push(`/actus/${d.article!.id}`)} />
-        )}
-        {d.cours && (
-          <Tile tint={colors.blue} label="Dernier cours" title={d.cours.titre}
-            icon={require('../../../assets/home-cours.png')} onPress={() => router.push(`/lib/${d.cours!.id}`)} />
-        )}
-        <Tile tint={colors.green} label={`Mes fichiers · ${d.fichiers.total}`} title={d.fichiers.items[0]?.name ?? 'Ajoute tes PDF depuis le site'}
-          icon={require('../../../assets/home-fichiers.png')} onPress={() => WebBrowser.openBrowserAsync(LINKS.fichiers)} />
-      </ScrollView>
-    </View>
-  );
-}
-
-function AgendaRow({ c, last }: { c: CalItem; last: boolean }) {
-  const color = c.type === 'cours' ? colors.blue : c.type === 'devoir' ? colors.yellow : colors.violet;
-  const label = c.type === 'cours' ? 'Cours' : c.type === 'devoir' ? 'Devoir' : 'Événement';
-  const live = c.type === 'cours' && Math.abs(new Date(c.date).getTime() - Date.now()) < 20 * 60e3;
-  return (
-    <Pressable
-      disabled={!c.lien}
-      onPress={() => c.lien && Linking.openURL(c.lien)}
-      style={[{ flexDirection: 'row', gap: 12, padding: 14, alignItems: 'center' }, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line2 }]}
-    >
-      <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: color }} />
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: colors.text }} numberOfLines={1}>{c.titre}</Text>
-        <T v="caption" numberOfLines={1} style={{ marginTop: 2 }}>{eventDate(c.date)}{c.duree_minutes ? ` · ${c.duree_minutes} min` : ''}</T>
-      </View>
-      {live ? <Tag label="En direct" tone={colors.red} /> : <Tag label={label} tone={color} />}
-    </Pressable>
-  );
-}
-
-function Tile({ tint, label, title, icon, onPress }: { tint: string; label: string; title: string; icon: number; onPress: () => void }) {
-  return (
-    <Card onPress={onPress} glow={false} style={{ width: 168, height: 168 }}>
-      <View style={{ position: 'absolute', top: -40, right: -40, width: 120, height: 120, borderRadius: 60, backgroundColor: tint, opacity: 0.12 }} />
-      <Image source={icon} style={{ width: 36, height: 36 }} contentFit="contain" />
-      <View style={{ flex: 1 }} />
-      <Text style={{ fontFamily: fonts.monoBold, fontSize: 10, color: tint, letterSpacing: 0.5, textTransform: 'uppercase' }}>{label}</Text>
-      <Text style={{ fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: colors.text, marginTop: 4 }} numberOfLines={3}>{title}</Text>
-    </Card>
-  );
-}
-
-function DashSkeleton() {
-  return (
-    <View style={{ paddingHorizontal: 20, gap: 12, marginTop: 8 }}>
-      <Skeleton h={32} w="70%" />
-      <Skeleton h={14} w="45%" />
-      <Skeleton h={130} r={16} style={{ marginTop: 10 }} />
-      <Skeleton h={90} r={16} style={{ marginTop: 18 }} />
+    <View style={{ width: W, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <Skeleton h={c * 2 + 10} w={c} r={20} />
+      <View style={{ gap: 10 }}><Skeleton h={c} w={c} r={20} /><Skeleton h={c} w={c} r={20} /></View>
+      {[0, 1, 2, 3].map((i) => <Skeleton key={i} h={c} w={c} r={20} />)}
     </View>
   );
 }
@@ -319,10 +210,10 @@ function AccueilVisiteur() {
 }
 
 const st = StyleSheet.create({
-  tier: { fontFamily: fonts.monoBold, fontSize: 10.5, letterSpacing: 0.8, textTransform: 'uppercase' },
-  elo: { fontFamily: fonts.black, fontSize: 26, color: colors.text, letterSpacing: -0.6, marginTop: 2 },
-  eloUnit: { fontFamily: fonts.medium, fontSize: 13, color: colors.text3 },
-  rank: { fontFamily: fonts.black, fontSize: 22, color: colors.text },
-  annTitle: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, color: colors.text },
-  annBtn: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.blueHi, marginTop: 6 },
+  hello: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, marginTop: 6, marginBottom: 16 },
+  helloSmall: { fontFamily: fonts.monoBold, fontSize: 9.5, letterSpacing: 1.3, textTransform: 'uppercase', color: colors.text4 },
+  helloH: { marginTop: 6, fontFamily: fonts.light, fontSize: 26, letterSpacing: -0.8, lineHeight: 31, color: colors.text2 },
+  helloB: { fontFamily: fonts.semibold, color: '#fff' },
+  custom: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 32, paddingHorizontal: 14, borderRadius: 99 },
+  customTxt: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3 },
 });
