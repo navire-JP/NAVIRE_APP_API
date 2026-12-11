@@ -16,6 +16,16 @@ Compte administrateur requis (Bearer).
   PUT  /admin/gestion/urssaf/config          Réglages (activité, taux, périodicité…)
   PUT  /admin/gestion/urssaf/periodes/{key}  Suivi d'une période (déclarée, payée, ajustement)
 
+  GET  /admin/gestion/livre?year=&month=     Livre de recettes (Stripe + saisies)
+  GET  /admin/gestion/livre.xlsx?year=&month= Le même livre en Excel
+  POST /admin/gestion/livre/sync?full=0      Synchroniser Stripe maintenant
+  POST /admin/gestion/livre/lignes           Saisir un encaissement (virement, espèces…)
+  PUT  /admin/gestion/livre/lignes/{id}      Note (toute ligne) ou ligne saisie
+  DELETE /admin/gestion/livre/lignes/{id}    Supprimer une ligne saisie
+  GET  /admin/gestion/livre/google           Lien Google Sheet : URL, jeton, script
+  POST /admin/gestion/livre/google/token     Nouveau jeton (l'ancien ne marche plus)
+  GET  /gestion/livre/sheet?year=            Lu par Google Sheet (X-Navire-Token)
+
 `?fresh=1` ignore le cache des services extérieurs.
 """
 
@@ -157,3 +167,141 @@ def urssaf_periode(key: str, body: PeriodeIn, db: Session = Depends(get_db), adm
     suivi[key] = cur
     svc.set_setting(db, "urssaf_periodes", suivi)
     return {"key": key, **cur}
+
+
+# ── Livre de recettes ──
+# Une seule source (app/services/livre.py) : la vue de la console, l'export
+# Excel et la feuille Google Sheet ont les mêmes lignes et les mêmes colonnes.
+
+from datetime import date as _date  # noqa: E402
+
+from fastapi import Header, Response  # noqa: E402
+
+from app.services import livre as livre_svc  # noqa: E402
+
+
+@router.get("/livre")
+def livre(
+    year: int | None = Query(None, ge=2020, le=2100),
+    month: int | None = Query(None, ge=1, le=12),
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    return livre_svc.livre(db, year, month)
+
+
+@router.get("/livre.xlsx")
+def livre_xlsx(
+    year: int | None = Query(None, ge=2020, le=2100),
+    month: int | None = Query(None, ge=1, le=12),
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    data = livre_svc.livre(db, year, month)
+    return Response(
+        livre_svc.xlsx(data),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{livre_svc.xlsx_filename(data)}"'},
+    )
+
+
+@router.post("/livre/sync")
+def livre_sync(full: bool = False, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    try:
+        return livre_svc.sync_livre(db, full)
+    except Exception as e:
+        raise HTTPException(502, detail=f"Stripe : {e}")
+
+
+class LivreLigneIn(BaseModel):
+    date: _date
+    montant: int = Field(..., ge=-100_000_000, le=100_000_000, description="Centimes ; négatif pour un remboursement")
+    client: str = Field("", max_length=200)
+    email: str = Field("", max_length=200)
+    nature: str = Field(..., min_length=1, max_length=300)
+    reference: str = Field("", max_length=120)
+    mode: str = Field("Virement", max_length=80)
+    note: str = Field("", max_length=500)
+
+
+class LivrePatchIn(BaseModel):
+    date: _date | None = None
+    montant: int | None = Field(None, ge=-100_000_000, le=100_000_000)
+    client: str | None = Field(None, max_length=200)
+    email: str | None = Field(None, max_length=200)
+    nature: str | None = Field(None, min_length=1, max_length=300)
+    reference: str | None = Field(None, max_length=120)
+    mode: str | None = Field(None, max_length=80)
+    note: str | None = Field(None, max_length=500)
+
+
+@router.post("/livre/lignes")
+def livre_add(body: LivreLigneIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    if body.montant == 0:
+        raise HTTPException(400, detail="Montant nul")
+    fields = body.model_dump(exclude={"date", "montant"})
+    return livre_svc.add_manual(db, day=body.date, amount=body.montant, **fields)
+
+
+@router.put("/livre/lignes/{row_id}")
+def livre_update(row_id: str, body: LivrePatchIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    patch = body.model_dump(exclude_none=True)
+    if "date" in patch:
+        patch["day"] = patch.pop("date")
+    if "montant" in patch:
+        if patch["montant"] == 0:
+            raise HTTPException(400, detail="Montant nul")
+        patch["amount"] = patch.pop("montant")
+    try:
+        return livre_svc.update_row(db, row_id, patch)
+    except KeyError:
+        raise HTTPException(404, detail="Ligne introuvable")
+    except PermissionError as e:
+        raise HTTPException(403, detail=str(e))
+
+
+@router.delete("/livre/lignes/{row_id}")
+def livre_delete(row_id: str, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    try:
+        livre_svc.delete_manual(db, row_id)
+    except KeyError:
+        raise HTTPException(404, detail="Ligne introuvable")
+    except PermissionError as e:
+        raise HTTPException(403, detail=str(e))
+    return {"ok": True}
+
+
+@router.get("/livre/google")
+def livre_google(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    token = livre_svc.sheet_token(db)
+    st = svc.get_setting(db, "livre_sheet", {})
+    return {
+        "url": livre_svc.sheet_url(),
+        "token": token,
+        "last_read_at": st.get("last_read_at"),
+        "script": livre_svc.apps_script(token),
+    }
+
+
+@router.post("/livre/google/token")
+def livre_google_token(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    token = livre_svc.sheet_token(db, regenerate=True)
+    return {"url": livre_svc.sheet_url(), "token": token, "last_read_at": None,
+            "script": livre_svc.apps_script(token)}
+
+
+# Lu par le script Google Apps Script de la feuille (sans compte : jeton
+# secret dans l'en-tête X-Navire-Token, régénérable dans la console).
+sheet_router = APIRouter(prefix="/gestion", tags=["gestion-sheet"])
+
+
+@sheet_router.get("/livre/sheet")
+def livre_sheet(
+    year: int | None = Query(None, ge=2020, le=2100),
+    x_navire_token: str | None = Header(None),
+    db: Session = Depends(get_db),
+):
+    if not livre_svc.check_token(db, x_navire_token):
+        raise HTTPException(401, detail="Jeton invalide")
+    livre_svc.mark_sheet_read(db)
+    return livre_svc.table(livre_svc.livre(db, year))
