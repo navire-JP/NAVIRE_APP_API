@@ -51,12 +51,12 @@ import { AvisSection } from "./Navire_Avis.tsx"
 import { AccueilSection } from "./Navire_Accueil.tsx"
 import { AgendaSection } from "./Navire_Agenda.tsx"
 import { GestionHub, VisitesSection, UrssafSection } from "./Navire_Gestion.tsx"
+import { ConsoleHub } from "./Navire_ConsoleHub.tsx"
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
 const ADMIN_CODE = "THORKISHERE"
 const SESSION_KEY = "navire_admin_v1"
-const VIEW_KEY = "navire_console_view"
 const COLLAPSE_KEY = "navire_console_collapsed"
 
 // ── Couleurs du tableau de bord (fond blanc) ──
@@ -243,6 +243,7 @@ function planGroup(tier: string | null): "free" | "membre" | "plus" | "autre" {
 // ── Navigation ──
 
 type View =
+    | "hub"
     | "overview"
     | "gestion"
     | "visites"
@@ -272,12 +273,15 @@ interface NavItem {
 const NAV: { group: string; items: NavItem[] }[] = [
     {
         group: "Pilotage",
-        items: [{ id: "overview", label: "Vue d'ensemble", icon: "grid", hint: "Les chiffres du jour" }],
+        items: [
+            { id: "hub", label: "Accueil", icon: "home", hint: "L'essentiel en un coup d'œil" },
+            { id: "overview", label: "Vue d'ensemble", icon: "grid", hint: "Les chiffres du jour" },
+        ],
     },
     {
         group: "Gestion",
         items: [
-            { id: "gestion", label: "Hub de gestion", icon: "pulse", hint: "Stripe, Brevo, Render, Framer, URSSAF, console" },
+            { id: "gestion", label: "Services", icon: "pulse", hint: "Stripe, Brevo, Render, Framer, URSSAF, console" },
             { id: "visites", label: "Visites", icon: "chart", hint: "Fréquentation du site, page par page (pixel interne)" },
             { id: "urssaf", label: "Déclarations", icon: "receipt", hint: "Chiffre d'affaires encaissé, échéances URSSAF, cotisations" },
         ],
@@ -296,7 +300,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
         group: "Contenu",
         items: [
             { id: "agenda", label: "Agenda", icon: "cal", hint: "Cours Prép'AdJuris et événements" },
-            { id: "accueil", label: "Accueil", icon: "home", hint: "Annonces et événements de l'accueil élève" },
+            { id: "accueil", label: "Accueil élève", icon: "bell", hint: "Annonces et événements de l'accueil élève" },
             { id: "actus", label: "Actus", icon: "news", hint: "Veille juridique" },
             { id: "lib", label: "Lib", icon: "book", hint: "Import des cours NAVIRE Lib" },
             { id: "avis", label: "Avis", icon: "quote", hint: "Avis de la page d'accueil" },
@@ -361,6 +365,12 @@ function Icon({ name, size = 16, color = "currentColor" }: { name: string; size?
             <>
                 <rect x="2.5" y="3.5" width="11" height="10" rx="1.8" />
                 <path d="M2.5 6.8h11M5.5 2v3M10.5 2v3" />
+            </>
+        ),
+        bell: (
+            <>
+                <path d="M4 11.5V7.5a4 4 0 0 1 8 0v4l1.2 1.3H2.8z" />
+                <path d="M6.6 14.2a1.5 1.5 0 0 0 2.8 0" />
             </>
         ),
         home: (
@@ -1376,7 +1386,7 @@ export default function Navire_ConsoleDashboard(props: Props) {
 
     const [hasToken, setHasToken] = React.useState(true)
     const [authed, setAuthed] = React.useState(false)
-    const [view, setViewState] = React.useState<View>("overview")
+    const [view, setViewState] = React.useState<View>("hub")
     const [collapsed, setCollapsed] = React.useState(false)
     const [drawer, setDrawer] = React.useState(false)
     const [data, setData] = React.useState<Overview | null>(null)
@@ -1390,8 +1400,7 @@ export default function Navire_ConsoleDashboard(props: Props) {
         try {
             setAuthed(sessionStorage.getItem(SESSION_KEY) === "1")
         } catch {}
-        const v = readLS(VIEW_KEY, "overview") as View
-        if (ALL_ITEMS.some((i) => i.id === v)) setViewState(v)
+        // La console s'ouvre toujours sur l'accueil.
         setCollapsed(readLS(COLLAPSE_KEY, "0") === "1")
         // Fonts et barres de défilement fines.
         if (typeof document !== "undefined" && !document.getElementById("navire-console-dash")) {
@@ -1422,7 +1431,6 @@ export default function Navire_ConsoleDashboard(props: Props) {
 
     function setView(v: View) {
         setViewState(v)
-        writeLS(VIEW_KEY, v)
         setDrawer(false)
     }
     function toggleCollapse() {
@@ -1598,6 +1606,7 @@ export default function Navire_ConsoleDashboard(props: Props) {
     )
 
     const pad = mobile ? 16 : 24
+    const isHub = view === "hub"
     const scrolls = view === "overview" || view === "gestion" || view === "visites" || view === "urssaf"
     const fillsHeight = !scrolls
 
@@ -1612,7 +1621,7 @@ export default function Navire_ConsoleDashboard(props: Props) {
             )}
 
             <main style={{ flex: 1, minWidth: 0, height: "100%", display: "flex", flexDirection: "column" }}>
-                <header
+                {!isHub && <header
                     style={{
                         height: 60,
                         flexShrink: 0,
@@ -1672,19 +1681,28 @@ export default function Navire_ConsoleDashboard(props: Props) {
                             <Icon name="refresh" size={14} />
                         </span>
                     </button>
-                    <style>{`@keyframes nvspin{to{transform:rotate(360deg)}}`}</style>
-                </header>
+                </header>}
+                <style>{`@keyframes nvspin{to{transform:rotate(360deg)}}`}</style>
 
                 <div
                     style={{
                         flex: 1,
                         minHeight: 0,
-                        overflowY: fillsHeight && !(view === "users" && narrow) ? "hidden" : "auto",
-                        padding: pad,
+                        overflowY: isHub || (fillsHeight && !(view === "users" && narrow)) ? "hidden" : "auto",
+                        padding: isHub ? 0 : pad,
                         background: C.bg,
                     }}
                 >
-                    {view === "overview" ? (
+                    {isHub ? (
+                        <ConsoleHub
+                            key={`hub-${sectionKey}`}
+                            go={setView}
+                            overview={data}
+                            loading={loading}
+                            onRefresh={refresh}
+                            onMenu={mobile ? () => setDrawer(true) : undefined}
+                        />
+                    ) : view === "overview" ? (
                         <div style={{ maxWidth: 1440, margin: "0 auto" }}>
                             <OverviewView
                                 data={data}

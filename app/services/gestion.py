@@ -51,15 +51,26 @@ RENDER_API_KEY = os.getenv("RENDER_API_KEY", "")
 RENDER_API = "https://api.render.com/v1"
 BREVO_API = "https://api.brevo.com/v3"
 
-# Sites surveillés : « Nom|URL » séparés par des virgules.
+# Sites surveillés : « Nom|URL » séparés par des virgules. La console ne
+# s'occupe que de NAVIRE (le site et son API).
 DEFAULT_SITES = (
     "NAVIRE|https://navire-ai.com,"
-    "API NAVIRE|" + PUBLIC_API_URL + "/health,"
-    "Kitly|https://kitly.framer.website,"
-    "Pressing Maria|https://pressingmaria.framer.website,"
-    "MEOLES|https://www.meoles.com"
+    "API NAVIRE|" + PUBLIC_API_URL + "/health"
 )
 GESTION_SITES = os.getenv("GESTION_SITES", DEFAULT_SITES)
+
+# Services Render affichés : ids (srv-…) ou noms séparés par des virgules.
+# Par défaut, ceux dont le nom contient « navire » et le service courant :
+# les autres projets hébergés sur le même compte Render n'apparaissent pas.
+RENDER_SERVICES = os.getenv("RENDER_SERVICES", "")
+
+
+def is_navire_service(s: dict, wanted: str = "", current_id: str | None = None) -> bool:
+    sid, name = s.get("id") or "", (s.get("name") or "").lower()
+    if wanted.strip():
+        keys = {k.strip().lower() for k in wanted.split(",") if k.strip()}
+        return sid.lower() in keys or name in keys
+    return "navire" in name or (bool(current_id) and sid == current_id)
 
 # Rétention des vues du pixel (mois). La CNIL recommande 13 mois au plus
 # pour les traceurs d'audience ; on applique la même durée aux données.
@@ -477,10 +488,14 @@ def _render() -> dict:
     if not RENDER_API_KEY:
         return out
     try:
-        services = _render_get("/services", {"limit": 20})
+        services = _render_get("/services", {"limit": 50})
     except Exception as e:
         out["errors"].append(f"services : {e}")
         return out
+    services = [
+        e for e in services
+        if is_navire_service(e.get("service") or e, RENDER_SERVICES, current.get("service_id"))
+    ]
 
     def one(entry: dict) -> dict:
         s = entry.get("service") or entry
@@ -529,6 +544,10 @@ def render_overview(fresh: bool = False) -> dict:
 def render_deploy(service_id: str, clear_cache: bool = False) -> dict:
     if not RENDER_API_KEY:
         raise RuntimeError("RENDER_API_KEY manquant sur Render")
+    # Seuls les services NAVIRE affichés dans la console peuvent être relancés.
+    shown = {s.get("id") for s in (render_overview().get("services") or [])}
+    if service_id not in shown:
+        raise PermissionError("Service hors NAVIRE")
     r = httpx.post(
         f"{RENDER_API}/services/{service_id}/deploys",
         json={"clearCache": "clear" if clear_cache else "do_not_clear"},

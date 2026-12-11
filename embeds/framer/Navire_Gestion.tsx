@@ -254,24 +254,115 @@ function Icon({ name, size = 16, color = "currentColor" }: { name: string; size?
     )
 }
 
+// ── Logos des services (pastilles carrées arrondies) ──
+
+export type Brand = "stripe" | "brevo" | "framer" | "render" | "urssaf" | "cloudinary" | "google" | "impots" | "navire"
+
+const BRAND_INFO: Record<Brand, { bg: string; fg: string; name: string }> = {
+    stripe: { bg: "#635BFF", fg: "#ffffff", name: "Stripe" },
+    brevo: { bg: "#0B996E", fg: "#ffffff", name: "Brevo" },
+    framer: { bg: "#0a0a0a", fg: "#ffffff", name: "Framer" },
+    render: { bg: "#0a0a0a", fg: "#ffffff", name: "Render" },
+    urssaf: { bg: "#0063AF", fg: "#ffffff", name: "Urssaf" },
+    cloudinary: { bg: "#3448C5", fg: "#ffffff", name: "Cloudinary" },
+    google: { bg: "#ffffff", fg: "#4285F4", name: "Google" },
+    impots: { bg: "#000091", fg: "#ffffff", name: "impots.gouv" },
+    navire: { bg: "#ffffff", fg: "#0a0a0a", name: "NAVIRE" },
+}
+
+// Dessiné dans un carré de 24 unités : il suit `size` (px ou longueur CSS).
+export function BrandLogo({ brand, size = 24, radius }: { brand: Brand; size?: number | string; radius?: number }) {
+    const b = BRAND_INFO[brand]
+    const rx = radius != null && typeof size === "number" ? (radius / size) * 24 : 6.5
+    const glyph = (d: string, k: number, fill = true) => {
+        const o = (24 - 24 * k) / 2
+        return (
+            <g transform={`translate(${o} ${o}) scale(${k})`}>
+                <path d={d} fill={fill ? b.fg : "none"} stroke={fill ? "none" : b.fg} strokeWidth={fill ? 0 : 2.2} strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+        )
+    }
+    const letter = (t: string, fs = 13.5) => (
+        <text x="12" y="12.6" textAnchor="middle" dominantBaseline="central" fill={b.fg} style={{ fontFamily: FONT, fontWeight: 800, fontSize: fs, letterSpacing: -0.3 }}>
+            {t}
+        </text>
+    )
+    let mark: React.ReactNode
+    switch (brand) {
+        case "stripe":
+            mark = glyph(
+                "M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.591-7.305z",
+                0.56
+            )
+            break
+        case "framer":
+            mark = glyph("M4 0h16v8h-8zM4 8h8l8 8H4zM4 16h8v8z", 0.5)
+            break
+        case "render":
+            mark = glyph(
+                "M18.263.007c-3.121-.147-5.744 2.109-6.192 5.082-.018.138-.045.272-.067.405-.696 3.703-3.936 6.507-7.827 6.507-1.388 0-2.691-.356-3.825-.979a.202.202 0 0 0-.302.178V24H12v-8.999c0-1.656 1.338-3 2.987-3h2.988c3.382 0 6.103-2.817 5.97-6.244-.12-3.084-2.61-5.603-5.682-5.75",
+                0.5
+            )
+            break
+        case "cloudinary":
+            mark = glyph("M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z", 0.66, false)
+            break
+        case "navire":
+            mark = <image href={`${API_BASE}/assets/logo-navire-app.png`} x="0" y="0" width="24" height="24" preserveAspectRatio="xMidYMid slice" />
+            break
+        case "brevo":
+            mark = letter("b", 15)
+            break
+        case "urssaf":
+            mark = letter("U")
+            break
+        case "google":
+            mark = letter("G")
+            break
+        case "impots":
+            mark = letter("€", 12)
+            break
+    }
+    const id = `nvlogo-${brand}`
+    return (
+        <span role="img" aria-label={b.name} title={b.name} style={{ width: size, height: size, display: "inline-flex", flexShrink: 0 }}>
+            <svg width="100%" height="100%" viewBox="0 0 24 24" aria-hidden>
+                <defs>
+                    <clipPath id={id}>
+                        <rect width="24" height="24" rx={rx} />
+                    </clipPath>
+                </defs>
+                <g clipPath={`url(#${id})`}>
+                    <rect width="24" height="24" fill={b.bg} />
+                    {mark}
+                </g>
+                {b.bg === "#ffffff" && <rect x="0.25" y="0.25" width="23.5" height="23.5" rx={rx} fill="none" stroke="rgba(15,23,42,0.12)" strokeWidth="0.5" />}
+            </svg>
+        </span>
+    )
+}
+
 function Card({
     title,
     action,
     children,
     style,
     sub,
+    logo,
 }: {
     title?: React.ReactNode
     action?: React.ReactNode
     sub?: React.ReactNode
     children: React.ReactNode
     style?: React.CSSProperties
+    logo?: Brand
 }) {
     return (
         <section style={{ background: C.card, borderRadius: 16, display: "flex", flexDirection: "column", minWidth: 0, ...style }}>
             {(title || action) && (
                 <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 18px 0" }}>
-                    <div style={{ minWidth: 0 }}>
+                    {logo && <BrandLogo brand={logo} size={30} />}
+                    <div style={{ minWidth: 0, flex: 1 }}>
                         <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600, color: C.ink, letterSpacing: -0.1 }}>{title}</h3>
                         {sub && <div style={{ fontSize: 11.5, color: C.ink3, marginTop: 2 }}>{sub}</div>}
                     </div>
@@ -1121,7 +1212,7 @@ function VisitesCard({ load, go }: { load: Load<any>; go: GoFn }) {
 function StripeCard({ load }: { load: Load<any> }) {
     const s = load.data
     return (
-        <Card title="Stripe" sub={s?.configured ? (s.live ? "Compte live" : "Mode test") : undefined} action={<LinkBtn href="https://dashboard.stripe.com">Ouvrir</LinkBtn>}>
+        <Card logo="stripe" title="Stripe" sub={s?.configured ? (s.live ? "Compte live" : "Mode test") : undefined} action={<LinkBtn href="https://dashboard.stripe.com">Ouvrir</LinkBtn>}>
             {!s ? (
                 load.error ? <ErrorLine>{load.error}</ErrorLine> : <Skeleton h={200} w="100%" />
             ) : !s.configured ? (
@@ -1211,6 +1302,7 @@ function BrevoCard({ load, go }: { load: Load<any>; go: GoFn }) {
     const t = b?.transac
     return (
         <Card
+            logo="brevo"
             title="Brevo"
             sub={b?.account?.company || b?.account?.email || undefined}
             action={
@@ -1304,7 +1396,7 @@ function UrssafCard({ load, go }: { load: Load<any>; go: GoFn }) {
     const current = (u?.periods || []).find((p: any) => p.status === "en_cours")
     const nd = u?.next_due
     return (
-        <Card title="Déclarations URSSAF" sub={cfg ? `${cfg.periodicite === "mensuelle" ? "Mensuelle" : "Trimestrielle"} · ${pct(u.taux_total, 2)} de cotisations` : undefined} action={<LinkBtn onClick={() => go("urssaf")}>Gérer</LinkBtn>}>
+        <Card logo="urssaf" title="Déclarations URSSAF" sub={cfg ? `${cfg.periodicite === "mensuelle" ? "Mensuelle" : "Trimestrielle"} · ${pct(u.taux_total, 2)} de cotisations` : undefined} action={<LinkBtn onClick={() => go("urssaf")}>Gérer</LinkBtn>}>
             {!u ? (
                 load.error ? <ErrorLine>{load.error}</ErrorLine> : <Skeleton h={200} w="100%" />
             ) : (
@@ -1401,7 +1493,7 @@ function RenderCard({ load }: { load: Load<any> }) {
     }
 
     return (
-        <Card title="Render" sub={r?.current?.commit ? `API en ligne : ${String(r.current.commit).slice(0, 7)}` : undefined} action={<LinkBtn href="https://dashboard.render.com">Ouvrir</LinkBtn>}>
+        <Card logo="render" title="Render" sub={r?.current?.commit ? `API en ligne : ${String(r.current.commit).slice(0, 7)}` : undefined} action={<LinkBtn href="https://dashboard.render.com">Ouvrir</LinkBtn>}>
             {!r ? (
                 load.error ? <ErrorLine>{load.error}</ErrorLine> : <Skeleton h={180} w="100%" />
             ) : !r.configured ? (
@@ -1457,7 +1549,8 @@ function SitesCard({ load }: { load: Load<any> }) {
     const st = load.data
     return (
         <Card
-            title="Sites & Framer"
+            logo="framer"
+            title="Site & Framer"
             sub={st ? `Disponibilité et certificats · ${since(st.checked_at)}` : undefined}
             action={
                 <div style={{ display: "flex", gap: 2 }}>
@@ -1516,7 +1609,7 @@ function SitesCard({ load }: { load: Load<any> }) {
 function ConsoleCard({ load }: { load: Load<any> }) {
     const a = load.data
     return (
-        <Card title="Console & API" sub={a ? `v${a.version}${a.commit ? ` · ${a.commit}` : ""} · Python ${a.python}` : undefined}>
+        <Card logo="navire" title="Console & API" sub={a ? `v${a.version}${a.commit ? ` · ${a.commit}` : ""} · Python ${a.python}` : undefined}>
             {!a ? (
                 load.error ? <ErrorLine>{load.error}</ErrorLine> : <Skeleton h={180} w="100%" />
             ) : (
@@ -1562,35 +1655,35 @@ function ConsoleCard({ load }: { load: Load<any> }) {
 
 // ── Liens rapides ──
 
-const LINKS: { group: string; items: { label: string; href: string; sub: string }[] }[] = [
+const LINKS: { group: string; items: { label: string; href: string; sub: string; brand: Brand }[] }[] = [
     {
         group: "Paiements",
         items: [
-            { label: "Stripe", href: "https://dashboard.stripe.com", sub: "Paiements, abonnements" },
-            { label: "Stripe · virements", href: "https://dashboard.stripe.com/payouts", sub: "Versements sur le compte" },
+            { label: "Stripe", href: "https://dashboard.stripe.com", sub: "Paiements, abonnements", brand: "stripe" },
+            { label: "Stripe · virements", href: "https://dashboard.stripe.com/payouts", sub: "Versements sur le compte", brand: "stripe" },
         ],
     },
     {
         group: "Emails",
         items: [
-            { label: "Brevo", href: "https://app.brevo.com", sub: "Campagnes, contacts" },
-            { label: "Brevo · transactionnel", href: "https://app.brevo.com/transactional/email/logs", sub: "Journal des envois" },
+            { label: "Brevo", href: "https://app.brevo.com", sub: "Campagnes, contacts", brand: "brevo" },
+            { label: "Brevo · transactionnel", href: "https://app.brevo.com/transactional/email/logs", sub: "Journal des envois", brand: "brevo" },
         ],
     },
     {
         group: "Hébergement",
         items: [
-            { label: "Render", href: "https://dashboard.render.com", sub: "API, base, logs" },
-            { label: "Framer", href: "https://framer.com/projects", sub: "Sites et CMS" },
-            { label: "Cloudinary", href: "https://console.cloudinary.com", sub: "Images" },
+            { label: "Render", href: "https://dashboard.render.com", sub: "API, base, logs", brand: "render" },
+            { label: "Framer", href: "https://framer.com/projects", sub: "Sites et CMS", brand: "framer" },
+            { label: "Cloudinary", href: "https://console.cloudinary.com", sub: "Images", brand: "cloudinary" },
         ],
     },
     {
         group: "Administratif",
         items: [
-            { label: "URSSAF auto-entrepreneur", href: "https://www.autoentrepreneur.urssaf.fr", sub: "Déclarer, payer" },
-            { label: "impots.gouv · espace pro", href: "https://www.impots.gouv.fr/professionnel", sub: "CFE, TVA" },
-            { label: "Search Console", href: "https://search.google.com/search-console", sub: "Référencement Google" },
+            { label: "URSSAF auto-entrepreneur", href: "https://www.autoentrepreneur.urssaf.fr", sub: "Déclarer, payer", brand: "urssaf" },
+            { label: "impots.gouv · espace pro", href: "https://www.impots.gouv.fr/professionnel", sub: "CFE, TVA", brand: "impots" },
+            { label: "Search Console", href: "https://search.google.com/search-console", sub: "Référencement Google", brand: "google" },
         ],
     },
 ]
@@ -1609,7 +1702,7 @@ function QuickLinks({ cols }: { cols: number }) {
     )
 }
 
-function QuickLink({ label, href, sub }: { label: string; href: string; sub: string }) {
+function QuickLink({ label, href, sub, brand }: { label: string; href: string; sub: string; brand: Brand }) {
     const [h, setH] = React.useState(false)
     return (
         <a
@@ -1630,6 +1723,7 @@ function QuickLink({ label, href, sub }: { label: string; href: string; sub: str
                 transition: "background .12s",
             }}
         >
+            <BrandLogo brand={brand} size={28} />
             <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12.5, fontWeight: 600, color: C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</div>
                 <div style={{ fontSize: 11, color: C.ink3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</div>

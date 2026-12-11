@@ -652,7 +652,8 @@ La bande « aperçu / vue étudiant » des admins est une bande de verre discrè
 | Variable | Rôle |
 |---|---|
 | `RENDER_API_KEY` | Carte Render : services, déploiements, bouton « Déployer » (Render → Account Settings → API Keys). Sans elle, seul le commit en ligne s'affiche |
-| `GESTION_SITES` | Sites surveillés, `Nom\|URL` séparés par des virgules. Défaut : NAVIRE, API, Kitly, Pressing Maria, MEOLES |
+| `GESTION_SITES` | Sites surveillés, `Nom\|URL` séparés par des virgules. Défaut : NAVIRE (navire-ai.com) et son API |
+| `RENDER_SERVICES` | Services Render affichés (ids `srv-…` ou noms, séparés par des virgules). Défaut : ceux dont le nom contient « navire » |
 | `TRACK_HOSTS` | Domaines mesurés par le pixel (défaut `navire-ai.com,www.navire-ai.com` ; `*` = tous) |
 | `TRACK_EXCLUDE` | Chemins jamais mesurés (défaut `/console`) |
 

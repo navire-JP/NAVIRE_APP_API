@@ -60,6 +60,8 @@ class DeployIn(BaseModel):
 async def render_deploy(service_id: str, body: DeployIn | None = None, admin: User = Depends(require_admin)):
     try:
         return await run_in_threadpool(svc.render_deploy, service_id, bool(body and body.clear_cache))
+    except PermissionError as e:
+        raise HTTPException(403, detail=str(e))
     except Exception as e:
         raise HTTPException(502, detail=f"Render : {e}")
 

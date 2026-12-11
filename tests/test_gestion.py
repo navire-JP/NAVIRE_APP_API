@@ -302,3 +302,34 @@ def test_carte_stripe_simulee(monkeypatch):
     assert d["failed_30d"] == 1 and d["recent"][0]["id"] == "ch_1"
     assert len(d["disputes"]) == 1
     assert d["unpaid_invoices"] == {"count": 1, "amount": 990}
+
+
+def test_navire_only_sites_and_render_services(monkeypatch):
+    from app.services import gestion as g
+
+    names = [s["name"] for s in g.parse_sites(g.DEFAULT_SITES)]
+    assert names == ["NAVIRE", "API NAVIRE"]
+
+    assert g.is_navire_service({"id": "srv-1", "name": "navire-app-api"})
+    assert not g.is_navire_service({"id": "srv-2", "name": "meoles-worker"})
+    assert g.is_navire_service({"id": "srv-3", "name": "api"}, current_id="srv-3")
+    assert g.is_navire_service({"id": "srv-2", "name": "meoles-worker"}, wanted="srv-2")
+    assert not g.is_navire_service({"id": "srv-1", "name": "navire-app-api"}, wanted="srv-9, autre")
+
+    # Les services d'autres projets du compte Render ne remontent pas, et
+    # ne peuvent pas être redéployés depuis la console.
+    monkeypatch.setattr(g, "RENDER_API_KEY", "rnd_x")
+    monkeypatch.setattr(g, "RENDER_SERVICES", "")
+
+    def fake_get(path, params=None):
+        if path == "/services":
+            return [{"service": {"id": "srv-1", "name": "navire-app-api"}}, {"service": {"id": "srv-2", "name": "meoles-worker"}}]
+        return []
+
+    monkeypatch.setattr(g, "_render_get", fake_get)
+    g._cache.pop("render", None)
+    out = g.render_overview(fresh=True)
+    assert [s["name"] for s in out["services"]] == ["navire-app-api"]
+    with pytest.raises(PermissionError):
+        g.render_deploy("srv-2")
+    g._cache.pop("render", None)
