@@ -65,7 +65,7 @@ from app.routers.seo import router as seo_router
 from app.routers.social import router as social_router
 from app.routers.home import router as home_router
 from app.db import gestion_models  # noqa: F401 — tables du hub Gestion (visites, réglages)
-from app.routers.gestion import router as gestion_router
+from app.routers.gestion import router as gestion_router, sheet_router as gestion_sheet_router
 from app.routers.tracking import router as tracking_router
 # ============================================================
 # MEOLES — import isolé
@@ -219,6 +219,30 @@ def _expire_deepwork_sessions() -> None:
         print(f"❌ Expiration des sessions deep work échouée : {e}")
     finally:
         db.close()
+
+
+def _sync_livre_recettes() -> None:
+    """Livre de recettes : recopie des encaissements Stripe (app/services/livre.py)."""
+    from app.services.livre import sync_livre
+
+    db = SessionLocal()
+    try:
+        res = sync_livre(db)
+        if res.get("added") or res.get("updated"):
+            print(f"📒 Livre de recettes : {res.get('added')} ajout(s), {res.get('updated')} mise(s) à jour")
+    except Exception as e:
+        print(f"❌ Synchro du livre de recettes échouée : {e}")
+    finally:
+        db.close()
+
+
+scheduler.add_job(
+    _sync_livre_recettes,
+    trigger="interval",
+    hours=1,
+    id="sync_livre_recettes",
+    replace_existing=True,
+)
 
 
 scheduler.add_job(
@@ -469,6 +493,7 @@ app.include_router(seo_router)
 app.include_router(social_router)
 app.include_router(home_router)
 app.include_router(gestion_router)
+app.include_router(gestion_sheet_router)
 app.include_router(tracking_router)
 
 # ============================================================

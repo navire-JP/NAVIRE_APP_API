@@ -231,6 +231,15 @@ function Icon({ name, size = 16, color = "currentColor" }: { name: string; size?
             </>
         ),
         close: <path d="m4 4 8 8M12 4l-8 8" />,
+        download: <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />,
+        plus: <path d="M8 3v10M3 8h10" />,
+        trash: <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />,
+        sheet: (
+            <>
+                <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+                <path d="M2.5 6.5h11M2.5 10h11M6.5 6.5v7" />
+            </>
+        ),
         back: <path d="M10 3.5 5.5 8l4.5 4.5" />,
         dot: <circle cx="8" cy="8" r="3" fill="currentColor" stroke="none" />,
         info: (
@@ -2436,6 +2445,566 @@ function UrssafSettings({ cfg, activites, onSaved }: { cfg: any; activites: Reco
                         Encaissements Stripe
                     </label>
                 </Field>
+            </div>
+        </Card>
+    )
+}
+
+// ════════════════════════════════════════════════════════════
+// Livre de recettes
+// ════════════════════════════════════════════════════════════
+// Mêmes lignes et mêmes colonnes que l'export Excel et la feuille Google
+// Sheet : tout vient de GET /admin/gestion/livre (app/services/livre.py).
+
+const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
+const MODES = ["Virement", "Espèces", "Chèque", "Carte (hors Stripe)", "PayPal", "Autre"]
+
+async function download(path: string, filename: string) {
+    const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${getToken()}`, "X-Admin-Code": ADMIN_CODE } })
+    if (!res.ok) {
+        let msg = `HTTP ${res.status}`
+        try {
+            msg = (await res.json()).detail || msg
+        } catch {}
+        throw new Error(msg)
+    }
+    const url = URL.createObjectURL(await res.blob())
+    const a = document.createElement("a")
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+
+function frDate(iso: string): string {
+    const [y, m, d] = iso.split("-")
+    return `${d}/${m}/${y}`
+}
+
+function eurCell(cents: number): string {
+    return euros(cents, true)
+}
+
+function cell(row: any, col: { key: string; type: string }): React.ReactNode {
+    const v = row[col.key]
+    if (col.type === "eur") return eurCell(v)
+    if (col.type === "date") return frDate(v)
+    return v === "" || v == null ? "" : String(v)
+}
+
+export function LivreSection() {
+    const ref = React.useRef<HTMLDivElement>(null)
+    const width = useWidth(ref)
+    const narrow = width < 720
+    const thisYear = new Date().getFullYear()
+    const [year, setYear] = React.useState(thisYear)
+    const [month, setMonth] = React.useState<number>(0)
+    const [adding, setAdding] = React.useState(false)
+    const [busy, setBusy] = React.useState<string | null>(null)
+    const [msg, setMsg] = React.useState<string | null>(null)
+    const load = useLoad(`/admin/gestion/livre?year=${year}${month ? `&month=${month}` : ""}`)
+    const d = load.data
+    const t = d?.totals
+    const years: number[] = d?.years?.length ? d.years : [thisYear - 1, thisYear]
+
+    async function run(label: string, fn: () => Promise<any>) {
+        setBusy(label)
+        setMsg(null)
+        try {
+            await fn()
+        } catch (e: any) {
+            setMsg(String(e.message || e))
+        } finally {
+            setBusy(null)
+        }
+    }
+
+    const sync = (full = false) =>
+        run(full ? "full" : "sync", async () => {
+            const r = await api(`/admin/gestion/livre/sync${full ? "?full=1" : ""}`, "POST")
+            setMsg(r.running ? "Une synchronisation est déjà en cours." : `Stripe : ${r.added} ligne(s) ajoutée(s), ${r.updated} mise(s) à jour.`)
+            load.reload()
+        })
+
+    const excel = () =>
+        run("xlsx", () =>
+            download(
+                `/admin/gestion/livre.xlsx?year=${year}${month ? `&month=${month}` : ""}`,
+                `NAVIRE_livre_recettes_${year}${month ? `_${String(month).padStart(2, "0")}` : ""}.xlsx`
+            )
+        )
+
+    return (
+        <div ref={ref} style={{ display: "flex", flexDirection: "column", gap: 16, fontFamily: FONT, color: C.ink }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <Segmented<number> value={year} onChange={setYear} options={years.map((y) => ({ v: y, label: String(y) }))} />
+                <select value={month} onChange={(e) => setMonth(Number(e.target.value))} style={{ ...inputStyle, width: 160, height: 34, background: C.card }}>
+                    <option value={0}>Toute l'année</option>
+                    {MOIS.map((m, i) => (
+                        <option key={m} value={i + 1}>
+                            {m}
+                        </option>
+                    ))}
+                </select>
+                <div style={{ flex: 1 }} />
+                <Btn small onClick={() => sync(false)} disabled={!!busy} title="Recopier les derniers paiements Stripe">
+                    <span style={{ display: "inline-flex", animation: busy === "sync" || load.loading ? "nvspin 0.9s linear infinite" : "none" }}>
+                        <Icon name="refresh" size={12} />
+                    </span>
+                    Synchroniser Stripe
+                </Btn>
+                <Btn small onClick={() => setAdding((a) => !a)}>
+                    <Icon name="plus" size={12} /> Encaissement hors Stripe
+                </Btn>
+                <Btn small primary onClick={excel} disabled={!!busy || !d}>
+                    <Icon name="download" size={12} color="#fff" /> {busy === "xlsx" ? "Préparation…" : "Télécharger Excel"}
+                </Btn>
+                <style>{`@keyframes nvspin{to{transform:rotate(360deg)}}`}</style>
+            </div>
+
+            {load.error && <ErrorLine>{load.error}</ErrorLine>}
+            {d?.sync?.error && <ErrorLine>Stripe : {d.sync.error}</ErrorLine>}
+            {msg && <div style={{ fontSize: 12, color: C.ink2 }}>{msg}</div>}
+
+            <Grid cols={narrow ? 2 : 5} gap={12}>
+                <Stat label={month ? `Encaissé · ${MOIS[month - 1]}` : `Encaissé ${year}`} value={euros(t?.encaisse, true)} sub={t ? `${num(t.nb)} opération(s)` : ""} loading={!d} />
+                <Stat label="Remboursé" value={euros(t?.rembourse, true)} tone={t?.rembourse ? "warn" : undefined} loading={!d} />
+                <Stat label="Recettes (à déclarer)" value={euros(t?.total, true)} tone={d ? "ok" : undefined} sub="encaissé − remboursé" loading={!d} />
+                <Stat label="Frais Stripe" value={euros(t?.frais, true)} loading={!d} />
+                <Stat label="Net reçu" value={euros(t?.net, true)} sub="après frais" loading={!d} />
+            </Grid>
+
+            {adding && <LivreAjout onDone={() => { setAdding(false); load.reload() }} onCancel={() => setAdding(false)} />}
+
+            <Card
+                title={`Livre de recettes ${month ? `· ${MOIS[month - 1]} ` : ""}${year}`}
+                sub={
+                    d
+                        ? `Ordre chronologique des encaissements · montants bruts, remboursements en négatif · ${
+                              d.sync?.synced_at ? `Stripe synchronisé ${since(d.sync.synced_at)}` : "Stripe jamais synchronisé"
+                          }`
+                        : ""
+                }
+                logo="stripe"
+            >
+                {!d ? <Skeleton h={240} w="100%" /> : <LivreTable data={d} onChanged={() => load.reload()} />}
+            </Card>
+
+            <Grid cols={1} tpl={narrow ? "minmax(0, 1fr)" : "minmax(0, 1.25fr) minmax(0, 1fr)"}>
+                <Card title={`Récapitulatif par mois ${year}`} sub="Le même tableau que l'onglet « Récap » d'Excel et de Google Sheet">
+                    {!d ? <Skeleton h={200} w="100%" /> : <RecapTable data={d} onPick={(m) => setMonth(m)} />}
+                </Card>
+                <GoogleSheetCard />
+            </Grid>
+
+            <div style={{ fontSize: 11.5, color: C.ink3, lineHeight: 1.5 }}>
+                Recopié automatiquement depuis Stripe toutes les heures (et à l'ouverture de cette page) : client, nature, n° de facture, mode de règlement.
+                Les notes et les encaissements hors Stripe se saisissent ici ; Excel et Google Sheet reprennent exactement ce tableau.{" "}
+                <button
+                    onClick={() => sync(true)}
+                    disabled={!!busy}
+                    style={{ border: "none", background: "none", padding: 0, color: C.accent, fontSize: 11.5, cursor: "pointer", fontFamily: FONT }}
+                >
+                    {busy === "full" ? "Resynchronisation…" : "Tout resynchroniser depuis le 1er janvier " + (thisYear - 1)}
+                </button>
+            </div>
+        </div>
+    )
+}
+
+function LivreTable({ data, onChanged }: { data: any; onChanged: () => void }) {
+    const cols: { key: string; label: string; type: string }[] = data.columns
+    const rows: any[] = data.rows
+    const th: React.CSSProperties = {
+        fontSize: 11,
+        color: C.ink3,
+        fontWeight: 600,
+        padding: "8px 8px",
+        whiteSpace: "nowrap",
+        position: "sticky",
+        top: 0,
+        background: C.card,
+        textAlign: "left",
+    }
+    if (!rows.length)
+        return <Empty>Aucun encaissement sur la période{data.sync?.configured ? "" : " (Stripe non configuré)"}.</Empty>
+    const total = data.totals
+    return (
+        <div style={{ overflow: "auto", maxHeight: 620, margin: "0 -8px" }}>
+            <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 12.5, minWidth: 1180 }}>
+                <thead>
+                    <tr>
+                        {cols.map((c) => (
+                            <th key={c.key} style={{ ...th, textAlign: c.type === "eur" || c.type === "int" ? "right" : "left" }}>
+                                {c.label}
+                            </th>
+                        ))}
+                        <th style={th} />
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.map((r) => (
+                        <LivreRow key={r.id} r={r} cols={cols} onChanged={onChanged} />
+                    ))}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        {cols.map((c, i) => (
+                            <td
+                                key={c.key}
+                                style={{
+                                    padding: "10px 8px",
+                                    fontWeight: 700,
+                                    borderTop: `2px solid ${C.hover}`,
+                                    textAlign: c.type === "eur" ? "right" : "left",
+                                    whiteSpace: "nowrap",
+                                    fontVariantNumeric: "tabular-nums",
+                                }}
+                            >
+                                {i === 0 ? "Total" : c.key === "montant" ? eurCell(total.total) : c.key === "frais" ? eurCell(total.frais) : c.key === "net" ? eurCell(total.net) : ""}
+                            </td>
+                        ))}
+                        <td style={{ borderTop: `2px solid ${C.hover}` }} />
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    )
+}
+
+function LivreRow({ r, cols, onChanged }: { r: any; cols: { key: string; label: string; type: string }[]; onChanged: () => void }) {
+    const [h, setH] = React.useState(false)
+    const [note, setNote] = React.useState<string | null>(null)
+    const [err, setErr] = React.useState<string | null>(null)
+
+    async function saveNote() {
+        if (note == null || note === r.note) return setNote(null)
+        try {
+            await api(`/admin/gestion/livre/lignes/${r.id}`, "PUT", { note })
+            setNote(null)
+            onChanged()
+        } catch (e: any) {
+            setErr(String(e.message || e))
+        }
+    }
+    async function remove() {
+        if (!window.confirm(`Supprimer la ligne n° ${r.n} (${r.nature}, ${eurCell(r.montant)}) ?`)) return
+        try {
+            await api(`/admin/gestion/livre/lignes/${r.id}`, "DELETE")
+            onChanged()
+        } catch (e: any) {
+            setErr(String(e.message || e))
+        }
+    }
+
+    const td: React.CSSProperties = { padding: "8px 8px", borderTop: `1px solid ${C.hover}`, verticalAlign: "top" }
+    return (
+        <tr onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)} style={{ background: h ? C.bg : "transparent" }}>
+            {cols.map((c) => {
+                if (c.key === "note")
+                    return (
+                        <td key={c.key} style={{ ...td, minWidth: 170 }}>
+                            {note != null ? (
+                                <input
+                                    autoFocus
+                                    value={note}
+                                    maxLength={500}
+                                    onChange={(e) => setNote(e.target.value)}
+                                    onBlur={saveNote}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") saveNote()
+                                        if (e.key === "Escape") setNote(null)
+                                    }}
+                                    style={{ ...inputStyle, height: 26, fontSize: 12, padding: "0 6px" }}
+                                />
+                            ) : (
+                                <button
+                                    onClick={() => setNote(r.note || "")}
+                                    title="Modifier la note"
+                                    style={{
+                                        border: "none",
+                                        background: "none",
+                                        padding: 0,
+                                        textAlign: "left",
+                                        cursor: "text",
+                                        color: r.note ? C.ink2 : C.ink3,
+                                        fontFamily: FONT,
+                                        fontSize: 12,
+                                    }}
+                                >
+                                    {r.note || (h ? "+ note" : "")}
+                                </button>
+                            )}
+                            {err && <div style={{ color: C.bad, fontSize: 11 }}>{err}</div>}
+                        </td>
+                    )
+                const isNum = c.type === "eur" || c.type === "int"
+                const neg = c.type === "eur" && r[c.key] < 0
+                return (
+                    <td
+                        key={c.key}
+                        style={{
+                            ...td,
+                            textAlign: isNum ? "right" : "left",
+                            whiteSpace: c.key === "nature" ? "normal" : "nowrap",
+                            minWidth: c.key === "nature" ? 190 : undefined,
+                            maxWidth: c.key === "nature" ? 300 : c.key === "email" ? 200 : undefined,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            fontVariantNumeric: isNum ? "tabular-nums" : undefined,
+                            color: neg ? C.bad : c.key === "n" || c.key === "origine" ? C.ink3 : c.key === "montant" ? C.ink : C.ink2,
+                            fontWeight: c.key === "montant" ? 600 : 400,
+                            fontFamily: c.key === "reference" ? MONO : FONT,
+                            fontSize: c.key === "reference" ? 11.5 : 12.5,
+                        }}
+                        title={c.key === "email" || c.key === "nature" ? String(r[c.key] || "") : undefined}
+                    >
+                        {c.key === "type" && r.kind !== "paiement" ? <Pill tone={r.kind === "litige" ? "bad" : "warn"}>{r.type}</Pill> : cell(r, c)}
+                    </td>
+                )
+            })}
+            <td style={{ ...td, whiteSpace: "nowrap", textAlign: "right" }}>
+                {r.stripe_url ? (
+                    <a href={r.stripe_url} target="_blank" rel="noreferrer" title="Ouvrir dans Stripe" style={{ color: C.ink3, display: "inline-flex" }}>
+                        <Icon name="ext" size={13} />
+                    </a>
+                ) : r.manual ? (
+                    <button onClick={remove} title="Supprimer cette saisie" style={{ border: "none", background: "none", cursor: "pointer", color: C.ink3, padding: 0 }}>
+                        <Icon name="trash" size={13} />
+                    </button>
+                ) : null}
+            </td>
+        </tr>
+    )
+}
+
+function RecapTable({ data, onPick }: { data: any; onPick: (m: number) => void }) {
+    const cols: { key: string; label: string; type: string }[] = data.recap_columns
+    const ty = data.totals_year
+    const th: React.CSSProperties = { fontSize: 11, color: C.ink3, fontWeight: 600, padding: "6px 8px", whiteSpace: "nowrap" }
+    const fmt = (v: any, type: string) => (type === "eur" ? eurCell(v) : type === "int" ? num(v) : v)
+    return (
+        <div style={{ overflowX: "auto", margin: "0 -8px" }}>
+            <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 12.5, minWidth: 560 }}>
+                <thead>
+                    <tr>
+                        {cols.map((c) => (
+                            <th key={c.key} style={{ ...th, textAlign: c.type === "text" ? "left" : "right" }}>
+                                {c.label}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {data.recap.map((m: any) => (
+                        <tr key={m.month} onClick={() => onPick(m.month)} style={{ cursor: "pointer", opacity: m.nb ? 1 : 0.45 }} title="Voir ce mois">
+                            {cols.map((c) => (
+                                <td
+                                    key={c.key}
+                                    style={{
+                                        padding: "6px 8px",
+                                        borderTop: `1px solid ${C.hover}`,
+                                        textAlign: c.type === "text" ? "left" : "right",
+                                        fontVariantNumeric: "tabular-nums",
+                                        fontWeight: c.key === "total" ? 600 : 400,
+                                        color: c.key === "rembourse" && m[c.key] ? C.warn : C.ink2,
+                                        whiteSpace: "nowrap",
+                                    }}
+                                >
+                                    {fmt(m[c.key], c.type)}
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        {cols.map((c, i) => (
+                            <td
+                                key={c.key}
+                                style={{
+                                    padding: "8px 8px",
+                                    borderTop: `2px solid ${C.hover}`,
+                                    fontWeight: 700,
+                                    textAlign: c.type === "text" ? "left" : "right",
+                                    fontVariantNumeric: "tabular-nums",
+                                    whiteSpace: "nowrap",
+                                }}
+                            >
+                                {i === 0 ? `Total ${data.year}` : fmt(ty[c.key], c.type)}
+                            </td>
+                        ))}
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    )
+}
+
+function LivreAjout({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+    const today = new Date()
+    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
+    const [f, setF] = React.useState<any>({ date: iso, montant: "", client: "", email: "", nature: "", reference: "", mode: "Virement", note: "" })
+    const [err, setErr] = React.useState<string | null>(null)
+    const [saving, setSaving] = React.useState(false)
+    const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value })
+    const fin: React.CSSProperties = { ...inputStyle, boxSizing: "border-box" }
+
+    async function save() {
+        const cents = Math.round(parseFloat(String(f.montant).replace(/\s/g, "").replace(",", ".")) * 100)
+        if (!cents || isNaN(cents)) return setErr("Montant invalide (ex. 120,50 ; négatif pour un remboursement)")
+        if (!f.nature.trim()) return setErr("Nature obligatoire (ex. Atelier méthodologie)")
+        setSaving(true)
+        setErr(null)
+        try {
+            await api("/admin/gestion/livre/lignes", "POST", { ...f, montant: cents })
+            onDone()
+        } catch (e: any) {
+            setErr(String(e.message || e))
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    return (
+        <Card title="Encaissement hors Stripe" sub="Virement, espèces, chèque… Il apparaît dans le livre, Excel et Google Sheet.">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: 12 }}>
+                <Field label="Date d'encaissement">
+                    <input type="date" value={f.date} onChange={set("date")} style={fin} />
+                </Field>
+                <Field label="Montant (€)">
+                    <input value={f.montant} onChange={set("montant")} placeholder="120,00" inputMode="decimal" style={fin} />
+                </Field>
+                <Field label="Mode de règlement">
+                    <select value={f.mode} onChange={set("mode")} style={fin}>
+                        {MODES.map((m) => (
+                            <option key={m}>{m}</option>
+                        ))}
+                    </select>
+                </Field>
+                <Field label="Client">
+                    <input value={f.client} onChange={set("client")} maxLength={200} style={fin} />
+                </Field>
+                <Field label="Email">
+                    <input value={f.email} onChange={set("email")} maxLength={200} style={fin} />
+                </Field>
+                <Field label="Nature">
+                    <input value={f.nature} onChange={set("nature")} maxLength={300} placeholder="Prestation vendue" style={fin} />
+                </Field>
+                <Field label="Référence (facture)">
+                    <input value={f.reference} onChange={set("reference")} maxLength={120} style={fin} />
+                </Field>
+                <Field label="Note">
+                    <input value={f.note} onChange={set("note")} maxLength={500} style={fin} />
+                </Field>
+            </div>
+            {err && <div style={{ marginTop: 10 }}><ErrorLine>{err}</ErrorLine></div>}
+            <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+                <Btn primary onClick={save} disabled={saving}>
+                    {saving ? "Enregistrement…" : "Ajouter au livre"}
+                </Btn>
+                <Btn onClick={onCancel}>Annuler</Btn>
+            </div>
+        </Card>
+    )
+}
+
+function GoogleSheetCard() {
+    const load = useLoad("/admin/gestion/livre/google")
+    const g = load.data
+    const [copied, setCopied] = React.useState(false)
+    const [show, setShow] = React.useState(false)
+
+    async function regen() {
+        if (!window.confirm("Créer un nouveau jeton ? La feuille actuelle ne se synchronisera plus tant que le script n'est pas remplacé.")) return
+        await api("/admin/gestion/livre/google/token", "POST")
+        load.reload()
+    }
+
+    const step = (n: number, children: React.ReactNode) => (
+        <div style={{ display: "flex", gap: 10, fontSize: 12.5, color: C.ink2, lineHeight: 1.45 }}>
+            <span
+                style={{
+                    flex: "none",
+                    width: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    background: C.bg,
+                    color: C.ink,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                }}
+            >
+                {n}
+            </span>
+            <span>{children}</span>
+        </div>
+    )
+
+    return (
+        <Card
+            title="Google Sheet"
+            logo="google"
+            sub={g ? (g.last_read_at ? `Dernière lecture par la feuille ${since(g.last_read_at)}` : "Pas encore reliée") : ""}
+            action={
+                <LinkBtn href="https://sheets.new">Nouvelle feuille</LinkBtn>
+            }
+        >
+            {load.error && <ErrorLine>{load.error}</ErrorLine>}
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {step(1, <>Crée une feuille Google Sheet (ex. « NAVIRE — Livre de recettes ») dans ton Drive.</>)}
+                {step(2, <>Menu <b>Extensions → Apps Script</b>, efface le contenu et colle le script ci-dessous, puis enregistre.</>)}
+                {step(3, <>Recharge la feuille : menu <b>NAVIRE → Activer la synchro auto</b> (Google demande une autorisation la première fois).</>)}
+                <div style={{ fontSize: 11.5, color: C.ink3 }}>
+                    Les onglets « Recettes {new Date().getFullYear()} » et « Récap » sont réécrits toutes les heures avec exactement ce tableau.
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <Btn
+                        small
+                        primary
+                        disabled={!g}
+                        onClick={() => {
+                            copyText(g.script)
+                            setCopied(true)
+                            setTimeout(() => setCopied(false), 1800)
+                        }}
+                    >
+                        <Icon name={copied ? "check" : "copy"} size={12} color="#fff" /> {copied ? "Copié" : "Copier le script"}
+                    </Btn>
+                    <Btn small onClick={() => setShow((s) => !s)} disabled={!g}>
+                        {show ? "Masquer" : "Voir le script"}
+                    </Btn>
+                    <Btn small onClick={regen} disabled={!g} title="Si le script a été partagé par erreur">
+                        Nouveau jeton
+                    </Btn>
+                </div>
+                {show && g && (
+                    <pre
+                        style={{
+                            margin: 0,
+                            maxHeight: 260,
+                            overflow: "auto",
+                            background: C.bg,
+                            borderRadius: 10,
+                            padding: 12,
+                            fontFamily: MONO,
+                            fontSize: 11,
+                            lineHeight: 1.5,
+                            color: C.ink2,
+                            whiteSpace: "pre",
+                        }}
+                    >
+                        {g.script}
+                    </pre>
+                )}
+                <div style={{ fontSize: 11, color: C.ink3 }}>
+                    Le script contient un jeton secret : ne partage pas la feuille en modification avec quelqu'un d'extérieur.
+                </div>
             </div>
         </Card>
     )

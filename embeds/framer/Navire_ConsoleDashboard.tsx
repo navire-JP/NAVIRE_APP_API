@@ -50,7 +50,7 @@ import { CategoriesSection } from "./Navire_Categories.tsx"
 import { AvisSection } from "./Navire_Avis.tsx"
 import { AccueilSection } from "./Navire_Accueil.tsx"
 import { AgendaSection } from "./Navire_Agenda.tsx"
-import { GestionHub, VisitesSection, UrssafSection } from "./Navire_Gestion.tsx"
+import { GestionHub, VisitesSection, UrssafSection, LivreSection } from "./Navire_Gestion.tsx"
 import { ConsoleHub } from "./Navire_ConsoleHub.tsx"
 
 const API_BASE = "https://navire-app-api.onrender.com"
@@ -248,6 +248,7 @@ type View =
     | "gestion"
     | "visites"
     | "urssaf"
+    | "livre"
     | "users"
     | "adjuris"
     | "prepa"
@@ -284,6 +285,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
             { id: "gestion", label: "Services", icon: "pulse", hint: "Stripe, Brevo, Render, Framer, URSSAF, console" },
             { id: "visites", label: "Visites", icon: "chart", hint: "Fréquentation du site, page par page (pixel interne)" },
             { id: "urssaf", label: "Déclarations", icon: "receipt", hint: "Chiffre d'affaires encaissé, échéances URSSAF, cotisations" },
+            { id: "livre", label: "Livre de recettes", icon: "ledger", hint: "Encaissements Stripe et hors Stripe, export Excel et Google Sheet" },
         ],
     },
     {
@@ -455,6 +457,12 @@ function Icon({ name, size = 16, color = "currentColor" }: { name: string; size?
             <>
                 <path d="M2.5 13.5h11" />
                 <path d="M4.5 11V8M7.2 11V4.5M9.9 11V6.5M12.6 11V3" />
+            </>
+        ),
+        ledger: (
+            <>
+                <path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9.5H4.5A1.5 1.5 0 0 1 3 12z" />
+                <path d="M3 12a1.5 1.5 0 0 1 1.5-1.5H13M6 5.5h4.5M6 8h3" />
             </>
         ),
         receipt: (
@@ -1607,7 +1615,7 @@ export default function Navire_ConsoleDashboard(props: Props) {
 
     const pad = mobile ? 16 : 24
     const isHub = view === "hub"
-    const scrolls = view === "overview" || view === "gestion" || view === "visites" || view === "urssaf"
+    const scrolls = view === "overview" || view === "gestion" || view === "visites" || view === "urssaf" || view === "livre"
     const fillsHeight = !scrolls
 
     return (
@@ -1723,6 +1731,10 @@ export default function Navire_ConsoleDashboard(props: Props) {
                     ) : view === "urssaf" ? (
                         <div key={`urssaf-${sectionKey}`} style={{ maxWidth: 1440, margin: "0 auto" }}>
                             <UrssafSection />
+                        </div>
+                    ) : view === "livre" ? (
+                        <div key={`livre-${sectionKey}`} style={{ maxWidth: 1440, margin: "0 auto" }}>
+                            <LivreSection />
                         </div>
                     ) : view === "users" ? (
                         <UsersView key={sectionKey} selected={selected} onSelect={setSelected} narrow={narrow} />

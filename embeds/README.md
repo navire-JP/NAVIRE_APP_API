@@ -38,7 +38,7 @@
 | `framer/Navire_Mails.tsx` | `/console` | Section « Mails » importée par la console : rédaction, destinataires par catégorie, PJ, aperçu signé, test, envoi Brevo |
 | `framer/Navire_Categories.tsx` | `/console` | Section « Catég. » importée par la console : universités et niveaux d'études de l'inscription, niveaux « à vérifier » (badge Doctorant), file des demandes de statut |
 | `framer/Navire_Avis.tsx` | `/console` | Section « Avis » importée par la console : avis de la page d'accueil, chacun relié à un compte (recherche pseudo / email), note, sous-titre, ordre, masquer, supprimer. Routes `/admin/avis` |
-| `framer/Navire_Gestion.tsx` | `/console` | Groupe **Gestion** du tableau de bord (`Navire_ConsoleDashboard`), même style clair à cartes. **Hub de gestion** : chiffres clés (visiteurs, encaissé du mois, MRR, emails délivrés, prochaine déclaration, sites en ligne), visites sur 30 jours et pages les plus vues, **À surveiller** (litiges, impayés, paiements échoués, rebonds / spam / domaine Brevo, déploiement échoué, site hors ligne, certificat SSL bientôt expiré, déclaration URSSAF à faire ou en retard, variables manquantes, crédits Cloudinary), cartes **Stripe** (solde, MRR par offre, encaissé 30 j, frais, virements, derniers paiements), **Brevo** (délivrabilité 30 j, crédits, domaines, campagnes), **URSSAF**, **Render** (services, dernier déploiement, bouton « Déployer »), **Sites & Framer** (réponse, temps, SSL), **Console & API** (version, base, tâches planifiées, configuration, Cloudinary), liens rapides. **Visites** : pixel interne, période (jour → 12 mois), visiteurs, vues, sessions, durée, rebond, part de comptes connectés, tableau des pages (clic : détail de la page), sources, campagnes (`utm_source` / `?ref=`), appareils, en ce moment, installation du script. **Déclarations** : CA encaissé (Stripe, remboursements déduits) par mois et par période, ajustement hors Stripe, cotisations estimées, échéances (mensuelle / trimestrielle), « Déclarée » / « Payée », seuils TVA et plafond micro avec projection, réglages (activité, taux, versement libératoire, suivi depuis). Routes `/admin/gestion/*` (`app/routers/gestion.py`) |
+| `framer/Navire_Gestion.tsx` | `/console` | Groupe **Gestion** du tableau de bord (`Navire_ConsoleDashboard`), même style clair à cartes. **Hub de gestion** : chiffres clés (visiteurs, encaissé du mois, MRR, emails délivrés, prochaine déclaration, sites en ligne), visites sur 30 jours et pages les plus vues, **À surveiller** (litiges, impayés, paiements échoués, rebonds / spam / domaine Brevo, déploiement échoué, site hors ligne, certificat SSL bientôt expiré, déclaration URSSAF à faire ou en retard, variables manquantes, crédits Cloudinary), cartes **Stripe** (solde, MRR par offre, encaissé 30 j, frais, virements, derniers paiements), **Brevo** (délivrabilité 30 j, crédits, domaines, campagnes), **URSSAF**, **Render** (services, dernier déploiement, bouton « Déployer »), **Sites & Framer** (réponse, temps, SSL), **Console & API** (version, base, tâches planifiées, configuration, Cloudinary), liens rapides. **Visites** : pixel interne, période (jour → 12 mois), visiteurs, vues, sessions, durée, rebond, part de comptes connectés, tableau des pages (clic : détail de la page), sources, campagnes (`utm_source` / `?ref=`), appareils, en ce moment, installation du script. **Déclarations** : CA encaissé (Stripe, remboursements déduits) par mois et par période, ajustement hors Stripe, cotisations estimées, échéances (mensuelle / trimestrielle), « Déclarée » / « Payée », seuils TVA et plafond micro avec projection, réglages (activité, taux, versement libératoire, suivi depuis). **Livre de recettes** : encaissements Stripe et hors Stripe, notes, récap par mois, export Excel, synchro Google Sheet. Routes `/admin/gestion/*` (`app/routers/gestion.py`) |
 | `framer/redirection_articles.html` | Site Settings → Custom Code | Renvoie les liens d'articles `/actus/NA<id>` vers `/actus?actu=NA<id>` ; sur la page 404 seulement, `/actus/<slug>` et `/lib/<slug>` pas encore synchronisés vers `/actus?actu=<slug>` et `/lib?doc=<slug>` |
 | `framer/FlashcardsApp.tsx` | page Flashcards | Decks, cartes, révision, génération depuis un PDF ; charte bleu et blanc. Code File `FlashcardsApp`, le composant remplit son cadre |
 
@@ -676,3 +676,21 @@ Visites (`localStorage.navire_no_track`).
 elle-même. Taux par défaut (BNC 26,1 % + CFP 0,2 %, BIC services 21,2 %,
 vente 12,3 %) et seuils (franchise TVA 37 500 € / 41 250 €, plafond
 77 700 €) modifiables dans les réglages : à vérifier chaque année.
+
+**Livre de recettes** (Gestion → Livre de recettes) : tenu tout seul depuis
+Stripe (synchro toutes les heures et à l'ouverture de la page), table
+`gestion_livre`. Une ligne par encaissement, dans l'ordre des dates : n°,
+date, client, email, nature (lignes de la facture), n° de facture, mode de
+règlement (carte, SEPA…), montant brut, frais Stripe, net, type (paiement,
+remboursement en négatif, litige), origine, note. Les encaissements hors
+Stripe (virement, espèces, chèque) et les notes se saisissent dans la
+console. **Télécharger Excel** donne exactement le tableau affiché (même
+année, même mois), avec un onglet « Récap » par mois.
+
+**Google Sheet** : la carte « Google Sheet » de la page donne un script Apps
+Script à coller dans la feuille (Extensions → Apps Script), puis menu
+NAVIRE → Activer la synchro auto. La feuille lit
+`GET /gestion/livre/sheet?year=` avec un jeton secret (en-tête
+`X-Navire-Token`, régénérable) et réécrit les onglets « Recettes AAAA » et
+« Récap AAAA » toutes les heures : les mêmes lignes que la console et
+l'export Excel.
