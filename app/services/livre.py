@@ -86,6 +86,13 @@ CATEGORY_KIND = {
     "dispute_reversal": "litige_annule",
 }
 
+# Colonnes affichées en chips dans la feuille Google : valeurs connues
+# d'avance (le script ajoute celles vues dans les lignes).
+CHIPS: dict[str, list[str]] = {
+    "Type": list(KINDS.values()),
+    "Origine": ["Stripe", "Saisie"],
+}
+
 MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet",
         "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
 
@@ -511,6 +518,7 @@ def table(data: dict) -> dict:
         "recap_columns": [lbl for _, lbl, _ in RECAP_COLUMNS],
         "recap_types": [t for _, _, t in RECAP_COLUMNS],
         "recap": [[_cell(r[k], t) for k, _, t in RECAP_COLUMNS] for r in data["recap"]],
+        "chips": {k: list(v) for k, v in CHIPS.items()},
         "synced_at": data["sync"]["synced_at"],
     }
 
@@ -696,9 +704,17 @@ APPS_SCRIPT = r"""/**
  * Les onglets « Recettes AAAA » et « Récap AAAA » sont réécrits à chaque
  * synchro : ce sont exactement les lignes de la console et de l'export Excel.
  * Les notes se modifient dans la console.
+ * Chips (Type, Origine) : style et couleurs à régler une fois dans
+ * l'onglet « Chips », recopiés ensuite à chaque synchro.
  */
 const NAVIRE_URL = "__URL__";
 const NAVIRE_TOKEN = "__TOKEN__"; // secret : ne pas partager la feuille en édition
+
+const ONGLET_CHIPS = "Chips";
+const NOIR = "#1a1a2e";
+const FILET = "#e5e5e5";
+const EUR = '#,##0.00 "€";[Red]-#,##0.00 "€";"–"';
+const ENTIER = '0;-0;"–"';
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -747,32 +763,138 @@ function versCellule(v, type) {
   return v === null || v === undefined ? "" : v;
 }
 
-function remplir(sh, titres, types, lignes, totalLabel, sommes) {
+// Remet un onglet à blanc : valeurs, formats, listes, mises en forme.
+function vider(sh) {
   sh.clear();
+  sh.clearConditionalFormatRules();
+  sh.getBandings().forEach(function (b) { b.remove(); });
+  sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearDataValidations();
+}
+
+function remplir(sh, titres, types, lignes, totalLabel, sommes, chips) {
+  vider(sh);
+  const nc = titres.length;
+  const n = lignes.length;
   const data = [titres].concat(lignes.map(function (l) {
     return l.map(function (v, i) { return versCellule(v, types[i]); });
   }));
-  sh.getRange(1, 1, data.length, titres.length).setValues(data);
-  sh.getRange(1, 1, 1, titres.length)
-    .setFontWeight("bold").setFontColor("#ffffff").setBackground("#1a1a2e");
+  sh.getRange(1, 1, data.length, nc).setValues(data);
+  sh.setHiddenGridlines(true);
+
+  // En-tête
+  sh.getRange(1, 1, 1, nc)
+    .setFontWeight("bold").setFontColor("#ffffff").setBackground(NOIR)
+    .setVerticalAlignment("middle");
+  sh.setRowHeight(1, 30);
   sh.setFrozenRows(1);
-  const n = lignes.length;
+
+  // Lignes : filets horizontaux seulement
+  if (n) {
+    sh.getRange(2, 1, n, nc)
+      .setVerticalAlignment("middle")
+      .setBorder(null, null, true, null, null, true, FILET, SpreadsheetApp.BorderStyle.SOLID);
+    sh.setRowHeights(2, n, 26);
+  }
+
   types.forEach(function (t, i) {
     const col = sh.getRange(2, i + 1, Math.max(n + 2, 1), 1);
-    if (t === "eur") col.setNumberFormat('#,##0.00 "€";-#,##0.00 "€"');
-    if (t === "date") col.setNumberFormat("dd/mm/yyyy");
+    if (t === "eur") col.setNumberFormat(EUR).setHorizontalAlignment("right");
+    if (t === "int") col.setNumberFormat(ENTIER).setHorizontalAlignment("center");
+    if (t === "date") col.setNumberFormat("dd/mm/yyyy").setHorizontalAlignment("center");
   });
+
+  // Chips (copiées depuis l'onglet « Chips » : style et couleurs compris)
+  const enChips = [];
+  Object.keys(chips || {}).forEach(function (nom) {
+    const i = titres.indexOf(nom);
+    if (i < 0 || !n) return;
+    chips[nom].copyTo(sh.getRange(2, i + 1, n, 1),
+      SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+    enChips.push(i + 1);
+  });
+
+  // Total
   if (n && totalLabel) {
     const r = n + 3;
-    sh.getRange(r, 1).setValue(totalLabel).setFontWeight("bold");
+    sh.getRange(r, 1, 1, nc)
+      .setFontWeight("bold")
+      .setBorder(true, null, null, null, null, null, NOIR, SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+    sh.getRange(r, 1).setValue(totalLabel);
     types.forEach(function (t, i) {
       if (i > 0 && sommes.indexOf(t) >= 0) {
         const a1 = sh.getRange(2, i + 1, n, 1).getA1Notation();
-        sh.getRange(r, i + 1).setFormula("=SUM(" + a1 + ")").setFontWeight("bold");
+        sh.getRange(r, i + 1).setFormula("=SUM(" + a1 + ")");
       }
     });
+    sh.setRowHeight(r, 30);
   }
-  sh.autoResizeColumns(1, titres.length);
+
+  // Largeurs : ajustées au contenu, avec de l'air (plus pour les chips)
+  sh.autoResizeColumns(1, nc);
+  for (let c = 1; c <= nc; c++) {
+    const marge = enChips.indexOf(c) >= 0 ? 40 : 20;
+    sh.setColumnWidth(c, Math.min(sh.getColumnWidth(c) + marge, 360));
+  }
+}
+
+// Onglet « Chips » : une liste déroulante modèle par colonne, créée par le
+// script ; son style (Chip) et ses couleurs se règlent une fois à la main.
+// Renvoie { "Type": Range, … } : les cellules modèles à recopier.
+function modelesChips(ss, d) {
+  const chips = d.chips || {};
+  const noms = Object.keys(chips);
+  if (!noms.length) return {};
+  let sh = ss.getSheetByName(ONGLET_CHIPS);
+  if (!sh) {
+    sh = ss.insertSheet(ONGLET_CHIPS, ss.getSheets().length);
+    sh.setHiddenGridlines(true);
+    sh.getRange(1, 1).setValue("Modèles des chips").setFontWeight("bold").setFontSize(14);
+    sh.getRange(2, 1).setValue(
+      "Une fois : clic droit sur chaque cellule de la ligne 5 > Liste déroulante > " +
+      "Options avancées > Style d'affichage « Chip », puis une couleur par valeur. " +
+      "Les onglets Recettes reprennent ces chips à chaque synchro. Cet onglet peut être masqué.");
+    sh.getRange(2, 1).setFontColor("#666666");
+  }
+  const larg = Math.max(sh.getLastColumn(), 1);
+  const titres = sh.getRange(4, 1, 1, larg).getValues()[0];
+  const out = {};
+  noms.forEach(function (nom) {
+    // Valeurs connues + valeurs vues dans les lignes de l'année
+    const valeurs = chips[nom].slice();
+    const idx = d.columns.indexOf(nom);
+    if (idx >= 0) d.rows.forEach(function (l) {
+      const v = l[idx];
+      if (v !== "" && v !== null && valeurs.indexOf(v) < 0) valeurs.push(v);
+    });
+
+    let c = titres.indexOf(nom) + 1;
+    if (!c) {
+      c = titres.filter(function (t) { return t !== ""; }).length + 1;
+      titres[c - 1] = nom;
+      sh.getRange(4, c).setValue(nom)
+        .setFontWeight("bold").setFontColor("#ffffff").setBackground(NOIR);
+      sh.setColumnWidth(c, 190);
+    }
+    const cell = sh.getRange(5, c);
+    let regle = cell.getDataValidation();
+    if (!regle) {
+      regle = SpreadsheetApp.newDataValidation()
+        .requireValueInList(valeurs, true).setAllowInvalid(true).build();
+      cell.setDataValidation(regle).setValue(valeurs[0]);
+    }
+    // Valeur nouvelle absente du modèle : signalée (pas réécrite, pour
+    // ne pas perdre les couleurs déjà choisies).
+    let manque = [];
+    if (regle.getCriteriaType() === SpreadsheetApp.DataValidationCriteria.VALUE_IN_LIST) {
+      const liste = regle.getCriteriaValues()[0] || [];
+      manque = valeurs.filter(function (v) { return liste.indexOf(v) < 0; });
+    }
+    sh.getRange(6, c)
+      .setValue(manque.length ? "À ajouter : " + manque.join(", ") : "")
+      .setFontColor("#b45309").setWrap(true);
+    out[nom] = cell;
+  });
+  return out;
 }
 
 function ecrireAnnee(ss, y) {
@@ -781,12 +903,13 @@ function ecrireAnnee(ss, y) {
   let sh = ss.getSheetByName(nom);
   if (!d.rows.length && !sh) return;
   if (!sh) sh = ss.insertSheet(nom, 0);
-  remplir(sh, d.columns, d.types, d.rows, "Total", ["eur"]);
-  sh.getRange(1, d.columns.length + 2).setValue(
-    "Synchronisé le " + Utilities.formatDate(new Date(), "Europe/Paris", "dd/MM/yyyy HH:mm"));
+  remplir(sh, d.columns, d.types, d.rows, "Total", ["eur"], modelesChips(ss, d));
+  sh.getRange(1, d.columns.length + 2)
+    .setValue("Synchronisé le " + Utilities.formatDate(new Date(), "Europe/Paris", "dd/MM/yyyy HH:mm"))
+    .setFontColor("#888888").setFontStyle("italic").setVerticalAlignment("middle");
 
   const nomRecap = "Récap " + y;
   const rc = ss.getSheetByName(nomRecap) || ss.insertSheet(nomRecap);
-  remplir(rc, d.recap_columns, d.recap_types, d.recap, "Total " + y, ["eur", "int"]);
+  remplir(rc, d.recap_columns, d.recap_types, d.recap, "Total " + y, ["eur", "int"], {});
 }
 """

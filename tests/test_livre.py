@@ -255,6 +255,12 @@ def test_console_excel_et_sheet_identiques(db, env):
     assert sheet["rows"] == [[*line[:1], line[1].date().isoformat(), *line[2:]] for line in grid[1:5]]
     assert sheet == lv.table(lv.livre(db, YEAR, sync=False)) | {"synced_at": sheet["synced_at"]}
 
+    # Chips : chaque colonne en chips existe, et toutes ses valeurs sont connues.
+    for nom, valeurs in sheet["chips"].items():
+        i = sheet["columns"].index(nom)
+        assert {r[i] for r in sheet["rows"]} <= set(valeurs)
+    assert "PASTE_DATA_VALIDATION" in g["script"] and "__TOKEN__" not in g["script"]
+
     # Nouveau jeton : l'ancien ne marche plus.
     g2 = c.post("/admin/gestion/livre/google/token", headers=A).json()
     assert g2["token"] != g["token"]
