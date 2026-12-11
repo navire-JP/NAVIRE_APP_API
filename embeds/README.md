@@ -38,6 +38,7 @@
 | `framer/Navire_Mails.tsx` | `/console` | Section « Mails » importée par la console : rédaction, destinataires par catégorie, PJ, aperçu signé, test, envoi Brevo |
 | `framer/Navire_Categories.tsx` | `/console` | Section « Catég. » importée par la console : universités et niveaux d'études de l'inscription, niveaux « à vérifier » (badge Doctorant), file des demandes de statut |
 | `framer/Navire_Avis.tsx` | `/console` | Section « Avis » importée par la console : avis de la page d'accueil, chacun relié à un compte (recherche pseudo / email), note, sous-titre, ordre, masquer, supprimer. Routes `/admin/avis` |
+| `framer/Navire_Gestion.tsx` | `/console` | Groupe **Gestion** du tableau de bord (`Navire_ConsoleDashboard`), même style clair à cartes. **Hub de gestion** : chiffres clés (visiteurs, encaissé du mois, MRR, emails délivrés, prochaine déclaration, sites en ligne), visites sur 30 jours et pages les plus vues, **À surveiller** (litiges, impayés, paiements échoués, rebonds / spam / domaine Brevo, déploiement échoué, site hors ligne, certificat SSL bientôt expiré, déclaration URSSAF à faire ou en retard, variables manquantes, crédits Cloudinary), cartes **Stripe** (solde, MRR par offre, encaissé 30 j, frais, virements, derniers paiements), **Brevo** (délivrabilité 30 j, crédits, domaines, campagnes), **URSSAF**, **Render** (services, dernier déploiement, bouton « Déployer »), **Sites & Framer** (réponse, temps, SSL), **Console & API** (version, base, tâches planifiées, configuration, Cloudinary), liens rapides. **Visites** : pixel interne, période (jour → 12 mois), visiteurs, vues, sessions, durée, rebond, part de comptes connectés, tableau des pages (clic : détail de la page), sources, campagnes (`utm_source` / `?ref=`), appareils, en ce moment, installation du script. **Déclarations** : CA encaissé (Stripe, remboursements déduits) par mois et par période, ajustement hors Stripe, cotisations estimées, échéances (mensuelle / trimestrielle), « Déclarée » / « Payée », seuils TVA et plafond micro avec projection, réglages (activité, taux, versement libératoire, suivi depuis). Routes `/admin/gestion/*` (`app/routers/gestion.py`) |
 | `framer/redirection_articles.html` | Site Settings → Custom Code | Renvoie les liens d'articles `/actus/NA<id>` vers `/actus?actu=NA<id>` ; sur la page 404 seulement, `/actus/<slug>` et `/lib/<slug>` pas encore synchronisés vers `/actus?actu=<slug>` et `/lib?doc=<slug>` |
 | `framer/FlashcardsApp.tsx` | page Flashcards | Decks, cartes, révision, génération depuis un PDF ; charte bleu et blanc. Code File `FlashcardsApp`, le composant remplit son cadre |
 
@@ -645,3 +646,32 @@ son contenu, la barre latérale et la barre du haut suivent la partie visible
 de l'écran. Si l'embed ne peut pas accéder à la page du site (iframe d'une
 autre origine), il garde la hauteur de l'écran et son contenu défile dedans.
 La bande « aperçu / vue étudiant » des admins est une bande de verre discrète.
+
+## Hub de gestion : réglages Render
+
+| Variable | Rôle |
+|---|---|
+| `RENDER_API_KEY` | Carte Render : services, déploiements, bouton « Déployer » (Render → Account Settings → API Keys). Sans elle, seul le commit en ligne s'affiche |
+| `GESTION_SITES` | Sites surveillés, `Nom\|URL` séparés par des virgules. Défaut : NAVIRE, API, Kitly, Pressing Maria, MEOLES |
+| `TRACK_HOSTS` | Domaines mesurés par le pixel (défaut `navire-ai.com,www.navire-ai.com` ; `*` = tous) |
+| `TRACK_EXCLUDE` | Chemins jamais mesurés (défaut `/console`) |
+
+Stripe et Brevo reprennent `STRIPE_SECRET_KEY` et `BREVO_API_KEY`. Les
+réponses des services extérieurs sont gardées quelques minutes en cache.
+
+**Pixel de visites** : coller une fois dans Framer → Site Settings → Custom
+Code → *End of `<body>`* :
+
+```html
+<script defer src="https://navire-app-api.onrender.com/t/navire.js"></script>
+```
+
+Sans cookie ni IP enregistrée (empreinte de visiteur renouvelée chaque jour,
+session dans le `sessionStorage`), robots ignorés, vues purgées après
+13 mois. Case « Ne pas compter mes visites sur ce navigateur » dans l'onglet
+Visites (`localStorage.navire_no_track`).
+
+**URSSAF** : estimation pour préparer la déclaration, pas la déclaration
+elle-même. Taux par défaut (BNC 26,1 % + CFP 0,2 %, BIC services 21,2 %,
+vente 12,3 %) et seuils (franchise TVA 37 500 € / 41 250 €, plafond
+77 700 €) modifiables dans les réglages : à vérifier chaque année.

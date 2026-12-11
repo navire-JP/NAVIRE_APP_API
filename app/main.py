@@ -64,6 +64,9 @@ from app.routers.landing import router as landing_router
 from app.routers.seo import router as seo_router
 from app.routers.social import router as social_router
 from app.routers.home import router as home_router
+from app.db import gestion_models  # noqa: F401 — tables du hub Gestion (visites, réglages)
+from app.routers.gestion import router as gestion_router
+from app.routers.tracking import router as tracking_router
 # ============================================================
 # MEOLES — import isolé
 # ============================================================
@@ -465,6 +468,8 @@ app.include_router(landing_router)
 app.include_router(seo_router)
 app.include_router(social_router)
 app.include_router(home_router)
+app.include_router(gestion_router)
+app.include_router(tracking_router)
 
 # ============================================================
 # MEOLES — Routers
