@@ -10,8 +10,11 @@
 // Minimaliste : pas de logo ni de nom (le header du site s'en charge), pas de
 // traits de séparation, cartes en aplat gris très clair sur fond blanc.
 //
-// - Barre latérale groupée (Pilotage, Clients, Contenu, Équipe, Outils),
-//   repliable sur ordinateur, tiroir sur téléphone.
+// - Barre latérale groupée (Pilotage, Gestion, Clients, Contenu, Équipe,
+//   Outils), repliable sur ordinateur, tiroir sur téléphone.
+// - « Gestion » (Navire_Gestion.tsx) : hub de gestion (Stripe, Brevo,
+//   URSSAF, Render, sites Framer, console, liens rapides), Visites (pixel
+//   interne, stats par page) et Déclarations (CA encaissé, échéances URSSAF).
 // - « Vue d'ensemble » : comptes, abonnés, élèves Prép'AdJuris, paiements à
 //   surveiller, parrainage, ambassadeurs, inscriptions sur 30 jours,
 //   répartition des offres, prochaines séances, alertes de facturation,
@@ -25,7 +28,7 @@
 // UsersSection, PromosSection, ActusSection, PrepaSection, TerminalSection,
 // AdjurisSection, UserPanelUI), Navire_Ambassadeurs, Navire_Parrainage,
 // Navire_Lib, Navire_Professeurs, Navire_Mails, Navire_Categories,
-// Navire_Avis, Navire_Accueil.
+// Navire_Avis, Navire_Accueil, Navire_Agenda, Navire_Gestion.
 
 import * as React from "react"
 import { addPropertyControls, ControlType } from "framer"
@@ -47,6 +50,7 @@ import { CategoriesSection } from "./Navire_Categories.tsx"
 import { AvisSection } from "./Navire_Avis.tsx"
 import { AccueilSection } from "./Navire_Accueil.tsx"
 import { AgendaSection } from "./Navire_Agenda.tsx"
+import { GestionHub, VisitesSection, UrssafSection } from "./Navire_Gestion.tsx"
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
@@ -240,6 +244,9 @@ function planGroup(tier: string | null): "free" | "membre" | "plus" | "autre" {
 
 type View =
     | "overview"
+    | "gestion"
+    | "visites"
+    | "urssaf"
     | "users"
     | "adjuris"
     | "prepa"
@@ -266,6 +273,14 @@ const NAV: { group: string; items: NavItem[] }[] = [
     {
         group: "Pilotage",
         items: [{ id: "overview", label: "Vue d'ensemble", icon: "grid", hint: "Les chiffres du jour" }],
+    },
+    {
+        group: "Gestion",
+        items: [
+            { id: "gestion", label: "Hub de gestion", icon: "pulse", hint: "Stripe, Brevo, Render, Framer, URSSAF, console" },
+            { id: "visites", label: "Visites", icon: "chart", hint: "Fréquentation du site, page par page (pixel interne)" },
+            { id: "urssaf", label: "Déclarations", icon: "receipt", hint: "Chiffre d'affaires encaissé, échéances URSSAF, cotisations" },
+        ],
     },
     {
         group: "Clients",
@@ -425,6 +440,19 @@ function Icon({ name, size = 16, color = "currentColor" }: { name: string; size?
             </>
         ),
         check: <path d="m3 8.5 3 3 7-7" />,
+        pulse: <path d="M1.5 8.5h3l1.8-4.5 3.2 8 1.8-3.5h3.2" />,
+        chart: (
+            <>
+                <path d="M2.5 13.5h11" />
+                <path d="M4.5 11V8M7.2 11V4.5M9.9 11V6.5M12.6 11V3" />
+            </>
+        ),
+        receipt: (
+            <>
+                <path d="M3.5 2h9v12l-1.8-1.2-1.5 1.2L8 12.8 6.8 14l-1.5-1.2L3.5 14z" />
+                <path d="M5.8 5.5h4.4M5.8 8h4.4M5.8 10.5h2.4" />
+            </>
+        ),
         out: (
             <>
                 <path d="M6.5 13.5h-3a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3" />
@@ -1570,7 +1598,8 @@ export default function Navire_ConsoleDashboard(props: Props) {
     )
 
     const pad = mobile ? 16 : 24
-    const fillsHeight = view !== "overview"
+    const scrolls = view === "overview" || view === "gestion" || view === "visites" || view === "urssaf"
+    const fillsHeight = !scrolls
 
     return (
         <div ref={rootRef} className="nv-dash" style={rootStyle}>
@@ -1605,7 +1634,7 @@ export default function Navire_ConsoleDashboard(props: Props) {
                         </h1>
                         {!mobile && (
                             <div style={{ fontSize: 12, color: C.ink3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                {view === "overview"
+                                {view === "overview" || view === "gestion"
                                     ? new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
                                     : current.hint}
                             </div>
@@ -1664,6 +1693,18 @@ export default function Navire_ConsoleDashboard(props: Props) {
                                 openUser={openUser}
                                 cols={width < 760 ? 1 : width < 1180 ? 2 : 3}
                             />
+                        </div>
+                    ) : view === "gestion" ? (
+                        <div key={`gestion-${sectionKey}`} style={{ maxWidth: 1440, margin: "0 auto" }}>
+                            <GestionHub go={setView} cols={width < 760 ? 1 : width < 1180 ? 2 : 3} />
+                        </div>
+                    ) : view === "visites" ? (
+                        <div key={`visites-${sectionKey}`} style={{ maxWidth: 1440, margin: "0 auto" }}>
+                            <VisitesSection />
+                        </div>
+                    ) : view === "urssaf" ? (
+                        <div key={`urssaf-${sectionKey}`} style={{ maxWidth: 1440, margin: "0 auto" }}>
+                            <UrssafSection />
                         </div>
                     ) : view === "users" ? (
                         <UsersView key={sectionKey} selected={selected} onSelect={setSelected} narrow={narrow} />
