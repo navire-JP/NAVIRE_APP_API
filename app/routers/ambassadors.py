@@ -106,11 +106,11 @@ def _iso(dt) -> str | None:
 # ============================================================
 
 TERMS = [
-    "Le programme porte uniquement sur les inscriptions à Prép'AdJuris.",
+    "Le programme porte uniquement sur les inscriptions aux cours particuliers NAVIRE.",
     f"Tu gagnes {_eur(svc.COMMISSION_PAR_MATIERE_CENTS)} par matière dont un étudiant venu par ton "
     "lien paie l'inscription. La commission est unique : rien sur les mensualités qui suivent.",
     "Un filleul est rattaché au premier lien qu'il utilise, à la création de son compte NAVIRE "
-    "ou au paiement. Un étudiant déjà inscrit à Prép'AdJuris ne compte pas.",
+    "ou au paiement. Un étudiant déjà inscrit aux cours particuliers ne compte pas.",
     "Te parrainer toi-même, créer de faux comptes ou faire de la publicité trompeuse entraîne "
     "la suspension du lien et l'annulation des commissions concernées.",
     f"Une commission devient versable {svc.DELAI_DISPONIBLE_JOURS} jours après le paiement "
@@ -205,7 +205,7 @@ def invite_page(code: str, request: Request, db: Session = Depends(get_db)):
     cible = referral_link(amb.code)
     titre = f"{amb.display_name} t'invite sur NAVIRE"
     desc = (
-        "Rejoins Prép'AdJuris : des séances de soutien en droit, en petit groupe, "
+        "Rejoins les cours particuliers NAVIRE : des séances de soutien en droit et en économie, en petit groupe, "
         "matière par matière, avec des chargés de TD."
     )
     e = lambda v: html.escape(v, quote=True)  # noqa: E731

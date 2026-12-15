@@ -305,7 +305,7 @@ def test_document_prepa_lu_comme_un_cours_lib(monde):
     # Lib : le document entier, en blocs (pas de PDF à ouvrir)
     lu = c.get(f"/lib/documents/{d['id']}?mode=lib", headers=alice).json()
     assert lu["blocks"] and lu["document"]["prepa"] is True
-    assert lu["document"]["kicker"] == "Prép'AdJuris · Introduction au droit"
+    assert lu["document"]["kicker"] == "Cours particuliers · Introduction au droit"
     # Lib+ : points de passage posés tout seuls, sans Elo
     plus = c.get(f"/lib/documents/{d['id']}?mode=plus", headers=alice).json()
     assert all(cp["elo_requis"] == 0 and cp["recompense_elo"] == 0 for cp in plus["checkpoints"])

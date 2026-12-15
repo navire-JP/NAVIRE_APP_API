@@ -1,7 +1,8 @@
 """
 app/routers/prepa_adjuris_catalogue.py
 =======================================
-Console (onglet AdJuris → Cours) : créer et gérer les cours à souscrire.
+Console (onglet Cours particuliers → Cours) : créer et gérer les cours à
+souscrire, en droit ou en économie (champ discipline, PREPA_DISCIPLINES).
 
 Header X-Admin-Code sur toutes les routes.
 
@@ -57,6 +58,7 @@ _HEURE = r"^\d{1,2}:\d{2}$"
 
 class CoursIn(BaseModel):
     niveau: str
+    discipline: str = cfg.PREPA_DISCIPLINE_DEFAUT   # droit | eco (PREPA_DISCIPLINES)
     nom: str = Field(..., min_length=2, max_length=120)
     semestre: str | None = None                 # S1 | S2
     annee: str | None = Field(None, pattern=_ANNEE)
@@ -79,6 +81,7 @@ class CoursIn(BaseModel):
 
 class CoursModifIn(BaseModel):
     nom: str | None = Field(None, min_length=2, max_length=120)
+    discipline: str | None = None
     semestre: str | None = None
     annee: str | None = Field(None, pattern=_ANNEE)
     date_debut: date | None = None
@@ -106,6 +109,13 @@ def _niveau(n: str) -> str:
     if n not in cfg.PREPA_NIVEAUX:
         raise HTTPException(400, detail=f"Niveau invalide ({', '.join(cfg.PREPA_NIVEAUX)}).")
     return n
+
+
+def _discipline(d: str | None) -> str:
+    ok = cfg.discipline_valide(d)
+    if ok is None:
+        raise HTTPException(400, detail=f"Discipline invalide ({', '.join(cfg.PREPA_DISCIPLINES)}).")
+    return ok
 
 
 def _semestre(s: str | None) -> str | None:
@@ -174,7 +184,7 @@ def _row_ou_surcharge(db: Session, key: str) -> PrepaAdjurisMatiere:
         raise HTTPException(404, detail="Cours introuvable.")
     m = cfg.meta_matiere(key)
     row = PrepaAdjurisMatiere(
-        key=key, niveau=cfg.matiere_niveau(key),
+        key=key, niveau=cfg.matiere_niveau(key), discipline=cfg.matiere_discipline(key),
         nom=cfg.PREPA_MATIERE_NAMES.get(key, key), description="",
         semestre=m.get("semestre"), annee=m.get("annee"),
         date_debut=m.get("date_debut"), date_fin=m.get("date_fin"),
@@ -229,6 +239,8 @@ def lister(db: Session = Depends(get_db)):
     return {
         "items": items,
         "niveaux": list(cfg.PREPA_NIVEAUX),
+        "disciplines": [{"key": k, "nom": d["nom"], "court": d["court"]} for k, d in cfg.PREPA_DISCIPLINES.items()],
+        "suggestions": cfg.PREPA_MATIERES_SUGGEREES,
         "semestres": list(catalogue.SEMESTRES),
         "prix_seance_cents": cfg.PREPA_PRIX_SEANCE_CENTS,
         "jours": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
@@ -248,6 +260,7 @@ def creer(payload: CoursIn, db: Session = Depends(get_db)):
     dans l'offre du site s'il est ouvert et si Stripe a répondu.
     """
     niveau = _niveau(payload.niveau)
+    discipline = _discipline(payload.discipline)
     semestre = _semestre(payload.semestre)
     annee = _annee(payload.annee)
     _periode(payload.date_debut, payload.date_fin)
@@ -258,9 +271,9 @@ def creer(payload: CoursIn, db: Session = Depends(get_db)):
         raise HTTPException(400, detail="Indique le créneau (jour et heure) pour créer les séances.")
 
     nom = " ".join(payload.nom.split())
-    key = catalogue.nouvelle_cle(db, niveau, nom, semestre, annee)
+    key = catalogue.nouvelle_cle(db, niveau, nom, semestre, annee, discipline)
     row = PrepaAdjurisMatiere(
-        key=key, niveau=niveau, nom=nom, description=payload.description.strip(),
+        key=key, niveau=niveau, discipline=discipline, nom=nom, description=payload.description.strip(),
         semestre=semestre, annee=annee,
         date_debut=payload.date_debut, date_fin=payload.date_fin,
         jour_semaine=payload.jour_semaine, heure=heure, duree_minutes=payload.duree_minutes,
@@ -301,6 +314,11 @@ def modifier(key: str, payload: CoursModifIn, db: Session = Depends(get_db)):
     if "nom" in data and data["nom"]:
         row.nom = " ".join(data["nom"].split())
         renomme = True
+    if data.get("discipline"):
+        d = _discipline(data["discipline"])
+        if d != (row.discipline or cfg.PREPA_DISCIPLINE_DEFAUT):
+            row.discipline = d
+            renomme = True
     if "semestre" in data:
         row.semestre = _semestre(data["semestre"])
         renomme = True

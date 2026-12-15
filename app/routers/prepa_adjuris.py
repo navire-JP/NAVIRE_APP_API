@@ -273,7 +273,7 @@ def _devis_ou_erreur(
     if not devis or not devis[0].mois:
         raise HTTPException(status_code=400, detail={
             "code": "PROGRAMME_TERMINE",
-            "message": "Le programme Prép'AdJuris est terminé pour cette période.",
+            "message": "Les cours particuliers sont terminés pour cette période.",
         })
     return devis
 

@@ -505,7 +505,7 @@ def deepwork_stats(discord_id: str, db: Session = Depends(get_db)):
 from app.services import cours_live, presences  # noqa: E402
 
 _PAS_PROFESSEUR = (
-    "Ce bouton est réservé aux professeurs Prép'AdJuris. Lie ton compte NAVIRE "
+    "Ce bouton est réservé aux professeurs des cours particuliers. Lie ton compte NAVIRE "
     "à Discord depuis ton profil si tu es professeur."
 )
 

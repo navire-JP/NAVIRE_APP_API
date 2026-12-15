@@ -1,7 +1,8 @@
 """
 app/services/prepa_adjuris_catalogue.py
 ========================================
-Catalogue des cours Prép'AdJuris piloté depuis la console.
+Catalogue des cours particuliers (droit, économie… ; anciennement
+Prép'AdJuris) piloté depuis la console.
 
   - charger(db)            : relit la table prepa_adjuris_matieres et la
                              fusionne dans le registre de prepa_adjuris_config
@@ -97,9 +98,12 @@ def _slug(texte: str, n: int = 34) -> str:
     return "_".join(mots)[:n].strip("_") or "cours"
 
 
-def nouvelle_cle(db: Session, niveau: str, nom: str, semestre: str | None, annee: str | None) -> str:
-    """« L3_droit_environnement_s2_2026 » : unique, figée ensuite."""
-    base = f"{niveau}_{_slug(nom)}"
+def nouvelle_cle(db: Session, niveau: str, nom: str, semestre: str | None, annee: str | None,
+                 discipline: str = cfg.PREPA_DISCIPLINE_DEFAUT) -> str:
+    """« L3_droit_environnement_s2_2026 », « L1_eco_microeconomie_s2_2027 » :
+    unique, figée ensuite. Le niveau reste en tête (matiere_niveau)."""
+    prefixe = "" if discipline == cfg.PREPA_DISCIPLINE_DEFAUT else f"{discipline}_"
+    base = f"{niveau}_{prefixe}{_slug(nom)}"
     if semestre:
         base += f"_{semestre.lower()}"
     if annee:
@@ -124,7 +128,9 @@ def _cle_stripe() -> None:
 
 def nom_produit(row: PrepaAdjurisMatiere) -> str:
     periode = " ".join(x for x in (row.semestre, row.annee) if x)
-    return f"Prép'AdJuris - {row.niveau} {row.nom}" + (f" ({periode})" if periode else "") + " by NAVIRE"
+    disc = cfg.discipline_nom(row.discipline)
+    return (f"{cfg.PREPA_OFFRE_NOM} {disc} - {row.niveau} {row.nom}"
+            + (f" ({periode})" if periode else "") + " by NAVIRE")
 
 
 def creer_stripe(db: Session, row: PrepaAdjurisMatiere) -> bool:
@@ -138,7 +144,8 @@ def creer_stripe(db: Session, row: PrepaAdjurisMatiere) -> bool:
     paiement ; « Créer sur Stripe » dans la console relance.
     """
     _cle_stripe()
-    meta = {"matiere_key": row.key, "origine": "prepa_adjuris", "niveau": row.niveau}
+    meta = {"matiere_key": row.key, "origine": "prepa_adjuris", "niveau": row.niveau,
+            "discipline": row.discipline or cfg.PREPA_DISCIPLINE_DEFAUT}
     try:
         if not row.stripe_product_id:
             produit = stripe.Product.create(
@@ -249,8 +256,11 @@ def item_public(db: Session, key: str, maintenant: datetime) -> dict:
     creneau = cfg.creneau_matiere(key)
     prochaine = _prochaine_seance(db, key, maintenant)
     debut, _fin = cfg.bornes_matiere(key)
+    discipline = cfg.matiere_discipline(key)
     return {
         "key": key,
+        "discipline": discipline,
+        "discipline_nom": cfg.discipline_nom(discipline),
         "niveau": cfg.matiere_niveau(key),
         "nom": cfg.PREPA_MATIERE_NAMES.get(key, key),
         "label": cfg.matiere_label(key),
@@ -276,7 +286,11 @@ def public(db: Session) -> dict:
     niveaux = [n for n in cfg.PREPA_NIVEAUX if any(i["niveau"] == n for i in items)]
     semestres = sorted({i["semestre"] for i in items if i["semestre"]})
     return {
+        "offre": cfg.PREPA_OFFRE_NOM,
         "prix_seance_cents": cfg.PREPA_PRIX_SEANCE_CENTS,
+        # Toutes les disciplines, dans l'ordre de la config : celles sans
+        # cours ouvert sont renvoyées avec ouverte = False (« bientôt »).
+        "disciplines": disciplines_public(items),
         "niveaux": niveaux,
         "tous_niveaux": list(cfg.PREPA_NIVEAUX),
         "semestres": semestres,
@@ -287,6 +301,19 @@ def public(db: Session) -> dict:
         "libelles": {k: libelle_court(k) for k in cfg.PREPA_PRICES},
         "ouvertes": [i["key"] for i in items],
     }
+
+
+def disciplines_public(items: list[dict]) -> list[dict]:
+    out = []
+    for k, d in cfg.PREPA_DISCIPLINES.items():
+        siens = [i for i in items if i["discipline"] == k]
+        out.append({
+            "key": k, "nom": d["nom"], "court": d["court"], "de": d["de"],
+            "encadrement": d["encadrement"], "intervenants": d.get("intervenants", ""),
+            "ouverte": bool(siens),
+            "niveaux": [n for n in cfg.PREPA_NIVEAUX if any(i["niveau"] == n for i in siens)],
+        })
+    return out
 
 
 def libelle_court(key: str) -> str:

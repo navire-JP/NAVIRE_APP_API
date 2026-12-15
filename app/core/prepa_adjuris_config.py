@@ -1,7 +1,8 @@
 """
 app/core/prepa_adjuris_config.py
 =================================
-Données statiques du programme Prép'AdJuris : matières (3 par niveau de
+Données statiques de l'offre « Cours particuliers » (droit, économie…,
+anciennement Prép'AdJuris ; le code garde le préfixe adjuris) : matières (3 par niveau de
 licence + Distribution en M1), 2 Prices Stripe par matière (recurring +
 one_time) et réglages de la facturation.
 
@@ -83,6 +84,62 @@ PREPA_CRENEAUX: dict[str, tuple[int, str, int]] = {
     "M1": (5, "09:00", 60),   # samedi matin
     "M2": (5, "11:00", 60),   # samedi fin de matinée
 }
+
+# ── Disciplines (offre « Cours particuliers ») ────────────────
+# L'offre s'appelle « Cours particuliers » sur le site (anciennement
+# Prép'AdJuris) et couvre plusieurs disciplines. Chaque cours de la console
+# appartient à une discipline ; le formulaire du site fait choisir la
+# discipline, puis le niveau et les matières de cette discipline. Ajouter une
+# discipline = une ligne ici (clé courte, figée : elle est stockée sur les
+# cours). Les matières historiques ci-dessous sont en droit.
+PREPA_OFFRE_NOM = "Cours particuliers"
+
+PREPA_DISCIPLINES: dict[str, dict[str, str]] = {
+    "droit": {
+        "nom": "Droit",
+        "court": "Droit",
+        "de": "de droit",
+        "encadrement": "Cours animés par des chargés de TD ou des professionnels du droit en exercice",
+        "intervenants": "Chargés de TD et professionnels du droit en exercice",
+    },
+    "eco": {
+        "nom": "Économie",
+        "court": "Éco",
+        "de": "d'économie",
+        "encadrement": "Cours animés par des chargés de TD en économie ou des économistes en exercice",
+        "intervenants": "Chargés de TD en économie et économistes en exercice",
+    },
+}
+PREPA_DISCIPLINE_DEFAUT = "droit"
+
+# Matières proposées dans la console à la création d'un cours (suggestions :
+# le nom reste libre). Par discipline, puis par niveau.
+PREPA_MATIERES_SUGGEREES: dict[str, dict[str, list[str]]] = {
+    "droit": {
+        "L1": ["Droit constitutionnel", "Droit civil : les personnes et la famille", "Introduction historique au droit"],
+        "L2": ["Droit administratif", "Droit des obligations", "Droit pénal"],
+        "L3": ["Droit des sociétés", "Droit des contrats spéciaux", "Procédure civile"],
+        "M1": ["Droit de la distribution", "Contentieux administratif", "Droit fiscal des affaires"],
+        "M2": ["Préparation au grand oral (CRFPA)", "Note de synthèse"],
+    },
+    "eco": {
+        "L1": ["Microéconomie", "Macroéconomie", "Mathématiques pour l'économie"],
+        "L2": ["Statistiques et probabilités", "Microéconomie intermédiaire", "Macroéconomie : croissance et cycles"],
+        "L3": ["Économétrie", "Économie monétaire et financière", "Économie internationale"],
+        "M1": ["Économétrie appliquée", "Théorie des jeux", "Économie industrielle"],
+        "M2": ["Économie publique et politiques économiques", "Finance d'entreprise"],
+    },
+}
+
+
+def discipline_valide(d: str | None) -> str | None:
+    d = (d or "").strip().lower()
+    return d if d in PREPA_DISCIPLINES else None
+
+
+def discipline_nom(d: str | None) -> str:
+    return PREPA_DISCIPLINES.get(d or PREPA_DISCIPLINE_DEFAUT, {}).get("nom") or (d or "")
+
 
 # ── Prices Stripe ─────────────────────────────────────────────
 PREPA_PRICES: dict[str, dict[str, str]] = {
@@ -194,6 +251,7 @@ def prices_configures(matiere_key: str) -> bool:
 #   stripe_product_id  str | None
 #   origine      "config" | "console"
 #   ordre        int
+#   discipline   "droit" | "eco" | … (PREPA_DISCIPLINES)
 
 _STATIQUES_PRICES = {k: dict(v) for k, v in PREPA_PRICES.items()}
 _STATIQUES_NAMES = dict(PREPA_MATIERE_NAMES)
@@ -206,6 +264,7 @@ def _meta_statique(key: str, ordre: int) -> dict:
         "semestre": None, "annee": None, "date_debut": None, "date_fin": None,
         "ouvert": True, "creneau": None, "stripe_product_id": None,
         "origine": "config", "ordre": ordre, "description": "",
+        "discipline": PREPA_DISCIPLINE_DEFAUT,
     }
 
 
@@ -245,6 +304,7 @@ def appliquer_catalogue(lignes: list[dict]) -> None:
             "origine": "config" if key in _STATIQUES_PRICES else "console",
             "ordre": 1000 + int(l.get("ordre") or 0) * 10 + i if key not in _STATIQUES_PRICES else m["ordre"],
             "description": l.get("description") or "",
+            "discipline": discipline_valide(l.get("discipline")) or PREPA_DISCIPLINE_DEFAUT,
         })
         meta[key] = m
 
@@ -260,6 +320,11 @@ def appliquer_catalogue(lignes: list[dict]) -> None:
 
 def meta_matiere(matiere_key: str) -> dict:
     return PREPA_MATIERES_META.get(matiere_key) or _meta_statique(matiere_key, 0)
+
+
+def matiere_discipline(matiere_key: str) -> str:
+    """Discipline du cours (« droit » pour les matières historiques)."""
+    return meta_matiere(matiere_key).get("discipline") or PREPA_DISCIPLINE_DEFAUT
 
 
 def _fin_programme_mois() -> tuple[int, int]:

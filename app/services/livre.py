@@ -211,7 +211,7 @@ def _charge_info(stripe, charge: Any, invoices: dict, sessions: dict) -> dict:
 
     nature = inv.get("nature") or ses.get("nature") or (_get(charge, "description") or "").strip()
     if not nature and _get(meta, "matiere_keys"):
-        nature = "Prép'AdJuris"
+        nature = "Cours particuliers"
     return {
         "client": (inv.get("client") or ses.get("client") or _get(bd, "name") or "").strip()[:200],
         "email": (inv.get("email") or ses.get("email") or _get(bd, "email")

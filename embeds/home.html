@@ -891,10 +891,10 @@
   function renderMain(d) {
     if (!(d.prepa && d.prepa.inscrit)) {
       return mainOpen(' is-promo') +
-        '<div class="hm-kick">Prép\'AdJuris</div>' +
+        '<div class="hm-kick">Cours particuliers</div>' +
         '<h3>Fais-toi encadrer toute l\'année</h3>' +
         '<p class="hm-clamp3">Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.</p>' +
-        '<div class="hm-acts"><a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre la Prép\'AdJuris ' + I.arrow + '</a></div>' +
+        '<div class="hm-acts"><a class="hm-btn" href="' + esc(CONFIG.SUBSCRIBE_URL) + '" target="_top">Rejoindre les cours particuliers ' + I.arrow + '</a></div>' +
       '</div>';
     }
     var dv = d.devoir || {};
@@ -928,7 +928,7 @@
       '</div>';
     }
     return mainOpen() +
-      '<div class="hm-kick">Prép\'AdJuris' + (d.prepa.niveau ? ' ' + esc(d.prepa.niveau) : '') + '</div>' +
+      '<div class="hm-kick">Cours particuliers' + (d.prepa.niveau ? ' ' + esc(d.prepa.niveau) : '') + '</div>' +
       '<h3>Rien à rendre pour l\'instant</h3>' +
       '<p>Tes prochains devoirs et cours apparaîtront ici. D\'ici là, entraîne-toi.</p>' +
       '<div class="hm-acts"><a class="hm-btn ghost" href="' + esc(CONFIG.PREPA_URL) + '" target="_top">Espace Prépa ' + I.arrow + '</a></div>' +
@@ -1551,7 +1551,7 @@
         '<div class="hm-days">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<div class="hm-dow">' + x + '</div>'; }).join('') + cells.join('') + '</div>' +
         popHtml(days) +
       '</div>' +
-      (nextEvents(1).length ? '' : '<p class="hm-empty" style="margin-top:10px">' + (state.data.prepa.inscrit ? 'Aucun cours ni événement prévu.' : 'Rien de prévu. Avec la Prép\'AdJuris, tes cours en direct apparaissent ici.') + '</p>');
+      (nextEvents(1).length ? '' : '<p class="hm-empty" style="margin-top:10px">' + (state.data.prepa.inscrit ? 'Aucun cours ni événement prévu.' : 'Rien de prévu. Avec les cours particuliers, tes cours en direct apparaissent ici.') + '</p>');
     placePop();
   }
   // Aperçu en verre d'une journée, posé sous la ligne du jour choisi

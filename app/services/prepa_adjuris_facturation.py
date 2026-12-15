@@ -406,7 +406,7 @@ def synchroniser_abonnement(
                     amount=x.delta_cents,      # négatif = crédit
                     currency="eur",
                     description=(
-                        f"Prép'AdJuris — {matiere_label(e.matiere_key)} : "
+                        f"Cours particuliers — {matiere_label(e.matiere_key)} : "
                         f"{x.avant - x.apres} séance(s) annulée(s) en {x.mois}"
                     ),
                 )
@@ -863,7 +863,7 @@ def annuler_resiliation(db: Session, sub_id: str, maintenant: datetime | None = 
         raise ResiliationErreur("Aucune résiliation en cours sur cet abonnement.")
     if any(_aware(e.resiliation_effet_le) <= maintenant for e in inscriptions):
         raise ResiliationErreur(
-            "La résiliation a déjà pris effet : inscris-toi de nouveau depuis la page Prép'AdJuris."
+            "La résiliation a déjà pris effet : inscris-toi de nouveau depuis la page Cours particuliers."
         )
     for e in inscriptions:
         ech = echeancier_de(e)

@@ -164,7 +164,7 @@ export default function Navire_AdjurisBanner(props: Props) {
         const label = s ? s.titre || s.matiere || "" : ""
         text = (
             <>
-                <b>Prép'AdJuris</b>
+                <b>Cours particuliers</b>
                 {banner.niveau && <span className="nv-adjb-tag">{banner.niveau}</span>}
                 <span className="nv-adjb-long">
                     {s ? (
@@ -184,7 +184,7 @@ export default function Navire_AdjurisBanner(props: Props) {
     } else if (warn) {
         text = (
             <>
-                <b className="nv-adjb-long">{banner.suspendu ? "Accès Prép'AdJuris suspendu" : "Paiement Prép'AdJuris en échec"}</b>
+                <b className="nv-adjb-long">{banner.suspendu ? "Accès aux cours particuliers suspendu" : "Paiement des cours particuliers en échec"}</b>
                 <span className="nv-adjb-long">{banner.label}</span>
             </>
         )
@@ -193,7 +193,7 @@ export default function Navire_AdjurisBanner(props: Props) {
     } else {
         text = (
             <>
-                <b>Prép'AdJuris</b>
+                <b>Cours particuliers</b>
                 <span className="nv-adjb-long">TD en petit groupe avec un chargé de TD, copies corrigées, cours de ta classe</span>
             </>
         )
@@ -202,7 +202,7 @@ export default function Navire_AdjurisBanner(props: Props) {
     }
 
     return (
-        <div className={"nv-adjb" + (warn ? " is-warn" : "")} role="region" aria-label="Prép'AdJuris">
+        <div className={"nv-adjb" + (warn ? " is-warn" : "")} role="region" aria-label="Cours particuliers">
             <style>{CSS}</style>
             <a className="nv-adjb-main" href={cta.href} target={cta.blank ? "_blank" : "_top"} rel={cta.blank ? "noopener" : undefined}>
                 <span className="nv-adjb-dot" />

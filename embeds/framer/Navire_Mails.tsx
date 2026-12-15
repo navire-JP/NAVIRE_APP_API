@@ -282,7 +282,7 @@ const STATUTS: Record<Campagne["status"], { label: string; color: string; border
     failed: { label: "ÉCHEC", color: BAD, border: "rgba(255,107,107,0.35)" },
 }
 
-const ORDRE_GROUPES = ["Général", "Prép'AdJuris", "Matières", "Groupes"]
+const ORDRE_GROUPES = ["Général", "Cours particuliers", "Matières", "Groupes"]
 
 function taille(o: number): string {
     if (o < 1024) return `${o} o`
@@ -517,7 +517,7 @@ function Editeur({
                 <TI
                     value={subject}
                     onChange={(e: any) => setSubjectM(e.target.value)}
-                    placeholder="Ex : Rentrée Prép'AdJuris — ton planning"
+                    placeholder="Ex : Rentrée des cours particuliers — ton planning"
                     style={{ height: 36, fontSize: 13 }}
                 />
             </div>

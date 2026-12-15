@@ -90,9 +90,9 @@ def _schedule_role_action(discord_id: str, matiere_key: str, add: bool) -> None:
             return
         try:
             if add:
-                await member.add_roles(role, reason=f"Inscription Prép'AdJuris : {matiere_key}")
+                await member.add_roles(role, reason=f"Inscription cours particuliers : {matiere_key}")
             else:
-                await member.remove_roles(role, reason=f"Fin d'accès Prép'AdJuris : {matiere_key}")
+                await member.remove_roles(role, reason=f"Fin d'accès cours particuliers : {matiere_key}")
         except discord.Forbidden:
             pass
 

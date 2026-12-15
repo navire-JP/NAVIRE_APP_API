@@ -86,7 +86,7 @@ class PrepaAdjurisCog(commands.Cog):
             return await ctx.send("❌ Réservé aux admins.", delete_after=5)
 
         embed = discord.Embed(
-            title="Prép'AdJuris — Lie ton compte NAVIRE",
+            title="Cours particuliers — Lie ton compte NAVIRE",
             description=(
                 "Clique sur le bouton ci-dessous, entre l'email de ton compte NAVIRE "
                 "et le code reçu par email pour débloquer l'accès à tes matières."

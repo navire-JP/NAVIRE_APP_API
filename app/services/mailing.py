@@ -166,9 +166,9 @@ def segment_label(db: Session, key: str) -> str | None:
         return fixes[key]
     kind, _, arg = key.partition(":")
     if kind == "niveau" and arg in NIVEAUX:
-        return f"Prép'AdJuris — tous les {arg}"
+        return f"Cours particuliers — tous les {arg}"
     if kind == "matiere" and arg in PREPA_PRICES:
-        return f"Prép'AdJuris — {matiere_label(arg)}"
+        return f"Cours particuliers — {matiere_label(arg)}"
     if kind == "groupe" and arg.isdigit():
         c = db.get(PrepaAdjurisClasse, int(arg))
         return f"Groupe — {c.nom}" if c else None
@@ -184,7 +184,7 @@ SEGMENTS_FIXES = [
     ("ambassadeurs_candidats", "Candidats ambassadeurs (en attente)", lambda db: _ambassadeurs(db, "pending")),
     ("parrains", "Parrains (parrainage étudiant)", _parrains),
     ("professeurs", "Professeurs", _professeurs),
-    ("adjuris", "Prép'AdJuris — tous les étudiants", None),
+    ("adjuris", "Cours particuliers — tous les étudiants", None),
     ("admins", "Admins", lambda db: _users(db, User.is_admin == True)),  # noqa: E712
 ]
 
@@ -238,10 +238,10 @@ def list_segments(db: Session) -> list[dict]:
         })
 
     for k, label, _ in SEGMENTS_FIXES:
-        add(k, label, "Général" if k not in ("adjuris",) else "Prép'AdJuris")
+        add(k, label, "Général" if k not in ("adjuris",) else "Cours particuliers")
     for n in NIVEAUX:
         if any(matiere_niveau(m) == n for m in PREPA_PRICES):
-            add(f"niveau:{n}", f"Tous les {n}", "Prép'AdJuris")
+            add(f"niveau:{n}", f"Tous les {n}", "Cours particuliers")
     for m in PREPA_PRICES:
         add(f"matiere:{m}", matiere_label(m), "Matières")
     for classes in par_matiere.values():

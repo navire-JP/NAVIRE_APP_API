@@ -737,7 +737,7 @@ def _etat_adjuris(groupe: dict) -> dict:
     depuis = [e.impaye_depuis for e in inscriptions if e.impaye_depuis]
     return {
         "subscription_id": groupe["subscription_id"],
-        "label": "Prép'AdJuris",
+        "label": "Cours particuliers",
         "matieres": [
             {"key": e.matiere_key, "label": matiere_label(e.matiere_key)} for e in inscriptions
         ],
@@ -1001,7 +1001,7 @@ def get_billing(
                     "amount_cents": int((inv.get("amount_paid") if payee else inv.get("amount_due")) or 0),
                     "currency": inv.get("currency") or "eur",
                     "status": inv.get("status"),
-                    "label": "Prép'AdJuris" if abonnement in ids_adjuris else "NAVIRE AI",
+                    "label": "Cours particuliers" if abonnement in ids_adjuris else "NAVIRE AI",
                     "pdf_url": inv.get("invoice_pdf"),
                     "url": inv.get("hosted_invoice_url"),
                 })

@@ -127,7 +127,7 @@ VISITEUR_MIN = int(os.getenv("LIB_VISITEUR_MIN", "4"))
 
 ELO_ADMIN = 10**9                   # pass admin : aucun verrou d'Elo
 PLANS_PLUS = ("membre", "membre+")  # NAVIRE AI, NAVIRE AI+
-REFUS_PLUS = "NAVIRE Lib+ est réservé aux abonnés NAVIRE AI, NAVIRE AI+ et AdJuris."
+REFUS_PLUS = "NAVIRE Lib+ est réservé aux abonnés NAVIRE AI, NAVIRE AI+ et les cours particuliers."
 
 KINDS = ("cours", "fiche", "fiche_arret", "commentaire", "dissertation", "cas_pratique")
 
