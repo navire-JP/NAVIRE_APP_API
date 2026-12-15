@@ -17,10 +17,11 @@
   Depuis une fiche professeur (page /professeurs) : ?prof=<slug>&matiere=<clé>
   présélectionne la matière, et l'inscription rejoint le groupe de ce professeur.
 
-  Mise en page : sur ordinateur (≥ 960 px), à gauche le choix Droit / Économie
-  (deux encarts), un titre, une ligne et le prix ; le formulaire à droite dans
-  une carte, colonnes centrées l'une par rapport à l'autre. Sur téléphone, une
-  colonne. « Encadrement certifié » est toujours juste au-dessus de l'encart
+  Mise en page : sur ordinateur (≥ 960 px), à gauche le titre, une ligne, le
+  choix Droit / Économie (deux grands encarts, celui choisi en foncé) puis un
+  bloc « Inclus avec ton inscription » (prix et cinq accès cochés) ; le
+  formulaire à droite dans une carte, colonnes centrées l'une par rapport à
+  l'autre. Sur téléphone, une colonne. « Encadrement certifié » est toujours juste au-dessus de l'encart
   d'inscription.
 -->
 <html lang="fr">
@@ -55,37 +56,70 @@
   .aj-eyebrow strong { color: var(--ink); font-weight: 700; }
   .aj-eyebrow-sep { color: var(--ink-faint); }
 
-  /* ── Choix de la discipline (Droit / Éco) ── */
-  .aj-disc-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; }
+  /* ── Choix de la discipline (Droit / Éco) : deux encarts ── */
+  .aj-step { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink); margin: 0 0 12px; }
   .aj-discs {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    width: 100%; max-width: 480px; margin: 0 auto 24px;
+    width: 100%; max-width: 480px; margin: 0 auto 28px;
   }
   .aj-disc {
     position: relative; font-family: inherit; text-align: left; color: var(--ink);
-    background: #fff; border: 1.5px solid var(--ink-faint); border-radius: 14px;
-    padding: 16px 16px 15px; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease;
-    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    background: #fff; border: 2px solid rgba(10,14,31,0.14); border-radius: 16px;
+    padding: 18px 18px 17px; cursor: pointer; min-width: 0;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease;
   }
-  .aj-disc:hover { border-color: rgba(10,14,31,0.3); }
-  .aj-disc.is-active { border-color: var(--ink); box-shadow: 0 8px 22px rgba(10,14,31,0.10); }
-  .aj-disc:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91,111,255,0.3); }
+  .aj-disc:hover { border-color: rgba(10,14,31,0.35); transform: translateY(-1px); }
+  .aj-disc.is-active {
+    background: var(--ink); border-color: var(--ink); color: #fff;
+    box-shadow: 0 12px 28px rgba(10,14,31,0.22);
+  }
+  .aj-disc:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91,111,255,0.35); }
   .aj-disc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .aj-disc-nom { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
-  .aj-disc-radio {
-    width: 18px; height: 18px; border-radius: 99px; flex-shrink: 0;
-    border: 1.5px solid var(--ink-faint); transition: all .15s ease;
+  .aj-disc-ico {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+    background: rgba(91,111,255,0.1); color: var(--accent);
   }
-  .aj-disc.is-active .aj-disc-radio { border: 5px solid var(--ink); }
-  .aj-disc-sub { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); }
+  .aj-disc.is-active .aj-disc-ico { background: rgba(255,255,255,0.12); color: #fff; }
+  .aj-disc-radio {
+    width: 22px; height: 22px; border-radius: 99px; flex-shrink: 0;
+    border: 2px solid rgba(10,14,31,0.2); display: grid; place-items: center; color: transparent;
+    transition: all .15s ease;
+  }
+  .aj-disc.is-active .aj-disc-radio { background: #fff; border-color: #fff; color: var(--ink); }
+  .aj-disc-nom { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .aj-disc-sub { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); margin-top: -6px; }
+  .aj-disc.is-active .aj-disc-sub { color: rgba(255,255,255,0.7); }
   .aj-disc-soon {
     align-self: flex-start; font-size: 10px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase;
-    color: var(--ink-soft); background: rgba(10,14,31,0.05); border-radius: 99px; padding: 3px 8px;
+    color: var(--ink-soft); background: rgba(10,14,31,0.06); border-radius: 99px; padding: 3px 8px;
   }
+  .aj-disc.is-active .aj-disc-soon { color: #fff; background: rgba(255,255,255,0.14); }
+
+  /* ── Prix et ce que comprend l'inscription ── */
+  .aj-incl {
+    text-align: left; max-width: 480px; margin: 0 auto 28px;
+    background: rgba(10,14,31,0.03); border: 1px solid var(--ink-faint); border-radius: 18px; padding: 18px 20px;
+  }
+  .aj-incl-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--ink-faint);
+  }
+  .aj-incl-title { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink); }
+  .aj-incl-price { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+  .aj-incl-price b { font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.6px; margin-right: 4px; }
+  .aj-incl-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .aj-incl-list li { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+  .aj-incl-check {
+    width: 20px; height: 20px; border-radius: 99px; flex-shrink: 0; margin-top: 1px;
+    background: rgba(91,111,255,0.12); color: var(--accent); display: grid; place-items: center;
+  }
+  .aj-incl-list b { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.1px; }
+  .aj-incl-list span.aj-incl-sub { display: block; font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); margin-top: 2px; }
 
   .aj-title {
     font-size: clamp(22px, 3.3vw, 30px); font-weight: 700; color: var(--ink);
-    letter-spacing: -0.8px; line-height: 1.28; max-width: 480px; margin: 0 auto 28px;
+    letter-spacing: -0.8px; line-height: 1.28; max-width: 480px; margin: 0 auto 10px;
   }
 
   .aj-cert {
@@ -229,8 +263,12 @@
   /* Encadrement certifié : toujours juste au-dessus de l'encart d'inscription. */
   .aj-right .aj-cert { margin: 0 auto 22px; }
 
-  .aj-price { display: none; }
-  .aj-lead { display: none; font-size: 15.5px; line-height: 1.55; color: var(--ink-soft); max-width: 520px; margin: 0 0 22px; }
+  .aj-lead { font-size: 15px; line-height: 1.55; color: var(--ink-soft); max-width: 480px; margin: 0 auto 26px; }
+  @media (max-width: 420px) {
+    .aj-incl-list { grid-template-columns: 1fr; }
+    .aj-disc { padding: 15px 14px 14px; }
+    .aj-disc-nom { font-size: 16.5px; }
+  }
 
   /* ── Ordinateur : deux colonnes ── */
   @media (min-width: 960px) {
@@ -241,12 +279,10 @@
       max-width: 1120px; text-align: left;
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center;
     }
-    .aj-discs { margin: 0 0 24px; }
-    .aj-title { font-size: 38px; letter-spacing: -1.3px; line-height: 1.12; max-width: 540px; margin: 0 0 16px; }
-    .aj-lead { display: block; }
-    .aj-price { display: flex; align-items: baseline; gap: 8px; margin: 0 0 26px; }
-    .aj-price b { font-size: 40px; font-weight: 800; color: var(--ink); letter-spacing: -1.5px; }
-    .aj-price span { font-size: 14px; color: var(--ink-soft); }
+    .aj-discs { max-width: none; margin: 0 0 24px; }
+    .aj-title { font-size: 36px; letter-spacing: -1.2px; line-height: 1.12; max-width: 540px; margin: 0 0 12px; }
+    .aj-lead { font-size: 16px; max-width: 520px; margin: 0 0 28px; }
+    .aj-incl { max-width: none; margin: 0; }
     .aj-right .aj-cert { max-width: none; margin: 0 0 16px; background: #fff; }
     .aj-side {
       background: #fff; border: 1px solid var(--ink-faint); border-radius: 24px;
@@ -263,15 +299,25 @@
 
    <div class="aj-pitch">
     <div class="aj-eyebrow"><strong>NAVIRE</strong><span class="aj-eyebrow-sep">·</span>Cours particuliers</div>
-    <p class="aj-disc-label" id="aj-disc-label">Tu veux des cours de</p>
-    <div class="aj-discs" id="aj-discs" role="group" aria-labelledby="aj-disc-label">
-      <button type="button" class="aj-disc is-active" data-discipline="droit" aria-pressed="true"><span class="aj-disc-top"><span class="aj-disc-nom">Droit</span><span class="aj-disc-radio"></span></span><span class="aj-disc-sub">Chargés de TD et professionnels du droit en exercice</span></button>
-      <button type="button" class="aj-disc" data-discipline="eco" aria-pressed="false"><span class="aj-disc-top"><span class="aj-disc-nom">Économie</span><span class="aj-disc-radio"></span></span><span class="aj-disc-sub">Chargés de TD en économie et économistes en exercice</span></button>
-    </div>
-    <h2 class="aj-title" id="aj-title">Des cours particuliers <span id="aj-title-de">de droit</span>, une fois par semaine</h2>
-    <p class="aj-lead">En petit groupe sur Discord, dans la matière de ton choix. Copies corrigées et NAVIRE Lib+ inclus.</p>
-    <div class="aj-price"><b>20 €</b><span>la séance, par matière</span></div>
+    <h2 class="aj-title" id="aj-title">Assiste à des cours particuliers <span id="aj-title-de">de droit</span> une fois par semaine</h2>
+    <p class="aj-lead">En petit groupe sur Discord, dans la matière de ton choix, de la licence au master.</p>
 
+    <p class="aj-step" id="aj-disc-label">Choisis ta discipline</p>
+    <div class="aj-discs" id="aj-discs" role="radiogroup" aria-labelledby="aj-disc-label"></div>
+
+    <div class="aj-incl">
+      <div class="aj-incl-head">
+        <span class="aj-incl-title">Inclus avec ton inscription</span>
+        <span class="aj-incl-price"><b>20 €</b>la séance, par matière</span>
+      </div>
+      <ul class="aj-incl-list">
+      <li><span class="aj-incl-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>1 cours par semaine</b><span class="aj-incl-sub">1 h par matière, 10 places</span></span></li>
+      <li><span class="aj-incl-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Copies corrigées</b><span class="aj-incl-sub">Sujets, corrections annotées, fiches de méthode</span></span></li>
+      <li><span class="aj-incl-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Espace Prépa</b><span class="aj-incl-sub">Calendrier des séances, dépôt de copies</span></span></li>
+      <li><span class="aj-incl-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>NAVIRE Lib+</b><span class="aj-incl-sub">Cours complets et NAVIRE AI, pendant ton inscription</span></span></li>
+      <li><span class="aj-incl-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Groupe Discord</b><span class="aj-incl-sub">Les cours en direct, tes questions au chargé de TD</span></span></li>
+      </ul>
+    </div>
 
    </div>
 
@@ -357,9 +403,11 @@
      NIVEAUX et MATIERES sont ceux de la discipline choisie. */
   var DISCIPLINES = [
     { key: "droit", nom: "Droit", court: "Droit", de: "de droit", ouverte: true,
-      encadrement: "Cours animés par des chargés de TD ou des professionnels du droit en exercice" },
+      encadrement: "Cours animés par des chargés de TD ou des professionnels du droit en exercice",
+      intervenants: "Chargés de TD et professionnels du droit en exercice" },
     { key: "eco", nom: "Économie", court: "Éco", de: "d'économie", ouverte: false,
-      encadrement: "Cours animés par des chargés de TD en économie ou des économistes en exercice" }
+      encadrement: "Cours animés par des chargés de TD en économie ou des économistes en exercice",
+      intervenants: "Chargés de TD en économie et économistes en exercice" }
   ];
   var PAR_DISC = {};
   var NIVEAUX = [];
@@ -403,13 +451,21 @@
     if (state.niveau && !MATIERES[state.niveau]) state.niveau = null;
     state.matieres = state.matieres.filter(function (k) { return DISC_DE[k] === state.discipline; });
   }
+  var DISC_ICO = {
+    droit: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 0 0 6 0L6 7ZM18 7l-3 7a3 3 0 0 0 6 0l-3-7Z"/></svg>',
+    eco: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M15 7h5v5"/></svg>',
+    autre: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2.5ZM18 19v2H6"/></svg>'
+  };
+  var DISC_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function renderDisciplines() {
     var d = discipline(state.discipline);
     $("aj-discs").innerHTML = DISCIPLINES.map(function (x) {
       var on = x.key === state.discipline;
       var bientot = CATALOGUE.etat !== "chargement" && CATALOGUE.etat !== "erreur" && !x.ouverte;
-      return '<button type="button" class="aj-disc' + (on ? " is-active" : "") + '" data-discipline="' + esc(x.key) + '" aria-pressed="' + on + '">' +
-             '<span class="aj-disc-top"><span class="aj-disc-nom">' + esc(x.nom || x.court) + '</span><span class="aj-disc-radio"></span></span>' +
+      return '<button type="button" role="radio" class="aj-disc' + (on ? " is-active" : "") + '" data-discipline="' + esc(x.key) + '" aria-checked="' + on + '">' +
+             '<span class="aj-disc-top"><span class="aj-disc-ico" aria-hidden="true">' + (DISC_ICO[x.key] || DISC_ICO.autre) + '</span>' +
+             '<span class="aj-disc-radio" aria-hidden="true">' + DISC_CHECK + '</span></span>' +
+             '<span class="aj-disc-nom">' + esc(x.nom || x.court) + '</span>' +
              (x.intervenants ? '<span class="aj-disc-sub">' + esc(x.intervenants) + '</span>' : "") +
              (bientot ? '<span class="aj-disc-soon">bientôt</span>' : "") + '</button>';
     }).join("");
