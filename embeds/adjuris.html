@@ -17,12 +17,11 @@
   Depuis une fiche professeur (page /professeurs) : ?prof=<slug>&matiere=<clé>
   présélectionne la matière, et l'inscription rejoint le groupe de ce professeur.
 
-  Mise en page : sur ordinateur (≥ 960 px), présentation et accès à gauche,
-  formulaire à droite dans une carte, colonnes centrées l'une par rapport à
-  l'autre ; sur téléphone, une colonne, les accès en tuiles 2 × 2.
-  « Encadrement certifié » est toujours juste au-dessus de l'encart d'inscription. Les accès suivent ce que donne l'inscription (même liste
-  que embeds/subscribe.html) : cours hebdo, copies corrigées, espace Prépa,
-  NAVIRE Lib+, groupe Discord.
+  Mise en page : sur ordinateur (≥ 960 px), à gauche le choix Droit / Économie
+  (deux encarts), un titre, une ligne et le prix ; le formulaire à droite dans
+  une carte, colonnes centrées l'une par rapport à l'autre. Sur téléphone, une
+  colonne. « Encadrement certifié » est toujours juste au-dessus de l'encart
+  d'inscription.
 -->
 <html lang="fr">
 <head>
@@ -230,19 +229,6 @@
   /* Encadrement certifié : toujours juste au-dessus de l'encart d'inscription. */
   .aj-right .aj-cert { margin: 0 auto 22px; }
 
-  /* ── Accès donnés par l'inscription ── */
-  .aj-access { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 auto 28px; max-width: 420px; text-align: left; }
-  .aj-acc {
-    display: flex; flex-direction: column; gap: 8px;
-    background: #fff; border: 1px solid var(--ink-faint); border-radius: 16px; padding: 14px;
-  }
-  .aj-acc-ico { width: 34px; height: 34px; object-fit: contain; display: block; }
-  .aj-acc-ico.is-svg { display: grid; place-items: center; border-radius: 10px; background: rgba(91,111,255,0.1); color: var(--accent); }
-  .aj-acc-name { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.1px; }
-  .aj-acc-sub { font-size: 12px; color: var(--ink-soft); line-height: 1.45; margin-top: -4px; }
-  .aj-acc.is-wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
-  .aj-acc.is-wide .aj-acc-sub { margin-top: 2px; }
-
   .aj-price { display: none; }
   .aj-lead { display: none; font-size: 15.5px; line-height: 1.55; color: var(--ink-soft); max-width: 520px; margin: 0 0 22px; }
 
@@ -261,8 +247,6 @@
     .aj-price { display: flex; align-items: baseline; gap: 8px; margin: 0 0 26px; }
     .aj-price b { font-size: 40px; font-weight: 800; color: var(--ink); letter-spacing: -1.5px; }
     .aj-price span { font-size: 14px; color: var(--ink-soft); }
-    .aj-access { max-width: none; margin: 0; gap: 12px; }
-    .aj-acc { padding: 16px; }
     .aj-right .aj-cert { max-width: none; margin: 0 0 16px; background: #fff; }
     .aj-side {
       background: #fff; border: 1px solid var(--ink-faint); border-radius: 24px;
@@ -284,36 +268,10 @@
       <button type="button" class="aj-disc is-active" data-discipline="droit" aria-pressed="true"><span class="aj-disc-top"><span class="aj-disc-nom">Droit</span><span class="aj-disc-radio"></span></span><span class="aj-disc-sub">Chargés de TD et professionnels du droit en exercice</span></button>
       <button type="button" class="aj-disc" data-discipline="eco" aria-pressed="false"><span class="aj-disc-top"><span class="aj-disc-nom">Économie</span><span class="aj-disc-radio"></span></span><span class="aj-disc-sub">Chargés de TD en économie et économistes en exercice</span></button>
     </div>
-    <h2 class="aj-title" id="aj-title">Assiste à des cours particuliers <span id="aj-title-de">de droit</span> une fois par semaine, dans la matière de ton choix</h2>
-    <p class="aj-lead">Cours en petit groupe sur Discord, de la licence au master, par semestre. Ton inscription ouvre aussi tout ce qu'il faut pour travailler entre deux séances, sur NAVIRE.</p>
+    <h2 class="aj-title" id="aj-title">Des cours particuliers <span id="aj-title-de">de droit</span>, une fois par semaine</h2>
+    <p class="aj-lead">En petit groupe sur Discord, dans la matière de ton choix. Copies corrigées et NAVIRE Lib+ inclus.</p>
     <div class="aj-price"><b>20 €</b><span>la séance, par matière</span></div>
 
-    <ul class="aj-access" aria-label="Ce que donne l'inscription">
-      <li class="aj-acc">
-        <span class="aj-acc-ico is-svg" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span>
-        <span class="aj-acc-name">1 cours par semaine</span>
-        <span class="aj-acc-sub">1 h par matière, 10 places</span>
-      </li>
-      <li class="aj-acc">
-        <img class="aj-acc-ico" src="https://navire-app-api.onrender.com/assets/files-cristal.png" alt="" aria-hidden="true">
-        <span class="aj-acc-name">Copies corrigées</span>
-        <span class="aj-acc-sub">Sujets, corrections annotées, fiches de méthode</span>
-      </li>
-      <li class="aj-acc">
-        <img class="aj-acc-ico" src="https://navire-app-api.onrender.com/assets/home-fichiers.png" alt="" aria-hidden="true">
-        <span class="aj-acc-name">Espace Prépa</span>
-        <span class="aj-acc-sub">Calendrier des séances, dépôt de copies</span>
-      </li>
-      <li class="aj-acc">
-        <img class="aj-acc-ico" src="https://navire-app-api.onrender.com/assets/home-cours.png" alt="" aria-hidden="true">
-        <span class="aj-acc-name">NAVIRE Lib+ inclus</span>
-        <span class="aj-acc-sub">Cours complets et NAVIRE AI, pendant ton inscription</span>
-      </li>
-      <li class="aj-acc is-wide">
-        <span class="aj-acc-ico is-svg" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 5.3A16.8 16.8 0 0 0 15.4 4l-.5 1.1a15.6 15.6 0 0 0-5.8 0L8.6 4a16.8 16.8 0 0 0-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 0 0 5.1 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 11.6 0l.4.3a11 11 0 0 1-1.7.8l1.1 1.8a17 17 0 0 0 5.1-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.5 14.7c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1Zm7 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg></span>
-        <span><span class="aj-acc-name">Groupe Discord de ta matière</span><span class="aj-acc-sub" style="display:block">Les cours en direct, tes questions au chargé de TD</span></span>
-      </li>
-    </ul>
 
    </div>
 
