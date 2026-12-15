@@ -76,11 +76,7 @@
   }
   .aj-disc:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91,111,255,0.35); }
   .aj-disc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .aj-disc-ico {
-    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
-    background: rgba(91,111,255,0.1); color: var(--accent);
-  }
-  .aj-disc.is-active .aj-disc-ico { background: rgba(255,255,255,0.12); color: #fff; }
+  .aj-disc-img { width: 46px; height: 46px; object-fit: contain; display: block; flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(10,14,31,0.12)); }
   .aj-disc-radio {
     width: 22px; height: 22px; border-radius: 99px; flex-shrink: 0;
     border: 2px solid rgba(10,14,31,0.2); display: grid; place-items: center; color: transparent;
@@ -451,10 +447,11 @@
     if (state.niveau && !MATIERES[state.niveau]) state.niveau = null;
     state.matieres = state.matieres.filter(function (k) { return DISC_DE[k] === state.discipline; });
   }
-  var DISC_ICO = {
-    droit: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 0 0 6 0L6 7ZM18 7l-3 7a3 3 0 0 0 6 0l-3-7Z"/></svg>',
-    eco: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M15 7h5v5"/></svg>',
-    autre: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2.5ZM18 19v2H6"/></svg>'
+  /* Visuel de chaque discipline (assets NAVIRE en 3D, servis par l'API). */
+  var DISC_IMG = {
+    droit: "https://navire-app-api.onrender.com/assets/files-cristal.png",
+    eco: "https://navire-app-api.onrender.com/assets/files-diamant.png",
+    autre: "https://navire-app-api.onrender.com/assets/certification.png"
   };
   var DISC_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function renderDisciplines() {
@@ -463,7 +460,7 @@
       var on = x.key === state.discipline;
       var bientot = CATALOGUE.etat !== "chargement" && CATALOGUE.etat !== "erreur" && !x.ouverte;
       return '<button type="button" role="radio" class="aj-disc' + (on ? " is-active" : "") + '" data-discipline="' + esc(x.key) + '" aria-checked="' + on + '">' +
-             '<span class="aj-disc-top"><span class="aj-disc-ico" aria-hidden="true">' + (DISC_ICO[x.key] || DISC_ICO.autre) + '</span>' +
+             '<span class="aj-disc-top"><img class="aj-disc-img" src="' + (DISC_IMG[x.key] || DISC_IMG.autre) + '" alt="" aria-hidden="true">' +
              '<span class="aj-disc-radio" aria-hidden="true">' + DISC_CHECK + '</span></span>' +
              '<span class="aj-disc-nom">' + esc(x.nom || x.court) + '</span>' +
              (x.intervenants ? '<span class="aj-disc-sub">' + esc(x.intervenants) + '</span>' : "") +
