@@ -116,7 +116,7 @@ def page_partage(slug: str, request: Request, db: Session = Depends(get_db)):
     titre = f"{carte['nom']} · Professeur NAVIRE"
     sous_titre = " · ".join(x for x in (carte["statut_label"], carte["poste"]) if x)
     matieres = ", ".join(f"{m['niveau']} {m['nom']}" for m in carte["matieres"])
-    desc = " — ".join(x for x in (sous_titre, matieres) if x) or "Cours de droit Prép'AdJuris"
+    desc = " — ".join(x for x in (sous_titre, matieres) if x) or "Cours particuliers NAVIRE"
     e = lambda v: html.escape(v or "", quote=True)  # noqa: E731
     cible_js = json.dumps(cible).replace("</", "<\\/")
     robot = bool(_PREVIEW_BOTS.search(request.headers.get("user-agent", "")))

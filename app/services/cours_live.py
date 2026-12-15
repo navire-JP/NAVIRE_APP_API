@@ -294,7 +294,7 @@ def _facturer(db: Session, c: PrepaAdjurisCours, e: PrepaAdjurisCoursEleve) -> N
         subscription=inscription.stripe_subscription_id,
         amount=e.extra_cents,
         currency="eur",
-        description=f"Prép'AdJuris — {matiere_label(c.matiere_key)} : extra du cours du {date}",
+        description=f"Cours particuliers — {matiere_label(c.matiere_key)} : extra du cours du {date}",
         metadata={"type": "adjuris_extra", "cours_id": str(c.id), "cours_eleve_id": str(e.id)},
         # Une relance après un échec ne facture jamais deux fois.
         idempotency_key=f"adjuris-extra-{e.id}",

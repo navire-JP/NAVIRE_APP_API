@@ -189,6 +189,10 @@ _STATEMENTS: list[str] = [
     "ALTER TABLE prepa_adjuris_classes ADD COLUMN IF NOT EXISTS discord_vocal_id VARCHAR(32) NOT NULL DEFAULT ''",
     "ALTER TABLE prepa_adjuris_cours ADD COLUMN IF NOT EXISTS presence_releve_at TIMESTAMPTZ",
     "ALTER TABLE prepa_adjuris_cours ADD COLUMN IF NOT EXISTS cree_par_admin BOOLEAN NOT NULL DEFAULT FALSE",
+
+    # ── Cours particuliers droit / éco (décembre 2026) : discipline du cours.
+    # Les cours existants sont en droit.
+    "ALTER TABLE prepa_adjuris_matieres ADD COLUMN IF NOT EXISTS discipline VARCHAR(16) NOT NULL DEFAULT 'droit'",
 ]
 
 

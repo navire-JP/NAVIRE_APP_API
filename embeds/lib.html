@@ -1567,7 +1567,7 @@ html.nl-fs body { overflow: visible !important; }
     var n = ((S.cat && S.cat.items) || []).filter(function (d) { return d.plus; }).length;
     setPage(
       '<div class="nv-hero"><div class="nv-hero-logo" data-logo></div><h1>NAVIRE <span class="nv-grad">Lib+</span></h1>' +
-      '<p>' + (visitor() ? "Commence par créer ton compte : NAVIRE Lib en entier est gratuit. " : "") + 'Lib+ est inclus dans les abonnements NAVIRE AI, NAVIRE AI+ et AdJuris.</p></div>' +
+      '<p>' + (visitor() ? "Commence par créer ton compte : NAVIRE Lib en entier est gratuit. " : "") + 'Lib+ est inclus dans les abonnements NAVIRE AI, NAVIRE AI+ et les cours particuliers.</p></div>' +
       '<div class="nl-compare">' +
         '<div><b>Lib</b><ul><li>Consultation des cours</li><li>Surlignage des références</li><li class="no">Points de passage</li><li class="no">Chat NAVIRE AI sur le cours</li></ul></div>' +
         '<div class="is-plus"><b>Lib+</b><ul><li>Tout Lib</li><li>' + (n ? n + " document" + (n > 1 ? "s" : "") + " en plus" : "Des cours en plus") + '</li><li>Une question par point de passage, dans le cours</li><li>NAVIRE AI répond sur le passage lu</li><li>Elo à gagner</li></ul></div>' +
@@ -1606,7 +1606,7 @@ html.nl-fs body { overflow: visible !important; }
       nav.map(function (n) {
         return '<button class="nv-nav' + (lib && S.filter === n[0] ? " is-active" : "") + '" data-filter="' + n[0] + '">' + n[2] + esc(n[1]) + '<span class="nv-badge">' + (counts[n[0]] || 0) + '</span></button>';
       }).join("") +
-      (hasPrepa() ? '<div class="nv-group-label">Prép\'AdJuris</div><button class="nv-nav' + (S.view === "prepa" ? " is-active" : "") + '" data-act="prepa">' + ICON.cap + 'Onglet Prépa<span class="nv-badge">' + esc(S.user.prepa) + '</span></button>' : "") +
+      (hasPrepa() ? '<div class="nv-group-label">Cours particuliers</div><button class="nv-nav' + (S.view === "prepa" ? " is-active" : "") + '" data-act="prepa">' + ICON.cap + 'Onglet Prépa<span class="nv-badge">' + esc(S.user.prepa) + '</span></button>' : "") +
       '<div class="nv-group-label">Raccourcis</div>' + actions();
   }
   function actions() {
@@ -1749,7 +1749,7 @@ html.nl-fs body { overflow: visible !important; }
     var foot = p && d.nb_points_passage
       ? bar(d.progression_pct) + '<span>' + d.valides + '/' + d.nb_points_passage + '</span>'
       : d.minutes ? '<span>' + (visitor() ? "Aperçu gratuit · " : "") + d.minutes + ' min de lecture</span>'
-      : '<span>' + (d.perso ? (p ? "Ton PDF : points de passage à l'ouverture" : "Ton PDF") : d.prepa ? (d.professeur ? "De ton chargé de TD" : "Prép'AdJuris") : "? min de lecture") + '</span>';
+      : '<span>' + (d.perso ? (p ? "Ton PDF : points de passage à l'ouverture" : "Ton PDF") : d.prepa ? (d.professeur ? "De ton chargé de TD" : "Cours particuliers") : "? min de lecture") + '</span>';
     var img = /^https:\/\//.test(d.image_url || "") ? '<span class="nl-book-img" aria-hidden="true" style="background-image:url(&quot;' + esc(d.image_url.replace(/"/g, "%22")) + '&quot;)"></span>' : "";
     var coverDefault = img && /\/assets\/lib-cover-default\.jpg$/.test(d.image_url);
     return '<button class="nl-book' + (img ? " has-img" : "") + (coverDefault ? " is-cover-default" : "") + (p && d.verrouille ? " is-locked" : "") + (d.plus ? " is-plus" : "") + '" data-open="' + d.id + '" style="animation-delay:' + (i * 0.04) + 's">' + img + lock +
@@ -2164,7 +2164,7 @@ html.nl-fs body { overflow: visible !important; }
   function prepaBanner() {
     var s = S.prepa && S.prepa.prochaine_seance, d = s && dateOf(s.date_debut);
     var sub = !S.prepa ? "Ton emploi du temps, tes cours et tes devoirs." : d ? "Prochaine séance : " + jour(d, true) + " à " + hhmm(d) + " · " + (s.titre || s.matiere) : "Ton emploi du temps, tes cours et tes devoirs.";
-    return '<button class="nl-banner" data-el="prepa-banner" data-act="prepa" style="margin:0 0 14px"><span class="nl-qico">' + ICON.cap + '</span><div><b>Prép\'AdJuris · ' + esc(S.user.prepa) + '</b><span>' + esc(sub) + '</span></div><span class="nv-tag solid">PRÉPA</span></button>';
+    return '<button class="nl-banner" data-el="prepa-banner" data-act="prepa" style="margin:0 0 14px"><span class="nl-qico">' + ICON.cap + '</span><div><b>Cours particuliers · ' + esc(S.user.prepa) + '</b><span>' + esc(sub) + '</span></div><span class="nv-tag solid">PRÉPA</span></button>';
   }
 
   // L'espace Prépa a son propre onglet (/prepa, embeds/prepa.html) : les

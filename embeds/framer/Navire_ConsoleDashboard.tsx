@@ -292,7 +292,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
         group: "Clients",
         items: [
             { id: "users", label: "Utilisateurs", icon: "users", hint: "Comptes, offres, crédits, fiche élève" },
-            { id: "adjuris", label: "Prép'AdJuris", icon: "cap", hint: "Élèves, agenda, facturation, codes promo" },
+            { id: "adjuris", label: "Cours particuliers", icon: "cap", hint: "Élèves, agenda, facturation, codes promo" },
             { id: "prepa", label: "Prépa", icon: "doc", hint: "Exercices, copies et corrections" },
             { id: "parrainage", label: "Parrainage", icon: "gift", hint: "Parrains et récompenses Stripe" },
             { id: "ambassadeurs", label: "Ambassadeurs", icon: "star", hint: "Candidatures et commissions" },
@@ -301,7 +301,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     {
         group: "Contenu",
         items: [
-            { id: "agenda", label: "Agenda", icon: "cal", hint: "Cours Prép'AdJuris et événements" },
+            { id: "agenda", label: "Agenda", icon: "cal", hint: "Cours particuliers et événements" },
             { id: "accueil", label: "Accueil élève", icon: "bell", hint: "Annonces et événements de l'accueil élève" },
             { id: "actus", label: "Actus", icon: "news", hint: "Veille juridique" },
             { id: "lib", label: "Lib", icon: "book", hint: "Import des cours NAVIRE Lib" },
@@ -979,9 +979,9 @@ function OverviewView({
     const todo: { label: string; n: number | null; view: View; tone: "warn" | "bad" | "accent" }[] = [
         { label: "Vérifications de statut en attente", n: data?.verifications ?? null, view: "categories", tone: "warn" },
         { label: "Candidatures ambassadeur à examiner", n: candidatures, view: "ambassadeurs", tone: "warn" },
-        { label: "Élèves Prép'AdJuris avec un impayé", n: etu ? impayes : null, view: "adjuris", tone: "bad" },
-        { label: "Formulaires Prép'AdJuris sans paiement", n: prospects, view: "adjuris", tone: "accent" },
-        { label: "Élèves Prép'AdJuris sans Discord lié", n: etu ? sansDiscord : null, view: "adjuris", tone: "accent" },
+        { label: "Élèves des cours particuliers avec un impayé", n: etu ? impayes : null, view: "adjuris", tone: "bad" },
+        { label: "Formulaires cours particuliers sans paiement", n: prospects, view: "adjuris", tone: "accent" },
+        { label: "Élèves des cours particuliers sans Discord lié", n: etu ? sansDiscord : null, view: "adjuris", tone: "accent" },
     ]
 
     const statCols = cols >= 3 ? 6 : cols === 2 ? 3 : 2
@@ -1006,7 +1006,7 @@ function OverviewView({
                     loading={loading && !data}
                 />
                 <Stat
-                    label="Élèves Prép'AdJuris"
+                    label="Élèves cours particuliers"
                     value={num(etu ? etuItems.length : null)}
                     sub={etu ? `${num(etu.total_matieres_actives || 0)} matières actives` : "—"}
                     onClick={() => go("adjuris")}
@@ -1044,7 +1044,7 @@ function OverviewView({
                     <Card title="Offres" action={<span style={{ fontSize: 11.5, color: C.ink3 }}>{num(users.length)} comptes</span>}>
                         {data?.users ? <PlansBar users={users} /> : loading ? <Skeleton h={60} w="100%" /> : <Empty>Données indisponibles</Empty>}
                     </Card>
-                    <Card title="Prép'AdJuris par niveau" action={<LinkBtn onClick={() => go("adjuris")}>Élèves</LinkBtn>} style={{ flex: 1 }}>
+                    <Card title="Cours particuliers par niveau" action={<LinkBtn onClick={() => go("adjuris")}>Élèves</LinkBtn>} style={{ flex: 1 }}>
                         {loading && !data ? <Skeleton h={100} w="100%" /> : !etu ? <Empty>Données indisponibles</Empty> : <NiveauxBreakdown items={etuItems} />}
                     </Card>
                 </div>

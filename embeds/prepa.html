@@ -571,7 +571,7 @@ select.nvx-field { height: 42px; padding: 0 12px; }
 <div id="nv-prepa">
   <aside class="nv-side">
     <div class="nv-brand">
-      <b>Prépa</b><span>Prép'AdJuris</span>
+      <b>Prépa</b><span>Cours particuliers</span>
       <button class="nv-icon-btn nv-side-close" data-act="side-close" aria-label="Masquer le menu" title="Masquer le menu">
         <svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
         <svg class="nv-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -1093,18 +1093,18 @@ select.nvx-field { height: 42px; padding: 0 12px; }
       ["home-cours", "Cours suivis", "Les cours NAVIRE Lib de tes matières, prêts à réviser."]
     ];
     setPage('<div class="np-guest-hero"><h1>Ton espace <span class="nv-grad">Prépa</span></h1>' +
-      '<p>Prép\'AdJuris : des cours chaque semaine avec un chargé de TD, des épreuves en conditions réelles et des copies corrigées. Tout se retrouve ici.</p></div>' +
+      '<p>Cours particuliers : des cours chaque semaine avec un chargé de TD, des épreuves en conditions réelles et des copies corrigées. Tout se retrouve ici.</p></div>' +
       '<div class="np-cards is-guest4">' + feat.map(function (f) { return card({ cls: "is-guest", attrs: 'tabindex="-1"', art: f[0], titre: esc(f[1]), sous: esc(f[2]) }); }).join("") + '</div>' +
-      '<div class="np-gate"><b>Connecte-toi pour voir ton espace</b><p>Déjà inscrit ? Connecte-toi pour retrouver ton calendrier, tes épreuves et tes copies. Pas encore de compte ? Crée-le gratuitement, puis découvre Prép\'AdJuris.</p>' +
+      '<div class="np-gate"><b>Connecte-toi pour voir ton espace</b><p>Déjà inscrit ? Connecte-toi pour retrouver ton calendrier, tes épreuves et tes copies. Pas encore de compte ? Crée-le gratuitement, puis découvre les cours particuliers.</p>' +
       '<div class="np-gate-btns"><button class="nv-btn is-blue" data-act="login">Se connecter</button>' +
       '<button class="nv-btn" data-act="signup">Créer mon compte</button>' +
-      '<a class="nv-chip" href="' + esc(CONFIG.ADJURIS_URL) + '" target="_top">Découvrir Prép\'AdJuris</a></div></div>');
+      '<a class="nv-chip" href="' + esc(CONFIG.ADJURIS_URL) + '" target="_top">Découvrir les cours particuliers</a></div></div>');
   }
   function renderNoPrepa() {
     setTitle("Prépa");
     renderSide();
-    setPage('<div class="nv-empty" style="padding-top:70px"><b>L\'espace Prép\'AdJuris</b>Ton calendrier de cours, tes épreuves en conditions réelles, tes copies corrigées : tout est ici une fois inscrit.' +
-      '<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="nv-btn is-blue" href="' + esc(CONFIG.ADJURIS_URL) + '" target="_top">Découvrir Prép\'AdJuris</a>' +
+    setPage('<div class="nv-empty" style="padding-top:70px"><b>L\'espace Cours particuliers</b>Ton calendrier de cours, tes épreuves en conditions réelles, tes copies corrigées : tout est ici une fois inscrit.' +
+      '<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="nv-btn is-blue" href="' + esc(CONFIG.ADJURIS_URL) + '" target="_top">Découvrir les cours particuliers</a>' +
       (S.me && S.me.is_admin ? '<button class="nv-chip" data-act="vue-etudiant">Admin : vue étudiant</button>' : "") + "</div></div>");
   }
 

@@ -508,7 +508,7 @@
     return '<div class="nv-steps">' +
       '<div class="nv-step"><i>01</i><b>Candidate</b><span>Remplis le formulaire, l\'équipe valide ton profil.</span></div>' +
       '<div class="nv-step"><i>02</i><b>Partage ton lien</b><span>Une page d\'inscription à ton nom pour tes camarades.</span></div>' +
-      '<div class="nv-step"><i>03</i><b>Gagne ' + eur(c) + '</b><span>Par matière dont l\'inscription Prép\'AdJuris est payée.</span></div></div>';
+      '<div class="nv-step"><i>03</i><b>Gagne ' + eur(c) + '</b><span>Par matière dont l\'inscription aux cours particuliers est payée.</span></div></div>';
   }
   function field(label, inner, opt) {
     return '<label class="nv-field"><span>' + label + (opt ? ' <em>· facultatif</em>' : '') + '</span>' + inner + '</label>';
@@ -522,7 +522,7 @@
   // autre page.
   function viewLoggedOut() {
     setPage(hero('Deviens <span class="nv-hl">ambassadeur</span> NAVIRE',
-      'Fais découvrir Prép\'AdJuris à ta promo et touche une commission sur chaque inscription payée.',
+      'Fais découvrir les cours particuliers NAVIRE à ta promo et touche une commission sur chaque inscription payée.',
       '<button class="nv-ghost" data-act="signup">Créer mon compte</button>' +
       '<button class="nv-solid" data-act="to-login">Candidater<i>' + CHEVRON + '</i></button>') + steps() +
       '<div class="nv-card" id="nv-login-card" style="margin-top:14px"><div class="nv-card-title">Connecte-toi pour candidater</div>' +
@@ -569,6 +569,7 @@
     var head = '<div class="nv-group-label">' + esc(titre || "Cours ouverts à l'inscription") + '</div>';
     return head + items.map(function (m, i) {
       var meta = [];
+      if (m.discipline_nom) meta.push('<span>' + esc(m.discipline_nom) + '</span>');   // Droit, Économie
       if (m.periode) meta.push('<span>' + esc(m.periode) + '</span>');
       if (m.a_venir && m.prochaine_seance) {
         var d = new Date(m.prochaine_seance);
@@ -597,7 +598,7 @@
       ? '<div class="nv-notice is-bad"><b>Ta précédente candidature n\'a pas été retenue.</b>' +
         (me.rejection_reason ? '<br>' + esc(me.rejection_reason) : '') + '<br>Tu peux en envoyer une nouvelle.</div>' : '';
     setPage(hero('Deviens <span class="nv-hl">ambassadeur</span> NAVIRE',
-      'Fais découvrir Prép\'AdJuris à ta promo et touche une commission sur chaque inscription payée.') + steps() + notice +
+      'Fais découvrir les cours particuliers NAVIRE à ta promo et touche une commission sur chaque inscription payée.') + steps() + notice +
       '<div class="nv-group-label">Conditions du programme</div>' +
       '<div class="nv-card"><ol class="nv-terms">' + t.conditions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("") + '</ol></div>' +
       '<div class="nv-group-label">Ta candidature</div>' +
@@ -631,20 +632,20 @@
     // share_link : même destination, mais l'aperçu du lien dans WhatsApp,
     // Messenger, iMessage… affiche « <nom> t'invite sur NAVIRE » et ta photo.
     var share = me.share_link || me.link;
-    var msg = "Rejoins-moi sur Prép'AdJuris by NAVIRE : " + share;
+    var msg = "Rejoins-moi aux cours particuliers NAVIRE : " + share;
     return '<div class="nv-card is-on"><div class="nv-card-title">Ton lien d\'invitation</div>' +
       '<div class="nv-card-sub">Chaque étudiant qui crée son compte avec ce lien puis paie son inscription te rapporte ' + eur(S.dash.commission_par_matiere_cents) + ' par matière.</div>' +
       '<div class="nv-link"><code>' + esc(me.link) + '</code><button class="nv-btn" data-act="copy-link">' + ICON.copy + 'Copier</button></div>' +
       '<div class="nv-share">' +
       '<a class="nv-chip" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">' + ICON.wa + 'WhatsApp</a>' +
-      '<a class="nv-chip" target="_blank" rel="noopener" href="mailto:?subject=' + encodeURIComponent("Prép'AdJuris by NAVIRE") + '&body=' + encodeURIComponent(msg) + '">' + ICON.mail + 'Email</a>' +
+      '<a class="nv-chip" target="_blank" rel="noopener" href="mailto:?subject=' + encodeURIComponent("Cours particuliers NAVIRE") + '&body=' + encodeURIComponent(msg) + '">' + ICON.mail + 'Email</a>' +
       (navigator.share ? '<button class="nv-chip" data-act="native-share">' + ICON.share + 'Partager</button>' : '') +
       '<span class="nv-tag" style="margin-left:auto;align-self:center">code ' + esc(me.code) + '</span></div>' +
       (me.share_link ? '<div class="nv-card-sub" style="margin:12px 0 0">Envoyé depuis ces boutons, ton lien s\'affiche avec ta photo de profil dans la conversation.' +
         ' <button class="nv-link-btn" data-act="copy-share">Copier ce lien</button></div>' : '') +
       (big ? '<div class="nv-group-label" style="margin-top:18px">Message prêt à envoyer</div>' +
         '<div class="nv-link" style="border-radius:12px;align-items:flex-start;padding:12px 12px 12px 14px"><code style="white-space:normal;line-height:1.55">' + esc(
-          "Hello ! Je fais partie des ambassadeurs NAVIRE. Prép'AdJuris, ce sont des séances de soutien en droit, matière par matière, en petit groupe. Inscris-toi avec mon lien : " + share) +
+          "Hello ! Je fais partie des ambassadeurs NAVIRE. Les cours particuliers NAVIRE, ce sont des séances de soutien en droit et en économie, matière par matière, en petit groupe. Inscris-toi avec mon lien : " + share) +
         '</code><button class="nv-chip" data-act="copy-msg">' + ICON.copy + 'Copier</button></div>' : '') +
       '</div>';
   }
@@ -765,7 +766,7 @@
     else if (act === "copy-link") copyText(S.dash.ambassador.link, function () { toast("Lien copié"); });
     else if (act === "copy-msg") copyText(a.parentElement.querySelector("code").textContent, function () { toast("Message copié"); });
     else if (act === "copy-share") copyText(S.dash.ambassador.share_link || S.dash.ambassador.link, function () { toast("Lien avec photo copié"); });
-    else if (act === "native-share") navigator.share({ title: "Prép'AdJuris by NAVIRE", url: S.dash.ambassador.share_link || S.dash.ambassador.link }).catch(function () {});
+    else if (act === "native-share") navigator.share({ title: "Cours particuliers NAVIRE", url: S.dash.ambassador.share_link || S.dash.ambassador.link }).catch(function () {});
     else if (act === "to-login") { var lc = el("login-card") || root.querySelector("#nv-login-card"); if (lc) { lc.scrollIntoView({ behavior: "smooth", block: "center" }); var f = lc.querySelector("input"); if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 400); } }
     else if (act === "logout") { S.token = null; S.dash = null; store(CONFIG.TOKEN_KEY, null); viewLoggedOut(); }
     else if (act === "signup") go(CONFIG.SIGNUP_URL);

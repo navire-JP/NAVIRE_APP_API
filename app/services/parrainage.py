@@ -364,7 +364,7 @@ def crediter(db: Session, r: ParrainageRecompense) -> bool:
     user = db.get(User, parrain.user_id) if parrain else None
     inscription = inscription_en_cours(db, user) if user else None
     if inscription is None:
-        r.last_error = "Aucune inscription Prép'AdJuris en cours pour le parrain."
+        r.last_error = "Aucune inscription aux cours particuliers en cours pour le parrain."
         db.commit()
         return False
 

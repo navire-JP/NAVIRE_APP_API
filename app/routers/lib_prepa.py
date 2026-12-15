@@ -189,7 +189,7 @@ def ressource_accessible(db: Session, user: User, r: PrepaAdjurisRessource) -> b
 
 def _kicker(r: PrepaAdjurisRessource) -> str:
     nom = PREPA_MATIERE_NAMES.get(r.matiere_key, r.matiere_key) if r.matiere_key else "Méthodologie"
-    return f"Prép'AdJuris · {nom}"[:120]
+    return f"Cours particuliers · {nom}"[:120]
 
 
 def sync_docs_prepa(db: Session, ressources: list[PrepaAdjurisRessource]) -> dict[int, LibDocument]:
@@ -659,7 +659,7 @@ def retirer_devoir(devoir_id: int, db: Session = Depends(get_db), user: User = D
 @router.post("/suivis/{document_id}")
 def suivre(document_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     if not niveau_prepa(db, user):
-        raise HTTPException(403, detail="Réservé aux inscrits Prép'AdJuris.")
+        raise HTTPException(403, detail="Réservé aux inscrits des cours particuliers.")
     d = db.get(LibDocument, document_id)
     if d is None or not d.is_published or d.owner_id is not None:
         raise HTTPException(404, detail="Cours introuvable.")

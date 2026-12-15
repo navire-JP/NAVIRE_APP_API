@@ -440,11 +440,11 @@ def mail_prepa_adjuris_link_code(
       Rejoindre le channel Discord
     </a>"""
 
-    subject = "Débloque ton accès Discord Prép'AdJuris"
+    subject = "Débloque ton accès Discord — Cours particuliers NAVIRE"
     html = layout(f"""
     <p style="margin-top:0;">Bonjour,</p>
     <p>
-      Ton inscription à <strong>Prép'AdJuris — {matiere_label}</strong> est confirmée.
+      Ton inscription aux <strong>Cours particuliers — {matiere_label}</strong> est confirmée.
       Il ne reste plus qu'à lier ton compte NAVIRE sur Discord pour accéder au channel.
     </p>
     <p style="font-size: 1.4em; letter-spacing: 2px; font-weight: bold; text-align: center;
@@ -497,20 +497,20 @@ def mail_prepa_adjuris_impaye(
     </a>"""
 
     if etape == "suspendu":
-        subject = "Prép'AdJuris : ton accès est suspendu"
+        subject = "Cours particuliers : ton accès est suspendu"
         corps = f"""
     <p>
-      Le prélèvement de ta participation à <strong>Prép'AdJuris — {matieres}</strong>
+      Le prélèvement de ta participation à <strong>Cours particuliers — {matieres}</strong>
       n'a toujours pas pu être effectué. Ton accès (grade et salons Discord) est
       donc suspendu.
     </p>
     <p>Il est rétabli automatiquement dès que le paiement est réglé.</p>"""
-        preheader = "Ton accès Prép'AdJuris est suspendu jusqu'au paiement."
+        preheader = "Ton accès aux cours particuliers est suspendu jusqu'au paiement."
     elif etape == "relance":
-        subject = "Prép'AdJuris : ton accès sera suspendu dans 2 jours"
+        subject = "Cours particuliers : ton accès sera suspendu dans 2 jours"
         corps = f"""
     <p>
-      Le prélèvement de ta participation à <strong>Prép'AdJuris — {matieres}</strong>
+      Le prélèvement de ta participation à <strong>Cours particuliers — {matieres}</strong>
       n'a pas encore pu être effectué.
     </p>
     <p>
@@ -519,11 +519,11 @@ def mail_prepa_adjuris_impaye(
     </p>"""
         preheader = "Dernier rappel avant suspension de ton accès."
     else:
-        subject = "Prép'AdJuris : ton prélèvement n'a pas pu être effectué"
+        subject = "Cours particuliers : ton prélèvement n'a pas pu être effectué"
         corps = f"""
     <p>
       Le prélèvement mensuel de ta participation à
-      <strong>Prép'AdJuris — {matieres}</strong> a été refusé par ta banque.
+      <strong>Cours particuliers — {matieres}</strong> a été refusé par ta banque.
     </p>
     <p>
       Ton accès est conservé pendant 7 jours. Tu peux régler dès maintenant,
@@ -567,7 +567,7 @@ def mail_prepa_adjuris_resiliation(
     reste = f"<p>D'ici là : {restant}, au titre des séances de chaque mois.</p>" if restant else ""
     corps = f"""
     <p>
-      Ta résiliation de <strong>Prép'AdJuris — {matieres}</strong> est bien
+      Ta résiliation des <strong>Cours particuliers — {matieres}</strong> est bien
       enregistrée. Elle prend effet le <strong>{date_effet}</strong>, date du
       dernier prélèvement ; aucun prélèvement n'aura lieu ensuite.
     </p>{engagement}{reste}
@@ -582,7 +582,7 @@ def mail_prepa_adjuris_resiliation(
       Une question ? Réponds sur le Discord NAVIRE ou contacte l'équipe.
     </p>
 """, preheader=f"Résiliation enregistrée : effet le {date_effet}.")
-    return "Prép'AdJuris : ta résiliation est enregistrée", html
+    return "Cours particuliers : ta résiliation est enregistrée", html
 
 
 # ============================================================
@@ -821,7 +821,7 @@ def mail_ambassador_approved(prenom: str, link: str, commission_eur: str) -> tup
                 word-break: break-all;">{escape(link)}</div>
     <p>
       Chaque étudiant qui crée son compte avec ce lien puis paie son inscription
-      Prép'AdJuris te rapporte <strong>{commission_eur} par matière</strong>.
+      aux cours particuliers te rapporte <strong>{commission_eur} par matière</strong>.
       Tes filleuls, tes statistiques et tes gains sont sur ta page ambassadeur.
     </p>
     {_bouton(f"{FRONTEND_URL}/ambassadeur", "Mon tableau de bord")}
@@ -923,11 +923,11 @@ def mail_status_verification(
 def mail_ambassador_commission(prenom: str, filleul: str, montant_eur: str) -> tuple[str, str]:
     """(subject, html) envoyé à l'ambassadeur quand un filleul paie son inscription."""
     from html import escape
-    subject = f"+{montant_eur} : un de tes filleuls a rejoint Prép'AdJuris"
+    subject = f"+{montant_eur} : un de tes filleuls a rejoint les cours particuliers NAVIRE"
     html = layout(f"""
     <p style="margin-top:0;">Bonjour {escape(prenom)},</p>
     <p>
-      <strong>{escape(filleul)}</strong> vient de payer son inscription Prép'AdJuris
+      <strong>{escape(filleul)}</strong> vient de payer son inscription aux cours particuliers
       grâce à ton lien. Tu gagnes <strong>{montant_eur}</strong>.
     </p>
     <p style="font-size: 0.85em; color: #888;">
@@ -949,7 +949,7 @@ def mail_parrainage_bienvenue(nom: str, link: str, credit_eur: str, credit_ami_e
     html = layout(f"""
     <p style="margin-top:0;">Bonjour {escape(nom)},</p>
     <p>
-      Ton lien de parrainage Prép'AdJuris est actif. Chaque ami qui paie son
+      Ton lien de parrainage cours particuliers est actif. Chaque ami qui paie son
       inscription avec ce lien te fait gagner <strong>{credit_eur} par matière</strong>,
       et lui économise <strong>{credit_ami_eur}</strong>. Les réductions sont déduites
       automatiquement de vos prochains prélèvements.
@@ -963,11 +963,11 @@ def mail_parrainage_bienvenue(nom: str, link: str, credit_eur: str, credit_ami_e
 def mail_parrainage_recompense(nom: str, filleul: str, montant_eur: str, delai_jours: int) -> tuple[str, str]:
     """(subject, html) envoyé au parrain quand son filleul paie son inscription."""
     from html import escape
-    subject = f"+{montant_eur} : ton ami a rejoint Prép'AdJuris"
+    subject = f"+{montant_eur} : ton ami a rejoint les cours particuliers NAVIRE"
     html = layout(f"""
     <p style="margin-top:0;">Bonjour {escape(nom)},</p>
     <p>
-      <strong>{escape(filleul)}</strong> vient de payer son inscription Prép'AdJuris
+      <strong>{escape(filleul)}</strong> vient de payer son inscription aux cours particuliers
       grâce à ton lien. Tu gagnes <strong>{montant_eur}</strong> de réduction.
     </p>
     <p style="font-size: 0.85em; color: #888;">
@@ -987,7 +987,7 @@ def mail_parrainage_filleul(nom: str, parrain: str, montant_eur: str) -> tuple[s
     html = layout(f"""
     <p style="margin-top:0;">{salut}</p>
     <p>
-      Tu t'es inscrit·e à Prép'AdJuris grâce à l'invitation de <strong>{escape(parrain)}</strong> :
+      Tu t'es inscrit·e aux cours particuliers NAVIRE grâce à l'invitation de <strong>{escape(parrain)}</strong> :
       <strong>{montant_eur}</strong> viennent d'être crédités sur ton compte. Ils seront déduits
       automatiquement de ton prochain prélèvement.
     </p>
@@ -999,13 +999,13 @@ def mail_parrainage_filleul(nom: str, parrain: str, montant_eur: str) -> tuple[s
 def mail_parrainage_credit(nom: str, montant_eur: str) -> tuple[str, str]:
     """(subject, html) envoyé quand la récompense est créditée sur Stripe."""
     from html import escape
-    subject = f"{montant_eur} crédités sur ton compte Prép'AdJuris"
+    subject = f"{montant_eur} crédités sur ton compte cours particuliers"
     html = layout(f"""
     <p style="margin-top:0;">Bonjour {escape(nom)},</p>
     <p>
       Ta récompense de parrainage de <strong>{montant_eur}</strong> vient d'être
       créditée. Elle sera déduite automatiquement de ton prochain prélèvement
-      Prép'AdJuris.
+      des cours particuliers.
     </p>
     {_bouton(f"{FRONTEND_URL}/parrainage", "Ma page parrainage")}
 """, preheader=f"{montant_eur} en moins sur ton prochain prélèvement.")
@@ -1037,21 +1037,21 @@ EMAIL_CATALOG: dict[str, dict] = {
         ),
     },
     "prepa_adjuris_link_code": {
-        "label": "Code de liaison Discord — Prép'AdJuris",
-        "trigger": "Achat Prép'AdJuris",
+        "label": "Code de liaison Discord — Cours particuliers",
+        "trigger": "Achat cours particuliers",
         "render": lambda: mail_prepa_adjuris_link_code(
             "eleve@example.com", "A7K2P9", "L2 — Droit administratif", user_id=42
         ),
     },
     "prepa_adjuris_impaye": {
-        "label": "Prép'AdJuris — prélèvement refusé (J0)",
+        "label": "Cours particuliers — prélèvement refusé (J0)",
         "trigger": "Webhook Stripe invoice.payment_failed",
         "render": lambda: mail_prepa_adjuris_impaye(
             "echec", "L2 – Droit administratif", "https://invoice.stripe.com/exemple"
         ),
     },
     "prepa_adjuris_impaye_relance": {
-        "label": "Prép'AdJuris — relance impayé (J+5)",
+        "label": "Cours particuliers — relance impayé (J+5)",
         "trigger": "Job horaire, 5 jours après le refus",
         "render": lambda: mail_prepa_adjuris_impaye(
             "relance", "L2 – Droit administratif", "https://invoice.stripe.com/exemple",
@@ -1059,7 +1059,7 @@ EMAIL_CATALOG: dict[str, dict] = {
         ),
     },
     "prepa_adjuris_suspendu": {
-        "label": "Prép'AdJuris — accès suspendu (J+7)",
+        "label": "Cours particuliers — accès suspendu (J+7)",
         "trigger": "Job horaire, 7 jours après le refus",
         "render": lambda: mail_prepa_adjuris_impaye(
             "suspendu", "L2 – Droit administratif", "https://invoice.stripe.com/exemple"
@@ -1109,7 +1109,7 @@ EMAIL_CATALOG: dict[str, dict] = {
     },
     "ambassador_commission": {
         "label": "Ambassadeur : nouvelle commission",
-        "trigger": "Webhook Stripe : inscription Prép'AdJuris payée par un filleul",
+        "trigger": "Webhook Stripe : inscription aux cours particuliers payée par un filleul",
         "render": lambda: mail_ambassador_commission("Julie", "marc_l2", "4,00 €"),
     },
     "parrainage_bienvenue": {
@@ -1121,7 +1121,7 @@ EMAIL_CATALOG: dict[str, dict] = {
     },
     "parrainage_recompense": {
         "label": "Parrainage : un ami a payé son inscription",
-        "trigger": "Webhook Stripe : inscription Prép'AdJuris payée par un filleul",
+        "trigger": "Webhook Stripe : inscription aux cours particuliers payée par un filleul",
         "render": lambda: mail_parrainage_recompense("Julie", "marc_l2", "10,00 €", 14),
     },
     "parrainage_filleul": {

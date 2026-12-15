@@ -286,7 +286,7 @@ def _section_prepa(db: Session, user: User) -> dict | None:
         }
         for r in rows
     ]
-    return {"id": "prepa", "label": "Prép'AdJuris", "icon": "school", "items": _par_dossier(items, "_dossier", "prepa")}
+    return {"id": "prepa", "label": "Cours particuliers", "icon": "school", "items": _par_dossier(items, "_dossier", "prepa")}
 
 
 def _section_devoirs(db: Session, user: User) -> dict | None:

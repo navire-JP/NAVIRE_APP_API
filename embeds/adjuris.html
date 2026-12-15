@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <!--
-  embeds/adjuris.html — formulaire Prép'AdJuris de la page d'accueil (thème clair)
-  ================================================================================
+  embeds/adjuris.html — formulaire Cours particuliers de la page d'accueil (thème clair)
+  =====================================================================================
+  Cours particuliers (anciennement Prép'AdJuris) en droit OU en économie : la
+  colonne de gauche fait choisir la discipline (Droit / Éco, liste lue dans
+  GET /prepa/adjuris/catalogue → disciplines) ; titre, encadrement, niveaux et
+  matières du formulaire suivent ce choix. ?discipline=eco présélectionne
+  l'économie ; ?matiere=<clé> présélectionne la discipline de ce cours.
+
   Même parcours que le bloc AdJuris de embeds/subscribe.html, sur fond clair :
   niveau (L1–M2) et matières lus sur GET /prepa/adjuris/catalogue (cours de la console, avec semestre et période), compte (connexion ou création), code promo vérifié
   en direct, échéancier (GET /prepa/adjuris/echeancier), paiement Stripe
@@ -22,7 +28,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prép'AdJuris — Inscription</title>
+<title>Cours particuliers NAVIRE — Inscription</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,6 +56,22 @@
   .aj-eyebrow-dot { width: 5px; height: 5px; border-radius: 99px; background: var(--accent); flex-shrink: 0; }
   .aj-eyebrow strong { color: var(--ink); font-weight: 700; }
   .aj-eyebrow-sep { color: var(--ink-faint); }
+
+  /* ── Choix de la discipline (Droit / Éco) ── */
+  .aj-disc-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; }
+  .aj-discs {
+    display: inline-flex; gap: 4px; padding: 4px; margin: 0 auto 22px;
+    background: rgba(10,14,31,0.04); border: 1px solid var(--ink-faint); border-radius: 99px;
+  }
+  .aj-disc {
+    font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink-soft);
+    background: transparent; border: 0; border-radius: 99px; padding: 10px 22px;
+    cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .aj-disc:hover { color: var(--ink); }
+  .aj-disc.is-active { background: var(--ink); color: #fff; box-shadow: 0 6px 16px rgba(10,14,31,0.16); }
+  .aj-disc:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91,111,255,0.3); }
+  .aj-disc-soon { font-size: 10px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; opacity: .7; }
 
   .aj-title {
     font-size: clamp(22px, 3.3vw, 30px); font-weight: 700; color: var(--ink);
@@ -222,6 +244,7 @@
       max-width: 1120px; text-align: left;
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center;
     }
+    .aj-discs { margin: 0 0 22px; }
     .aj-title { font-size: 38px; letter-spacing: -1.3px; line-height: 1.12; max-width: 540px; margin: 0 0 16px; }
     .aj-lead { display: block; }
     .aj-price { display: flex; align-items: baseline; gap: 8px; margin: 0 0 26px; }
@@ -244,8 +267,13 @@
   <div class="aj-card">
 
    <div class="aj-pitch">
-    <div class="aj-eyebrow"><span class="aj-eyebrow-dot"></span><strong>NAVIRE</strong><span class="aj-eyebrow-sep">·</span>AdJuris</div>
-    <h2 class="aj-title">Rejoins la Prép'AdJuris et assiste à des cours une fois par semaine dans la matière de ton choix</h2>
+    <div class="aj-eyebrow"><span class="aj-eyebrow-dot"></span><strong>NAVIRE</strong><span class="aj-eyebrow-sep">·</span>Cours particuliers</div>
+    <p class="aj-disc-label" id="aj-disc-label">Tu veux des cours de</p>
+    <div class="aj-discs" id="aj-discs" role="group" aria-labelledby="aj-disc-label">
+      <button type="button" class="aj-disc is-active" data-discipline="droit" aria-pressed="true">Droit</button>
+      <button type="button" class="aj-disc" data-discipline="eco" aria-pressed="false">Éco</button>
+    </div>
+    <h2 class="aj-title" id="aj-title">Assiste à des cours particuliers <span id="aj-title-de">de droit</span> une fois par semaine, dans la matière de ton choix</h2>
     <p class="aj-lead">Cours en petit groupe sur Discord, de la licence au master, par semestre. Ton inscription ouvre aussi tout ce qu'il faut pour travailler entre deux séances, sur NAVIRE.</p>
     <div class="aj-price"><b>20 €</b><span>la séance, par matière</span></div>
 
@@ -283,7 +311,7 @@
       <img class="aj-cert-icon" src="https://navire-app-api.onrender.com/assets/certification.png" alt="" width="52" height="52" aria-hidden="true">
       <div>
         <div class="aj-cert-name">Encadrement certifié</div>
-        <div class="aj-cert-sub">Cours animés par des chargés de TD ou des professionnels du droit en exercice</div>
+        <div class="aj-cert-sub" id="aj-cert-sub">Cours animés par des chargés de TD ou des professionnels du droit en exercice</div>
       </div>
     </div>
     <div class="aj-side">
@@ -353,11 +381,21 @@
     REF_KEY: "navire_ref"        // code ambassadeur mémorisé
   };
 
-  /* Offre Prép'AdJuris : cours créés et ouverts dans la console (onglet
-     AdJuris → Cours), lus sur GET /prepa/adjuris/catalogue. Une matière :
-     [clé, nom, infos] ; infos = { periode, semestre, prochaine, a_venir }. */
+  /* Offre Cours particuliers : cours créés et ouverts dans la console (onglet
+     Cours particuliers → Cours), lus sur GET /prepa/adjuris/catalogue. Une
+     matière : [clé, nom, infos] ; infos = { periode, semestre, prochaine, a_venir }.
+     PAR_DISC[discipline] = { niveaux: [...], matieres: { niveau: [...] } } ;
+     NIVEAUX et MATIERES sont ceux de la discipline choisie. */
+  var DISCIPLINES = [
+    { key: "droit", nom: "Droit", court: "Droit", de: "de droit", ouverte: true,
+      encadrement: "Cours animés par des chargés de TD ou des professionnels du droit en exercice" },
+    { key: "eco", nom: "Économie", court: "Éco", de: "d'économie", ouverte: false,
+      encadrement: "Cours animés par des chargés de TD en économie ou des économistes en exercice" }
+  ];
+  var PAR_DISC = {};
   var NIVEAUX = [];
   var MATIERES = {};
+  var DISC_DE = {};   // clé de matière → discipline
   var CATALOGUE = { etat: "chargement" };   // chargement | ok | vide | erreur
   var JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
   var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -365,17 +403,47 @@
     return fetch(CONFIG.API + "/prepa/adjuris/catalogue")
       .then(function (r) { if (!r.ok) throw new Error("catalogue"); return r.json(); })
       .then(function (c) {
-        NIVEAUX = c.niveaux || [];
-        MATIERES = {};
+        if (c.disciplines && c.disciplines.length) DISCIPLINES = c.disciplines;
+        PAR_DISC = {}; DISC_DE = {};
+        DISCIPLINES.forEach(function (d) { PAR_DISC[d.key] = { niveaux: [], matieres: {} }; });
+        var ordre = c.niveaux || [];
         (c.matieres || []).forEach(function (m) {
-          (MATIERES[m.niveau] = MATIERES[m.niveau] || []).push([m.key, m.nom, {
+          var dk = m.discipline || "droit";
+          var bloc = PAR_DISC[dk] || (PAR_DISC[dk] = { niveaux: [], matieres: {} });
+          DISC_DE[m.key] = dk;
+          (bloc.matieres[m.niveau] = bloc.matieres[m.niveau] || []).push([m.key, m.nom, {
             periode: m.periode || "", semestre: m.semestre || "",
             prochaine: m.prochaine_seance || null, a_venir: !!m.a_venir
           }]);
         });
-        CATALOGUE.etat = NIVEAUX.length ? "ok" : "vide";
+        Object.keys(PAR_DISC).forEach(function (dk) {
+          PAR_DISC[dk].niveaux = ordre.filter(function (n) { return PAR_DISC[dk].matieres[n]; });
+        });
+        CATALOGUE.etat = "ok";
       })
       .catch(function () { CATALOGUE.etat = "erreur"; });
+  }
+  function discipline(k) {
+    for (var i = 0; i < DISCIPLINES.length; i++) if (DISCIPLINES[i].key === k) return DISCIPLINES[i];
+    return DISCIPLINES[0];
+  }
+  /* Niveaux et matières de la discipline choisie. */
+  function appliquerDiscipline() {
+    var bloc = PAR_DISC[state.discipline] || { niveaux: [], matieres: {} };
+    NIVEAUX = bloc.niveaux; MATIERES = bloc.matieres;
+    if (state.niveau && !MATIERES[state.niveau]) state.niveau = null;
+    state.matieres = state.matieres.filter(function (k) { return DISC_DE[k] === state.discipline; });
+  }
+  function renderDisciplines() {
+    var d = discipline(state.discipline);
+    $("aj-discs").innerHTML = DISCIPLINES.map(function (x) {
+      var on = x.key === state.discipline;
+      var bientot = CATALOGUE.etat !== "chargement" && CATALOGUE.etat !== "erreur" && !x.ouverte;
+      return '<button type="button" class="aj-disc' + (on ? " is-active" : "") + '" data-discipline="' + esc(x.key) + '" aria-pressed="' + on + '">' +
+             esc(x.court || x.nom) + (bientot ? '<span class="aj-disc-soon">bientôt</span>' : "") + '</button>';
+    }).join("");
+    $("aj-title-de").textContent = d.de || ("de " + (d.nom || "").toLowerCase());
+    if (d.encadrement) $("aj-cert-sub").textContent = d.encadrement;
   }
   function infoMatiere(info) {
     if (!info) return "";
@@ -398,7 +466,7 @@
   }
   function messageCatalogue() {
     if (CATALOGUE.etat === "chargement") return "Chargement des cours…";
-    if (CATALOGUE.etat === "vide") return "Les inscriptions aux prochains cours ouvrent bientôt.";
+    if (CATALOGUE.etat === "vide") return "Les inscriptions aux prochains cours " + (discipline(state.discipline).de || "") + " ouvrent bientôt.";
     return "Impossible de charger les cours. Recharge la page.";
   }
   var PWD_REGEX = /^(?=.*[A-Z])(?=.*(\d|[^\w\s])).{8,72}$/;   // app/schemas/auth.py
@@ -411,7 +479,7 @@
 
   var state = {
     token: null, user: null, enrolled: [], ref: null, prof: null,
-    niveau: null, matieres: [],
+    discipline: "droit", niveau: null, matieres: [],
     exists: null, checkedEmail: null,
     recapSeq: 0, recapOk: false, totalCents: null, busy: false
   };
@@ -437,7 +505,7 @@
       else if (Array.isArray(d)) e.message = "Vérifie les champs du formulaire.";
     }
     if (!e.message) {
-      console.error("[Prép'AdJuris] HTTP " + status, body);
+      console.error("[Cours particuliers] HTTP " + status, body);
       e.message = "Le service d'inscription est momentanément indisponible. Réessaie dans quelques minutes.";
     }
     return e;
@@ -485,6 +553,9 @@
   /* ═══ Niveau et matières ═══════════════════════════════════ */
   function renderLevels() {
     var el = $("aj-levels");
+    // « vide » : la discipline choisie n'a aucun cours ouvert.
+    if (CATALOGUE.etat === "ok" && !NIVEAUX.length) CATALOGUE.etat = "vide";
+    else if (CATALOGUE.etat === "vide" && NIVEAUX.length) CATALOGUE.etat = "ok";
     el.style.gridTemplateColumns = "repeat(" + Math.max(1, Math.min(NIVEAUX.length, 5)) + ", 1fr)";
     if (CATALOGUE.etat !== "ok") { el.innerHTML = '<div class="aj-cat-msg">' + messageCatalogue() + '</div>'; return; }
     el.innerHTML = NIVEAUX.map(function (n) {
@@ -514,6 +585,14 @@
     else submitBtn.textContent = "S'inscrire";
   }
 
+  $("aj-discs").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-discipline]"); if (!b) return;
+    var k = b.getAttribute("data-discipline");
+    if (k === state.discipline) return;
+    state.discipline = k;
+    appliquerDiscipline();
+    hideError(); renderDisciplines(); renderLevels(); renderMatieres(); updateRecap();
+  });
   $("aj-levels").addEventListener("click", function (e) {
     var b = e.target.closest("[data-niveau]"); if (!b) return;
     var n = b.getAttribute("data-niveau");
@@ -789,16 +868,26 @@
   state.ref = readRef();
   // Fiche professeur ou lien d'un cours (console) : matière présélectionnée,
   // groupe du professeur retenu au paiement. Appliqué une fois le catalogue chargé.
-  var prof0 = readParam("prof"), cle0 = readParam("matiere");
+  var prof0 = readParam("prof"), cle0 = readParam("matiere"), disc0 = (readParam("discipline") || "").toLowerCase();
+  if (disc0 === "economie" || disc0 === "économie") disc0 = "eco";
   if (prof0 && /^[a-z0-9-]{1,100}$/.test(prof0)) state.prof = prof0;
+  if (disc0 === "eco" || disc0 === "droit") state.discipline = disc0;
   var catalogueP = chargerCatalogue().then(function () {
+    // Discipline : celle du cours en lien, sinon ?discipline=, sinon la
+    // première qui a des cours ouverts.
+    if (cle0 && DISC_DE[cle0]) state.discipline = DISC_DE[cle0];
+    else if (!disc0 && !discipline(state.discipline).ouverte) {
+      var ouv = DISCIPLINES.filter(function (d) { return d.ouverte; })[0];
+      if (ouv) state.discipline = ouv.key;
+    }
+    appliquerDiscipline();
     if (cle0) Object.keys(MATIERES).forEach(function (n) {
       if (MATIERES[n].some(function (m) { return m[0] === cle0; })) { state.niveau = n; state.matieres = [cle0]; }
     });
-    renderLevels(); renderMatieres(); updateRecap();
+    renderDisciplines(); renderLevels(); renderMatieres(); updateRecap();
   });
   state.token = store("getItem", CONFIG.TOKEN_KEY);
-  renderLevels(); renderMatieres(); renderAccount(); refreshButton();
+  renderDisciplines(); renderLevels(); renderMatieres(); renderAccount(); refreshButton();
 
   if (state.token) {
     Promise.all([
@@ -811,6 +900,9 @@
       state.user = res[0];
       if (res[1] && res[1].items) {
         state.enrolled = res[1].items.map(function (i) { return i.matiere_key; });
+        // Déjà élève : on ouvre sur la discipline de ses cours.
+        var d1 = DISC_DE[state.enrolled[0]];
+        if (!cle0 && !disc0 && d1 && d1 !== state.discipline) { state.discipline = d1; appliquerDiscipline(); renderDisciplines(); }
         if (!state.niveau && MATIERES[res[1].niveau]) state.niveau = res[1].niveau;
       }
       if (!state.niveau && MATIERES[state.user.study_level]) state.niveau = state.user.study_level;

@@ -1651,6 +1651,8 @@ class PrepaAdjurisMatiere(Base):
     key: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
 
     niveau: Mapped[str] = mapped_column(String(4), nullable=False, index=True)   # L1…M2
+    # Discipline de l'offre Cours particuliers (PREPA_DISCIPLINES) : droit, eco…
+    discipline: Mapped[str] = mapped_column(String(16), default="droit", server_default="droit", nullable=False)
     nom: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
 
@@ -1689,6 +1691,7 @@ class PrepaAdjurisMatiere(Base):
             creneau = (int(self.jour_semaine), self.heure, int(self.duree_minutes or 60))
         return {
             "key": self.key, "nom": self.nom, "description": self.description or "",
+            "discipline": self.discipline or "droit",
             "semestre": self.semestre, "annee": self.annee,
             "date_debut": self.date_debut, "date_fin": self.date_fin,
             "ouvert": self.ouvert, "ordre": self.ordre, "creneau": creneau,

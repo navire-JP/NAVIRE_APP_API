@@ -65,17 +65,17 @@ def _terms() -> list[str]:
     parrain = _eur(svc.PARRAINAGE_CREDIT_PARRAIN_PAR_MATIERE_CENTS)
     filleul = _eur(svc.PARRAINAGE_CREDIT_FILLEUL_CENTS)
     return [
-        "Le parrainage est réservé aux élèves inscrits à Prép'AdJuris et porte uniquement sur "
-        "les inscriptions à Prép'AdJuris.",
+        "Le parrainage est réservé aux élèves inscrits aux cours particuliers NAVIRE et porte "
+        "uniquement sur les inscriptions aux cours particuliers.",
         f"Tu gagnes {parrain} par matière dont un ami venu par ton lien paie l'inscription, et ton "
         f"ami économise {filleul} sur sa première inscription. Rien sur les mensualités qui suivent.",
-        "Ces réductions sont créditées automatiquement sur vos comptes Prép'AdJuris et déduites "
+        "Ces réductions sont créditées automatiquement sur vos comptes cours particuliers et déduites "
         "de vos prochains prélèvements. Elles ne sont pas versées en argent.",
         f"Ta réduction est créditée {svc.DELAI_CREDIT_JOURS} jours après le paiement de ton ami "
         "(délai de rétractation) ; celle de ton ami, dès son paiement. Un paiement remboursé "
         "avant le crédit annule les réductions.",
         "Un filleul est rattaché au premier lien qu'il utilise (parrain ou ambassadeur), à la "
-        "création de son compte NAVIRE ou au paiement. Un étudiant déjà inscrit à Prép'AdJuris "
+        "création de son compte NAVIRE ou au paiement. Un étudiant déjà inscrit aux cours particuliers "
         "ne compte pas.",
         "Te parrainer toi-même ou créer de faux comptes entraîne la suspension du lien et "
         "l'annulation des réductions concernées.",
@@ -161,7 +161,7 @@ def join(payload: JoinIn, db: Session = Depends(get_db), user: User = Depends(ge
     if not svc.eligible(db, user):
         raise HTTPException(403, detail={
             "code": "NOT_ELIGIBLE",
-            "message": "Le parrainage est réservé aux élèves inscrits à Prép'AdJuris.",
+            "message": "Le parrainage est réservé aux élèves inscrits aux cours particuliers.",
         })
 
     nom = payload.display_name.strip()

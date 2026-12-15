@@ -126,9 +126,14 @@
       .then(function (c) {
         NIVEAUX = c.niveaux || [];
         MATIERES = {};
+        // Plusieurs disciplines ouvertes (droit, économie) : la discipline
+        // s'affiche devant la période de chaque cours.
+        var plusieurs = (c.disciplines || []).filter(function (d) { return d.ouverte; }).length > 1;
         (c.matieres || []).forEach(function (m) {
+          var periode = m.periode || "";
+          if (plusieurs && m.discipline_nom) periode = m.discipline_nom + (periode ? " · " + periode : "");
           (MATIERES[m.niveau] = MATIERES[m.niveau] || []).push([m.key, m.nom, {
-            periode: m.periode || "", semestre: m.semestre || "",
+            periode: periode, semestre: m.semestre || "",
             prochaine: m.prochaine_seance || null, a_venir: !!m.a_venir
           }]);
         });
@@ -196,7 +201,7 @@
   // ── Rendu ───────────────────────────────────────────────
   function invite() {
     if (!state.amb) {
-      return '<div class="invite"><div class="hero-logo"></div><h1>Rejoins Prép\'AdJuris</h1><p class="muted">Les séances de soutien en droit de NAVIRE, matière par matière.</p>' +
+      return '<div class="invite"><div class="hero-logo"></div><h1>Rejoins les cours particuliers</h1><p class="muted">Les séances de soutien de NAVIRE en droit et en économie, matière par matière.</p>' +
         '<button class="linkbtn" id="nv-code-btn">Tu as un code d\'invitation ?</button></div>';
     }
     var n = state.amb.display_name, pp = state.amb.avatar_url;
@@ -205,7 +210,7 @@
       : '<div class="pp">' + esc(n.charAt(0).toUpperCase()) + '</div>';
     return '<div class="invite"><div class="hero-pp">' + photo + '<div class="badge"></div></div>' +
       '<h1>' + esc(n) + ' t\'invite sur <span class="grad">NAVIRE</span></h1>' +
-      '<p class="muted">Crée ton compte et rejoins Prép\'AdJuris' + (state.amb.university ? ' — ' + esc(state.amb.university) : '') + '.</p>' +
+      '<p class="muted">Crée ton compte et rejoins les cours particuliers NAVIRE' + (state.amb.university ? ' — ' + esc(state.amb.university) : '') + '.</p>' +
       (state.amb.program === "parrainage" && state.amb.filleul_credit_cents
         ? '<p class="muted" style="margin-top:6px"><span class="grad">' + ((state.amb.filleul_credit_cents / 100).toFixed(2).replace(".", ",")) + ' € offerts</span> sur ton premier prélèvement, grâce à ' + esc(n) + '.</p>'
         : '') + '</div>';
@@ -252,7 +257,7 @@
 
   function matieresCard() {
     var niveau = state.niveau;
-    var h = '<div class="card"><h2>2. Tes matières Prép\'AdJuris</h2>' +
+    var h = '<div class="card"><h2>2. Tes cours particuliers</h2>' +
       '<p class="muted">Connecté en tant que <strong>' + esc(state.user ? state.user.username : "") + '</strong>. ' +
       '<button class="linkbtn" id="nv-logout">Changer de compte</button></p>' +
       (CATALOGUE.etat !== "ok" ? '<p class="muted">' + messageCatalogue() + '</p>' : "") +

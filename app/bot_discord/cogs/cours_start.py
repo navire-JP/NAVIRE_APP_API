@@ -67,7 +67,7 @@ def build_panel_embed() -> discord.Embed:
     return discord.Embed(
         title="Lancer un cours",
         description=(
-            "Réservé aux professeurs Prép'AdJuris.\n\n"
+            "Réservé aux professeurs des cours particuliers.\n\n"
             "Lance ton cours au moment où il commence : l'heure de cours est "
             "décomptée à partir de ce moment. Si le cours se prolonge de plus "
             "de 10 minutes, tu pourras ajouter un extra et indiquer les élèves "

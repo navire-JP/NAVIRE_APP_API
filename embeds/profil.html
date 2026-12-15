@@ -1581,7 +1581,7 @@
     if (ac.reactivate) acts += '<button class="pf-btn is-blue" data-act="reactivate-adj" data-target="' + sid + '">Annuler la résiliation</button>';
     if (ac.update_card) acts += '<button class="pf-btn' + (a.status !== 'active' || carteAChanger(a.card) ? ' is-blue' : '') + '" data-act="card" data-target="' + sid + '">Changer de carte</button>';
     if (ac.cancel) acts += '<button class="pf-btn is-ghost" data-act="cancel-adj" data-target="' + sid + '">Résilier</button>';
-    return '<div class="pf-card"><div class="pf-card-head"><div><div class="pf-card-name">' + esc(a.label || 'Prép\'AdJuris') + '</div>' +
+    return '<div class="pf-card"><div class="pf-card-head"><div><div class="pf-card-name">' + esc(a.label || 'Cours particuliers') + '</div>' +
       (matieres ? '<div class="pf-card-meta">' + matieres + '</div>' : '') + '</div>' + tag + '</div>' +
       '<div class="pf-rows">' + rows + '</div>' + notice + (acts ? '<div class="pf-card-acts">' + acts + '</div>' : '') + '</div>';
   }
@@ -1657,7 +1657,7 @@
   function resilierAdjuris(btn, sid) {
     var a = blocAdjuris(sid), p = a.cancel_preview;
     var matieres = (a.matieres || []).map(function (m) { return m.label || m.key; }).join(', ');
-    var txt = 'Résilier Prép\'AdJuris' + (matieres ? ' (' + matieres + ')' : '') + ' ?\n\n';
+    var txt = 'Résilier les cours particuliers' + (matieres ? ' (' + matieres + ')' : '') + ' ?\n\n';
     if (p) {
       if (p.in_engagement) {
         txt += 'Tu es engagé ' + p.engagement_months + ' mois, jusqu\'au ' + dateFr(p.engagement_until) + ' : ' +

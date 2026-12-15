@@ -10,7 +10,7 @@
     GET /professeurs/public          → cartes, filtre par niveau
     GET /professeurs/public/{slug}   → fiche : statut, formation, description, et par
                                        matière le créneau, les prochaines séances et
-                                       « S'inscrire à la Prép'AdJuris » (CONFIG.INSCRIPTION_URL
+                                       « S'inscrire aux cours particuliers » (CONFIG.INSCRIPTION_URL
                                        + ?prof=slug&matiere=clé). Partager : /p/{slug}.
     L'adresse de la page porte la fiche ouverte : /professeurs#camille-martin.
     Connexion professeur : lien discret sous les cartes.
@@ -917,7 +917,7 @@ select.nvx-field { height: 42px; padding: 0 12px; }
 <div id="nv-prof" class="is-solo">
   <aside class="nv-side">
     <div class="nv-brand">
-      <b>Professeurs</b><span>Prép'AdJuris</span>
+      <b>Professeurs</b><span>Cours particuliers</span>
       <button class="nv-icon-btn nv-side-close" data-act="side-close" aria-label="Masquer le menu" title="Masquer le menu">
         <svg class="nv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
         <svg class="nv-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -1393,7 +1393,7 @@ select.nvx-field { height: 42px; padding: 0 12px; }
     var niv = S.catNiv;
     var items = S.cat.filter(function (c) { return !niv || c.matieres.some(function (m) { return m.niveau === niv; }); });
     var dispo = NIVEAUX.filter(function (n) { return S.cat.some(function (c) { return c.matieres.some(function (m) { return m.niveau === n; }); }); });
-    var h = '<div class="nv-pub">' + hero('Nos <span class="nv-grad">professeurs</span>', 'Des juristes en poste qui enseignent le droit, matière par matière. Choisis ton professeur et rejoins son groupe Prép\'AdJuris.');
+    var h = '<div class="nv-pub">' + hero('Nos <span class="nv-grad">professeurs</span>', 'Des juristes en poste qui enseignent le droit, matière par matière. Choisis ton professeur et rejoins son groupe de cours particuliers.');
     if (dispo.length > 1) {
       h += '<div class="nv-pub-filters">' + [["", "Tous"]].concat(dispo.map(function (n) { return [n, n]; })).map(function (f) {
         return '<button class="nv-chip' + (niv === f[0] ? " is-active" : "") + '" data-act="cat-niv" data-n="' + f[0] + '">' + f[1] + '</button>';
@@ -1424,14 +1424,14 @@ select.nvx-field { height: 42px; padding: 0 12px; }
         return '<li><i>' + esc(l.annee || "") + '</i><div><b>' + esc(l.diplome || "") + '</b>' + (l.etablissement ? '<small>' + esc(l.etablissement) + '</small>' : '') + '</div></li>';
       }).join("") + '</ul></div>';
     }
-    h += '<div class="nv-group-label">Ses cours Prép\'AdJuris</div>';
+    h += '<div class="nv-group-label">Ses cours particuliers</div>';
     if (!(f.cours || []).length) h += empty("Pas de cours ouvert en ce moment", "");
     (f.cours || []).forEach(function (c) {
       h += '<div class="nv-cours"><div class="nv-cours-head"><div><h3>' + esc(c.niveau) + ' · ' + esc(c.nom) + '</h3>' +
         '<small>' + esc(c.creneau ? c.creneau + " · en visio, en petit groupe" : "En visio, en petit groupe") + '</small></div>' +
         '<div class="nv-price">' + eur(c.abonnement.prix_seance_cents) + ' <small>par séance</small></div></div>' +
         (c.prochaines_seances.length ? '<div class="nv-cours-dates">' + c.prochaines_seances.slice(0, 3).map(function (x) { return '<span>' + esc(seanceCourte(x.date)) + '</span>'; }).join("") + '</div>' : '<div style="height:12px"></div>') +
-        '<div class="nv-cours-cta"><a class="nv-btn" href="' + esc(inscriptionUrl(f.slug, c.key)) + '" target="_top">S\'inscrire à la Prép\'AdJuris</a>' +
+        '<div class="nv-cours-cta"><a class="nv-btn" href="' + esc(inscriptionUrl(f.slug, c.key)) + '" target="_top">S\'inscrire aux cours particuliers</a>' +
         '<small>20 € à l\'inscription pour ta prochaine séance, puis les séances du mois prélevées en fin de mois.</small></div></div>';
     });
     return h;
@@ -1506,7 +1506,7 @@ select.nvx-field { height: 42px; padding: 0 12px; }
     setPage(hero(suspendu ? 'Accès suspendu' : 'Espace réservé aux professeurs',
       suspendu
         ? 'Ton accès à l\'espace professeurs est suspendu. Contacte l\'équipe NAVIRE pour en savoir plus.'
-        : 'Ton compte n\'est pas encore rattaché à un groupe Prép\'AdJuris. L\'équipe NAVIRE le fait depuis la console : envoie-lui l\'adresse de ton compte.') +
+        : 'Ton compte n\'est pas encore rattaché à un groupe de cours particuliers. L\'équipe NAVIRE le fait depuis la console : envoie-lui l\'adresse de ton compte.') +
       '<div style="display:flex;gap:8px;justify-content:center;margin-top:18px">' +
       (CONFIG.CONTACT_URL ? '<a class="nv-btn" href="' + esc(CONFIG.CONTACT_URL) + '">Contacter l\'équipe</a>' : '') +
       '<button class="nv-chip" data-act="logout">Changer de compte</button></div>', true);
@@ -1892,7 +1892,7 @@ select.nvx-field { height: 42px; padding: 0 12px; }
   // ----- Groupes : Discord, liens, étudiants, documents -----
   function viewGroupes() {
     var d = S.dash;
-    var html = head("Groupes", "Le salon Discord, les liens, les étudiants et les documents de chaque groupe. Un PDF déposé est publié tout de suite pour le groupe, dans son espace Prép'AdJuris et sur NAVIRE Lib.");
+    var html = head("Groupes", "Le salon Discord, les liens, les étudiants et les documents de chaque groupe. Un PDF déposé est publié tout de suite pour le groupe, dans son espace Prépa et sur NAVIRE Lib.");
     if (!d.classes.length) return setPage(html + empty("Aucun groupe", "L'équipe NAVIRE t'ajoutera bientôt à un groupe."));
     d.classes.forEach(function (c) {
       var pr = c.previsionnel;

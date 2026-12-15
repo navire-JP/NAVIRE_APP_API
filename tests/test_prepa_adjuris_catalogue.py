@@ -226,3 +226,35 @@ def test_checkout_public_sur_cours_console(env):
     assert p["line_items"] == [{"price": item["stripe"]["price_one_time"], "quantity": 1}]
     assert p["metadata"]["matiere_keys"] == item["key"]
     assert "Droit de l" not in p["metadata"]["echeancier"]  # devis compact, clé technique
+
+
+def test_cours_particuliers_droit_et_eco(env):
+    """Un cours d'économie a sa discipline, sa clé, son produit Stripe ; l'offre
+    publique sépare droit et économie, les matières historiques restent en droit."""
+    _main, faux, c, _S = env
+    r = c.post("/prepa/adjuris/admin/catalogue",
+               json=_cours(niveau="L1", nom="Microéconomie", discipline="eco"), headers=ADMIN)
+    assert r.status_code == 200, r.text
+    item = r.json()["item"]
+    assert item["key"].startswith("L1_eco_microeconomie_s2_")
+    assert item["discipline"] == "eco" and item["discipline_nom"] == "Économie"
+    assert faux.produits[0]["name"].startswith("Cours particuliers Économie - L1 Microéconomie")
+    assert faux.produits[0]["metadata"]["discipline"] == "eco"
+
+    adm = c.get("/prepa/adjuris/admin/catalogue", headers=ADMIN).json()
+    assert {d["key"] for d in adm["disciplines"]} == {"droit", "eco"}
+    assert adm["suggestions"]["eco"]["L1"] and all(adm["suggestions"]["eco"][n] for n in ("L1", "L2", "L3", "M1", "M2"))
+    assert next(i for i in adm["items"] if i["key"] == "L1_droit_constit")["discipline"] == "droit"
+
+    pub = c.get("/prepa/adjuris/catalogue").json()
+    assert pub["offre"] == "Cours particuliers"
+    eco = next(d for d in pub["disciplines"] if d["key"] == "eco")
+    assert eco["ouverte"] and eco["niveaux"] == ["L1"]
+    assert next(m for m in pub["matieres"] if m["key"] == item["key"])["discipline"] == "eco"
+
+    # Discipline invalide refusée ; changement de discipline en édition.
+    r = c.post("/prepa/adjuris/admin/catalogue", json=_cours(discipline="medecine"), headers=ADMIN)
+    assert r.status_code == 400
+    r = c.patch(f"/prepa/adjuris/admin/catalogue/{item['key']}", json={"discipline": "droit"}, headers=ADMIN)
+    assert r.status_code == 200 and r.json()["item"]["discipline"] == "droit"
+    assert faux.modifs and faux.modifs[-1][1]["name"].startswith("Cours particuliers Droit")

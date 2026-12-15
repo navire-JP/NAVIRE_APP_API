@@ -859,7 +859,7 @@
     if (!slides.length) {
       slides = d.prepa && d.prepa.inscrit
         ? [{ titre: 'Pose ta question à NAVIRE AI', sous_titre: 'Une notion, un arrêt, une méthode : NAVIRE AI répond avec tes cours et ta veille.', bouton_label: 'Ouvrir NAVIRE AI', bouton_url: CONFIG.AI_URL, medal: 'logo-navire-app.png', tag: 'NAVIRE AI' }]
-        : [{ titre: 'Fais-toi encadrer toute l\'année', sous_titre: 'Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.', bouton_label: 'Rejoindre la Prép\'AdJuris', bouton_url: CONFIG.SUBSCRIBE_URL, medal: 'certification.png', tag: 'Prép\'AdJuris' }];
+        : [{ titre: 'Fais-toi encadrer toute l\'année', sous_titre: 'Un cours en direct chaque semaine, des devoirs corrigés par des chargés de TD, NAVIRE Lib+ et ton espace Prépa.', bouton_label: 'Rejoindre les cours particuliers', bouton_url: CONFIG.SUBSCRIBE_URL, medal: 'certification.png', tag: 'Cours particuliers' }];
     }
     state.nSlides = slides.length;
     return '<div class="hm-ann' + (slides.length > 1 ? ' has-bars' : '') + '">' + slides.map(function (a, k) {
@@ -894,7 +894,7 @@
   var W_KEY = 'nv_home_min_widgets', W_MAX = 6, FAV_KEY = 'nv_home_min_favs', FAV_MAX = 3;
   var W_DEFAULT = ['classement', 'agenda', 'profil', 'fichiers', 'actu', 'article'];
   var WIDGETS = {
-    prepa:      { label: 'Prép\'AdJuris', art: 'certification.png' },
+    prepa:      { label: 'Cours particuliers', art: 'certification.png' },
     profil:     { label: 'Profil' },
     agenda:     { label: 'Agenda', art: 'home-agenda.png' },
     agenda_min: { label: 'Agenda résumé', art: 'home-agenda.png' },
@@ -1215,7 +1215,7 @@
         '<div class="hm-days">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<div class="hm-dow">' + x + '</div>'; }).join('') + cells.join('') + '</div>' +
         popHtml(days) +
       '</div>' +
-      (nextEvents(1).length ? '' : '<p class="hm-empty" style="margin-top:10px">' + (state.data.prepa.inscrit ? 'Aucun cours ni événement prévu.' : 'Rien de prévu. Avec la Prép\'AdJuris, tes cours en direct apparaissent ici.') + '</p>');
+      (nextEvents(1).length ? '' : '<p class="hm-empty" style="margin-top:10px">' + (state.data.prepa.inscrit ? 'Aucun cours ni événement prévu.' : 'Rien de prévu. Avec les cours particuliers, tes cours en direct apparaissent ici.') + '</p>');
     placePop();
   }
   // Aperçu en verre d'une journée, posé sous la ligne du jour choisi
@@ -1302,7 +1302,7 @@
       if (p.status === 'active' && p.link) box.innerHTML = '<div class="hm-t">Ton lien de parrainage</div><div class="hm-s">Ton ami économise sur sa facture, toi aussi.</div>' + linkRow(p.link);
       else if (p.status === 'suspended') box.innerHTML = '<div class="hm-t">Parrainage en pause</div><div class="hm-s">Écris-nous pour le réactiver.</div>';
       else if (p.eligible) box.innerHTML = '<div class="hm-t">Parraine un ami</div><div class="hm-s">Active ton lien en un clic : une réduction pour lui et pour toi.</div><a class="hm-cta" href="' + esc(CONFIG.PARRAINAGE_URL) + '" target="_top">Activer mon lien</a>';
-      else box.innerHTML = '<div class="hm-t">Parraine un ami</div><div class="hm-s">Le parrainage est ouvert aux élèves de la Prép\'AdJuris.</div>';
+      else box.innerHTML = '<div class="hm-t">Parraine un ami</div><div class="hm-s">Le parrainage est ouvert aux élèves des cours particuliers.</div>';
     };
     if (state.parrain) return paint();
     api('/parrainage/me').then(function (d) { state.parrain = d || {}; paint(); })

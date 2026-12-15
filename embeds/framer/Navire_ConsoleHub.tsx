@@ -178,8 +178,8 @@ const WIDGETS: Record<WKey, WDef> = {
     ca: { label: "Chiffre d'affaires", desc: "Encaissé ce mois sur Stripe", go: "urssaf", brand: "stripe" },
     visites: { label: "Visites", desc: "Aujourd'hui sur navire-ai.com (pixel interne)", go: "visites", art: "profil-qcm.png" },
     urssaf: { label: "URSSAF", desc: "Prochaine déclaration et cotisations", go: "urssaf", brand: "urssaf" },
-    agenda: { label: "Agenda", desc: "Séances Prép'AdJuris du mois", go: "agenda", art: "home-agenda.png" },
-    adjuris: { label: "Prép'AdJuris", desc: "Élèves inscrits et impayés", go: "adjuris", art: "certification.png" },
+    agenda: { label: "Agenda", desc: "Séances des cours particuliers du mois", go: "agenda", art: "home-agenda.png" },
+    adjuris: { label: "Cours particuliers", desc: "Élèves inscrits et impayés", go: "adjuris", art: "certification.png" },
     site: { label: "Site", desc: "navire-ai.com et l'API : en ligne, certificat", go: "gestion", brand: "framer" },
     render: { label: "Render", desc: "Dernier déploiement de l'API", go: "gestion", brand: "render" },
     emails: { label: "Emails", desc: "Envois Brevo sur 30 jours", go: "mails", brand: "brevo" },
@@ -1010,10 +1010,10 @@ function buildSlides(ctx: Ctx): Slide[] {
         if (al.length)
             out.push({
                 id: "adjuris",
-                tag: "Prép'AdJuris",
+                tag: "Cours particuliers",
                 art: "certification.png",
                 title: `${al.length} paiement${al.length > 1 ? "s" : ""} à surveiller`,
-                text: al[0]?.message || al[0]?.titre || "Alertes de facturation des élèves Prép'AdJuris.",
+                text: al[0]?.message || al[0]?.titre || "Alertes de facturation des élèves des cours particuliers.",
                 cta: "Ouvrir",
                 go: "adjuris",
                 glow: al.some((a: any) => a.niveau === "erreur") ? RED : AMBER,

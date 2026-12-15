@@ -22,7 +22,7 @@ CATEGORY_LABELS = {
     "ClassementCog":    "🏆 Classement",
     "SyncRolesCog":     "🔗 Connexion compte",
     "SyncAccountCog":   "🔗 Connexion compte",
-    "PrepaAdjurisCog":  "📚 Prép'AdJuris",
+    "PrepaAdjurisCog":  "📚 Cours particuliers",
     "CommandsCog":      "🎮 Commandes",
     "NavireAICog":      "🤖 NAVIRE AI",
     "HelpCommandsCog":  "❓ Aide",

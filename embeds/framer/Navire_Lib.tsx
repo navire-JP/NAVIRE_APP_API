@@ -120,7 +120,7 @@ type Acces = "libre" | "compte" | "membre"
 const ACCES: { id: Acces; label: string; court: string; aide: string }[] = [
     { id: "libre", label: "Gratuit sans compte", court: "SANS COMPTE", aide: "Lisible en entier par tout le monde, sans compte." },
     { id: "compte", label: "Gratuit avec compte", court: "COMPTE", aide: "Visiteur : le début, puis flou et fenêtre « Crée ton compte »." },
-    { id: "membre", label: "Prép'AdJuris / membres", court: "MEMBRES", aide: "Lib+ : inscrits Prép'AdJuris et abonnés NAVIRE AI, NAVIRE AI+." },
+    { id: "membre", label: "Cours particuliers / membres", court: "MEMBRES", aide: "Lib+ : inscrits aux cours particuliers et abonnés NAVIRE AI, NAVIRE AI+." },
 ]
 function accesDe(d: { acces?: Acces; is_plus: boolean }): Acces {
     return d.acces || (d.is_plus ? "membre" : "compte")

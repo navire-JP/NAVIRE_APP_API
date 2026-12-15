@@ -340,7 +340,7 @@ interface MailRow {
 }
 
 // Clés identiques à PREPA_PRICES côté backend. Valeurs de départ : elles
-// sont remplacées au chargement par le catalogue de l'API (onglet AdJuris →
+// sont remplacées au chargement par le catalogue de l'API (onglet Cours particuliers →
 // Cours), voir appliquerCatalogueConsole.
 const MATIERES: Record<string, { key: string; label: string }[]> = {
     L1: [
@@ -371,7 +371,7 @@ const MATIERES_FLAT: { key: string; label: string }[] = Object.entries(
     list.map((m) => ({ key: m.key, label: `${niveau} — ${m.label}` }))
 )
 
-// Catalogue de l'API (cours historiques + cours créés dans l'onglet AdJuris →
+// Catalogue de l'API (cours historiques + cours créés dans l'onglet Cours particuliers →
 // Cours) : MATIERES et MATIERES_FLAT sont remplis EN PLACE, pour que tous les
 // panneaux (agenda, PDF, lien de paiement, changement de matière) voient les
 // nouveaux cours.
@@ -6834,7 +6834,8 @@ export function FacturationPanel({
 }
 
 // ══════════════════════════════════════════════════════════
-// AdJuris → Cours : l'offre à souscrire (catalogue)
+// Cours particuliers → Cours : l'offre à souscrire (catalogue), en droit ou
+// en économie (discipline du cours, filtre « Droit / Éco » du bandeau)
 // ══════════════════════════════════════════════════════════
 // Créer un cours (matière, niveau, semestre, année, période du … au …,
 // créneau) crée aussi, côté API, son produit Stripe et ses deux Prices
@@ -6845,6 +6846,8 @@ export function FacturationPanel({
 interface CoursItem {
     key: string
     id: number | null
+    discipline: string
+    discipline_nom: string
     niveau: string
     nom: string
     label: string
@@ -6875,6 +6878,62 @@ interface CoursItem {
 
 const JOURS_SEMAINE = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 const SEMESTRES = ["S1", "S2"]
+
+// Disciplines des cours particuliers (PREPA_DISCIPLINES côté API) : valeurs
+// de départ, remplacées par GET /prepa/adjuris/admin/catalogue → disciplines.
+const DISCIPLINES: { key: string; nom: string; court: string }[] = [
+    { key: "droit", nom: "Droit", court: "Droit" },
+    { key: "eco", nom: "Économie", court: "Éco" },
+]
+// Matières suggérées à la création (PREPA_MATIERES_SUGGEREES) :
+// SUGGESTIONS[discipline][niveau] = noms. Remplies par le catalogue.
+const SUGGESTIONS: Record<string, Record<string, string[]>> = {}
+
+function nomDiscipline(k: string, court?: boolean): string {
+    const d = DISCIPLINES.find((x) => x.key === k)
+    return d ? (court ? d.court : d.nom) : k
+}
+
+// Choix de la discipline en boutons (bandeau de l'onglet et formulaire).
+function ChoixDiscipline({
+    value,
+    onChange,
+    avecTous,
+}: {
+    value: string
+    onChange: (v: string) => void
+    avecTous?: boolean
+}) {
+    const opts = (avecTous ? ["tous"] : []).concat(DISCIPLINES.map((d) => d.key))
+    return (
+        <span style={{ display: "inline-flex", gap: 4 }}>
+            {opts.map((k) => {
+                const on = value === k
+                return (
+                    <button
+                        key={k}
+                        type="button"
+                        onClick={() => onChange(k)}
+                        style={{
+                            fontSize: 10,
+                            fontFamily: mono,
+                            padding: "3px 12px",
+                            borderRadius: 99,
+                            border: `1px solid ${on ? b2 : b0}`,
+                            background: on ? sA : "transparent",
+                            color: on ? t0 : t1,
+                            cursor: "pointer",
+                            fontWeight: on ? 700 : 400,
+                            whiteSpace: "nowrap" as const,
+                        }}
+                    >
+                        {k === "tous" ? "Droit + Éco" : nomDiscipline(k)}
+                    </button>
+                )
+            })}
+        </span>
+    )
+}
 
 function anneesUniversitaires(): string[] {
     const y = new Date().getFullYear()
@@ -7059,6 +7118,7 @@ function Coche({ on, onClick, children }: { on: boolean; onClick: () => void; ch
 
 interface CoursForm {
     nom: string
+    discipline: string
     niveau: string
     semestre: string
     annee: string
@@ -7074,10 +7134,11 @@ interface CoursForm {
     ouvert: boolean
 }
 
-function formVide(niveau: string, semestre?: string): CoursForm {
+function formVide(niveau: string, semestre?: string, discipline?: string): CoursForm {
     const sem = semestre === "S1" || semestre === "S2" ? semestre : semestreParDefaut()
     return {
         nom: "",
+        discipline: discipline && discipline !== "tous" ? discipline : "droit",
         niveau: niveau && niveau !== "tous" ? niveau : "L1",
         semestre: sem,
         annee: anneeParDefaut(sem),
@@ -7097,6 +7158,7 @@ function formVide(niveau: string, semestre?: string): CoursForm {
 function formDe(c: CoursItem): CoursForm {
     return {
         nom: c.nom,
+        discipline: c.discipline || "droit",
         niveau: c.niveau,
         semestre: c.semestre || "",
         annee: c.annee || "",
@@ -7126,15 +7188,46 @@ function CoursFormulaire({
 }) {
     const maj = (k: keyof CoursForm, v: any) => setForm({ ...form, [k]: v })
     const jours = joursPeriode(form.du, form.au, form.jour, parseDates(form.sauf))
+    const suggestions = (SUGGESTIONS[form.discipline] || {})[form.niveau] || []
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div>
+                <FL>Discipline</FL>
+                <ChoixDiscipline value={form.discipline} onChange={(v) => maj("discipline", v)} />
+            </div>
             <div>
                 <FL>Matière</FL>
                 <TI
                     value={form.nom}
                     onChange={(e: any) => maj("nom", e.target.value)}
-                    placeholder="Droit de l'environnement"
+                    placeholder={form.discipline === "eco" ? "Microéconomie" : "Droit de l'environnement"}
                 />
+                {!edition && suggestions.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap" as const, gap: 4, marginTop: 6 }}>
+                        <span style={{ fontSize: 10, fontFamily: mono, color: t2, alignSelf: "center" }}>
+                            Suggestions {form.niveau} :
+                        </span>
+                        {suggestions.map((nom) => (
+                            <button
+                                key={nom}
+                                type="button"
+                                onClick={() => maj("nom", nom)}
+                                style={{
+                                    fontSize: 10,
+                                    fontFamily: mono,
+                                    padding: "2px 9px",
+                                    borderRadius: 99,
+                                    border: `1px solid ${form.nom === nom ? b2 : b0}`,
+                                    background: form.nom === nom ? sA : "transparent",
+                                    color: form.nom === nom ? t0 : t1,
+                                    cursor: "pointer",
+                                }}
+                            >
+                                {nom}
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "0.8fr 1.5fr 1.1fr", gap: 8 }}>
                 <div>
@@ -7262,6 +7355,7 @@ function CoursFormulaire({
 function corpsCours(form: CoursForm, creation: boolean) {
     const body: any = {
         nom: form.nom.trim(),
+        discipline: form.discipline || "droit",
         semestre: form.semestre || null,
         annee: form.annee || null,
         date_debut: form.du || null,
@@ -7363,6 +7457,19 @@ function CoursRow({ c, prixSeance, onChanged }: { c: CoursItem; prixSeance: numb
                         }}
                     >
                         {c.nom}
+                        <span
+                            style={{
+                                fontSize: 9.5,
+                                fontFamily: code,
+                                marginLeft: 6,
+                                padding: "1px 6px",
+                                borderRadius: 99,
+                                border: `1px solid ${b0}`,
+                                color: c.discipline === "eco" ? WARN : t1,
+                            }}
+                        >
+                            {nomDiscipline(c.discipline || "droit", true)}
+                        </span>
                         {c.origine === "config" && (
                             <span style={{ fontSize: 9.5, color: t2, fontFamily: code, marginLeft: 6 }}>historique</span>
                         )}
@@ -7466,10 +7573,12 @@ function CoursRow({ c, prixSeance, onChanged }: { c: CoursItem; prixSeance: numb
 function CoursPanel({
     niveau,
     semestre,
+    discipline,
     onCatalogue,
 }: {
     niveau: "tous" | Niveau
     semestre: string
+    discipline: string
     onCatalogue?: () => void
 }) {
     const [items, setItems] = React.useState<CoursItem[]>([])
@@ -7477,7 +7586,7 @@ function CoursPanel({
     const [loading, setLoading] = React.useState(true)
     const [err, setErr] = React.useState("")
     const [creation, setCreation] = React.useState(false)
-    const [form, setForm] = React.useState<CoursForm>(() => formVide(niveau, semestre))
+    const [form, setForm] = React.useState<CoursForm>(() => formVide(niveau, semestre, discipline))
     const [busy, setBusy] = React.useState(false)
     const [msg, setMsg] = React.useState("")
     const [termines, setTermines] = React.useState(false)
@@ -7488,6 +7597,8 @@ function CoursPanel({
             .then((d) => {
                 setItems(d?.items || [])
                 setPrixSeance(d?.prix_seance_cents || 2000)
+                if (d?.disciplines?.length) DISCIPLINES.splice(0, DISCIPLINES.length, ...d.disciplines)
+                if (d?.suggestions) Object.assign(SUGGESTIONS, d.suggestions)
                 appliquerCatalogueConsole(d?.items || [])
                 onCatalogue?.()
             })
@@ -7503,10 +7614,10 @@ function CoursPanel({
     React.useEffect(() => {
         load()
     }, [])
-    // Nouveau cours : niveau et semestre suivent les filtres de l'onglet.
+    // Nouveau cours : discipline, niveau et semestre suivent les filtres de l'onglet.
     React.useEffect(() => {
-        if (!creation) setForm(formVide(niveau, semestre))
-    }, [niveau, semestre])
+        if (!creation) setForm(formVide(niveau, semestre, discipline))
+    }, [niveau, semestre, discipline])
 
     async function creer() {
         setBusy(true)
@@ -7525,7 +7636,7 @@ function CoursPanel({
                     : `Erreur Stripe : ${r.item.stripe.erreur || "inconnue"}. Le cours est enregistré ; réessaie depuis « Gérer ».`
             )
             setCreation(false)
-            setForm(formVide(niveau, semestre))
+            setForm(formVide(niveau, semestre, discipline))
             load()
         } catch (e: any) {
             setMsg(`Erreur : ${e.message}`)
@@ -7535,7 +7646,9 @@ function CoursPanel({
     }
 
     const dansFiltre = (c: CoursItem) =>
-        (niveau === "tous" || c.niveau === niveau) && (semestre === "tous" || c.semestre === semestre)
+        (niveau === "tous" || c.niveau === niveau) &&
+        (semestre === "tous" || c.semestre === semestre) &&
+        (discipline === "tous" || (c.discipline || "droit") === discipline)
     const visibles = items.filter((c) => dansFiltre(c) && (termines || c.etat !== "termine"))
     const nbTermines = items.filter((c) => dansFiltre(c) && c.etat === "termine").length
     const peutCreer =
@@ -7568,7 +7681,7 @@ function CoursPanel({
                     )}
                     <Btn
                         onClick={() => {
-                            if (!creation) setForm(formVide(niveau, semestre))
+                            if (!creation) setForm(formVide(niveau, semestre, discipline))
                             setCreation((v) => !v)
                             setMsg("")
                         }}
@@ -7608,7 +7721,8 @@ function CoursPanel({
                 </div>
             ) : visibles.length === 0 ? (
                 <div style={{ padding: "32px 14px", textAlign: "center", fontFamily: mono, fontSize: 12, color: t2 }}>
-                    Aucun cours{niveau === "tous" ? "" : ` en ${niveau}`}
+                    Aucun cours{discipline === "tous" ? "" : ` ${discipline === "eco" ? "d'économie" : `de ${nomDiscipline(discipline).toLowerCase()}`}`}
+                    {niveau === "tous" ? "" : ` en ${niveau}`}
                     {semestre === "tous" ? "" : ` au ${semestre === "S1" ? "semestre 1" : "semestre 2"}`}. « + Nouveau
                     cours » pour en créer un.
                 </div>
@@ -7926,6 +8040,7 @@ export function AdjurisSection() {
     const [search, setSearch] = React.useState("")
     const [niveau, setNiveau] = React.useState<"tous" | Niveau>("tous")
     const [semestre, setSemestre] = React.useState<string>("tous")
+    const [discipline, setDiscipline] = React.useState<string>("tous")
     const [err, setErr] = React.useState("")
     const [discordSeul, setDiscordSeul] = React.useState(false)
     // Incrémenté quand le catalogue des cours change : les panneaux relisent
@@ -8110,6 +8225,8 @@ export function AdjurisSection() {
                     <>
                         <span style={{ width: 1, height: 16, background: b0, margin: "0 4px" }} />
                         <ChoixSemestre value={semestre} onChange={setSemestre} avecTous />
+                        <span style={{ width: 1, height: 16, background: b0, margin: "0 4px" }} />
+                        <ChoixDiscipline value={discipline} onChange={setDiscipline} avecTous />
                     </>
                 )}
 
@@ -8182,6 +8299,7 @@ export function AdjurisSection() {
                 <CoursPanel
                     niveau={niveauActif}
                     semestre={semestre}
+                    discipline={discipline}
                     onCatalogue={() => setCatVersion((v) => v + 1)}
                 />
             ) : onglet === "ressources" ? (
@@ -8259,7 +8377,7 @@ const SECTIONS: { id: Section; label: string }[] = [
     { id: "promos", label: "Promos" },
     { id: "actus", label: "Actus" },
     { id: "prepa", label: "Prepa" },
-    { id: "adjuris", label: "AdJuris" },
+    { id: "adjuris", label: "Cours part." },
     { id: "ambassadeurs", label: "Amb." },
     { id: "parrainage", label: "Parr." },
     { id: "lib", label: "Lib" },
@@ -9256,7 +9374,7 @@ export function UserPanelUI() {
                             marginBottom: 4,
                         }}
                     >
-                        Prépa AdJuris
+                        Cours particuliers
                     </div>
                     {adjurisLoading ? (
                         <div

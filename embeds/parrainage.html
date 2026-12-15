@@ -508,15 +508,15 @@
   function creditAmi() { return S.terms ? S.terms.credit_filleul_cents : 500; }
   function delai() { return S.terms ? S.terms.delai_credit_jours : 14; }
   function hero(title, sub, actions) {
-    return '<div class="nv-hero"><span class="nv-pill"><span class="nv-pill-logo" data-logo></span>Parrainage Prép\'AdJuris · <b>' + eur(credit()) + '</b> par matière pour toi, <b>' + eur(creditAmi()) + '</b> pour ton ami</span>' +
+    return '<div class="nv-hero"><span class="nv-pill"><span class="nv-pill-logo" data-logo></span>Parrainage cours particuliers · <b>' + eur(credit()) + '</b> par matière pour toi, <b>' + eur(creditAmi()) + '</b> pour ton ami</span>' +
       '<h1>' + title + '</h1><p>' + sub + '</p>' + (actions ? '<div class="nv-hero-actions">' + actions + '</div>' : '') + '</div>';
   }
   var HERO_T = 'Parraine tes amis, <span class="nv-hl">réduis</span> tes prélèvements';
-  function heroSub() { return 'Invite un ami à Prép\'AdJuris : tu gagnes ' + eur(credit()) + ' par matière qu\'il paie et lui économise ' + eur(creditAmi()) + ', déduits automatiquement de vos prochains prélèvements.'; }
+  function heroSub() { return 'Invite un ami aux cours particuliers : tu gagnes ' + eur(credit()) + ' par matière qu\'il paie et lui économise ' + eur(creditAmi()) + ', déduits automatiquement de vos prochains prélèvements.'; }
   var CHEVRON = '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function steps() {
     return '<div class="nv-steps">' +
-      '<div class="nv-step"><i>01</i><b>Active ton lien</b><span>En un clic, si tu es inscrit·e à Prép\'AdJuris. Pas de candidature.</span></div>' +
+      '<div class="nv-step"><i>01</i><b>Active ton lien</b><span>En un clic, si tu es inscrit·e aux cours particuliers. Pas de candidature.</span></div>' +
       '<div class="nv-step"><i>02</i><b>Invite tes amis</b><span>Une page d\'inscription à ton nom : « Julie t\'invite sur NAVIRE ».</span></div>' +
       '<div class="nv-step"><i>03</i><b>' + eur(credit()) + ' par matière</b><span>Pour toi, à chaque matière payée par ton ami ; ' + eur(creditAmi()) + ' pour lui. Déduits tout seuls de vos factures.</span></div></div>';
   }
@@ -553,6 +553,7 @@
     var head = '<div class="nv-group-label">' + esc(titre || "Cours ouverts à l'inscription") + '</div>';
     return head + items.map(function (m, i) {
       var meta = [];
+      if (m.discipline_nom) meta.push('<span>' + esc(m.discipline_nom) + '</span>');   // Droit, Économie
       if (m.periode) meta.push('<span>' + esc(m.periode) + '</span>');
       if (m.a_venir && m.prochaine_seance) {
         var d = new Date(m.prochaine_seance);
@@ -575,10 +576,10 @@
   // ----- Non connecté -----
   function viewLoggedOut() {
     setPage(hero(HERO_T, heroSub(),
-      '<button class="nv-ghost" data-act="subscribe">Découvrir Prép\'AdJuris</button>' +
+      '<button class="nv-ghost" data-act="subscribe">Découvrir les cours particuliers</button>' +
       '<button class="nv-solid" data-act="to-login">Parrainer un ami<i>' + CHEVRON + '</i></button>') + steps() +
       '<div class="nv-card" id="nv-login-card" style="margin-top:14px"><div class="nv-card-title">Connecte-toi pour parrainer</div>' +
-      '<div class="nv-card-sub">Avec le compte NAVIRE de ton inscription Prép\'AdJuris.</div>' +
+      '<div class="nv-card-sub">Avec le compte NAVIRE de ton inscription aux cours particuliers.</div>' +
       '<div class="nv-row2">' + field("Email", input("l-email", "", 'type="email" autocomplete="email"')) +
       field("Mot de passe", input("l-pass", "", 'type="password" autocomplete="current-password"')) + '</div>' +
       '<div style="margin-top:16px"><button class="nv-btn is-block" data-act="login">Me connecter</button></div>' +
@@ -587,15 +588,15 @@
       '<div class="nv-err" data-el="err"></div>' +
       '</div>' +
       '<div class="nv-group-label">Combien tu peux économiser</div>' + simCard() +
-      coursCard("Les cours Prép'AdJuris ouverts") + termsCard(), true);
+      coursCard("Les cours particuliers ouverts") + termsCard(), true);
     bindSim();
   }
 
   // ----- Connecté, pas élève Prép'AdJuris -----
   function viewNotEligible() {
     setPage(hero(HERO_T, heroSub(),
-      '<button class="nv-solid" data-act="subscribe">S\'inscrire à Prép\'AdJuris<i>' + CHEVRON + '</i></button>') +
-      '<div class="nv-notice">Le parrainage est réservé aux élèves inscrits à Prép\'AdJuris : ta récompense est déduite de tes prélèvements. ' +
+      '<button class="nv-solid" data-act="subscribe">S\'inscrire aux cours particuliers<i>' + CHEVRON + '</i></button>') +
+      '<div class="nv-notice">Le parrainage est réservé aux élèves inscrits aux cours particuliers : ta récompense est déduite de tes prélèvements. ' +
       'Inscris-toi à une matière, puis reviens sur cette page pour activer ton lien.</div>' +
       steps() + coursCard("Cours ouverts à l'inscription") + termsCard(), true);
   }
@@ -622,20 +623,20 @@
     var me = S.dash.parrain;
     if (me.status === "suspended") return '<div class="nv-notice is-bad">Ton lien de parrainage est suspendu : il n\'enregistre plus de nouveaux filleuls. Contacte l\'équipe NAVIRE. Tes récompenses déjà enregistrées restent acquises.</div>';
     var share = me.share_link || me.link;
-    var msg = "Rejoins-moi sur Prép'AdJuris by NAVIRE : " + share;
+    var msg = "Rejoins-moi aux cours particuliers NAVIRE : " + share;
     return '<div class="nv-card is-on"><div class="nv-card-title">Ton lien de parrainage</div>' +
       '<div class="nv-card-sub">Chaque ami qui crée son compte avec ce lien puis paie son inscription te fait gagner ' + eur(S.dash.credit_parrain_par_matiere_cents) + ' par matière sur tes prélèvements, et lui économise ' + eur(S.dash.credit_filleul_cents) + '.</div>' +
       '<div class="nv-link"><code>' + esc(me.link) + '</code><button class="nv-btn" data-act="copy-link">' + ICON.copy + 'Copier</button></div>' +
       '<div class="nv-share">' +
       '<a class="nv-chip" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">' + ICON.wa + 'WhatsApp</a>' +
-      '<a class="nv-chip" target="_blank" rel="noopener" href="mailto:?subject=' + encodeURIComponent("Prép'AdJuris by NAVIRE") + '&body=' + encodeURIComponent(msg) + '">' + ICON.mail + 'Email</a>' +
+      '<a class="nv-chip" target="_blank" rel="noopener" href="mailto:?subject=' + encodeURIComponent("Cours particuliers NAVIRE") + '&body=' + encodeURIComponent(msg) + '">' + ICON.mail + 'Email</a>' +
       (navigator.share ? '<button class="nv-chip" data-act="native-share">' + ICON.share + 'Partager</button>' : '') +
       '<span class="nv-tag" style="margin-left:auto;align-self:center">code ' + esc(me.code) + '</span></div>' +
       (me.share_link ? '<div class="nv-card-sub" style="margin:12px 0 0">Envoyé depuis ces boutons, ton lien s\'affiche avec ta photo de profil dans la conversation.' +
         ' <button class="nv-link-btn" data-act="copy-share">Copier ce lien</button></div>' : '') +
       (big ? '<div class="nv-group-label" style="margin-top:18px">Message prêt à envoyer</div>' +
         '<div class="nv-link" style="border-radius:12px;align-items:flex-start;padding:12px 12px 12px 14px"><code style="white-space:normal;line-height:1.55">' + esc(
-          "Hello ! Je suis inscrit·e à Prép'AdJuris : des séances de soutien en droit, matière par matière, en petit groupe. Inscris-toi avec mon lien, tu as " + eur(S.dash.credit_filleul_cents) + " offerts : " + share) +
+          "Hello ! Je suis inscrit·e aux cours particuliers NAVIRE : des séances de soutien en droit et en économie, matière par matière, en petit groupe. Inscris-toi avec mon lien, tu as " + eur(S.dash.credit_filleul_cents) + " offerts : " + share) +
         '</code><button class="nv-chip" data-act="copy-msg">' + ICON.copy + 'Copier</button></div>' : '') +
       '</div>';
   }
@@ -675,7 +676,7 @@
       '<div class="nv-group-label">Bon à savoir</div>' +
       '<div class="nv-card"><ol class="nv-terms">' +
       '<li>Ton ami doit créer son compte NAVIRE ou payer avec ton lien : il reste rattaché au premier lien qu\'il utilise.</li>' +
-      '<li>Un étudiant déjà inscrit à Prép\'AdJuris ne compte pas comme filleul.</li>' +
+      '<li>Un étudiant déjà inscrit aux cours particuliers ne compte pas comme filleul.</li>' +
       '<li>Ton ami reçoit ' + eur(S.dash.credit_filleul_cents) + ' dès son paiement, toi ' + eur(S.dash.credit_parrain_par_matiere_cents) + ' par matière quatorze jours après : tout est calculé et appliqué automatiquement.</li>' +
       '</ol></div>');
   }
@@ -700,7 +701,7 @@
   function viewEarnings() {
     var d = S.dash, c = d.credit_parrain_par_matiere_cents;
     var paid = d.referrals.filter(function (r) { return r.reward_cents; });
-    setPage('<div class="nv-page-head"><h2>Récompenses</h2><p>' + eur(c) + ' par matière payée par un ami (et ' + eur(d.credit_filleul_cents) + ' pour lui, une fois). Ta réduction est créditée automatiquement sur ton compte Prép\'AdJuris ' + d.delai_credit_jours + ' jours après son paiement (délai de rétractation), puis déduite de tes prochains prélèvements.</p></div>' +
+    setPage('<div class="nv-page-head"><h2>Récompenses</h2><p>' + eur(c) + ' par matière payée par un ami (et ' + eur(d.credit_filleul_cents) + ' pour lui, une fois). Ta réduction est créditée automatiquement sur ton compte cours particuliers ' + d.delai_credit_jours + ' jours après son paiement (délai de rétractation), puis déduite de tes prochains prélèvements.</p></div>' +
       earningStats(d.earnings) +
       '<div class="nv-group-label">Simulateur</div>' + simCard() +
       '<div class="nv-group-label">Détail</div>' +
@@ -716,7 +717,7 @@
       '<div style="margin-top:16px"><button class="nv-btn" data-act="save">Enregistrer</button></div>' +
       '<div class="nv-err" data-el="err"></div></div>' +
       '<div class="nv-card"><div class="nv-card-title">Comment je reçois ma réduction ?</div>' +
-      '<div class="nv-card-sub" style="margin:0">Rien à renseigner : la réduction est posée sur le compte de paiement de ton inscription Prép\'AdJuris, et Stripe la déduit automatiquement de tes prochains prélèvements. Elle apparaît sur tes factures.</div></div>' +
+      '<div class="nv-card-sub" style="margin:0">Rien à renseigner : la réduction est posée sur le compte de paiement de ton inscription aux cours particuliers, et Stripe la déduit automatiquement de tes prochains prélèvements. Elle apparaît sur tes factures.</div></div>' +
       termsCard());
   }
 
@@ -755,7 +756,7 @@
     else if (act === "copy-link") copyText(S.dash.parrain.link, function () { toast("Lien copié"); });
     else if (act === "copy-msg") copyText(a.parentElement.querySelector("code").textContent, function () { toast("Message copié"); });
     else if (act === "copy-share") copyText(S.dash.parrain.share_link || S.dash.parrain.link, function () { toast("Lien avec photo copié"); });
-    else if (act === "native-share") navigator.share({ title: "Prép'AdJuris by NAVIRE", url: S.dash.parrain.share_link || S.dash.parrain.link }).catch(function () {});
+    else if (act === "native-share") navigator.share({ title: "Cours particuliers NAVIRE", url: S.dash.parrain.share_link || S.dash.parrain.link }).catch(function () {});
     else if (act === "to-login") { var lc = root.querySelector("#nv-login-card"); if (lc) { lc.scrollIntoView({ behavior: "smooth", block: "center" }); var fi = lc.querySelector("input"); if (fi) setTimeout(function () { try { fi.focus({ preventScroll: true }); } catch (e) {} }, 400); } }
     else if (act === "logout") { S.token = null; S.dash = null; store(CONFIG.TOKEN_KEY, null); viewLoggedOut(); }
     else if (act === "subscribe") go(CONFIG.SUBSCRIBE_URL);

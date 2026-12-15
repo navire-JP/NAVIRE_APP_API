@@ -142,19 +142,36 @@ HTML de la page `/parrainage` (ou le composant `NavireEmbed`, page
   `POST /parrainage/admin/<id>/{suspend|reactivate}`,
   `POST /parrainage/admin/rewards/<id>/{credit|cancel}`.
 
-## Prép'AdJuris : catalogue des cours (console → site)
+## Cours particuliers (droit, économie) : catalogue des cours (console → site)
 
-L'offre Prép'AdJuris se gère dans la console, **onglet AdJuris → Cours**
+L'offre **Cours particuliers** (anciennement Prép'AdJuris ; le code, les
+routes `/prepa/adjuris/…` et les tables `prepa_adjuris_*` gardent leur nom)
+se gère dans la console, **onglet Cours part. → Cours**
 (`framer/Navire_AdminConsole.tsx`, `CoursPanel`).
 
-1. **Créer un cours** : matière (ex. « Droit de l'environnement »), niveau
+**Disciplines** : chaque cours est en **droit** ou en **économie** (colonne
+`discipline` de `prepa_adjuris_matieres`, `droit` par défaut ; matières
+historiques en droit). La liste est `PREPA_DISCIPLINES` dans
+`app/core/prepa_adjuris_config.py` : ajouter une discipline = une entrée
+(clé courte figée, nom, textes « de droit », encadrement, intervenants).
+Le bandeau de l'onglet filtre Droit / Éco ; le formulaire de création a un
+choix de discipline et propose des **matières suggérées** par discipline et
+niveau (`PREPA_MATIERES_SUGGEREES`, un clic remplit le nom, qui reste libre).
+Sur le site (`adjuris.html`, `subscribe.html`), le visiteur choisit d'abord
+**Droit / Éco** ; titre, encadrement, niveaux et matières suivent ce choix
+(une discipline sans cours ouvert est marquée « bientôt »). Liens :
+`?discipline=eco`, ou `?matiere=<clé>` (ouvre la discipline du cours). Clé
+d'un cours d'éco : `L1_eco_microeconomie_s2_2027` ; produit Stripe
+« Cours particuliers Économie - L1 Microéconomie (S2 2026-2027) by NAVIRE ».
+
+1. **Créer un cours** : discipline (Droit / Éco), matière (ex. « Droit de l'environnement »), niveau
    L1 à M2, semestre S1 / S2, année universitaire (2026-2027…), période du
    … au … (le dernier jour borne la facturation), créneau (jour, heure de
    Paris, durée), jours sans cours (vacances), description, rôle Discord
    facultatif. Aperçu : nombre de séances et coût par élève.
 2. **À la création**, l'API (`POST /prepa/adjuris/admin/catalogue`) :
-   - crée le **produit Stripe** « Prép'AdJuris - L3 Droit de l'environnement
-     (S2 2026-2027) by NAVIRE » et ses **deux prix** : 20 € à l'inscription
+   - crée le **produit Stripe** « Cours particuliers Droit - L3 Droit de
+     l'environnement (S2 2026-2027) by NAVIRE » et ses **deux prix** : 20 € à l'inscription
      (one_time) et 20 € par séance, mensuel à quantité variable (recurring) ;
    - crée les **séances** de la période dans l'agenda (une par semaine au
      créneau, sauf les jours exclus) et le **groupe professeur** ;
