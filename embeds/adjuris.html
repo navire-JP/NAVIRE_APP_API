@@ -53,25 +53,36 @@
     font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
     color: var(--ink-soft); margin-bottom: 16px;
   }
-  .aj-eyebrow-dot { width: 5px; height: 5px; border-radius: 99px; background: var(--accent); flex-shrink: 0; }
   .aj-eyebrow strong { color: var(--ink); font-weight: 700; }
   .aj-eyebrow-sep { color: var(--ink-faint); }
 
   /* ── Choix de la discipline (Droit / Éco) ── */
   .aj-disc-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; }
   .aj-discs {
-    display: inline-flex; gap: 4px; padding: 4px; margin: 0 auto 22px;
-    background: rgba(10,14,31,0.04); border: 1px solid var(--ink-faint); border-radius: 99px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    width: 100%; max-width: 480px; margin: 0 auto 24px;
   }
   .aj-disc {
-    font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink-soft);
-    background: transparent; border: 0; border-radius: 99px; padding: 10px 22px;
-    cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 7px;
+    position: relative; font-family: inherit; text-align: left; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--ink-faint); border-radius: 14px;
+    padding: 16px 16px 15px; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease;
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
   }
-  .aj-disc:hover { color: var(--ink); }
-  .aj-disc.is-active { background: var(--ink); color: #fff; box-shadow: 0 6px 16px rgba(10,14,31,0.16); }
+  .aj-disc:hover { border-color: rgba(10,14,31,0.3); }
+  .aj-disc.is-active { border-color: var(--ink); box-shadow: 0 8px 22px rgba(10,14,31,0.10); }
   .aj-disc:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91,111,255,0.3); }
-  .aj-disc-soon { font-size: 10px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; opacity: .7; }
+  .aj-disc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .aj-disc-nom { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+  .aj-disc-radio {
+    width: 18px; height: 18px; border-radius: 99px; flex-shrink: 0;
+    border: 1.5px solid var(--ink-faint); transition: all .15s ease;
+  }
+  .aj-disc.is-active .aj-disc-radio { border: 5px solid var(--ink); }
+  .aj-disc-sub { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); }
+  .aj-disc-soon {
+    align-self: flex-start; font-size: 10px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase;
+    color: var(--ink-soft); background: rgba(10,14,31,0.05); border-radius: 99px; padding: 3px 8px;
+  }
 
   .aj-title {
     font-size: clamp(22px, 3.3vw, 30px); font-weight: 700; color: var(--ink);
@@ -244,7 +255,7 @@
       max-width: 1120px; text-align: left;
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center;
     }
-    .aj-discs { margin: 0 0 22px; }
+    .aj-discs { margin: 0 0 24px; }
     .aj-title { font-size: 38px; letter-spacing: -1.3px; line-height: 1.12; max-width: 540px; margin: 0 0 16px; }
     .aj-lead { display: block; }
     .aj-price { display: flex; align-items: baseline; gap: 8px; margin: 0 0 26px; }
@@ -267,11 +278,11 @@
   <div class="aj-card">
 
    <div class="aj-pitch">
-    <div class="aj-eyebrow"><span class="aj-eyebrow-dot"></span><strong>NAVIRE</strong><span class="aj-eyebrow-sep">·</span>Cours particuliers</div>
+    <div class="aj-eyebrow"><strong>NAVIRE</strong><span class="aj-eyebrow-sep">·</span>Cours particuliers</div>
     <p class="aj-disc-label" id="aj-disc-label">Tu veux des cours de</p>
     <div class="aj-discs" id="aj-discs" role="group" aria-labelledby="aj-disc-label">
-      <button type="button" class="aj-disc is-active" data-discipline="droit" aria-pressed="true">Droit</button>
-      <button type="button" class="aj-disc" data-discipline="eco" aria-pressed="false">Éco</button>
+      <button type="button" class="aj-disc is-active" data-discipline="droit" aria-pressed="true"><span class="aj-disc-top"><span class="aj-disc-nom">Droit</span><span class="aj-disc-radio"></span></span><span class="aj-disc-sub">Chargés de TD et professionnels du droit en exercice</span></button>
+      <button type="button" class="aj-disc" data-discipline="eco" aria-pressed="false"><span class="aj-disc-top"><span class="aj-disc-nom">Économie</span><span class="aj-disc-radio"></span></span><span class="aj-disc-sub">Chargés de TD en économie et économistes en exercice</span></button>
     </div>
     <h2 class="aj-title" id="aj-title">Assiste à des cours particuliers <span id="aj-title-de">de droit</span> une fois par semaine, dans la matière de ton choix</h2>
     <p class="aj-lead">Cours en petit groupe sur Discord, de la licence au master, par semestre. Ton inscription ouvre aussi tout ce qu'il faut pour travailler entre deux séances, sur NAVIRE.</p>
@@ -440,7 +451,9 @@
       var on = x.key === state.discipline;
       var bientot = CATALOGUE.etat !== "chargement" && CATALOGUE.etat !== "erreur" && !x.ouverte;
       return '<button type="button" class="aj-disc' + (on ? " is-active" : "") + '" data-discipline="' + esc(x.key) + '" aria-pressed="' + on + '">' +
-             esc(x.court || x.nom) + (bientot ? '<span class="aj-disc-soon">bientôt</span>' : "") + '</button>';
+             '<span class="aj-disc-top"><span class="aj-disc-nom">' + esc(x.nom || x.court) + '</span><span class="aj-disc-radio"></span></span>' +
+             (x.intervenants ? '<span class="aj-disc-sub">' + esc(x.intervenants) + '</span>' : "") +
+             (bientot ? '<span class="aj-disc-soon">bientôt</span>' : "") + '</button>';
     }).join("");
     $("aj-title-de").textContent = d.de || ("de " + (d.nom || "").toLowerCase());
     if (d.encadrement) $("aj-cert-sub").textContent = d.encadrement;

@@ -158,7 +158,7 @@ Le bandeau de l'onglet filtre Droit / Éco ; le formulaire de création a un
 choix de discipline et propose des **matières suggérées** par discipline et
 niveau (`PREPA_MATIERES_SUGGEREES`, un clic remplit le nom, qui reste libre).
 Sur le site (`adjuris.html`, `subscribe.html`), le visiteur choisit d'abord
-**Droit / Éco** ; titre, encadrement, niveaux et matières suivent ce choix
+**Droit / Éco** (`adjuris.html` : deux encarts à sélectionner, l'un déjà choisi) ; titre, encadrement, niveaux et matières suivent ce choix
 (une discipline sans cours ouvert est marquée « bientôt »). Liens :
 `?discipline=eco`, ou `?matiere=<clé>` (ouvre la discipline du cours). Clé
 d'un cours d'éco : `L1_eco_microeconomie_s2_2027` ; produit Stripe
