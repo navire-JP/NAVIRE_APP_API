@@ -180,8 +180,12 @@ def test_brouillon_pj_test_et_envoi(monde, envois):
     assert s.status_code == 200, s.text
     out = s.json()
     assert out["status"] == "sent" and out["sent_count"] == 3 and out["author"] == "thork"
-    lot = envois[-1]
-    assert sorted(lot["to"]) == sorted([monde["prof"].email, monde["etu"].email, "sanscompte@test.fr"])
+    # Deux lots : les comptes NAVIRE, puis l'adresse sans compte (invitée à en créer un).
+    lot, lot_invite = envois[-2], envois[-1]
+    assert sorted(lot["to"]) == sorted([monde["prof"].email, monde["etu"].email])
+    assert lot_invite["to"] == ["sanscompte@test.fr"]
+    assert "Créer mon compte gratuit" in lot_invite["html"] and "/register" in lot_invite["html"]
+    assert "Créer mon compte gratuit" not in lot["html"]
     assert {"prenom": "Paul"} in lot["params"]
     assert "{{ params.prenom }}" in lot["subject"] and "{{ params.prenom }}" in lot["html"]
     assert lot["attachments"][0]["name"] == "planning.pdf"
@@ -219,3 +223,110 @@ def test_envoi_par_lots_et_echec_partiel(monde, monkeypatch):
     assert out["status"] == "partial"
     assert out["failed_count"] == 2 and out["sent_count"] == out["recipients_count"] - 2
     assert "Lot 2" in out["error"]
+
+
+# ------------------------------------------------------------
+# Adresses importées (à la main, Excel, CSV, Google Forms)
+# ------------------------------------------------------------
+
+def test_import_csv_google_forms(monde):
+    c, A = monde["c"], monde["A"]
+    csv_txt = (
+        "Horodateur,Adresse e-mail,Nom,Prénom,Université\n"
+        "2026/12/01 10:00:00,Jean.Dupont@Gmail.com,DUPONT,jean,Paris 1\n"
+        "2026/12/01 10:05:00,claire@test.fr,Martin,Claire,Assas\n"
+        "2026/12/01 10:06:00,claire@test.fr,Martin,Claire,Assas\n"
+        f"2026/12/01 10:07:00,{monde['etu'].email},L,Marc,Assas\n"
+        "2026/12/01 10:08:00,pas-une-adresse,X,Y,Z\n"
+    )
+    r = c.post("/admin/mailing/contacts/parse", headers=A, json={
+        "file_name": "Inscriptions conférence (réponses).csv",
+        "content_b64": base64.b64encode(csv_txt.encode("utf-8-sig")).decode(),
+    })
+    assert r.status_code == 200, r.text
+    out = r.json()
+    by = {i["email"]: i for i in out["items"]}
+    assert out["count"] == 3 and out["duplicates"] == 1 and out["ignored"] == 1
+    assert by["jean.dupont@gmail.com"]["prenom"] == "Jean" and by["jean.dupont@gmail.com"]["nom"] == "Dupont"
+    assert by["claire@test.fr"]["has_account"] is False
+    assert by[monde["etu"].email]["has_account"] is True
+    assert out["without_account"] == 2
+
+
+def test_import_xlsx_et_texte(monde):
+    import io
+    from openpyxl import Workbook
+
+    c, A = monde["c"], monde["A"]
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["Inscriptions conférence"])
+    ws.append(["Nom et prénom", "Email", "Téléphone"])
+    ws.append(["DURAND Léa", "lea@test.fr", "0600000000"])
+    ws.append(["Bernard Tom", "tom@test.fr", None])
+    buf = io.BytesIO()
+    wb.save(buf)
+    r = c.post("/admin/mailing/contacts/parse", headers=A, json={
+        "file_name": "liste.xlsx", "content_b64": base64.b64encode(buf.getvalue()).decode(),
+    })
+    assert r.status_code == 200, r.text
+    by = {i["email"]: i for i in r.json()["items"]}
+    assert by["lea@test.fr"]["prenom"] == "Léa" and by["lea@test.fr"]["nom"] == "Durand"
+    assert by["tom@test.fr"]["prenom"] == "Tom"
+
+    # Saisie à la main : une adresse par ligne, avec ou sans nom.
+    txt = "Paul Martin <paul.m@test.fr>\nsophie@test.fr\n\nmarie@test.fr, Marie, Curie\n"
+    r = c.post("/admin/mailing/contacts/parse", headers=A, json={"text": txt}).json()
+    by = {i["email"]: i for i in r["items"]}
+    assert set(by) == {"paul.m@test.fr", "sophie@test.fr", "marie@test.fr"}
+    assert by["paul.m@test.fr"]["prenom"] == "Paul" and by["paul.m@test.fr"]["nom"] == "Martin"
+
+    # Formats refusés avec un message clair.
+    bad = c.post("/admin/mailing/contacts/parse", headers=A, json={"file_name": "a.xls", "content_b64": "eA=="})
+    assert bad.status_code == 400 and ".xlsx" in bad.json()["detail"]
+    assert c.post("/admin/mailing/contacts/parse", headers=A, json={}).status_code == 400
+
+
+def test_envoi_aux_adresses_importees(monde, envois):
+    c, A = monde["c"], monde["A"]
+    extras = [
+        {"email": "invite1@test.fr", "prenom": "Alice", "nom": "A"},
+        {"email": "INVITE1@test.fr", "prenom": "", "nom": ""},
+        {"email": monde["prof"].email, "prenom": "", "nom": ""},
+        {"email": "pas une adresse", "prenom": "x", "nom": ""},
+    ]
+    r = c.post("/admin/mailing/campaigns", headers=A, json={
+        "subject": "Conférence", "body": "Bonjour {prenom}", "segments": [], "extra_recipients": extras,
+    })
+    assert r.status_code == 200, r.text
+    cid = r.json()["id"]
+    assert r.json()["extra_count"] == 2 and r.json()["invite_signup"] is True
+
+    d = c.post("/admin/mailing/recipients", headers=A,
+               json={"segments": ["professeurs"], "extra_recipients": extras}).json()
+    assert d["count"] == 2 and d["without_account"] == 1
+
+    # L'aperçu « sans compte » montre l'encart d'inscription.
+    p = c.post("/admin/mailing/preview", headers=A, json={"subject": "s", "body": "b", "invite": True}).json()
+    assert "Créer mon compte gratuit" in p["html"]
+
+    # Le test montre la version avec invitation.
+    t = c.post(f"/admin/mailing/campaigns/{cid}/test", headers=A).json()
+    assert t["invite"] is True and "Créer mon compte gratuit" in envois[-1]["html"]
+
+    s = c.post(f"/admin/mailing/campaigns/{cid}/send", headers=A).json()
+    assert s["status"] == "sent" and s["sent_count"] == 2
+    tous = {e: (l["html"], p) for l in envois[-2:] for e, p in zip(l["to"], l["params"])}
+    assert tous["invite1@test.fr"][1] == {"prenom": "Alice"}
+    assert "Créer mon compte gratuit" in tous["invite1@test.fr"][0]
+    assert "Créer mon compte gratuit" not in tous[monde["prof"].email][0]
+
+    # Invitation coupée : un seul lot, sans encart.
+    d = c.post(f"/admin/mailing/campaigns/{cid}/duplicate", headers=A).json()
+    assert d["extra_count"] == 2
+    c.put(f"/admin/mailing/campaigns/{d['id']}", headers=A, json={
+        "subject": "Conférence", "body": "Bonjour", "segments": [], "invite_signup": False,
+    })
+    n = len(envois)
+    c.post(f"/admin/mailing/campaigns/{d['id']}/send", headers=A)
+    assert len(envois) == n + 1 and "Créer mon compte gratuit" not in envois[-1]["html"]

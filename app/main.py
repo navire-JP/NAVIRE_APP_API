@@ -21,6 +21,7 @@ from app.db.lib_migration import run_lib_migration
 from app.db.categories_migration import run_categories_migration
 from app.db.articles_migration import run_articles_migration
 from app.db.seo_migration import run_seo_migration
+from app.db.mailing_migration import run_mailing_migration
 from app.db.navire_migration import run_navire_migration, ensure_vector_extension
 from app.routers.auth import router as auth_router
 from app.routers.admin import router as admin_router
@@ -404,6 +405,9 @@ async def lifespan(app: FastAPI):
 
     print("🚀 Startup: running seo migration (slugs actus / Lib)...")
     run_seo_migration()
+
+    print("🚀 Startup: running mailing migration (destinataires importés)...")
+    run_mailing_migration()
 
     # NAVIRE AI : indexe en tâche de fond les cours Lib, articles et actus qui
     # n'ont pas encore de chunks (après un déploiement, sans action manuelle).

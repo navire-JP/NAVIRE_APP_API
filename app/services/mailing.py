@@ -15,7 +15,12 @@ Trois briques :
 
 Variable de personnalisation : {prenom} dans le texte ou l'objet devient le
 prénom du destinataire (prénom ambassadeur/professeur s'il est connu, sinon
-son pseudo NAVIRE).
+son pseudo NAVIRE ; pour une adresse importée, le prénom du fichier).
+
+Destinataires hors catégories (`extra_recipients`) : adresses tapées à la main
+ou importées d'un Excel / CSV / Google Forms (app/services/mailing_contacts.py).
+Ceux qui n'ont pas de compte NAVIRE reçoivent, si `invite_signup`, une
+invitation à créer leur compte gratuit sous le message (`INVITE_HTML`).
 """
 
 from __future__ import annotations
@@ -25,7 +30,7 @@ import re
 from datetime import datetime, timezone
 from html import escape
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.prepa_adjuris_config import (
@@ -41,6 +46,7 @@ from app.db.models import (
     PrepaAdjurisProfesseur,
     User,
 )
+from app.core.config import FRONTEND_URL
 from app.services import email as mail
 from app.services import professeurs as prof_svc
 
@@ -224,6 +230,35 @@ def resolve_recipients(db: Session, keys: list[str]) -> dict[str, str]:
     return out
 
 
+def extra_dict(extras: list[dict] | None) -> dict[str, str]:
+    """Adresses importées → {email: prenom}."""
+    out: dict[str, str] = {}
+    for x in extras or []:
+        _ajouter(out, x.get("email"), x.get("prenom"))
+    return out
+
+
+def all_recipients(db: Session, keys: list[str], extras: list[dict] | None) -> dict[str, str]:
+    """Catégories + adresses importées, une fois par adresse : {email: prenom}."""
+    out = resolve_recipients(db, keys) if keys else {}
+    for e, p in extra_dict(extras).items():
+        _ajouter(out, e, p)
+    return out
+
+
+def emails_avec_compte(db: Session, emails) -> set[str]:
+    """Parmi ces adresses (minuscules), celles qui ont un compte NAVIRE."""
+    emails = list({e.lower() for e in emails if e})
+    found: set[str] = set()
+    for i in range(0, len(emails), 500):
+        lot = emails[i:i + 500]
+        found.update(
+            (e or "").lower()
+            for (e,) in db.execute(select(User.email).where(func.lower(User.email).in_(lot)))
+        )
+    return found
+
+
 def list_segments(db: Session) -> list[dict]:
     """Toutes les catégories proposées par la console, avec leur effectif."""
     par_matiere = prof_svc.groupes_par_matiere(db)
@@ -393,15 +428,43 @@ def signature_html(admin: User | None) -> str:
               </table>"""
 
 
-def render_campaign(subject: str, body: str, admin: User | None) -> tuple[str, str]:
-    """(objet, HTML complet) tels qu'envoyés à Brevo, {prenom} en paramètre."""
-    html = mail.layout(render_body(body), signature_html=signature_html(admin))
+SIGNUP_URL = f"{FRONTEND_URL.rstrip('/')}/register"
+
+
+def invite_html(campaign_id: int | None = None) -> str:
+    """Encart ajouté sous le message pour les destinataires sans compte."""
+    url = f"{SIGNUP_URL}?utm_source=mail&utm_medium=email&utm_campaign=mail-{campaign_id or 0}"
+    return f"""
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"
+       style="margin-top:24px; width:100%; border:1px solid #262626; border-radius:10px;">
+  <tr>
+    <td style="padding:18px 20px;">
+      <div style="font-size:15px; font-weight:700; color:#f0f0f0; margin-bottom:6px;">
+        Tu n'as pas encore de compte NAVIRE ?
+      </div>
+      <div style="font-size:13px; color:#bbbbbb; line-height:1.55;">
+        Crée-le gratuitement en une minute, avec cette adresse email, pour retrouver
+        les actus, la bibliothèque de cours NAVIRE Lib et NAVIRE AI.
+      </div>
+      {mail._bouton(escape(url, quote=True), "Créer mon compte gratuit")}
+    </td>
+  </tr>
+</table>"""
+
+
+def render_campaign(
+    subject: str, body: str, admin: User | None, invite: bool = False, campaign_id: int | None = None,
+) -> tuple[str, str]:
+    """(objet, HTML complet) tels qu'envoyés à Brevo, {prenom} en paramètre.
+    `invite` : version des destinataires sans compte (encart d'inscription)."""
+    contenu = render_body(body) + (invite_html(campaign_id) if invite else "")
+    html = mail.layout(contenu, signature_html=signature_html(admin))
     return render_subject(subject), html
 
 
-def preview(subject: str, body: str, admin: User | None, prenom: str) -> tuple[str, str]:
+def preview(subject: str, body: str, admin: User | None, prenom: str, invite: bool = False) -> tuple[str, str]:
     """Rendu final pour la console : {prenom} remplacé par un exemple."""
-    s, h = render_campaign(subject, body, admin)
+    s, h = render_campaign(subject, body, admin, invite=invite)
     p = escape(prenom)
     return s.replace(PRENOM_TAG, p), h.replace(PRENOM_TAG, p)
 
@@ -451,24 +514,45 @@ def _versions(destinataires: dict[str, str]) -> list[dict]:
     ]
 
 
-def send_test(c: MailCampaign, admin: User) -> dict:
-    """Envoie la campagne à l'admin seul, objet préfixé [TEST]."""
-    subject, html = render_campaign(c.subject, c.body, admin)
-    return mail.send_bulk_result(
+def _destinataires(db: Session, c: MailCampaign) -> dict[str, str]:
+    return all_recipients(db, list(c.segments or []), list(c.extra_recipients or []))
+
+
+def _sans_compte(db: Session, c: MailCampaign, destinataires: dict[str, str]) -> set[str]:
+    """Adresses à inviter à créer un compte (vide si l'option est coupée)."""
+    if not getattr(c, "invite_signup", True):
+        return set()
+    return set(destinataires) - emails_avec_compte(db, destinataires)
+
+
+def send_test(c: MailCampaign, admin: User, db: Session | None = None) -> dict:
+    """Envoie la campagne à l'admin seul, objet préfixé [TEST]. Si des
+    destinataires n'ont pas de compte, le test montre leur version (avec
+    l'encart « Créer mon compte »)."""
+    invite = False
+    if db is not None:
+        invite = bool(_sans_compte(db, c, _destinataires(db, c)))
+    subject, html = render_campaign(c.subject, c.body, admin, invite=invite, campaign_id=c.id)
+    r = mail.send_bulk_result(
         [{"email": admin.email, "params": {"prenom": admin.username}}],
         f"[TEST] {subject}",
         html,
         _brevo_attachments(c),
     )
+    r["invite"] = invite
+    return r
 
 
 def send_campaign(db: Session, c: MailCampaign, admin: User) -> MailCampaign:
     """
-    Envoie la campagne à ses catégories, par lots. Le statut passe à
-    « sending » et est enregistré AVANT le premier appel Brevo : un double clic
-    ou un second onglet ne peut pas déclencher un second envoi.
+    Envoie la campagne à ses catégories et à ses adresses importées, par lots.
+    Le statut passe à « sending » et est enregistré AVANT le premier appel
+    Brevo : un double clic ou un second onglet ne peut pas déclencher un
+    second envoi. Les destinataires sans compte reçoivent la version avec
+    l'encart d'inscription (si `invite_signup`).
     """
-    destinataires = resolve_recipients(db, list(c.segments or []))
+    destinataires = _destinataires(db, c)
+    sans_compte = _sans_compte(db, c, destinataires)
     c.status = "sending"
     c.sent_by_id = admin.id
     c.recipients_count = len(destinataires)
@@ -476,20 +560,29 @@ def send_campaign(db: Session, c: MailCampaign, admin: User) -> MailCampaign:
     c.error = None
     db.commit()
 
-    subject, html = render_campaign(c.subject, c.body, admin)
     pj = _brevo_attachments(c)
-    versions = _versions(destinataires)
+    groupes = [
+        (False, {e: p for e, p in destinataires.items() if e not in sans_compte}),
+        (True, {e: p for e, p in destinataires.items() if e in sans_compte}),
+    ]
     erreurs: list[str] = []
-    for i in range(0, len(versions), BATCH_SIZE):
-        lot = versions[i:i + BATCH_SIZE]
-        r = mail.send_bulk_result(lot, subject, html, pj)
-        if r["sent"]:
-            c.sent_count += len(lot)
-        else:
-            c.failed_count += len(lot)
-            erreurs.append(f"Lot {i // BATCH_SIZE + 1} ({len(lot)} adresses) : {r['detail']}")
-        print(f"[mailing] campagne {c.id} lot {i // BATCH_SIZE + 1} : "
-              f"{'OK' if r['sent'] else 'ÉCHEC'} — {r['detail']}")
+    n_lot = 0
+    for invite, dest in groupes:
+        if not dest:
+            continue
+        subject, html = render_campaign(c.subject, c.body, admin, invite=invite, campaign_id=c.id)
+        versions = _versions(dest)
+        for i in range(0, len(versions), BATCH_SIZE):
+            n_lot += 1
+            lot = versions[i:i + BATCH_SIZE]
+            r = mail.send_bulk_result(lot, subject, html, pj)
+            if r["sent"]:
+                c.sent_count += len(lot)
+            else:
+                c.failed_count += len(lot)
+                erreurs.append(f"Lot {n_lot} ({len(lot)} adresses{', sans compte' if invite else ''}) : {r['detail']}")
+            print(f"[mailing] campagne {c.id} lot {n_lot}{' (sans compte)' if invite else ''} : "
+                  f"{'OK' if r['sent'] else 'ÉCHEC'} — {r['detail']}")
 
     c.status = "sent" if not c.failed_count else ("partial" if c.sent_count else "failed")
     c.error = "\n".join(erreurs) or None

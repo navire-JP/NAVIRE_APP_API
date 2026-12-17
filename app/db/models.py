@@ -2882,6 +2882,14 @@ class MailCampaign(Base):
     attachments: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
     # [{"name": "planning.pdf", "size": 12345, "content_b64": "…"}]
 
+    extra_recipients: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    # Adresses ajoutées à la main ou importées (Excel, CSV, Google Forms), en
+    # plus des catégories : [{"email": "…", "prenom": "…", "nom": "…"}].
+
+    invite_signup: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    # Les destinataires sans compte NAVIRE reçoivent, sous le message, une
+    # invitation à créer leur compte gratuit (même adresse email).
+
     status: Mapped[str] = mapped_column(String(16), default="draft", nullable=False, index=True)
 
     recipients_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

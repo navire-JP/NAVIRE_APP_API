@@ -8,6 +8,12 @@
 // envoyer. L'envoi part de NAVIRE par Brevo, comme les mails automatiques.
 // Brouillons et historique des envois.
 //
+// « Autres destinataires » : adresses tapées à la main, collées depuis un
+// tableur, importées d'un fichier (Excel .xlsx, CSV, export Google Forms) ou
+// d'un lien Google Sheets partagé ; prénom et nom détectés. Ceux qui n'ont pas
+// de compte NAVIRE reçoivent sous le message une invitation à en créer un
+// (option cochée par défaut).
+//
 // Mêmes jeton, design tokens et primitives que la console (FL, TI, Btn, SM,
 // SBar, Tag, MiniBtn) : le fichier est autonome pour ne pas dépendre de
 // l'ordre des exports de la console.
@@ -255,6 +261,12 @@ function MiniBtn({ actif, onClick, children }: any) {
 // ════════════════════════════════════════════════════════════════════════
 
 type Segment = { key: string; label: string; groupe: string; count: number }
+type Contact = { email: string; prenom: string; nom: string; has_account?: boolean }
+type Dest = {
+    count: number
+    without_account: number
+    items: { email: string; prenom: string; has_account: boolean; imported: boolean }[]
+}
 type PJ = { name: string; size: number; content_b64?: string }
 type Campagne = {
     id: number
@@ -262,6 +274,9 @@ type Campagne = {
     body?: string
     segments: { key: string; label: string }[]
     attachments: { name: string; size: number }[]
+    extra_count?: number
+    extra_recipients?: Contact[]
+    invite_signup?: boolean
     status: "draft" | "sending" | "sent" | "partial" | "failed"
     recipients_count: number
     sent_count: number
@@ -319,6 +334,368 @@ const AIDE = [
     ["{prenom}", "prénom du destinataire"],
 ]
 
+// ── Autres destinataires (à la main, Excel, CSV, Google Forms) ─────────
+
+const MODES_IMPORT = [
+    { id: "fichier", label: "Importer un fichier" },
+    { id: "texte", label: "Coller / saisir" },
+    { id: "lien", label: "Lien Google Sheets" },
+    { id: "un", label: "+ Une personne" },
+] as const
+
+function AutresDestinataires({
+    extras,
+    dest,
+    invite,
+    onChange,
+    onInvite,
+}: {
+    extras: Contact[]
+    dest: Dest | null
+    invite: boolean
+    onChange: (l: Contact[]) => void
+    onInvite: (v: boolean) => void
+}) {
+    const [mode, setMode] = React.useState<string>("")
+    const [texte, setTexte] = React.useState("")
+    const [lien, setLien] = React.useState("")
+    const [un, setUn] = React.useState<Contact>({ email: "", prenom: "", nom: "" })
+    const [busy, setBusy] = React.useState(false)
+    const [msg, setMsg] = React.useState("")
+    const [filtre, setFiltre] = React.useState("")
+    const [voir, setVoir] = React.useState(true)
+    const fichier = React.useRef<HTMLInputElement | null>(null)
+
+    const compte: Record<string, boolean> = {}
+    for (const d of dest?.items || []) compte[d.email] = d.has_account
+
+    const fusionner = (neufs: Contact[], resume: string) => {
+        const deja = new Set(extras.map((x) => x.email.toLowerCase()))
+        const ajout = neufs.filter((n) => !deja.has(n.email.toLowerCase()))
+        onChange([...extras, ...ajout.map(({ email, prenom, nom }) => ({ email, prenom, nom }))])
+        const dbl = neufs.length - ajout.length
+        setMsg(
+            `${ajout.length} adresse${ajout.length > 1 ? "s" : ""} ajoutée${ajout.length > 1 ? "s" : ""}` +
+                (dbl ? ` · ${dbl} déjà dans la liste` : "") +
+                (resume ? ` · ${resume}` : "")
+        )
+    }
+
+    const lire = async (payload: any) => {
+        setBusy(true)
+        setMsg("")
+        try {
+            const r = await api("/admin/mailing/contacts/parse", "POST", payload)
+            if (!r.count) throw new Error("aucune adresse email trouvée.")
+            const notes: string[] = []
+            if (r.duplicates) notes.push(`${r.duplicates} doublon${r.duplicates > 1 ? "s" : ""} retiré${r.duplicates > 1 ? "s" : ""}`)
+            if (r.ignored) notes.push(`${r.ignored} ligne${r.ignored > 1 ? "s" : ""} sans adresse`)
+            if (r.without_account) notes.push(`${r.without_account} sans compte NAVIRE`)
+            fusionner(r.items, notes.join(" · "))
+            return true
+        } catch (e: any) {
+            setMsg(`Erreur : ${e.message}`)
+            return false
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const importerFichier = async (files: FileList | null) => {
+        const f = files?.[0]
+        if (!f) return
+        try {
+            await lire({ file_name: f.name, content_b64: await lireBase64(f) })
+        } finally {
+            if (fichier.current) fichier.current.value = ""
+        }
+    }
+
+    const ajouterUn = () => {
+        const email = un.email.trim().toLowerCase()
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return setMsg("Erreur : adresse email invalide.")
+        fusionner([{ email, prenom: un.prenom.trim(), nom: un.nom.trim() }], "")
+        setUn({ email: "", prenom: "", nom: "" })
+    }
+
+    const q = filtre.trim().toLowerCase()
+    const visibles = q
+        ? extras.filter((x) => `${x.email} ${x.prenom} ${x.nom}`.toLowerCase().includes(q))
+        : extras
+    const sansCompte = extras.filter((x) => compte[x.email.toLowerCase()] === false).length
+
+    return (
+        <div style={{ marginTop: 10 }}>
+            <div style={{ fontSize: 9.5, fontFamily: code, color: t2, marginBottom: 4 }}>
+                Autres destinataires (hors comptes NAVIRE : inscrits d'un Google Forms, liste Excel…)
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap" as const, gap: 5 }}>
+                {MODES_IMPORT.map((m) => (
+                    <MiniBtn
+                        key={m.id}
+                        actif={mode === m.id}
+                        onClick={() => {
+                            setMode(mode === m.id ? "" : m.id)
+                            setMsg("")
+                            if (m.id === "fichier" && mode !== m.id) setTimeout(() => fichier.current?.click(), 0)
+                        }}
+                    >
+                        {m.label}
+                    </MiniBtn>
+                ))}
+                <input
+                    ref={fichier}
+                    type="file"
+                    accept=".xlsx,.xlsm,.csv,.tsv,.txt"
+                    onChange={(e) => importerFichier(e.target.files)}
+                    style={{ display: "none" }}
+                />
+            </div>
+
+            {mode === "fichier" && (
+                <div style={BOITE}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" as const }}>
+                        <Btn onClick={() => fichier.current?.click()} disabled={busy} style={{ fontSize: 10.5, padding: "5px 12px" }}>
+                            {busy ? "Lecture…" : "Choisir un fichier"}
+                        </Btn>
+                        <span style={{ fontSize: 10, fontFamily: mono, color: t2 }}>.xlsx, .csv, .tsv, .txt</span>
+                    </div>
+                    <div style={AIDE_TXT}>
+                        Google Forms : onglet Réponses → « Afficher dans Sheets », puis Fichier → Télécharger →
+                        .xlsx ou .csv. La colonne des emails (« Adresse e-mail », « Email »…) et les colonnes
+                        Prénom / Nom (ou « Nom et prénom ») sont détectées toutes seules.
+                    </div>
+                </div>
+            )}
+
+            {mode === "texte" && (
+                <div style={BOITE}>
+                    <textarea
+                        value={texte}
+                        onChange={(e) => setTexte(e.target.value)}
+                        placeholder={
+                            "Une personne par ligne, ou collez directement des colonnes copiées depuis Excel / Google Sheets :\n" +
+                            "jean.dupont@gmail.com\nClaire Martin <claire@exemple.fr>\nlea@exemple.fr, Léa, Durand"
+                        }
+                        style={{
+                            width: "100%",
+                            minHeight: 110,
+                            padding: 10,
+                            background: s0,
+                            border: `1px solid ${b0}`,
+                            borderRadius: 10,
+                            color: t0,
+                            fontSize: 11.5,
+                            lineHeight: 1.5,
+                            fontFamily: code,
+                            outline: "none",
+                            resize: "vertical" as const,
+                            boxSizing: "border-box" as const,
+                        }}
+                    />
+                    <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+                        <Btn
+                            onClick={async () => {
+                                if (await lire({ text: texte })) setTexte("")
+                            }}
+                            disabled={busy || !texte.trim()}
+                            style={{ fontSize: 10.5, padding: "5px 12px" }}
+                        >
+                            {busy ? "Lecture…" : "Ajouter ces adresses"}
+                        </Btn>
+                    </div>
+                </div>
+            )}
+
+            {mode === "lien" && (
+                <div style={BOITE}>
+                    <div style={{ display: "flex", gap: 6 }}>
+                        <TI
+                            value={lien}
+                            onChange={(e: any) => setLien(e.target.value)}
+                            placeholder="https://docs.google.com/spreadsheets/d/…"
+                        />
+                        <Btn
+                            onClick={async () => {
+                                if (await lire({ url: lien })) setLien("")
+                            }}
+                            disabled={busy || !lien.trim()}
+                            style={{ fontSize: 10.5, padding: "5px 12px" }}
+                        >
+                            {busy ? "Lecture…" : "Importer"}
+                        </Btn>
+                    </div>
+                    <div style={AIDE_TXT}>
+                        La feuille des réponses doit être partagée « Tous les utilisateurs disposant du lien »
+                        (lecteur). Sinon, téléchargez-la en .xlsx et utilisez « Importer un fichier ».
+                    </div>
+                </div>
+            )}
+
+            {mode === "un" && (
+                <div style={{ ...BOITE, display: "flex", gap: 6, flexWrap: "wrap" as const }}>
+                    <TI
+                        value={un.email}
+                        onChange={(e: any) => setUn({ ...un, email: e.target.value })}
+                        placeholder="Email"
+                        type="email"
+                        style={{ flex: "2 1 180px", width: "auto" }}
+                    />
+                    <TI
+                        value={un.prenom}
+                        onChange={(e: any) => setUn({ ...un, prenom: e.target.value })}
+                        placeholder="Prénom"
+                        style={{ flex: "1 1 100px", width: "auto" }}
+                    />
+                    <TI
+                        value={un.nom}
+                        onChange={(e: any) => setUn({ ...un, nom: e.target.value })}
+                        placeholder="Nom"
+                        style={{ flex: "1 1 100px", width: "auto" }}
+                    />
+                    <Btn onClick={ajouterUn} disabled={!un.email.trim()} style={{ fontSize: 10.5, padding: "5px 12px" }}>
+                        Ajouter
+                    </Btn>
+                </div>
+            )}
+
+            {msg && (
+                <div style={{ marginTop: 6 }}>
+                    <SM text={msg} />
+                </div>
+            )}
+
+            {!!extras.length && (
+                <div style={{ marginTop: 8, border: `1px solid ${b0}`, borderRadius: 10, overflow: "hidden" }}>
+                    <div
+                        style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
+                            padding: "6px 10px",
+                            background: s0,
+                            borderBottom: voir ? `1px solid ${b0}` : "none",
+                            flexWrap: "wrap" as const,
+                        }}
+                    >
+                        <span style={{ fontSize: 11, fontFamily: mono, color: t0, fontWeight: 700 }}>
+                            {extras.length} adresse{extras.length > 1 ? "s" : ""} ajoutée{extras.length > 1 ? "s" : ""}
+                        </span>
+                        {!!sansCompte && (
+                            <span style={{ fontSize: 10.5, fontFamily: mono, color: WARN }}>
+                                · {sansCompte} sans compte
+                            </span>
+                        )}
+                        <span style={{ flex: 1 }} />
+                        {voir && extras.length > 8 && (
+                            <TI
+                                value={filtre}
+                                onChange={(e: any) => setFiltre(e.target.value)}
+                                placeholder="Rechercher…"
+                                style={{ width: 140, height: 24, fontSize: 10.5 }}
+                            />
+                        )}
+                        <MiniBtn actif={voir} onClick={() => setVoir((v) => !v)}>
+                            {voir ? "Masquer" : "Voir"}
+                        </MiniBtn>
+                        <MiniBtn
+                            onClick={() => {
+                                if (window.confirm(`Retirer les ${extras.length} adresses ajoutées ?`)) {
+                                    onChange([])
+                                    setMsg("")
+                                }
+                            }}
+                        >
+                            Tout retirer
+                        </MiniBtn>
+                    </div>
+                    {voir && (
+                        <div style={{ maxHeight: 200, overflowY: "auto", padding: "4px 10px" }}>
+                            {visibles.map((x) => {
+                                const a = compte[x.email.toLowerCase()]
+                                return (
+                                    <div
+                                        key={x.email}
+                                        style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: 8,
+                                            fontSize: 11,
+                                            fontFamily: code,
+                                            color: t1,
+                                            padding: "2px 0",
+                                        }}
+                                    >
+                                        <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>
+                                            {x.email}
+                                        </span>
+                                        <span style={{ color: t2, flexShrink: 0, maxWidth: "40%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>
+                                            {[x.prenom, x.nom].filter(Boolean).join(" ")}
+                                        </span>
+                                        {a !== undefined && (
+                                            <Tag
+                                                color={a ? OK : WARN}
+                                                border={a ? "rgba(91,227,163,0.35)" : "rgba(255,209,102,0.35)"}
+                                            >
+                                                {a ? "COMPTE" : "SANS COMPTE"}
+                                            </Tag>
+                                        )}
+                                        <button
+                                            onClick={() => onChange(extras.filter((y) => y.email !== x.email))}
+                                            style={{ background: "none", border: "none", color: BAD, cursor: "pointer", fontSize: 11, flexShrink: 0 }}
+                                            title="Retirer"
+                                        >
+                                            ✕
+                                        </button>
+                                    </div>
+                                )
+                            })}
+                            {!visibles.length && <div style={{ fontSize: 11, fontFamily: mono, color: t2, padding: 4 }}>Aucun résultat.</div>}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {(!!extras.length || !!dest?.without_account) && (
+                <label
+                    style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 8,
+                        marginTop: 8,
+                        fontSize: 11,
+                        fontFamily: mono,
+                        color: t1,
+                        cursor: "pointer",
+                        lineHeight: 1.45,
+                    }}
+                >
+                    <input type="checkbox" checked={invite} onChange={(e) => onInvite(e.target.checked)} style={{ marginTop: 2 }} />
+                    <span>
+                        Inviter les destinataires sans compte NAVIRE à en créer un (encart « Créer mon compte gratuit »
+                        sous le message, avec la même adresse email)
+                    </span>
+                </label>
+            )}
+        </div>
+    )
+}
+
+const BOITE: React.CSSProperties = {
+    marginTop: 6,
+    padding: 10,
+    border: `1px solid ${b0}`,
+    borderRadius: 10,
+}
+
+const AIDE_TXT: React.CSSProperties = {
+    fontSize: 10.5,
+    fontFamily: mono,
+    color: t2,
+    marginTop: 6,
+    lineHeight: 1.5,
+}
+
 // ── Éditeur ─────────────────────────────────────────────────────────────
 
 function Editeur({
@@ -339,9 +716,10 @@ function Editeur({
     const [body, setBody] = React.useState(initial?.body || "")
     const [choix, setChoix] = React.useState<string[]>(initial?.segments.map((s) => s.key) || [])
     const [pjs, setPjs] = React.useState<PJ[]>(initial?.attachments.map((a) => ({ ...a })) || [])
-    const [dest, setDest] = React.useState<{ count: number; items: { email: string; prenom: string }[] } | null>(
-        null
-    )
+    const [extras, setExtras] = React.useState<Contact[]>(initial?.extra_recipients || [])
+    const [invite, setInvite] = React.useState<boolean>(initial?.invite_signup ?? true)
+    const [dest, setDest] = React.useState<Dest | null>(null)
+    const [versionSansCompte, setVersionSansCompte] = React.useState(false)
     const [voirDest, setVoirDest] = React.useState(false)
     const [apercu, setApercu] = React.useState<{ subject: string; html: string } | null>(null)
     const [voirApercu, setVoirApercu] = React.useState(true)
@@ -352,31 +730,38 @@ function Editeur({
     const zone = React.useRef<HTMLTextAreaElement | null>(null)
     const fichier = React.useRef<HTMLInputElement | null>(null)
 
-    // Destinataires effectifs (union, sans doublons) à chaque changement.
+    // Destinataires effectifs (catégories + adresses ajoutées, sans doublons).
+    const cleExtras = extras.map((x) => `${x.email}:${x.prenom}`).join("|")
     React.useEffect(() => {
-        if (!choix.length) {
-            setDest({ count: 0, items: [] })
+        if (!choix.length && !extras.length) {
+            setDest({ count: 0, without_account: 0, items: [] })
             return
         }
         let vivant = true
-        api("/admin/mailing/recipients", "POST", { segments: choix })
-            .then((d) => vivant && setDest(d))
-            .catch((e) => vivant && setMsg(`Erreur : ${e.message}`))
+        const t = setTimeout(() => {
+            api("/admin/mailing/recipients", "POST", {
+                segments: choix,
+                extra_recipients: extras.map(({ email, prenom, nom }) => ({ email, prenom, nom })),
+            })
+                .then((d) => vivant && setDest(d))
+                .catch((e) => vivant && setMsg(`Erreur : ${e.message}`))
+        }, 250)
         return () => {
             vivant = false
+            clearTimeout(t)
         }
-    }, [choix.join("|")])
+    }, [choix.join("|"), cleExtras])
 
     // Aperçu exact (gabarit + signature) avec un léger délai de frappe.
     React.useEffect(() => {
         if (!voirApercu) return
         const t = setTimeout(() => {
-            api("/admin/mailing/preview", "POST", { subject, body })
+            api("/admin/mailing/preview", "POST", { subject, body, invite: versionSansCompte })
                 .then(setApercu)
                 .catch(() => {})
         }, 500)
         return () => clearTimeout(t)
-    }, [subject, body, voirApercu])
+    }, [subject, body, voirApercu, versionSansCompte])
 
     const modif = <T,>(f: (v: T) => void) => (v: T) => {
         f(v)
@@ -438,6 +823,8 @@ function Editeur({
                 subject,
                 body,
                 segments: choix,
+                extra_recipients: extras.map(({ email, prenom, nom }) => ({ email, prenom, nom })),
+                invite_signup: invite,
                 attachments: pjs.map((p) => (p.content_b64 ? { name: p.name, content_b64: p.content_b64 } : { name: p.name })),
             }
             const c: Campagne = id
@@ -465,7 +852,7 @@ function Editeur({
         setMsg("")
         try {
             const r = await api(`/admin/mailing/campaigns/${cid}/test`, "POST")
-            setMsg(`Test envoyé à ${r.to}.`)
+            setMsg(`Test envoyé à ${r.to}${r.invite ? " (version des destinataires sans compte, avec l'invitation)" : ""}.`)
         } catch (e: any) {
             setMsg(`Erreur : ${e.message}`)
         } finally {
@@ -478,10 +865,17 @@ function Editeur({
         if (!n) return setMsg("Erreur : aucun destinataire sélectionné.")
         if (!subject.trim() || !body.trim()) return setMsg("Erreur : objet et message obligatoires.")
         const libelles = segments.filter((s) => choix.includes(s.key)).map((s) => s.label)
+        if (extras.length) libelles.push(`${extras.length} adresse${extras.length > 1 ? "s" : ""} ajoutée${extras.length > 1 ? "s" : ""}`)
+        const sc = dest?.without_account || 0
         if (
             !window.confirm(
                 `Envoyer « ${subject} » à ${n} destinataire${n > 1 ? "s" : ""} ?\n\n` +
                     `${libelles.join(" · ")}\n` +
+                    (sc
+                        ? invite
+                            ? `${sc} sans compte NAVIRE : invités à en créer un\n`
+                            : `${sc} sans compte NAVIRE (sans invitation)\n`
+                        : "") +
                     (pjs.length ? `${pjs.length} pièce(s) jointe(s)\n` : "") +
                     `\nL'envoi est définitif.`
             )
@@ -540,11 +934,25 @@ function Editeur({
                         </div>
                     ))}
                 </div>
+                <AutresDestinataires
+                    extras={extras}
+                    dest={dest}
+                    invite={invite}
+                    onChange={(l) => {
+                        setExtras(l)
+                        setSale(true)
+                    }}
+                    onInvite={(v) => {
+                        setInvite(v)
+                        setSale(true)
+                    }}
+                />
                 <div
                     style={{
                         marginTop: 8,
                         display: "flex",
                         alignItems: "center",
+                        flexWrap: "wrap" as const,
                         gap: 8,
                         fontSize: 11,
                         fontFamily: mono,
@@ -554,7 +962,10 @@ function Editeur({
                     <span style={{ fontWeight: 700 }}>
                         {dest ? `${dest.count} destinataire${dest.count > 1 ? "s" : ""}` : "…"}
                     </span>
-                    <span style={{ color: t2 }}>une seule fois par adresse</span>
+                    <span style={{ color: t2 }}>
+                        une seule fois par adresse
+                        {dest?.without_account ? ` · ${dest.without_account} sans compte` : ""}
+                    </span>
                     {!!dest?.count && (
                         <MiniBtn actif={voirDest} onClick={() => setVoirDest((v) => !v)}>
                             {voirDest ? "Masquer" : "Voir la liste"}
@@ -578,7 +989,10 @@ function Editeur({
                         {dest.items.map((d) => (
                             <div key={d.email} style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                                 <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{d.email}</span>
-                                <span style={{ color: t2, flexShrink: 0 }}>{d.prenom}</span>
+                                <span style={{ color: t2, flexShrink: 0 }}>
+                                    {d.prenom}
+                                    {!d.has_account && <span style={{ color: WARN }}> · sans compte</span>}
+                                </span>
                             </div>
                         ))}
                     </div>
@@ -708,9 +1122,21 @@ function Editeur({
             <div>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <FL>Aperçu (tel que reçu, {"{prenom}"} = ton pseudo)</FL>
-                    <MiniBtn actif={voirApercu} onClick={() => setVoirApercu((v) => !v)}>
-                        {voirApercu ? "Masquer" : "Afficher"}
-                    </MiniBtn>
+                    <span style={{ display: "flex", gap: 4, marginBottom: 4 }}>
+                        {voirApercu && invite && !!dest?.without_account && (
+                            <>
+                                <MiniBtn actif={!versionSansCompte} onClick={() => setVersionSansCompte(false)}>
+                                    Avec compte
+                                </MiniBtn>
+                                <MiniBtn actif={versionSansCompte} onClick={() => setVersionSansCompte(true)}>
+                                    Sans compte ({dest.without_account})
+                                </MiniBtn>
+                            </>
+                        )}
+                        <MiniBtn actif={voirApercu} onClick={() => setVoirApercu((v) => !v)}>
+                            {voirApercu ? "Masquer" : "Afficher"}
+                        </MiniBtn>
+                    </span>
                 </div>
                 {voirApercu && apercu && (
                     <div style={{ border: `1px solid ${b0}`, borderRadius: 12, overflow: "hidden", marginTop: 4 }}>
@@ -801,7 +1227,10 @@ function Envoye({
                 {c.sent_count} / {c.recipients_count} destinataires
                 {c.failed_count ? ` · ${c.failed_count} en échec` : ""}
                 <br />
-                {c.segments.map((s) => s.label).join(" · ")}
+                {[
+                    ...c.segments.map((s) => s.label),
+                    ...(c.extra_count ? [`${c.extra_count} adresse${c.extra_count > 1 ? "s" : ""} ajoutée${c.extra_count > 1 ? "s" : ""}`] : []),
+                ].join(" · ")}
                 {!!c.attachments.length && (
                     <>
                         <br />
@@ -1041,7 +1470,10 @@ function LigneMail({ c, onClick }: { c: Campagne; onClick: () => void }) {
                         marginTop: 1,
                     }}
                 >
-                    {c.segments.map((s) => s.label).join(" · ") || "aucun destinataire"}
+                    {[
+                        ...c.segments.map((s) => s.label),
+                        ...(c.extra_count ? [`${c.extra_count} adresse${c.extra_count > 1 ? "s" : ""} ajoutée${c.extra_count > 1 ? "s" : ""}`] : []),
+                    ].join(" · ") || "aucun destinataire"}
                     {c.attachments.length ? ` · 📎 ${c.attachments.length}` : ""}
                 </div>
             </div>
