@@ -35,7 +35,7 @@
 | `framer/Navire_Parrainage.tsx` | `/console` | Section « Parrainage » importée par la console (onglet « Parr. ») : parrains, récompenses, « Créditer maintenant » |
 | `framer/Navire_Lib.tsx` | `/console` | Section « Lib » importée par la console (import des cours). Fiche d'un document → **Infos → Image de l'encart** : aperçu, choisir / changer / retirer une image (JPG, PNG ou WebP, 8 Mo), pour les nouveaux comme pour les documents déjà publiés ; dans `lib.html`, l'image est posée à gauche de l'encart avec un fondu, le texte passe à droite. Routes `POST|DELETE /lib/admin/documents/{id}/image` (Cloudinary, dossier `navire/lib`) ; `image_url` dans `/lib/catalogue` |
 | `framer/Navire_Professeurs.tsx` | `/console` | Section « Prof. » importée par la console (professeurs, groupes avec salon vocal, cours et présences, fiches publiques, rémunération) |
-| `framer/Navire_Mails.tsx` | `/console` | Section « Mails » importée par la console : rédaction, destinataires par catégorie, PJ, aperçu signé, test, envoi Brevo |
+| `framer/Navire_Mails.tsx` | `/console` | Section « Mails » importée par la console : rédaction, destinataires par catégorie et **autres destinataires** (saisie à la main, texte collé, import Excel / CSV / Google Forms, lien Google Sheets partagé ; prénom et nom détectés), invitation « Créer mon compte gratuit » pour ceux qui n'ont pas de compte, PJ, aperçu signé (avec / sans compte), test, envoi Brevo |
 | `framer/Navire_Categories.tsx` | `/console` | Section « Catég. » importée par la console : universités et niveaux d'études de l'inscription, niveaux « à vérifier » (badge Doctorant), file des demandes de statut |
 | `framer/Navire_Avis.tsx` | `/console` | Section « Avis » importée par la console : avis de la page d'accueil, chacun relié à un compte (recherche pseudo / email), note, sous-titre, ordre, masquer, supprimer. Routes `/admin/avis` |
 | `framer/Navire_Gestion.tsx` | `/console` | Groupe **Gestion** du tableau de bord (`Navire_ConsoleDashboard`), même style clair à cartes. **Hub de gestion** : chiffres clés (visiteurs, encaissé du mois, MRR, emails délivrés, prochaine déclaration, sites en ligne), visites sur 30 jours et pages les plus vues, **À surveiller** (litiges, impayés, paiements échoués, rebonds / spam / domaine Brevo, déploiement échoué, site hors ligne, certificat SSL bientôt expiré, déclaration URSSAF à faire ou en retard, variables manquantes, crédits Cloudinary), cartes **Stripe** (solde, MRR par offre, encaissé 30 j, frais, virements, derniers paiements), **Brevo** (délivrabilité 30 j, crédits, domaines, campagnes), **URSSAF**, **Render** (services, dernier déploiement, bouton « Déployer »), **Sites & Framer** (réponse, temps, SSL), **Console & API** (version, base, tâches planifiées, configuration, Cloudinary), liens rapides. **Visites** : pixel interne, période (jour → 12 mois), visiteurs, vues, sessions, durée, rebond, part de comptes connectés, tableau des pages (clic : détail de la page), sources, campagnes (`utm_source` / `?ref=`), appareils, en ce moment, installation du script. **Déclarations** : CA encaissé (Stripe, remboursements déduits) par mois et par période, ajustement hors Stripe, cotisations estimées, échéances (mensuelle / trimestrielle), « Déclarée » / « Payée », seuils TVA et plafond micro avec projection, réglages (activité, taux, versement libératoire, suivi depuis). **Livre de recettes** : encaissements Stripe et hors Stripe, notes, récap par mois, export Excel, synchro Google Sheet. Routes `/admin/gestion/*` (`app/routers/gestion.py`) |
@@ -294,6 +294,18 @@ Ancienne console (fond sombre), deux Code Files Framer, à coller tels quels :
    de l'admin qui envoie. Mise en forme : ligne vide = paragraphe, `## Titre`,
    `- liste`, `**gras**`, `*italique*`, `[texte](https://…)`,
    `[bouton: Texte](https://…)`, `{prenom}`. Routes : `/admin/mailing/*`.
+   **Autres destinataires** (hors comptes NAVIRE, ex. inscrits d'un Google
+   Forms) : « Importer un fichier » (.xlsx, .csv, .tsv, .txt — export des
+   réponses Google Forms compris), « Coller / saisir » (une personne par
+   ligne, ou colonnes copiées d'un tableur), « Lien Google Sheets » (feuille
+   partagée « Tous les utilisateurs disposant du lien »), « + Une personne ».
+   La colonne email (« Adresse e-mail », « Email »…) et les colonnes Prénom /
+   Nom (ou « Nom et prénom ») sont détectées ; doublons retirés ; badge
+   COMPTE / SANS COMPTE. Option cochée par défaut : les destinataires sans
+   compte reçoivent sous le message un encart « Créer mon compte gratuit »
+   (`/register`) ; le test et l'aperçu « Sans compte » montrent cette version.
+   Routes : `POST /admin/mailing/contacts/parse`, champs `extra_recipients`
+   et `invite_signup` des brouillons.
 
 6. `framer/Navire_Categories.tsx` → Code File nommé `Navire_Categories`
    (section « Catég. »), déjà importé par `Navire_AdminConsole`.
