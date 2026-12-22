@@ -88,6 +88,9 @@ from app.kitly.cors import SplitCORSMiddleware
 from app.pressing_maria.router import router as pressing_maria_router, pressing_maria_startup
 from app.pressing_maria.cors import pressing_maria_cors
 
+# ARTFA : import isolé (app/artfa/, routes /artfa, tables artfa_*)
+from app.artfa import artfa_router, artfa_cors, artfa_startup
+
 # ============================================================
 # APScheduler — purge QcmSessionHistory > 6 mois d'inactivité
 # ============================================================
@@ -422,6 +425,9 @@ async def lifespan(app: FastAPI):
     print("🚀 Startup: Pressing Maria (catalogue, réglages)...")
     pressing_maria_startup()
 
+    print("🚀 Startup: ArtFa (tables artfa_*)...")
+    artfa_startup()
+
     print("🚀 Startup: Prép'AdJuris catalogue (cours de la console)...")
     job_catalogue_adjuris()
 
@@ -454,7 +460,7 @@ app = FastAPI(
 # CORS séparé : CORS_ORIGINS pour NAVIRE, KITLY_CORS_ORIGINS pour /kitly/*,
 # PRESSING_MARIA_CORS_* pour /pressing-maria/* (voir app/kitly/cors.py et
 # app/pressing_maria/cors.py). Le comportement NAVIRE est inchangé.
-app.add_middleware(SplitCORSMiddleware, navire_origins=CORS_ORIGINS, extra=[pressing_maria_cors(), meoles_rdv.cors()])
+app.add_middleware(SplitCORSMiddleware, navire_origins=CORS_ORIGINS, extra=[pressing_maria_cors(), meoles_rdv.cors(), artfa_cors()])
 
 # ============================================================
 # Routers
@@ -518,6 +524,11 @@ app.include_router(kitly_router)
 # PRESSING MARIA — Router
 # ============================================================
 app.include_router(pressing_maria_router)
+
+# ============================================================
+# ARTFA : Router
+# ============================================================
+app.include_router(artfa_router)
 
 # ============================================================
 # Healthcheck
