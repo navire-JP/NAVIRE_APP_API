@@ -163,3 +163,25 @@ def test_images_hebergees(monkeypatch):
     assert out["hero"]["image"].startswith("https://res.cloudinary.com/")
     assert out["stones"][0]["image"] == "https://ex.com/a.jpg" and out["n"] == 3
     assert calls[0]["folder"] == "artfa" and calls[0]["cloud_name"] == "demo"
+
+
+def test_oeuvres_par_defaut(client):
+    from sqlalchemy import delete
+
+    from app.artfa.router import seed_artfa_defaults
+    from app.artfa.tables import artworks, settings
+    from app.db.database import engine
+
+    with engine.begin() as conn:
+        conn.execute(delete(artworks))
+        conn.execute(delete(settings))
+    seed_artfa_defaults()
+    pub = client.get("/artfa/artworks").json()
+    assert [a["title"] for a in pub] == ["Souffle d'encre", "Élan"]
+    assert all(a["images"] and a["images"][0].startswith("https://") for a in pub)
+    seed_artfa_defaults()  # second démarrage : rien de plus
+    assert len(client.get("/artfa/artworks").json()) == 2
+    with engine.begin() as conn:
+        conn.execute(delete(artworks))
+    seed_artfa_defaults()  # supprimées par l'artiste : elles ne reviennent pas
+    assert client.get("/artfa/artworks").json() == []

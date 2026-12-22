@@ -48,7 +48,7 @@ from sqlalchemy.orm import Session
 
 from app.db.database import get_db
 from app.artfa.media import host_image, host_images, host_in
-from app.artfa.content import DEMO_ARTWORKS, DEMO_POSTS, STONE_KEYS, site_with_defaults
+from app.artfa.content import DEFAULT_ARTWORKS, DEMO_ARTWORKS, DEMO_POSTS, STONE_KEYS, site_with_defaults
 from app.artfa.tables import artworks, posts, requests, settings
 
 logger = logging.getLogger("artfa")
@@ -536,6 +536,30 @@ router.include_router(admin)
 # ════════════════════════════════════════════════════════════════════════
 # Contenu de démonstration (premier démarrage)
 # ════════════════════════════════════════════════════════════════════════
+
+_DEFAULTS_FLAG = "default_artworks_v1"
+
+
+def seed_artfa_defaults() -> None:
+    """Insère les œuvres par défaut une seule fois (repère dans artfa_settings) : une œuvre
+    supprimée par l'artiste ne revient jamais. Rien si des œuvres existent déjà. Ne lève jamais."""
+    try:
+        from app.db.database import SessionLocal
+
+        with SessionLocal() as db:
+            if db.execute(select(settings.c.key).where(settings.c.key == _DEFAULTS_FLAG)).first():
+                return
+            if not db.execute(select(func.count()).select_from(artworks)).scalar():
+                for a in DEFAULT_ARTWORKS:
+                    vals = {"description": "", "technique": "", "dimensions": "", "preorder_note": "",
+                            "images": [], "featured": False, "published": True, "position": 0, **a}
+                    vals.update(slug=_unique_slug(db, artworks, a["title"]), created_at=_now(), updated_at=_now())
+                    db.execute(insert(artworks).values(**vals))
+            db.execute(insert(settings).values(key=_DEFAULTS_FLAG, value={"done": True}, updated_at=_now()))
+            db.commit()
+    except Exception as exc:  # noqa: BLE001
+        logger.error("[artfa] œuvres par défaut non insérées : %s", exc)
+
 
 def seed_artfa_demo() -> None:
     """Contenu de démonstration, seulement si ARTFA_SEED_DEMO=1 et tables vides. Ne lève jamais."""

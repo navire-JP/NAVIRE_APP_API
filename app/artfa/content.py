@@ -103,6 +103,41 @@ def site_with_defaults(saved: dict | None) -> dict:
     return site
 
 
+# Visuel par défaut d'une toile (coup de pinceau à l'encre), tant qu'elle n'a pas de photo.
+DEFAULT_ART = "https://framerusercontent.com/images/i0agrUWFb54ny24gag0ziLbQlI.jpg"
+
+# Deux œuvres insérées une seule fois, au premier démarrage, pour que le site
+# ne soit pas vide. L'artiste les modifie ou les supprime depuis la console.
+DEFAULT_ARTWORKS: list[dict[str, Any]] = [
+    {
+        "title": "Souffle d'encre",
+        "description": "Un seul geste, ample et continu, qui traverse la toile de haut en bas. Une œuvre de clarté, pensée pour un lieu de travail ou d'étude.",
+        "energies": ["lapis"],
+        "technique": "Encre et acrylique sur toile",
+        "dimensions": "100 × 80 cm",
+        "year": 2026,
+        "price_cents": 120000,
+        "status": "disponible",
+        "featured": True,
+        "position": 2,
+        "images": [DEFAULT_ART],
+    },
+    {
+        "title": "Élan",
+        "description": "Un mouvement qui monte et se libère. Une énergie d'action, pour une entrée, un atelier, un lieu de passage.",
+        "energies": ["cornaline", "soleil"],
+        "technique": "Encre et pigments sur toile",
+        "dimensions": "70 × 50 cm",
+        "year": 2026,
+        "price_cents": None,
+        "status": "precommande",
+        "preorder_note": "Toile en cours, livrable au printemps.",
+        "featured": False,
+        "position": 1,
+        "images": [DEFAULT_ART],
+    },
+]
+
 DEMO_ARTWORKS: list[dict[str, Any]] = [
     {
         "title": "Souffle d'azur",
