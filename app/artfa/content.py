@@ -1,7 +1,7 @@
 """
 app/artfa/content.py
 ====================
-Contenu par défaut du site ArtFa : réglages (sections, textes, images) et
+Contenu par défaut du site Beta Art (ex-ArtFa) : réglages (sections, textes, images) et
 quelques œuvres / articles de démonstration.
 
 Les réglages enregistrés depuis la console d'administration sont fusionnés
@@ -20,7 +20,7 @@ STONE_KEYS = ("lapis", "turquoise", "cornaline", "soleil")
 
 DEFAULT_SITE: dict[str, Any] = {
     "brand": {
-        "name": "ArtFa",
+        "name": "Beta Art",
         "tagline": "Peintures énergétiques",
         "logo": FRAMER_IMG + "vT2TwzGOKHspNopQXB8nQ7Myrg.webp",
         "email": "",

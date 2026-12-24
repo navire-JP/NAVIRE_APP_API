@@ -56,6 +56,7 @@ def test_site_vide_par_defaut(client):
     r = client.get("/artfa/site")
     assert r.status_code == 200
     assert r.json()["sections"][0]["id"] == "hero"
+    assert r.json()["brand"]["name"] == "Beta Art"
     assert client.get("/artfa/artworks").json() == []  # aucun contenu de démo en production
     assert client.get("/artfa/posts").json() == []
 

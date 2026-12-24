@@ -1,7 +1,10 @@
-# ArtFa : sous-dossier de l'API NAVIRE
+# Beta Art (ex-ArtFa) : sous-dossier de l'API NAVIRE
 
-Back-end du site ArtFa (vitrine d'une artiste peintre « énergies », puis
-e-commerce). Le site lui-même est dans le projet Framer **ArtFa**
+Le site s'appelle désormais **Beta Art**. Les identifiants techniques gardent
+l'ancien nom `artfa` (routes, tables, variables, en-tête, fichiers Framer).
+
+Back-end du site Beta Art (vitrine d'une artiste peintre « énergies », puis
+e-commerce). Le site lui-même est dans le projet Framer **Beta Art**
 (composants code `ArtFa_*.tsx`).
 
 ```

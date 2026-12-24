@@ -302,16 +302,16 @@ def _notify(to: str, payload: dict) -> None:
     who = html.escape(payload.get("name") or "Quelqu'un")
     body = f"""
 <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#0b1b3a">
-  <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e8702a">ArtFa · nouvelle demande</p>
+  <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e8702a">Beta Art · nouvelle demande</p>
   <h2 style="margin:4px 0 16px">{html.escape(KIND_LABELS.get(payload['kind'], 'Demande'))}</h2>
   <p><strong>{who}</strong> · {html.escape(payload.get('email') or '')} {html.escape(payload.get('phone') or '')}
   (préférence : {html.escape(payload.get('contact_pref') or 'email')})</p>
   {f"<p>Œuvre : <strong>{html.escape(payload['artwork_title'])}</strong></p>" if payload.get('artwork_title') else ''}
   <table style="font-size:14px;border-collapse:collapse">{rows}</table>
-  <p style="margin-top:20px;font-size:13px;color:#6b7280">À traiter depuis la console ArtFa (/admin).</p>
+  <p style="margin-top:20px;font-size:13px;color:#6b7280">À traiter depuis la console Beta Art (/admin).</p>
 </div>"""
     try:
-        send_mail(to, f"ArtFa : {KIND_LABELS.get(payload['kind'], 'Nouvelle demande')}", body)
+        send_mail(to, f"Beta Art : {KIND_LABELS.get(payload['kind'], 'Nouvelle demande')}", body)
     except Exception as exc:  # noqa: BLE001
         logger.warning("[artfa] notification email impossible : %s", exc)
 
