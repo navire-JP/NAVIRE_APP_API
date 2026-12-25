@@ -17,7 +17,6 @@ import * as React from "react"
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
-const ADMIN_CODE = "THORKISHERE"
 
 function getToken(): string {
     try {
@@ -34,7 +33,6 @@ async function api(path: string, method = "GET", body?: any) {
         method,
         headers: {
             Authorization: `Bearer ${token}`,
-            "X-Admin-Code": ADMIN_CODE,
             ...(body ? { "Content-Type": "application/json" } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,

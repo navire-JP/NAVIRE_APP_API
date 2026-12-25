@@ -10,7 +10,7 @@ annulation ou suppression d'une séance recalcule l'échéancier Stripe des
 rien n'est enregistré, la réponse donne seulement l'impact (élèves
 concernés, mois, montants) pour la fenêtre de confirmation.
 
-Admin (header X-Admin-Code, comme le reste de la console AdJuris) :
+Admin (jeton d'un compte is_admin, ou X-Admin-Code, comme le reste de la console AdJuris) :
   GET    /prepa/adjuris/admin/agenda                      séances + créneaux
   POST   /prepa/adjuris/admin/agenda/seances              créer une séance
   POST   /prepa/adjuris/admin/agenda/serie                créer une série hebdo

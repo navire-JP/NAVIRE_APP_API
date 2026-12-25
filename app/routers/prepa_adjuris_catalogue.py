@@ -4,7 +4,7 @@ app/routers/prepa_adjuris_catalogue.py
 Console (onglet Cours particuliers → Cours) : créer et gérer les cours à
 souscrire, en droit ou en économie (champ discipline, PREPA_DISCIPLINES).
 
-Header X-Admin-Code sur toutes les routes.
+Jeton d'un compte is_admin (ou X-Admin-Code) sur toutes les routes.
 
   GET    /prepa/adjuris/admin/catalogue              → tous les cours (historiques + console)
   POST   /prepa/adjuris/admin/catalogue              → crée un cours : produit et Prices

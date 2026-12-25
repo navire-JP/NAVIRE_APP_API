@@ -26,7 +26,7 @@ existantes. Il est branché dans `app/main.py` comme Pressing Maria : import,
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `ARTFA_ADMIN_CODE` | `NAWRES` | code de la console `/admin` (insensible à la casse) |
+| `ARTFA_ADMIN_CODE` | *(aucun, obligatoire)* | code de la console `/admin` (insensible à la casse) ; absent : console fermée (503) |
 | `ARTFA_NOTIFY_EMAIL` | *(vide)* | reçoit un email (Brevo, `send_mail`) à chaque demande ; sinon l'email saisi dans la console |
 | `ARTFA_CORS_ORIGINS` | `https://main-football-812037.framer.app` | domaines du site (virgules) ; ajouter le domaine définitif |
 | `ARTFA_CORS_REGEX` | sous-domaines Framer | origines acceptées en plus (site publié, aperçu, éditeur) |

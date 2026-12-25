@@ -44,7 +44,7 @@ passage peut être passé sans répondre, et les brouillons s'ouvrent en aperçu
   GET  /lib/prepa                         → vue Prépa (app/routers/lib_prepa.py)
   GET  /lib/embed                         → page d'embed servie par l'API
 
-Admin (header X-Admin-Code) :
+Admin (jeton d'un compte is_admin, ou X-Admin-Code) :
   GET    /lib/admin/documents
   POST   /lib/admin/documents                       (import .docx / .pdf)
   GET    /lib/admin/documents/{id}                  (blocs + réponses)

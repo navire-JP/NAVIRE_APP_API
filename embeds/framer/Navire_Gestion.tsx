@@ -16,7 +16,6 @@ import * as React from "react"
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
-const ADMIN_CODE = "THORKISHERE"
 const NO_TRACK_KEY = "navire_no_track"
 const PIXEL_SNIPPET = `<script defer src="${API_BASE}/t/navire.js"></script>`
 
@@ -59,7 +58,6 @@ async function api(path: string, method = "GET", body?: any): Promise<any> {
         method,
         headers: {
             Authorization: `Bearer ${getToken()}`,
-            "X-Admin-Code": ADMIN_CODE,
             ...(body ? { "Content-Type": "application/json" } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
@@ -2460,7 +2458,7 @@ const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", 
 const MODES = ["Virement", "Espèces", "Chèque", "Carte (hors Stripe)", "PayPal", "Autre"]
 
 async function download(path: string, filename: string) {
-    const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${getToken()}`, "X-Admin-Code": ADMIN_CODE } })
+    const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${getToken()}` } })
     if (!res.ok) {
         let msg = `HTTP ${res.status}`
         try {

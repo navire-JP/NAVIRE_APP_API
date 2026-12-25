@@ -144,20 +144,13 @@ def admin_user_set_admin(
     user_id: int,
     body: SetAdminIn,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
 ):
     """
-    Deux cas d'usage :
-    - Premier admin : le user cible SE promeut lui-même via le code THORKISHERE
-      (vérifié côté front, pas de garde admin ici pour permettre l'auto-promotion)
-    - Admin existant : peut promouvoir / révoquer n'importe quel user
-      (la vérification is_admin est faite si le user n'est pas lui-même la cible)
+    Un admin promeut ou révoque un compte. Personne ne se promeut soi-même :
+    le premier admin passe par POST /admin/make-admin (variable API_KEY).
     """
     u = get_user_or_404(db, user_id)
-
-    # Autorisation : soit l'utilisateur se promeut lui-même, soit c'est un admin
-    if current_user.id != user_id and not getattr(current_user, "is_admin", False):
-        raise HTTPException(status_code=403, detail="Admin only")
 
     u.is_admin = body.is_admin
     db.commit()

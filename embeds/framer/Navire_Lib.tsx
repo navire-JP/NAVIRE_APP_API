@@ -18,7 +18,6 @@ import * as React from "react"
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
-const ADMIN_CODE = "THORKISHERE"
 // Page Framer qui affiche embeds/lib.html (lien « Ouvrir » d'un cours publié)
 const LIB_PAGE = "https://navire-ai.com/lib"
 
@@ -38,7 +37,6 @@ async function api(path: string, method = "GET", body?: any) {
         method,
         headers: {
             Authorization: `Bearer ${token}`,
-            "X-Admin-Code": ADMIN_CODE,
             ...(body && !isForm ? { "Content-Type": "application/json" } : {}),
         },
         body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
@@ -66,7 +64,6 @@ async function download(path: string, filename: string) {
     const res = await fetch(`${API_BASE}${path}`, {
         headers: {
             Authorization: `Bearer ${getToken()}`,
-            "X-Admin-Code": ADMIN_CODE,
         },
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)

@@ -10,7 +10,7 @@ paiement (Stripe) et la liaison Discord.
   GET  /prepa/adjuris/ressources/{id}/download  → PDF, accès vérifié côté serveur
   GET  /prepa/adjuris/seances                   → séances visibles (calendrier)
 
-Admin (header X-Admin-Code) :
+Admin (jeton d'un compte is_admin, ou X-Admin-Code) :
   GET    /prepa/adjuris/admin/etudiants
   GET    /prepa/adjuris/admin/ressources
   POST   /prepa/adjuris/admin/ressources                  (upload PDF)
@@ -398,7 +398,7 @@ def mes_seances(
 
 @router.get("/admin/ressources", dependencies=[Depends(verify_admin_code)])
 def admin_list_ressources(db: Session = Depends(get_db)):
-    """Toutes les ressources, publiées ou non. Header : X-Admin-Code."""
+    """Toutes les ressources, publiées ou non. Réservé aux admins."""
     rows = db.execute(
         select(PrepaAdjurisRessource).order_by(
             PrepaAdjurisRessource.niveau,
@@ -877,7 +877,7 @@ def admin_list_etudiants(db: Session = Depends(get_db)):
     """
     Étudiants ayant un accès (payé ou accordé), regroupés par personne et non
     par matière. Distinct de /admin/inscriptions, qui liste les formulaires
-    déposés sans paiement. Header : X-Admin-Code.
+    déposés sans paiement. Réservé aux admins.
     """
     rows = db.execute(
         select(PrepaAdjurisEnrollment, User)

@@ -16,7 +16,7 @@ Endpoints publics (aucune auth — formulaire embarqué sur le site) :
   POST /prepa/adjuris/checkout          → pré-inscription + Checkout Stripe
   GET  /prepa/adjuris/echeancier        → devis : ce qui sera prélevé et quand
 
-Endpoints admin (header X-Admin-Code) :
+Endpoints admin (jeton d'un compte is_admin, ou X-Admin-Code) :
   GET  /prepa/adjuris/admin/inscriptions      → liste JSON
   GET  /prepa/adjuris/admin/inscriptions.csv  → export CSV (ouvrable dans Drive)
 
@@ -872,7 +872,7 @@ def _all_inscriptions(db: Session) -> list[PrepaAdjurisInscription]:
 
 @router.get("/admin/inscriptions", dependencies=[Depends(verify_admin_code)])
 def admin_list_inscriptions(db: Session = Depends(get_db)):
-    """Liste des pré-inscriptions, plus récentes d'abord. Header : X-Admin-Code."""
+    """Liste des pré-inscriptions, plus récentes d'abord. Réservé aux admins."""
     rows = _all_inscriptions(db)
     return {
         "total": len(rows),
