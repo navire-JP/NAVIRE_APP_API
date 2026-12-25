@@ -43,3 +43,6 @@ app.include_router(meoles_admin_router)
 #   POST   /meoles/custom/submit             → soumission formulaire custom
 #   GET    /meoles/admin/orders              → liste commandes (?limit=20&starting_after=...)
 #   GET    /meoles/admin/orders/{session_id} → détail commande
+#
+#   Les routes /meoles/admin/* exigent un compte admin NAVIRE (is_admin) :
+#     Authorization: Bearer <jeton>   → 401 sans jeton valide, 403 si non admin

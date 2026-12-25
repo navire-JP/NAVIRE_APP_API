@@ -1,14 +1,20 @@
 import stripe
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional
 
 from app.meoles_site.config import meoles_settings
 from app.meoles_site.stripe_routes import PRICE_META
+from app.routers.admin_console import require_admin
 
 stripe.api_key = meoles_settings.STRIPE_SECRET_KEY_MEOLES
 
-router = APIRouter(prefix="/meoles/admin", tags=["meoles-admin"])
+# Toutes les routes de ce routeur exigent un compte admin NAVIRE (jeton Bearer).
+router = APIRouter(
+    prefix="/meoles/admin",
+    tags=["meoles-admin"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 def _parse_session(s) -> dict:
