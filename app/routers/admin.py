@@ -1,3 +1,4 @@
+import hmac
 import os
 from datetime import datetime, timezone
 
@@ -7,16 +8,40 @@ from sqlalchemy import select, desc
 
 from app.db.database import get_db
 from app.db import models
+from app.routers.auth import get_current_user_optional
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
-ADMIN_CODE = "THORKISHERE"
+
+def _secret_ok(received: str | None, env_name: str) -> bool:
+    """
+    Compare un secret reçu à une variable d'environnement, en temps constant.
+    Variable absente ou vide : toujours refusé. Aucune valeur par défaut ici,
+    le dépôt est public.
+    """
+    expected = os.getenv(env_name, "").strip()
+    if not expected or not received:
+        return False
+    return hmac.compare_digest(received.strip().encode(), expected.encode())
 
 
-def verify_admin_code(x_admin_code: str | None = Header(default=None)):
-    """Vérifie le code admin passé en header."""
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=401, detail="Invalid admin code")
+def verify_admin_code(
+    x_admin_code: str | None = Header(default=None),
+    user: models.User | None = Depends(get_current_user_optional),
+) -> None:
+    """
+    Garde des routes admin. Laisse passer :
+    - un compte `is_admin` (Authorization: Bearer …) : c'est ce qu'envoie la console ;
+    - à défaut, l'en-tête X-Admin-Code égal à la variable d'environnement
+      ADMIN_CODE (scripts). Variable non définie : seul le jeton est accepté.
+    """
+    if user is not None and user.is_admin:
+        return
+    if _secret_ok(x_admin_code, "ADMIN_CODE"):
+        return
+    if user is not None:
+        raise HTTPException(status_code=403, detail="Admin only")
+    raise HTTPException(status_code=401, detail="Invalid admin code")
 
 
 @router.post("/make-admin")
@@ -24,8 +49,8 @@ def make_admin(
     email: str,
     x_api_key: str | None = Header(default=None),
 ):
-    expected = os.getenv("API_KEY")
-    if not expected or x_api_key != expected:
+    """Amorçage du premier admin : en-tête X-Api-Key = variable API_KEY."""
+    if not _secret_ok(x_api_key, "API_KEY"):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     from app.db.database import SessionLocal
@@ -49,7 +74,7 @@ def get_all_users(
 ):
     """
     Liste tous les utilisateurs avec leurs infos d'abonnement.
-    Requiert le header X-Admin-Code: THORKISHERE
+    Réservé aux admins (voir verify_admin_code).
     """
     users = (
         db.execute(
@@ -336,16 +361,13 @@ def elo_set(
 def set_manual_subscription(
     email: str,
     plan: str,
-    x_admin_code: str | None = Header(default=None),
     db: Session = Depends(get_db),
+    _: None = Depends(verify_admin_code),
 ):
     """
     Attribue manuellement un abonnement à un utilisateur.
     Plans valides: free, membre, membre+
     """
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=401, detail="Invalid admin code")
-
     if plan not in ["free", "membre", "membre+"]:
         raise HTTPException(status_code=400, detail="Invalid plan. Use: free, membre, membre+")
 
@@ -394,8 +416,8 @@ def set_prepa_access(
     email: str,
     annee: str,
     expires_at: str | None = None,
-    x_admin_code: str | None = Header(default=None),
     db: Session = Depends(get_db),
+    _: None = Depends(verify_admin_code),
 ):
     """
     Donne (ou met à jour) un accès PREPASSERELLE à un utilisateur, sans Stripe.
@@ -406,14 +428,11 @@ def set_prepa_access(
       - annee      : L1 | L2 | L3
       - expires_at : ISO 8601 optionnel (ex 2026-08-31T23:59:59).
                      Par défaut : 31 août de l'année en cours.
-    Header requis : X-Admin-Code
+    Réservé aux admins (voir verify_admin_code).
 
     Pour RÉVOQUER un accès prepa : appeler /admin/set-subscription avec plan=free
     (l'accès prepa tombe dès que plan != "prepa").
     """
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=401, detail="Invalid admin code")
-
     if annee not in ("L1", "L2", "L3"):
         raise HTTPException(status_code=400, detail="annee invalide (L1, L2 ou L3)")
 

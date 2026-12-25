@@ -11,7 +11,7 @@ Public
   GET    /artfa/posts/{slug}
   POST   /artfa/requests                formulaire en étapes / précommande / sur-mesure
 
-Console (en-tête X-ArtFa-Code, défaut NAWRES, variable ARTFA_ADMIN_CODE)
+Console (en-tête X-ArtFa-Code = variable ARTFA_ADMIN_CODE, sans valeur par défaut)
   POST   /artfa/admin/login
   GET    /artfa/admin/stats
   GET    /artfa/admin/requests          ?status=nouvelle
@@ -55,7 +55,6 @@ logger = logging.getLogger("artfa")
 
 router = APIRouter(prefix="/artfa", tags=["artfa"])
 
-ADMIN_CODE = os.getenv("ARTFA_ADMIN_CODE", "NAWRES")
 NOTIFY_EMAIL = os.getenv("ARTFA_NOTIFY_EMAIL", "")
 
 ARTWORK_STATUSES = {"disponible", "precommande", "reserve", "vendu", "sur_demande"}
@@ -139,6 +138,9 @@ def _client_ip(request: Request) -> str:
 
 
 def require_admin(request: Request, x_artfa_code: str = Header(default="")) -> None:
+    expected = os.getenv("ARTFA_ADMIN_CODE", "").strip()
+    if not expected:  # jamais de code par défaut : le dépôt est public
+        raise HTTPException(503, "Console fermée : la variable ARTFA_ADMIN_CODE n'est pas définie.")
     ip = _client_ip(request)
     q = _failed[ip]
     now = time.monotonic()
@@ -146,7 +148,7 @@ def require_admin(request: Request, x_artfa_code: str = Header(default="")) -> N
         q.popleft()
     if len(q) >= _FAIL_MAX:
         raise HTTPException(429, "Trop d'essais. Réessaie dans quelques minutes.")
-    if not x_artfa_code or not hmac.compare_digest(x_artfa_code.strip().upper(), ADMIN_CODE.upper()):
+    if not hmac.compare_digest(x_artfa_code.strip().upper().encode(), expected.upper().encode()):
         q.append(now)
         raise HTTPException(401, "Code d'accès invalide.")
 

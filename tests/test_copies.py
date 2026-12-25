@@ -8,6 +8,7 @@ Lancer : pytest tests/test_copies.py
 """
 
 import io
+import os
 import zipfile
 from datetime import datetime, timedelta, timezone
 
@@ -110,7 +111,7 @@ def test_cours_suivis_et_seance_deplacee(monde):
     from app.db.models import LibDocument, PrepaAdjurisSeance
 
     c, alice, zoe = monde["c"], _headers(monde["alice"]), _headers(monde["zoe"])
-    A = {"X-Admin-Code": "THORKISHERE"}
+    A = {"X-Admin-Code": os.environ["ADMIN_CODE"]}
     db = SessionLocal()
     doc = db.query(LibDocument).filter_by(titre="Droit des obligations").one().id
     s = db.query(PrepaAdjurisSeance).filter_by(titre="Les sources").one()

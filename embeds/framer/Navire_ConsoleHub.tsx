@@ -29,7 +29,6 @@ import { BrandLogo, type Brand } from "./Navire_Gestion.tsx"
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
-const ADMIN_CODE = "THORKISHERE"
 const WIDGETS_KEY = "navire_console_hub_widgets"
 const TZ = "Europe/Paris"
 const MAX = 6
@@ -68,7 +67,7 @@ const memo = new Map<string, { at: number; data: any }>()
 
 async function api(path: string): Promise<any> {
     const res = await fetch(`${API_BASE}${path}`, {
-        headers: { Authorization: `Bearer ${getToken()}`, "X-Admin-Code": ADMIN_CODE },
+        headers: { Authorization: `Bearer ${getToken()}` },
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return res.json()

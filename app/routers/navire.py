@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Header
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
 from app.db.models import User, NavireConversation, NavireChunk, File
+from app.routers.admin import verify_admin_code
 from app.routers.auth import get_current_user
 from app.core.limits import check_navire_daily_limit, navire_daily_usage
 from app.services.navire_chat import send_message
@@ -31,8 +32,6 @@ router = APIRouter(prefix="/navire", tags=["navire"])
 # Logger d'uvicorn : écrit sur stderr sans tampon, donc visible tout de suite
 # dans les logs Render (un print() peut rester bloqué dans le tampon de stdout).
 logger = logging.getLogger("uvicorn.error")
-
-ADMIN_CODE = "THORKISHERE"  # même convention que le reste de l'admin console
 
 
 # ============================================================
@@ -311,31 +310,24 @@ def delete_conversation(
 # de contenu, ou brancher sur un cron plus tard)
 # ============================================================
 
-@router.post("/admin/ingest/courses")
+@router.post("/admin/ingest/courses", dependencies=[Depends(verify_admin_code)])
 def admin_ingest_courses(
     db: Session = Depends(get_db),
-    x_admin_code: str = Header(...),
 ):
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=403, detail="Accès refusé.")
     return ingest_all_prepa_courses(db)
 
 
-@router.post("/admin/ingest/actus")
+@router.post("/admin/ingest/actus", dependencies=[Depends(verify_admin_code)])
 def admin_ingest_actus(
     db: Session = Depends(get_db),
-    x_admin_code: str = Header(...),
     limit: int | None = None,
 ):
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=403, detail="Accès refusé.")
     return ingest_all_veille_items(db, limit=limit)
 
 
-@router.post("/admin/ingest/user-files")
+@router.post("/admin/ingest/user-files", dependencies=[Depends(verify_admin_code)])
 def admin_ingest_user_files(
     db: Session = Depends(get_db),
-    x_admin_code: str = Header(...),
 ):
     """
     RATTRAPAGE : ingère tous les PDF users déjà présents en base qui n'ont
@@ -343,8 +335,6 @@ def admin_ingest_user_files(
     Idempotent : les fichiers déjà indexés sont réingérés proprement
     (suppression des anciens chunks avant réinsertion).
     """
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=403, detail="Accès refusé.")
 
     files = db.query(File).all()
     processed = 0
@@ -365,17 +355,14 @@ def admin_ingest_user_files(
     }
 
 
-@router.get("/admin/index-status")
+@router.get("/admin/index-status", dependencies=[Depends(verify_admin_code)])
 def admin_index_status(
     db: Session = Depends(get_db),
-    x_admin_code: str = Header(...),
 ):
     """
     DIAGNOSTIC : état réel de l'index vectoriel, par type de source.
     Permet de vérifier en un coup d'œil si les ingestions ont bien tourné.
     """
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=403, detail="Accès refusé.")
 
     from sqlalchemy import func as sa_func
 
@@ -398,23 +385,17 @@ def admin_index_status(
     }
 
 
-@router.post("/admin/ingest/lib")
+@router.post("/admin/ingest/lib", dependencies=[Depends(verify_admin_code)])
 def admin_ingest_lib(
     db: Session = Depends(get_db),
-    x_admin_code: str = Header(...),
 ):
     """Réindexe tous les cours NAVIRE Lib (les non publiés sont retirés de l'index)."""
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=403, detail="Accès refusé.")
     return ingest_all_lib_documents(db)
 
 
-@router.post("/admin/ingest/missing")
+@router.post("/admin/ingest/missing", dependencies=[Depends(verify_admin_code)])
 def admin_ingest_missing(
     db: Session = Depends(get_db),
-    x_admin_code: str = Header(...),
 ):
     """Rattrapage : indexe les cours Lib, articles et actus qui n'ont pas encore de chunks."""
-    if x_admin_code != ADMIN_CODE:
-        raise HTTPException(status_code=403, detail="Accès refusé.")
     return backfill_missing(db)

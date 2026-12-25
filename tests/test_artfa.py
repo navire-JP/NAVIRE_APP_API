@@ -18,7 +18,7 @@ for k, v in {
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-H = {"X-ArtFa-Code": "nawres"}  # le code n'est pas sensible à la casse
+H = {"X-ArtFa-Code": os.environ["ARTFA_ADMIN_CODE"].lower()}  # le code n'est pas sensible à la casse
 
 
 @pytest.fixture(scope="module")

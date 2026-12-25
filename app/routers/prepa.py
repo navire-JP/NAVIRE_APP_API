@@ -4,7 +4,7 @@ app/routers/prepa.py
 Router PREPASSERELLE.
 
 Deux publics :
-  - ADMIN  (gate: verify_admin_code, header X-Admin-Code) : crée et publie les
+  - ADMIN  (gate: verify_admin_code, compte is_admin) : crée et publie les
     cours et exercices, uploade les PDF (leçons, sujets, corrigés), liste et
     note les copies, surveille le stockage.
   - ÉLÈVE  (gate: get_current_user + check_prepa_access) : consulte les cours

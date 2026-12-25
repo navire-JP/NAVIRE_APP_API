@@ -55,8 +55,6 @@ import { ConsoleHub } from "./Navire_ConsoleHub.tsx"
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
-const ADMIN_CODE = "THORKISHERE"
-const SESSION_KEY = "navire_admin_v1"
 const COLLAPSE_KEY = "navire_console_collapsed"
 
 // ── Couleurs du tableau de bord (fond blanc) ──
@@ -138,7 +136,7 @@ function writeLS(key: string, value: string) {
 async function api(path: string): Promise<any> {
     const token = getToken()
     const res = await fetch(`${API_BASE}${path}`, {
-        headers: { Authorization: `Bearer ${token}`, "X-Admin-Code": ADMIN_CODE },
+        headers: { Authorization: `Bearer ${token}` },
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return res.json()
@@ -1288,66 +1286,57 @@ function SectionFrame({ children, minHeight, soft }: { children: React.ReactNode
 
 // ── Accès ──
 
-function Gate({ onOk }: { onOk: () => void }) {
-    const [code, setCode] = React.useState("")
-    const [err, setErr] = React.useState(false)
-    function submit() {
-        if (code.trim() === ADMIN_CODE) {
-            try {
-                sessionStorage.setItem(SESSION_KEY, "1")
-            } catch {}
-            onOk()
-        } else {
-            setErr(true)
-            setCode("")
+// Seul le serveur décide : l'écran ne fait que lire `is_admin` du compte
+// connecté, et chaque route admin revérifie le jeton.
+function Gate({ loginUrl, onOk }: { loginUrl: string; onOk: () => void }) {
+    const [err, setErr] = React.useState("")
+    const [tries, setTries] = React.useState(0)
+
+    React.useEffect(() => {
+        let alive = true
+        setErr("")
+        api("/auth/me")
+            .then((me) => {
+                if (!alive) return
+                if (me?.is_admin) onOk()
+                else setErr("Ce compte n'est pas administrateur.")
+            })
+            .catch((e) => {
+                if (!alive) return
+                setErr(e?.message === "HTTP 401" ? "Session expirée : reconnecte-toi." : "Vérification impossible.")
+            })
+        return () => {
+            alive = false
         }
-    }
+    }, [tries])
+
     return (
         <Center>
-            <div style={{ fontSize: 13, color: C.ink3, marginBottom: 14 }}>Code administrateur</div>
-            <input
-                autoFocus
-                type="password"
-                value={code}
-                onChange={(e) => {
-                    setCode(e.target.value)
-                    setErr(false)
-                }}
-                onKeyDown={(e) => e.key === "Enter" && submit()}
-                placeholder="••••••••"
-                style={{
-                    width: 260,
-                    height: 42,
-                    borderRadius: 10,
-                    border: `1px solid ${err ? C.bad : "transparent"}`,
-                    padding: "0 14px",
-                    fontSize: 15,
-                    fontFamily: FONT,
-                    textAlign: "center",
-                    letterSpacing: 3,
-                    color: C.ink,
-                    outline: "none",
-                    background: C.field,
-                }}
-            />
-            <div style={{ height: 18, fontSize: 12, color: C.bad, marginTop: 6 }}>{err ? "Code invalide" : ""}</div>
-            <button
-                onClick={submit}
-                style={{
-                    width: 260,
-                    height: 40,
-                    borderRadius: 10,
-                    border: "none",
-                    background: C.ink,
-                    color: "#fff",
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                    fontFamily: FONT,
-                    cursor: "pointer",
-                }}
-            >
-                Entrer
-            </button>
+            <div style={{ fontSize: 13, color: err ? C.bad : C.ink3, marginBottom: 16 }}>{err || "Vérification du compte…"}</div>
+            {err && (
+                <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                    <button
+                        onClick={() => setTries((n) => n + 1)}
+                        style={{
+                            height: 40,
+                            padding: "0 20px",
+                            borderRadius: 10,
+                            border: "none",
+                            background: C.ink,
+                            color: "#fff",
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            fontFamily: FONT,
+                            cursor: "pointer",
+                        }}
+                    >
+                        Réessayer
+                    </button>
+                    <a href={loginUrl} style={{ fontSize: 13, color: C.ink2 }}>
+                        Changer de compte
+                    </a>
+                </div>
+            )}
         </Center>
     )
 }
@@ -1405,9 +1394,6 @@ export default function Navire_ConsoleDashboard(props: Props) {
     // Lecture du navigateur après le montage (rendu serveur stable).
     React.useEffect(() => {
         setHasToken(!!getToken())
-        try {
-            setAuthed(sessionStorage.getItem(SESSION_KEY) === "1")
-        } catch {}
         // La console s'ouvre toujours sur l'accueil.
         setCollapsed(readLS(COLLAPSE_KEY, "0") === "1")
         // Fonts et barres de défilement fines.
@@ -1517,7 +1503,7 @@ export default function Navire_ConsoleDashboard(props: Props) {
     if (!authed)
         return (
             <div ref={rootRef} className="nv-dash" style={rootStyle}>
-                <Gate onOk={() => setAuthed(true)} />
+                <Gate loginUrl={loginUrl} onOk={() => setAuthed(true)} />
             </div>
         )
 
@@ -1598,17 +1584,6 @@ export default function Navire_ConsoleDashboard(props: Props) {
                         onClick={toggleCollapse}
                     />
                 )}
-                <SideAction
-                    icon="out"
-                    label="Verrouiller"
-                    collapsed={sideCollapsed}
-                    onClick={() => {
-                        try {
-                            sessionStorage.removeItem(SESSION_KEY)
-                        } catch {}
-                        setAuthed(false)
-                    }}
-                />
             </div>
         </aside>
     )

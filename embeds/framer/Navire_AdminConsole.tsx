@@ -80,8 +80,6 @@ if (typeof document !== "undefined") {
 
 const API_BASE = "https://navire-app-api.onrender.com"
 const TOKEN_KEY = "navire_token"
-const ADMIN_CODE = "THORKISHERE"
-const SESSION_KEY = "navire_admin_v1"
 const SELECTED_USER_KEY = "navire_admin_selected_user"
 
 function getToken(): string {
@@ -101,7 +99,6 @@ async function apiFetch(path: string, init: RequestInit = {}) {
     if (!token) throw new Error("Non connecté.")
     const headers: Record<string, string> = {
         Authorization: `Bearer ${token}`,
-        "X-Admin-Code": ADMIN_CODE,
         ...(init.headers as any),
     }
     const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
@@ -124,13 +121,12 @@ async function apiFetch(path: string, init: RequestInit = {}) {
     return data
 }
 
-// Télécharge un fichier protégé (Bearer + X-Admin-Code) puis l'ouvre / enregistre.
+// Télécharge un fichier protégé (Bearer) puis l'ouvre / enregistre.
 async function downloadAuth(path: string, filename: string) {
     const token = getToken()
     const res = await fetch(`${API_BASE}${path}`, {
         headers: {
             Authorization: `Bearer ${token}`,
-            "X-Admin-Code": ADMIN_CODE,
         },
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -729,28 +725,28 @@ function StatusTag({ status }: { status: string }) {
     )
 }
 
-// ── Auth Gate ──
+// ── Accès ──
+// Seul le serveur décide : l'écran ne fait que lire `is_admin` du compte
+// connecté, et chaque route admin revérifie le jeton.
 
 function AuthGate({ onSuccess }: { onSuccess: () => void }) {
-    const [code, setCode] = React.useState("")
-    const [error, setError] = React.useState(false)
-    const ref = React.useRef<HTMLInputElement>(null)
-    React.useEffect(() => {
-        setTimeout(() => ref.current?.focus(), 80)
-    }, [])
+    const [error, setError] = React.useState("")
+    const [tries, setTries] = React.useState(0)
 
-    function submit() {
-        if (code.trim() === ADMIN_CODE) {
-            try {
-                sessionStorage.setItem(SESSION_KEY, "1")
-            } catch {}
-            onSuccess()
-        } else {
-            setError(true)
-            setCode("")
-            setTimeout(() => ref.current?.focus(), 0)
+    React.useEffect(() => {
+        let alive = true
+        setError("")
+        apiFetch("/auth/me")
+            .then((me) => {
+                if (!alive) return
+                if (me?.is_admin) onSuccess()
+                else setError("Ce compte n'est pas administrateur.")
+            })
+            .catch((e) => alive && setError(e?.message || "Vérification impossible."))
+        return () => {
+            alive = false
         }
-    }
+    }, [tries])
 
     return (
         <div
@@ -762,71 +758,31 @@ function AuthGate({ onSuccess }: { onSuccess: () => void }) {
                 minHeight: 320,
                 gap: 12,
                 padding: 32,
+                textAlign: "center",
             }}
         >
-            <span
-                style={{
-                    fontSize: 10,
-                    fontFamily: mono,
-                    color: t2,
-                    letterSpacing: 3,
-                    textTransform: "uppercase" as const,
-                }}
-            >
-                Accès administrateur
+            <span style={{ fontSize: 12, fontFamily: mono, color: error ? BAD : t2 }}>
+                {error || "Vérification du compte…"}
             </span>
-            <input
-                ref={ref}
-                type="password"
-                value={code}
-                onChange={(e) => {
-                    setCode(e.target.value)
-                    setError(false)
-                }}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                        e.preventDefault()
-                        submit()
-                    }
-                }}
-                placeholder="••••••••"
-                style={{
-                    width: 240,
-                    height: 42,
-                    background: "transparent",
-                    border: `1px solid ${error ? BAD : b1}`,
-                    borderRadius: 12,
-                    color: t0,
-                    fontSize: 18,
-                    fontFamily: mono,
-                    textAlign: "center",
-                    letterSpacing: 4,
-                    outline: "none",
-                }}
-            />
             {error && (
-                <span style={{ fontSize: 11, fontFamily: mono, color: BAD }}>
-                    Code invalide
-                </span>
+                <button
+                    onClick={() => setTries((n) => n + 1)}
+                    style={{
+                        height: 38,
+                        padding: "0 20px",
+                        background: "rgb(var(--nv-ink, 255, 255, 255))",
+                        border: "1px solid rgb(var(--nv-ink, 255, 255, 255))",
+                        borderRadius: 99,
+                        color: "var(--nv-on-ink, #0a0a12)",
+                        fontSize: 13,
+                        fontFamily: mono,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                    }}
+                >
+                    Réessayer
+                </button>
             )}
-            <button
-                onClick={submit}
-                style={{
-                    width: 240,
-                    height: 38,
-                    background: "rgb(var(--nv-ink, 255, 255, 255))",
-                    border: "1px solid rgb(var(--nv-ink, 255, 255, 255))",
-                    borderRadius: 99,
-                    color: "var(--nv-on-ink, #0a0a12)",
-                    fontSize: 13,
-                    fontFamily: mono,
-                    fontWeight: 600,
-                    letterSpacing: 0.2,
-                    cursor: "pointer",
-                }}
-            >
-                VALIDER →
-            </button>
         </div>
     )
 }
@@ -8390,13 +8346,7 @@ const SECTIONS: { id: Section; label: string }[] = [
 ]
 
 function ConsoleUI() {
-    const [authed, setAuthed] = React.useState(() => {
-        try {
-            return sessionStorage.getItem(SESSION_KEY) === "1"
-        } catch {
-            return false
-        }
-    })
+    const [authed, setAuthed] = React.useState(false)
     const [section, setSection] = React.useState<Section>("users")
     const [selectedUser, setSelectedUser] = React.useState<User | null>(null)
 

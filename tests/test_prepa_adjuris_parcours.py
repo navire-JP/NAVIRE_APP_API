@@ -25,7 +25,7 @@ for k, v in {
 from fastapi.testclient import TestClient  # noqa: E402
 
 PARIS = ZoneInfo("Europe/Paris")
-ADMIN = {"X-Admin-Code": "THORKISHERE"}
+ADMIN = {"X-Admin-Code": os.environ["ADMIN_CODE"]}
 
 
 class FauxStripe:

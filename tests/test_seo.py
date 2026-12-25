@@ -23,7 +23,7 @@ for k, v in {
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-ADMIN = {"X-Admin-Code": "THORKISHERE"}
+ADMIN = {"X-Admin-Code": os.environ["ADMIN_CODE"]}
 
 
 def _blocs(n_paras: int = 30) -> list[dict]:

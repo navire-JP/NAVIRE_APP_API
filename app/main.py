@@ -330,6 +330,7 @@ REQUIRED_ENV = [
     "STRIPE_SECRET_KEY",
     "STRIPE_WEBHOOK_SECRET",
     "OPENAI_API_KEY",
+    "ARTFA_ADMIN_CODE",  # absente : console Beta Art fermée
 ]
 
 
